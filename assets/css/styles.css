@@ -2474,10 +2474,10 @@ body[data-page="crash"] .cr-step { scroll-margin-top: 0; }
 .pc-notes-head { display: flex; align-items: center; gap: .5rem; }
 .pc-notes-x { margin-left: auto; }
 /* Variablene i den valgte linja (pseudocode.js varsHTML) */
-.pc-vars { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .6rem; margin: .45rem 0 .3rem; padding-top: .4rem;
-  border-top: 1px dashed var(--color-outline-variant); font-size: var(--text-sm); }
+.pc-vars { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .6rem; margin: .5rem 0 .3rem calc(-.7rem - 3px); padding: .3rem 0 .3rem .7rem;
+  border-left: 3px solid var(--color-tertiary); font-size: var(--text-sm); }
 .pc-vars dt { margin: 0; white-space: nowrap; }
-.pc-vars dt code { font-size: .92em; }
+.pc-vars dt code { font-size: .92em; color: var(--color-tertiary); font-weight: 700; background: none; padding: 0; }
 .pc-vars dd { margin: 0; color: var(--color-on-surface-variant); }
 
 /* ============================================================

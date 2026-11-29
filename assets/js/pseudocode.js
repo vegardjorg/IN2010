@@ -101,7 +101,8 @@
         code: l.code, indent: l.indent || 0,
         eli5: l.eli5, normal: l.normal != null ? l.normal : l.what,
         teknisk: l.teknisk != null ? l.teknisk : l.why,
-        grense: l.grense || null
+        grense: l.grense || null,
+        vardoc: l.vardoc || null
       };
     }));
   }
@@ -122,8 +123,9 @@
      Linje 1 (Procedure …) viser parameterne. Et navn treffer bare som helt ord, og ikke etter punktum
      (left i v.left treffer ikke «left»); nøkler med punktum eller klammer («v.left», «A[i]») treffer ordrett.
      Et treff som ligger inni et lengre treff («v» i «v.left»), vises ikke. */
-  function varsIn(algo, code) {
-    var doc = algo && algo.vardoc;
+  /* En linje kan ha egen vardoc (når flere prosedyrer er slått sammen i én blokk); ellers algoritmens. */
+  function docFor(algo, line) { return (line && line.vardoc) || (algo && algo.vardoc) || null; }
+  function varsIn(doc, code) {
     if (!doc || !code) return [];
     /* Alle forekomster per nøkkel; en nøkkel skjules bare når hver forekomst ligger inni en lengre nøkkel (H[A[i]] skjuler ikke en egen i). */
     var spans = [];
@@ -145,11 +147,11 @@
     });
     return hits;
   }
-  function varsHTML(algo, code, lvl) {
-    var hits = varsIn(algo, code);
+  function varsHTML(algo, code, lvl, line) {
+    var doc = docFor(algo, line), hits = varsIn(doc, code);
     if (!hits.length) return "";
     return '<dl class="pc-vars" aria-label="Variablene i linja">' + hits.map(function (h) {
-      var d = algo.vardoc[h.k];
+      var d = doc[h.k];
       var txt = typeof d === "string" ? d : IN.level.pick(d, lvl);
       return txt ? "<dt><code>" + esc(h.k) + "</code></dt><dd>" + txt + "</dd>" : "";
     }).join("") + "</dl>";
@@ -223,7 +225,9 @@
     // Demoens pseudokode huskes, så linjeforklareren kan bruke den i stedet for å vise koden to ganger (F10).
     if (!opts.interactive) REG.push({ algo: algo, box: box, handle: handleObj });
     // Linjeforklaring under koden (av i linjeforklareren, som har eget sidepanel).
-    if (!opts.interactive && opts.tooltips !== false) attachNotes({ box: box, handle: handleObj }, algo);
+    // Kode uten linjeforklaringer (kort, perfekt svar) blir klikkbar når den har variabelforklaringer.
+    var harVardoc = algo && (algo.vardoc || (algo.lines || []).some(function (l) { return l.vardoc; }));
+    if (!opts.interactive && (opts.tooltips !== false || harVardoc)) attachNotes({ box: box, handle: handleObj }, algo);
     return handleObj;
   };
   var REG = [];
@@ -235,7 +239,8 @@
     if (box._notes) return;
     box._notes = true;
     box.classList.add("pc-clickable");
-    var hint = el("p", { class: "pc-notes-hint", text: "Klikk en kodelinje for forklaring." });
+    var harTekst = lines.some(function (l) { return !l.proc && (l.eli5 || l.normal || l.teknisk); });
+    var hint = el("p", { class: "pc-notes-hint", text: harTekst ? "Klikk en kodelinje for forklaring." : "Klikk en kodelinje for å se variablene i den." });
     var panel = el("div", { class: "pc-notes", hidden: "" });
     var after = box.nextSibling;
     box.parentNode.insertBefore(hint, after);
@@ -254,8 +259,9 @@
             IN.qsa(".pc-line.sel", box).forEach(function (r) { r.classList.remove("sel"); }); } })
       ]);
       panel.appendChild(head);
-      panel.appendChild(el("p", { html: txt || "Ingen egen forklaring for denne linja." }));
-      panel.insertAdjacentHTML("beforeend", varsHTML(algo, l.code, IN.level.get ? IN.level.get() : undefined));
+      var vars = varsHTML(algo, l.code, IN.level.get ? IN.level.get() : undefined, l);
+      if (txt || !vars) panel.appendChild(el("p", { html: txt || (harTekst ? "Ingen egen forklaring for denne linja." : "Ingen variabler i denne linja.") }));
+      panel.insertAdjacentHTML("beforeend", vars);
       if (l.grense) panel.insertAdjacentHTML("beforeend", grenseHTML(l.grense, IN.level.get ? IN.level.get() : undefined));
       if (IN.symbolTips) IN.symbolTips(panel);
       panel.hidden = false; hint.hidden = true;
@@ -423,7 +429,7 @@
       clear(body);
       if (txt) body.appendChild(el("p", { html: txt }));
       else body.appendChild(el("p", { class: "pc-exp-hint", text: "Klikk en linje for forklaring." }));
-      body.insertAdjacentHTML("beforeend", varsHTML(algo, handle.lines[sel - 1].code, lvl));
+      body.insertAdjacentHTML("beforeend", varsHTML(algo, handle.lines[sel - 1].code, lvl, handle.lines[sel - 1]));
       var g = handle.lines[sel - 1].grense;
       if (g) body.insertAdjacentHTML("beforeend", grenseHTML(g, lvl));
       if (IN.symbolTips) IN.symbolTips(body);

@@ -14,13 +14,13 @@
   function L(code, indent) { return { code: code, indent: indent }; }
   // Flere prosedyrer i én blokk (som i sensorveiledningen)
   function combo(algos) {
-    var a0 = algos[0], lines = a0.lines.slice();
+    var a0 = algos[0], lines = a0.lines.map(function (l) { return a0.vardoc && !l.vardoc ? Object.assign({}, l, { vardoc: a0.vardoc }) : l; });
     algos.slice(1).forEach(function (a) {
       lines.push({ code: "", indent: 0 });
-      lines.push({ code: "Procedure " + a.name + "(" + (a.params || "") + ")", indent: 0 });
-      lines = lines.concat(a.lines);
+      lines.push({ code: "Procedure " + a.name + "(" + (a.params || "") + ")", indent: 0, vardoc: a.vardoc });
+      lines = lines.concat(a.lines.map(function (l) { return a.vardoc && !l.vardoc ? Object.assign({}, l, { vardoc: a.vardoc }) : l; }));
     });
-    return { name: a0.name, params: a0.params, input: a0.input, output: a0.output, lines: lines };
+    return { name: a0.name, params: a0.params, input: a0.input, output: a0.output, lines: lines, vardoc: a0.vardoc };
   }
 
   /* ---------- H2020 5 · Søk (12 poeng) ---------- */
