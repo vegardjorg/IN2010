@@ -115,7 +115,7 @@
     snap(2, {}, t("Vi leter etter " + x + ". «low» er den første plassen vi fortsatt kan finne det på." + pre,
       "x = " + x + ". low ← 0: venstre kant av søkeområdet." + pre,
       "x = " + x + ". Vi holder et intervall [low, high] der x må ligge hvis det finnes. Start: low ← 0." + pre), "Start", true);
-    snap(3, {}, t("«high» er den siste plassen. Nå er hele arrayet med i letingen.",
+    snap(3, {}, t("«high» er den siste plassen. Nå leter vi i hele rekka, fra «low» til «high».",
       "high ← n − 1 = " + high + ". Søkeområdet er [" + low + ", " + high + "].",
       "high ← " + high + ". Intervallet [0, n − 1] dekker hele arrayet. Maks antall runder er ⌊log n⌋ + 1 = " + M + "."), "Start");
     while (true) {
@@ -139,16 +139,16 @@
       snap(6, { compare: [mid] }, t(A[mid] + " er ikke tallet vårt.", "A[mid] = x? Nei (" + A[mid] + " ≠ " + x + ").", "Sammenligning nr. " + cmp + ": A[" + mid + "] ≠ x."), "Sammenlign");
       cmp++;
       if (A[mid] < x) {
-        snap(8, { compare: [mid] }, t(A[mid] + " er mindre enn " + x + ". Siden alt er sortert, må " + x + " ligge til høyre.",
-          "A[mid] &lt; x? Ja (" + A[mid] + " &lt; " + x + ") → x må ligge til høyre.",
+        snap(8, { compare: [mid] }, t(A[mid] + " er mindre enn " + x + ". Tallene står i rekkefølge, så " + x + " kan bare ligge til høyre.",
+          "A[mid] &lt; x? Ja (" + A[mid] + " &lt; " + x + ") → x kan bare ligge til høyre.",
           "A[mid] &lt; x, og arrayet er sortert, så alt i A[low..mid] er også mindre enn x. Hele venstre del kan kastes."), "Sammenlign");
         low = mid + 1;
-        snap(9, {}, t("Vi glemmer hele venstre del, også midten. Nå leter vi bare fra plass " + low + ".",
+        snap(9, {}, t("Vi glemmer hele venstre del, også midten. Nå leter vi bare fra plass " + low + " og utover.",
           "low ← mid + 1 = " + low + ". Nytt søkeområde [" + low + ", " + high + "].",
           "low ← mid + 1 = " + low + ". Intervallet er omtrent halvert: " + nn(Math.max(0, high - low + 1), "element", "elementer") + " igjen."), "Gå høyre");
       } else {
-        snap(8, { compare: [mid] }, t(A[mid] + " er større enn " + x + ". Da må " + x + " ligge til venstre.",
-          "A[mid] &lt; x? Nei (" + A[mid] + " &gt; " + x + ") → x må ligge til venstre.",
+        snap(8, { compare: [mid] }, t(A[mid] + " er større enn " + x + ". Da kan " + x + " bare ligge til venstre.",
+          "A[mid] &lt; x? Nei (" + A[mid] + " &gt; " + x + ") → x kan bare ligge til venstre.",
           "A[mid] &gt; x, så alt i A[mid..high] er større enn x. Vi går til else-grenen og kaster høyre del."), "Sammenlign");
         high = mid - 1;
         snap(11, {}, t("Vi glemmer hele høyre del, også midten. Nå leter vi bare til og med plass " + high + ".",
@@ -175,7 +175,7 @@
     lines: [
       { code: "low ← 0", indent: 1, eli5: "Vi starter med hele bunken: «low» er første plass.", normal: "Nedre grense for søkeområdet.", teknisk: "Som i vanlig binærsøk holder vi et intervall [low, high]." },
       { code: "high ← n − 1", indent: 1, eli5: "«high» er siste plass.", normal: "Øvre grense: hele arrayet.", teknisk: "Start med hele arrayet, [0, n − 1]." },
-      { code: "ans ← −1", indent: 1, eli5: "Vi har ikke funnet noe ennå. Vi skriver −1 på en lapp.", normal: "Beste svar så langt: ingen treff.", teknisk: "ans husker det minste treffet vi har sett. Den nye ideen er at vi ikke stopper ved første treff." },
+      { code: "ans ← −1", indent: 1, eli5: "Vi har ikke funnet noe ennå. Vi skriver −1 på en lapp.", normal: "Beste svar så langt: ingen treff.", teknisk: "ans husker den minste indeksen der vi har funnet x så langt. Den nye ideen er at vi ikke stopper ved første treff." },
       { code: "while low ≤ high do", indent: 1, eli5: "Så lenge det er plasser igjen å lete på …", normal: "Fortsett mens søkeområdet ikke er tomt.", teknisk: "Intervallet halveres hver runde, så vi får fortsatt O(log n) runder.",
         grense: { q: "Hvorfor low ≤ high og ikke low < high?", a: t("Når «low» og «high» peker på samme plass, er det fortsatt ett tall igjen å se på.", "Når low = high er det ett element igjen. Med &lt; ville vi stoppet uten å sjekke det.", "Intervallet [low, high] er ikke tomt når low = high. Med low &lt; high ville vi hoppet over det siste kandidatelementet og kunne mistet x.") } },
       { code: "mid ← ⌊(low + high) / 2⌋", indent: 2, eli5: "Vi ser i midten.", normal: "Finn midtindeksen.", teknisk: "Rund ned med ⌊ ⌋ for å få en heltallsindeks." },
@@ -183,7 +183,7 @@
       { code: "ans ← mid", indent: 3, eli5: "Ja! Vi skriver ned plassen på lappen …", normal: "Husk dette treffet.", teknisk: "mid er det beste kandidatsvaret vi har så langt." },
       { code: "high ← mid − 1", indent: 3, eli5: "… men vi leter videre til venstre, i tilfelle det finnes en tidligere kopi.", normal: "Fortsett å lete til venstre for treffet.", teknisk: "Dette er hele forskjellen fra vanlig binærsøk: ved treff kaster vi høyre halvdel i stedet for å returnere.",
         grense: { q: "Hvorfor mid − 1 og ikke mid?", a: t("Midten har vi allerede skrevet ned på lappen. Tar vi den med igjen, kan vi bli stående og se på samme plass for alltid.", "mid er allerede lagret i ans. Med high ← mid kan intervallet slutte å krympe (når low = high = mid), og løkka går evig.", "Vi leter etter en tidligere forekomst, altså i [low, mid − 1]. Med high ← mid krymper ikke intervallet når low = mid, og løkka terminerer aldri. ans husker treffet, så vi mister ingenting.") } },
-      { code: "else if A[mid] < x then", indent: 2, eli5: "Er midten for liten? Da ligger tallet til høyre.", normal: "For lite → søk i høyre halvdel.", teknisk: "Alt i A[low..mid] er mindre enn x." },
+      { code: "else if A[mid] < x then", indent: 2, eli5: "Er midten for liten? Da ligger tallet til høyre.", normal: "For lite → søk i høyre halvdel.", teknisk: "Alt i A[low..mid] er mindre enn x, så x kan bare ligge til høyre for mid." },
       { code: "low ← mid + 1", indent: 3, eli5: "Vi flytter «low» forbi midten.", normal: "Snevr inn fra venstre.", teknisk: "Kast venstre del inkludert mid." },
       { code: "else", indent: 2, eli5: "Ellers er midten for stor.", normal: "For stort → søk i venstre halvdel.", teknisk: "Her er A[mid] &gt; x. Siden A er sortert, er alt fra mid og utover for stort, så vi kan kaste høyre del." },
       { code: "high ← mid − 1", indent: 3, eli5: "Vi flytter «high» forbi midten.", normal: "Snevr inn fra høyre.", teknisk: "Kast høyre del inkludert mid." },
@@ -192,7 +192,7 @@
     bigO: {
       best: "O(log n)", avg: "O(log n)", worst: "O(log n)", space: "O(1)",
       why: t(
-        "Vi halverer fortsatt bunken hver gang, så det går like fort som vanlig binærsøk. Vi stopper bare ikke før bunken er tom.",
+        "Vi halverer fortsatt bunken hver gang, så det går like fort som vanlig binærsøk. Forskjellen er at vi ikke stopper ved første treff, men fortsetter til bunken er tom.",
         "Samme halvering som vanlig binærsøk, så ca. log n runder. Fordi vi ikke stopper ved første treff, er også beste tilfelle O(log n).",
         "Hver runde halverer intervallet uansett om vi treffer eller ikke, så antall runder er alltid omtrent log n. Det er derfor beste tilfelle også blir O(log n), i motsetning til vanlig binærsøk der et heldig treff gir O(1)."
       )
@@ -212,21 +212,21 @@
         info: [["runde", round]], text: text, tag: tag });
     }
     snap(2, {}, t("Vi leter etter den FØRSTE plassen der " + x + " står.", "x = " + x + ", low ← 0.", "x = " + x + ". Mål: minste indeks med A[i] = x."), "Start", true);
-    snap(3, {}, t("Hele arrayet er med.", "high ← " + high + ".", "Intervall [0, " + high + "]."), "Start");
-    snap(4, {}, t("Vi har ikke funnet noe ennå.", "ans ← −1.", "ans ← −1 (ingen kandidat ennå)."), "Start");
+    snap(3, {}, t("«high» er siste plass. Nå leter vi i hele rekka.", "high ← " + high + ".", "Intervall [0, " + high + "]."), "Start");
+    snap(4, {}, t("Vi har ikke funnet noe ennå, så lappen sier −1.", "ans ← −1.", "ans ← −1 (ingen kandidat ennå)."), "Start");
     while (low <= high) {
       round++; mid = null;
-      snap(5, {}, t("Det er fortsatt plasser igjen.", "low ≤ high: runde " + round + ".", "Intervall [" + low + ", " + high + "], runde " + round + "."), "Runde " + round);
+      snap(5, {}, t("Det er fortsatt plasser igjen å lete på.","low ≤ high: runde " + round + ".", "Intervall [" + low + ", " + high + "], runde " + round + "."), "Runde " + round);
       mid = Math.floor((low + high) / 2);
       snap(6, { compare: [mid] }, t("Midten er plass " + mid + " med " + A[mid] + ".", "mid = " + mid + ", A[mid] = " + A[mid] + ".", "mid ← ⌊(" + low + " + " + high + ") / 2⌋ = " + mid + "."), "Midten");
       if (A[mid] === x) {
-        snap(7, { compare: [mid] }, t("Treff!", "A[mid] = x.", "Treff på " + mid + ", men kanskje ikke det første."), "Treff");
+        snap(7, { compare: [mid] }, t("Treff! Men det kan stå en " + x + " til lenger til venstre.", "A[mid] = x.", "Treff på " + mid + ", men kanskje ikke det første."), "Treff");
         ans = mid;
-        snap(8, {}, t("Vi skriver " + mid + " på lappen.", "ans ← " + mid + ".", "ans ← " + mid + "."), "Husk");
+        snap(8, {}, t("Vi skriver " + mid + " på lappen.", "ans ← " + mid + ".", "ans ← " + mid + ": den minste indeksen med x vi har sett så langt."), "Husk");
         high = mid - 1;
         snap(9, {}, t("Vi leter videre til venstre, i tilfelle det finnes en tidligere kopi.", "high ← mid − 1 = " + high + ".", "Fortsett i [" + low + ", " + high + "] for å se etter en tidligere forekomst."), "Gå venstre");
       } else if (A[mid] < x) {
-        snap(10, { compare: [mid] }, t(A[mid] + " er for lite, så vi går til høyre.", "A[mid] &lt; x.", "A[mid] &lt; x."), "Sammenlign");
+        snap(10, { compare: [mid] }, t(A[mid] + " er for lite, så vi går til høyre.", "A[mid] &lt; x → høyre.", "A[mid] &lt; x: alt i A[low..mid] er for lite, så x kan bare ligge til høyre."), "Sammenlign");
         low = mid + 1;
         snap(11, {}, t("Nå leter vi fra plass " + low + ".", "low ← " + low + ".", "low ← mid + 1 = " + low + "."), "Gå høyre");
       } else {
@@ -260,7 +260,7 @@
       { code: "return BinarySearchRec(A, x, mid + 1, high)", indent: 2, eli5: "Vi ber en «hjelper» lete i høyre halvdel, og sier videre det hjelperen svarer.", normal: "Rekursivt kall på høyre halvdel.", teknisk: "Et nytt kall med halvparten så stort intervall. Vi returnerer svaret direkte, så ingenting gjøres etter kallet.",
         grense: { q: "Hvorfor mid + 1 og ikke mid?", a: t("Midten har vi allerede sjekket, så den trenger vi ikke se på igjen.", "A[mid] er allerede sjekket. Med mid i stedet for mid + 1 kan samme kall gjentas for alltid når intervallet har to elementer.", "Vi vet at A[mid] ≠ x, så mid kan utelukkes. Med mid som ny nedre grense krymper ikke [mid, high] når low = mid, og rekursjonen stopper aldri.") } },
       { code: "else", indent: 1, eli5: "Ellers er midten for stor.", normal: "For stort → venstre halvdel.", teknisk: "Her er A[mid] &gt; x. Siden A[low..high] er sortert, kan x bare ligge til venstre for mid." },
-      { code: "return BinarySearchRec(A, x, low, mid − 1)", indent: 2, eli5: "Vi ber en hjelper lete i venstre halvdel.", normal: "Rekursivt kall på venstre halvdel.", teknisk: "Samme idé som til høyre: halvert intervall, svaret sendes rett tilbake." }
+      { code: "return BinarySearchRec(A, x, low, mid − 1)", indent: 2, eli5: "Vi ber en hjelper lete i venstre halvdel, og sier videre det hjelperen svarer.", normal: "Rekursivt kall på venstre halvdel.", teknisk: "Samme idé som til høyre: halvert intervall, svaret sendes rett tilbake." }
     ],
     bigO: {
       best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(log n)",
@@ -343,15 +343,15 @@
         teknisk: "Sortert ⇒ like elementer ligger inntil hverandre. i &gt; 0 hindrer at vi leser utenfor arrayet.",
         grense: { q: "Hvorfor i > 0 og ikke i ≥ 0?", a: t("Står vi helt først, finnes det ingen nabo til venstre å se på.", "Vi leser A[i − 1]. Det finnes bare når i − 1 ≥ 0, altså i &gt; 0.", "Testen beskytter lesingen A[i − 1]: med i ≥ 0 ville i = 0 gitt A[−1], utenfor arrayet. Fordi and stopper ved første usanne ledd, leses A[i − 1] aldri når i = 0.") } },
       { code: "print(i − 1, i)", indent: 2,
-        eli5: "Ja: da er plassene i − 1 og i.",
+        eli5: "Ja: da står kopiene på plassen til venstre og plassen vi fant.",
         normal: "Skriv ut naboen og treffet.",
         teknisk: "Én utskrift, konstant arbeid. Hele kostnaden ligger altså i binærsøket på linja over." },
       { code: "else", indent: 1,
-        eli5: "Hvis ikke står den til høyre.",
+        eli5: "Hvis ikke, må den andre kopien stå rett til høyre.",
         normal: "Ellers må kopien ligge til høyre.",
         teknisk: "Siden x garantert forekommer to ganger og ikke står på i − 1, må den stå på i + 1. Da er i + 1 også en gyldig indeks." },
       { code: "print(i, i + 1)", indent: 2,
-        eli5: "Da er plassene i og i + 1.",
+        eli5: "Da står kopiene på plassen vi fant og plassen til høyre.",
         normal: "Skriv ut treffet og naboen.",
         teknisk: "Konstant arbeid. Totalt: O(log n) for søket + O(1) for nabosjekken = O(log n)." }
     ],
@@ -360,7 +360,7 @@
       why: t(
         "Binærsøket finner den ene kopien kjapt. Den andre står rett ved siden av, så det tar bare et lite blikk til.",
         "Binærsøket koster O(log n), og nabosjekken er konstant. Totalt O(log n). Rett-frem søk ville gitt O(n) og bare halv uttelling.",
-        "Total kjøretid er binærsøket pluss konstant arbeid: O(log n) + O(1) = O(log n). Logaritmisk tid ga full uttelling (4p) i 2023, mens en lineær løsning ga 2p."
+        "Total kjøretid er binærsøket pluss konstant arbeid: O(log n) + O(1) = O(log n). Logaritmisk tid ga full uttelling (4p) på H2023, mens en lineær løsning ga 2p."
       )
     }
   });
@@ -384,7 +384,7 @@
         i = mid; break;
       }
       snap(2, { compare: [mid] }, { low: low, mid: mid, high: high }, [low, high],
-        t("Midten er " + A[mid] + ", så vi leter " + (A[mid] < x ? "til høyre." : "til venstre."), "A[" + mid + "] = " + A[mid] + (A[mid] < x ? " &lt; x → høyre." : " &gt; x → venstre."), "mid = " + mid + "; halverer intervallet."), "Binærsøk");
+        t("Midten er " + A[mid] + ". Det er " + (A[mid] < x ? "for lite, så vi leter til høyre." : "for stort, så vi leter til venstre."), "A[" + mid + "] = " + A[mid] + (A[mid] < x ? " &lt; x → høyre." : " &gt; x → venstre."), "mid = " + mid + "; halverer intervallet."), "Binærsøk");
       if (A[mid] < x) low = mid + 1; else high = mid - 1;
     }
     if (i < 0) {
@@ -430,7 +430,7 @@
       why: t(
         "Vi vet ikke hvilket tall som er dobbelt, så vi må se oss rundt. Men vi trenger bare å gå bortover én gang.",
         "Én gjennomgang av n − 1 nabopar gir O(n). Uten å vite x har vi ikke noe å binærsøke etter.",
-        "Løkka kjører høyst n − 1 ganger med konstant arbeid, altså O(n). Lineær tid ga full uttelling (3p) i 2023. Vi kan ikke binærsøke her, for når vi ser på en midtverdi, forteller den ikke hvilken side duplikatet ligger på."
+        "Løkka kjører høyst n − 1 ganger med konstant arbeid, altså O(n). Lineær tid ga full uttelling (3p) på H2023. Vi kan ikke binærsøke her, for når vi ser på en midtverdi, forteller den ikke hvilken side duplikatet ligger på."
       )
     }
   });
@@ -468,7 +468,7 @@
       { code: "if A[i] ∈ H then", indent: 2,
         eli5: "Har jeg sett dette tallet før? Vi slår opp i notatboka.",
         normal: "Er verdien allerede en nøkkel i H?",
-        teknisk: "Oppslag, forventet O(1). Dette er kjernen: «har jeg sett denne før?»." },
+        teknisk: "Oppslag, forventet O(1). Dette er kjernen: «har jeg sett denne verdien før?»." },
       { code: "print(H[A[i]], i)", indent: 3,
         eli5: "Ja! Vi skriver ut hvor vi så det først, og hvor vi er nå.",
         normal: "Skriv ut lagret indeks og nåværende indeks.",
@@ -529,19 +529,19 @@
         grense: { q: "Hvorfor k − 1 og ikke k?", a: t("Vi teller rundene fra 0. Da er runde 0, 1, …, k − 1 akkurat k runder.", "0 to k − 1 gir nøyaktig k runder, én per element vi skal finne.", "Med «to k» ville vi tatt k + 1 runder og hentet ett element for mye (og lest utenfor arrayet når k = n).") } },
       { code: "m ← i", indent: 2,
         eli5: "Vi later som det første tallet som er igjen, er det minste.",
-        normal: "Kandidat for minste i resten.",
+        normal: "Første kandidat for minste i resten: elementet på plass i.",
         teknisk: "m er indeksen til minste element sett så langt i A[i..n − 1]." },
       { code: "for j ← i + 1 to n − 1 do", indent: 2,
         eli5: "Så ser vi på alle de andre tallene som er igjen.",
         normal: "Skann resten av arrayet.",
         teknisk: "n − 1 − i sammenligninger i runde i. Over k runder blir det omtrent k·n.",
-        grense: { q: "Hvorfor starte på i + 1?", a: t("Tallet på plass i er allerede kandidaten vår. Vi sammenligner med dem etter det.", "A[i] er startkandidaten (m = i). Å sammenligne den med seg selv er unødvendig.", "Plassene 0..i − 1 er alt plukket ut, og A[i] er kandidaten. Start på i + 1 gir n − 1 − i sammenligninger i runde i.") } },
+        grense: { q: "Hvorfor starte på i + 1?", a: t("Tallet på plass i er allerede kandidaten vår. Vi sammenligner den med tallene etter.", "A[i] er startkandidaten (m = i). Å sammenligne den med seg selv er unødvendig.", "Plassene 0..i − 1 er alt plukket ut, og A[i] er kandidaten. Start på i + 1 gir n − 1 − i sammenligninger i runde i.") } },
       { code: "if A[j] < A[m] then", indent: 3,
         eli5: "Er dette tallet enda mindre?",
         normal: "Fant vi et mindre element?",
         teknisk: "Én sammenligning – det er disse vi teller." },
       { code: "m ← j", indent: 4,
-        eli5: "Da husker vi det i stedet.",
+        eli5: "Da husker vi det nye tallet i stedet.",
         normal: "Oppdater kandidaten.",
         teknisk: "Vi har funnet et mindre element, så m peker nå på den minste vi har sett i denne runden." },
       { code: "swap A[i] and A[m]", indent: 2,
@@ -587,7 +587,7 @@
         snap(7, { sorted: done, target: i }, { i: i }, t(A[i] + " var minst av dem som var igjen, og står allerede på plass " + i + ". Ingen bytte trengs.", "m = i = " + i + ": swap A[" + i + "] and A[" + i + "] endrer ingenting.", "m = i, så byttet er med seg selv. A[" + i + "] = " + A[i] + " er det " + (i + 1) + ". minste."), "Allerede på plass", i + 1);
       } else {
         var tmp = A[i]; A[i] = A[m]; A[m] = tmp;
-        snap(7, { sorted: done, swap: [i, m] }, { i: i }, t("Vi har byttet: " + A[i] + " er flyttet fram til plass " + i + ", og " + A[m] + " tok plassen den kom fra.", "Byttet A[" + i + "] og A[" + m + "]: nå er A[" + i + "] = " + A[i] + ".", "swap A[" + i + "], A[" + m + "] utført. A[" + i + "] = " + A[i] + " er det " + (i + 1) + ". minste."), "Byttet", i + 1);
+        snap(7, { sorted: done, swap: [i, m] }, { i: i }, t("Vi har byttet: " + A[i] + " står nå på plass " + i + ", og " + A[m] + " har flyttet til plass " + m + ", der " + A[i] + " stod før.", "Byttet A[" + i + "] og A[" + m + "]: nå er A[" + i + "] = " + A[i] + ".", "swap A[" + i + "], A[" + m + "] utført. A[" + i + "] = " + A[i] + " er det " + (i + 1) + ". minste."), "Byttet", i + 1);
       }
     }
     steps.push({ line: 8, array: clone(A), marks: { sorted: range(0, k - 1) }, ptrs: {}, vars: [ix("i"), ix("m", mv), ix("j"), vv("k", k), vv("n", n)], info: [["sammenligninger", cmp]],
@@ -604,7 +604,7 @@
       { code: "B ← MergeSort(A)", indent: 1,
         eli5: "Vi stiller alle tallene i rekkefølge fra minst til størst.",
         normal: "Sorter hele arrayet med Merge sort.",
-        teknisk: "Merge sort er O(n log n) også i verste tilfelle. Quicksort kan bli O(n²) i verste tilfelle, og ga derfor lavere uttelling i 2025." },
+        teknisk: "Merge sort er O(n log n) også i verste tilfelle. Quicksort kan bli O(n²) i verste tilfelle, og ga derfor lavere uttelling på H2025." },
       { code: "return B[0..k − 1]", indent: 1,
         eli5: "Så tar vi de k første – de er de minste.",
         normal: "De k første i sortert rekkefølge er de k minste.",
@@ -776,7 +776,7 @@
       { code: "j ← j − 1", indent: 3, eli5: "Da flytter vi høyre finger til et mindre tall.", normal: "Minsk summen: flytt j til venstre.", teknisk: "Neste A[j] er mindre, så summen synker." },
       { code: "else", indent: 2, eli5: "Ellers er summen akkurat riktig!", normal: "y = x: treff.", teknisk: "Summen er akkurat x, så A[i] og A[j] er et par. Vi flytter bare i; da blir neste sum for stor, og j flyttes i neste runde." },
       { code: "print(A[i], A[j])", indent: 3, eli5: "Vi roper ut paret.", normal: "Skriv ut paret.", teknisk: "Hvert tall brukes i høyst ett par fordi tallene er unike." },
-      { code: "i ← i + 1", indent: 3, eli5: "Og flytter videre for å se etter flere par.", normal: "Gå videre.", teknisk: "Vi må flytte en peker for å komme videre. Neste runde vil da senke j." }
+      { code: "i ← i + 1", indent: 3, eli5: "Og flytter venstre finger videre for å se etter flere par.", normal: "Gå videre.", teknisk: "Vi må flytte en peker for å komme videre. Neste runde vil da senke j." }
     ],
     bigO: {
       best: "O(n)", avg: "O(n)", worst: "O(n)", space: "O(1)",
@@ -851,10 +851,10 @@
     output: "Et element som forekommer flest ganger",
     lines: [
       { code: "C ← new HashMap", indent: 1, eli5: "En tom tellebok. Alle tall starter på 0.", normal: "Hashmap fra verdi til antall, med standardverdi 0.", teknisk: "Standardverdi 0 betyr at C[y] er 0 for en nøkkel vi ikke har sett." },
-      { code: "best ← A[0]", indent: 1, eli5: "Vi gjetter at det første tallet er vinneren.", normal: "Foreløpig vinner.", teknisk: "Hvilket som helst element fungerer som startverdi." },
+      { code: "best ← A[0]", indent: 1, eli5: "Vi gjetter at det første tallet er vinneren.", normal: "Foreløpig vinner.", teknisk: "Hvilket som helst element i A fungerer som startverdi; det byttes ut så snart et annet tall er talt flere ganger." },
       { code: "for each y in A do", indent: 1, eli5: "Vi går gjennom alle tallene.", normal: "Én gjennomgang.", teknisk: "Løkka går n runder, og hver runde gjør forventet konstant arbeid i hashmapet." },
-      { code: "C[y] ← C[y] + 1", indent: 2, eli5: "Vi setter en ny strek for tallet.", normal: "Tell opp.", teknisk: "Oppslag + innsetting, forventet O(1)." },
-      { code: "if C[y] > C[best] then", indent: 2, eli5: "Har dette tallet nå flere streker enn vinneren?", normal: "Ny leder?", teknisk: "Vi holder styr på maksimum underveis, så vi slipper en ekstra gjennomgang." },
+      { code: "C[y] ← C[y] + 1", indent: 2, eli5: "Vi setter en ny strek for tallet.", normal: "Øk telleren for y.", teknisk: "Oppslag + innsetting, forventet O(1)." },
+      { code: "if C[y] > C[best] then", indent: 2, eli5: "Har dette tallet nå flere streker enn vinneren?", normal: "Er y nå talt flere ganger enn best?", teknisk: "Vi holder styr på maksimum underveis, så vi slipper en ekstra gjennomgang." },
       { code: "best ← y", indent: 3, eli5: "Da er det den nye vinneren.", normal: "Oppdater vinneren.", teknisk: "y er nå talt flere ganger enn den forrige vinneren, så y tar over." },
       { code: "return best", indent: 1, eli5: "Vinneren er tallet med flest streker.", normal: "Returner vinneren.", teknisk: "Totalt forventet O(n)." }
     ],
@@ -876,7 +876,7 @@
     lines: [
       { code: "S ← new HashSet", indent: 1, eli5: "Vi tar fram en tom pose. I den skal vi legge tallene fra A, så vi raskt kan sjekke om et tall er der.", normal: "Tomt hashset.", teknisk: "Forventet O(1) per operasjon." },
       { code: "for each y in A do", indent: 1, eli5: "Alle tallene fra A …", normal: "Gå gjennom A.", teknisk: "|A| runder." },
-      { code: "S.add(y)", indent: 2, eli5: "… legger vi i posen.", normal: "Legg y i settet.", teknisk: "Innsetting." },
+      { code: "S.add(y)", indent: 2, eli5: "… legger vi i posen.", normal: "Legg y i settet.", teknisk: "Innsetting, forventet O(1)." },
       { code: "for each z in B do", indent: 1, eli5: "Så ser vi på tallene i B.", normal: "Gå gjennom B.", teknisk: "|B| runder." },
       { code: "if z ∈ S then", indent: 2, eli5: "Ligger tallet også i posen?", normal: "Finnes z i A?", teknisk: "Oppslag, forventet O(1)." },
       { code: "print(z)", indent: 3, eli5: "Ja – da er det felles!", normal: "Skriv ut.", teknisk: "z finnes i A og i B. Vi fjerner z fra settet på neste linje, så et felles tall skrives ut bare én gang." },

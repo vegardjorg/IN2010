@@ -7,9 +7,9 @@
   <title>Blokk 7 · Strategi · IN2010</title>
   <meta name="description" content="Strategi i IN2010: les kjøretiden ut av løkker og rekursjon, kjenn igjen algoritmestrategiene kurset bruker, forstå P, NP og reduksjoner, og svar slik sensor belønner – med drilloppgaver og eksamensoppgaver.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261127g">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129a">
 </head>
 <body data-page="strategi">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -653,27 +653,27 @@
     <p class="muted small">IN2010 · Blokk 7 · Strategi. Egne forklaringer og demoer basert på pensum. Eksamensoppgavene er gjengitt ordrett fra eksamensarkene (UiO, IN2010), med kildelinje og eventuelle avvik på hvert kort.</p>
   </footer>
 
-  <script src="assets/js/core.js?v=20261127g"></script>
-<script src="assets/js/eksamensvekt.js?v=20261127g"></script>
-  <script src="assets/js/symboler.js?v=20261127g"></script>
-  <script src="assets/js/begreper-data.js?v=20261127g"></script>
-  <script src="assets/js/begrep-tips.js?v=20261127g"></script>
-  <script src="assets/js/data-tf.js?v=20261127g"></script>
-  <script src="assets/js/pseudocode.js?v=20261127g"></script>
-  <script src="assets/js/stepplayer.js?v=20261127g"></script>
-  <script src="assets/js/varline.js?v=20261127g"></script>
-  <script src="assets/js/viz-bars.js?v=20261127g"></script>
-  <script src="assets/js/viz-graph.js?v=20261127g"></script>
-  <script src="assets/js/data-algos.js?v=20261127g"></script>
-  <script src="assets/js/data-grafer.js?v=20261127g"></script>
-  <script src="assets/js/data-strategi.js?v=20261127g"></script>
-  <script src="assets/js/viz-hash.js?v=20261127g"></script>
-  <script src="assets/js/data-hashing.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/strategi.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261127g"></script>
-  <script src="assets/js/kort/strategi.js?v=20261127g"></script>
-  <script src="assets/js/dra.js?v=20261127g"></script>
-  <script src="assets/js/data-dra.js?v=20261127g"></script>
+  <script src="assets/js/core.js?v=20261129a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261129a"></script>
+  <script src="assets/js/symboler.js?v=20261129a"></script>
+  <script src="assets/js/begreper-data.js?v=20261129a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261129a"></script>
+  <script src="assets/js/data-tf.js?v=20261129a"></script>
+  <script src="assets/js/pseudocode.js?v=20261129a"></script>
+  <script src="assets/js/stepplayer.js?v=20261129a"></script>
+  <script src="assets/js/varline.js?v=20261129a"></script>
+  <script src="assets/js/viz-bars.js?v=20261129a"></script>
+  <script src="assets/js/viz-graph.js?v=20261129a"></script>
+  <script src="assets/js/data-algos.js?v=20261129a"></script>
+  <script src="assets/js/data-grafer.js?v=20261129a"></script>
+  <script src="assets/js/data-strategi.js?v=20261129a"></script>
+  <script src="assets/js/viz-hash.js?v=20261129a"></script>
+  <script src="assets/js/data-hashing.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/strategi.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261129a"></script>
+  <script src="assets/js/kort/strategi.js?v=20261129a"></script>
+  <script src="assets/js/dra.js?v=20261129a"></script>
+  <script src="assets/js/data-dra.js?v=20261129a"></script>
   <script>
   (function () {
     "use strict";
@@ -802,7 +802,7 @@
     IN.explain("#intro-strategier", t(
       "Når du skal løse et nytt problem, kan du spørre: Kan jeg bare prøve alt? Kan jeg alltid ta det som ser best ut? Kan jeg dele det opp? Kan jeg rydde litt først, så resten går fort?",
       "Start med den rett-frem-løsningen du vet er riktig, og finn kjøretiden. Spør så hva som gjør den treg: en løkke som leter, en sortering som gjentas, et par som sjekkes to ganger. Strategiene under er verktøyene for å fjerne flaskehalsen.",
-      "Kurset legger vekt på dramaturgien naiv → forbedret: en løsning som følger definisjonen, så en analyse av hvor tiden går, så en bedre algoritme. Grådig er den eneste strategien kurset navngir aktivt (Prim, Kruskal, Dijkstra). Korrektheten til en grådig algoritme må begrunnes, for den holder ikke alltid."
+      "Kurset legger vekt på gangen fra naiv til forbedret: først en løsning som følger definisjonen, så en analyse av hvor tiden går, så en bedre algoritme. Grådig er den eneste strategien kurset navngir aktivt (Prim, Kruskal, Dijkstra). Korrektheten til en grådig algoritme må begrunnes, for den holder ikke alltid."
     ), { label: "Nivå:" });
 
     qs("#greedy-graf").innerHTML = gsvg({ directed: true, nodes: { S: [40, 115], A: [175, 45], B: [175, 185], C: [300, 45] },

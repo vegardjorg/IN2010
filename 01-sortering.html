@@ -7,9 +7,9 @@
   <title>Blokk 1 · Sortering · IN2010</title>
   <meta name="description" content="Sorteringsalgoritmer i IN2010: selection, bubble, insertion, gnome, merge, quick, bøtte, radix og heapsort – med stegvise demoer og kjøretid i stor O.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261127g">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129a">
 </head>
 <body data-page="sortering">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -659,24 +659,24 @@
 
   <footer class="footer">IN2010-guide · Blokk 1 · Sortering</footer>
 
-  <script src="assets/js/core.js?v=20261127g"></script>
-<script src="assets/js/eksamensvekt.js?v=20261127g"></script>
-  <script src="assets/js/symboler.js?v=20261127g"></script>
-  <script src="assets/js/begreper-data.js?v=20261127g"></script>
-  <script src="assets/js/begrep-tips.js?v=20261127g"></script>
-  <script src="assets/js/data-tf.js?v=20261127g"></script>
-  <script src="assets/js/pseudocode.js?v=20261127g"></script>
-  <script src="assets/js/stepplayer.js?v=20261127g"></script>
-  <script src="assets/js/varline.js?v=20261127g"></script>
-  <script src="assets/js/viz-bars.js?v=20261127g"></script>
-  <script src="assets/js/viz-buckets.js?v=20261127g"></script>
-  <script src="assets/js/data-algos.js?v=20261127g"></script>
-  <script src="assets/js/data-heap.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/sortering.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261127g"></script>
-  <script src="assets/js/kort/sortering.js?v=20261127g"></script>
-  <script src="assets/js/dra.js?v=20261127g"></script>
-  <script src="assets/js/data-dra.js?v=20261127g"></script>
+  <script src="assets/js/core.js?v=20261129a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261129a"></script>
+  <script src="assets/js/symboler.js?v=20261129a"></script>
+  <script src="assets/js/begreper-data.js?v=20261129a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261129a"></script>
+  <script src="assets/js/data-tf.js?v=20261129a"></script>
+  <script src="assets/js/pseudocode.js?v=20261129a"></script>
+  <script src="assets/js/stepplayer.js?v=20261129a"></script>
+  <script src="assets/js/varline.js?v=20261129a"></script>
+  <script src="assets/js/viz-bars.js?v=20261129a"></script>
+  <script src="assets/js/viz-buckets.js?v=20261129a"></script>
+  <script src="assets/js/data-algos.js?v=20261129a"></script>
+  <script src="assets/js/data-heap.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/sortering.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261129a"></script>
+  <script src="assets/js/kort/sortering.js?v=20261129a"></script>
+  <script src="assets/js/dra.js?v=20261129a"></script>
+  <script src="assets/js/data-dra.js?v=20261129a"></script>
   <script>
   (function () {
     var IN = window.IN, qs = IN.qs;
@@ -737,11 +737,11 @@
       selection: {
         eli5: "<p>Vi finner det aller minste tallet og setter det først. Så det nest minste, og så videre – som å velge ut det minste kortet om og om igjen.</p>",
         normal: "<p>For hver plass fra venstre: finn minste element i resten og bytt det inn. Venstre del vokser sortert.</p>",
-        teknisk: "<p>Invariant: A[0..i−1] er sortert og ≤ resten. Alltid O(n²) sammenligninger (ingen tidlig stopp hjelper), men bare O(n) bytter. In-place, men ustabil pga. langdistanse-byttet.</p>"
+        teknisk: "<p>Invariant: A[0..i−1] er sortert og ≤ resten. Alltid O(n²) sammenligninger (ingen tidlig stopp hjelper), men bare O(n) bytter. In-place, men ustabil: det lange byttet kan sende et element forbi et annet med samme verdi.</p>"
       },
       bubble: {
         eli5: "<p>Vi går gjennom tallene og bytter nabopar som står feil. De store «bobler» mot høyre, litt etter litt.</p>",
-        normal: "<p>Gjenta gjennomløp der nabopar i feil rekkefølge byttes; etter hver runde ligger det største bakerst.</p>",
+        normal: "<p>Gå gjennom arrayet runde etter runde og bytt hvert nabopar som står i feil rekkefølge. Etter hver runde har det største av de gjenværende havnet bakerst.</p>",
         teknisk: "<p>Kursversjonen går alle n − 1 rundene uansett, så den er O(n²) i alle tilfeller. Legger du til et valgfritt flagg som stopper når en runde ikke bytter noe, blir beste tilfelle (sortert input) O(n). Stabil og in-place.</p>"
       },
       insertion: {
@@ -751,7 +751,7 @@
       },
       gnome: {
         eli5: "<p>En hagenisse går langs rekka. Står to naboer feil, bytter han og tar ett skritt tilbake. Ellers går han framover.</p>",
-        normal: "<p>Én peker i. Er paret (i−1, i) feil: bytt og gå ett tilbake. Ellers: gå ett fram. Ferdig når i = n.</p>",
+        normal: "<p>Bare én indeks, i. Står A[i − 1] og A[i] i feil rekkefølge: bytt dem og gå ett steg tilbake. Ellers: gå ett steg fram. Ferdig når i = n.</p>",
         teknisk: "<p>Nær slekt med insertion sort: samme nabobytter, men bare én indeks. Etter at et element er flyttet på plass, må nissen gå hele veien fram igjen og sammenligne på nytt, så den gjør omtrent dobbelt så mange sammenligninger. Beste tilfelle O(n), verst O(n²). Stabil og in-place.</p>"
       },
       merge: {
@@ -761,7 +761,7 @@
       },
       quick: {
         eli5: "<p>Vi velger et «måletall» (pivot). Alt mindre legges til venstre, alt større til høyre. Så gjentar vi på hver side.</p>",
-        normal: "<p>Partisjonér rundt en pivot så mindre er til venstre og større til høyre, og sorter hver side rekursivt.</p>",
+        normal: "<p>Velg en pivot og partisjonér: mindre elementer til venstre for den, større til høyre. Sorter så hver side rekursivt.</p>",
         teknisk: "<p>Snitt O(n log n); verst O(n²) når pivoten stadig er minst eller størst (f.eks. sortert input med siste element som pivot). In-place, men ustabil.</p>"
       },
       bucket: {
@@ -776,7 +776,7 @@
       },
       heapsort: {
         eli5: "<p>Vi bygger en «turneringsbunke» (heap) der det største alltid ligger øverst, og plukker toppen gang på gang.</p>",
-        normal: "<p>Bygg en max-heap av arrayet, og ta gjentatte ganger ut roten (største) til den sorterte halen.</p>",
+        normal: "<p>Bygg en max-heap av arrayet. Bytt så roten (det største elementet) bakerst inn i den sorterte halen, reparer heapen, og gjenta.</p>",
         teknisk: "<p>BuildMaxHeap er O(n), og n runder med BubbleDown à O(log n) gir O(n log n) uansett input. In-place, men ustabil.</p>"
       }
     };

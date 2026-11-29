@@ -160,7 +160,7 @@
     lines: [
       { code: "h ← −1", indent: 1,
         eli5: "Vi starter på «minus én». Har noden ingen barn, ender den da på 0.",
-        normal: "Startverdi for den største barnehøyden vi har sett.",
+        normal: "h skal holde den største barnehøyden vi finner. Den starter på −1, høyden til et tomt tre.",
         teknisk: "Fungerer som høyden til et tomt subtre. En løvnode får dermed (−1) + 1 = 0.",
         grense: { q: "Hvorfor h ← −1 og ikke 0?",
           a: t("En node uten barn skal ha høyde 0. Vi legger til 1 helt til slutt, så vi må starte på −1.",
@@ -290,7 +290,7 @@
     lines: [
       { code: "Q ← new Queue", indent: 1,
         eli5: "Vi lager en kø, som i en butikk: den som kom først, blir betjent først.",
-        normal: "En tom kø holder nodene vi har oppdaget, men ikke besøkt ennå.",
+        normal: "Lag en tom kø Q. Den er ventelista: noder vi har funnet, men ikke besøkt ennå.",
         teknisk: "Køen er FIFO (først inn, først ut). Det er den som gir nivå-for-nivå-rekkefølgen." },
       { code: "if v ≠ null then Enqueue(Q, v)", indent: 1,
         eli5: "Roten stiller seg først i køen.",
@@ -318,7 +318,7 @@
         teknisk: "Venstre før høyre gir venstre-til-høyre innen hvert nivå. Et tre har ingen sykler, så vi trenger ingen visited-mengde.",
         grense: { q: "Hvorfor sjekke ≠ null før vi legger barnet i køen?",
           a: t("Vi vil ikke stille «ingen» i køen. Da får vi en tom plass når vi tar ut neste gang.",
-               "Uten sjekken havner null i køen. Neste Dequeue gir oss da null, og u.left på linja under krasjer. Sensor ga trekk for manglende null-sjekker.",
+               "Uten sjekken havner null i køen. Før eller siden gir Dequeue oss null, og programmet krasjer når vi leser u.left. Sensor ga trekk for manglende null-sjekker.",
                "Alternativet er å godta null i køen og sjekke etter Dequeue. Begge er riktige, men en av dem må være med. Ellers prøver vi å lese et felt i null.") } },
       { code: "if u.right ≠ null then Enqueue(Q, u.right)", indent: 2,
         eli5: "Det samme med det høyre barnet.",
@@ -374,7 +374,7 @@
     lines: [
       { code: "S ← new Stack", indent: 1,
         eli5: "Vi lager en tom bunke med huskelapper. På hver lapp står en node vi ikke har rukket å se på ennå.",
-        normal: "En tom stakk S. Den holder nodene vi har funnet, men ikke besøkt ennå.",
+        normal: "Lag en tom stakk S. Den er ventelista: noder vi har funnet, men ikke besøkt ennå.",
         teknisk: "S gjør jobben kallstakken gjorde i den rekursive versjonen: den husker hva som gjenstår. Stakken er LIFO, akkurat som prosedyrekall." },
       { code: "if v ≠ null then Push(S, v)", indent: 1,
         eli5: "Roten legges øverst i bunken, hvis treet ikke er tomt.",
@@ -406,7 +406,7 @@
         teknisk: "Null-sjekken holder null ute av stakken, akkurat som i LevelOrder. Uten den måtte vi sjekke u ≠ null etter Pop." }
     ],
     bigO: { best: "O(n)", avg: "O(n)", worst: "O(n)", space: "O(h)",
-      why: t("Hver node legges i bunken én gang og tas ut én gang. I bunken ligger bare de høyre barna som venter, høyst omtrent ett per etasje.",
+      why: t("Hver node legges i bunken én gang og tas ut én gang. I bunken ligger bare høyre barn som venter, og aldri mer enn omtrent ett per etasje.",
              "Hver node pushes og poppes nøyaktig én gang, og hver av delene er O(1). Stakken holder høyst ett ventende høyre barn per nivå på veien ned, pluss noden vi står i, altså høyst h + 1 noder.",
              "n Push og n Pop à O(1) gir O(n). Stakken inneholder de ventende høyre barna langs stien fra roten, så den har høyst h + 1 elementer: O(log n) for et balansert tre og O(n) for en kjede. Samme minne i O som kallstakken, men i noen trær er S mye mindre.") }
   });
@@ -420,15 +420,15 @@
       { code: "S ← new Stack", indent: 1,
         eli5: "Vi lager en tom bunke. Der legger vi nodene vi må tilbake til senere.",
         normal: "En tom stakk S. Den husker nodene som venter på at venstre subtre deres skal bli ferdig.",
-        teknisk: "S holder de nodene der den rekursive Inorder har et kall som venter på at Inorder(v.left) skal returnere. Kall som venter på høyre subtre trenger vi ikke huske: de har ingenting igjen å gjøre." },
+        teknisk: "S tar over jobben til kallstakken: hver node på S svarer til et rekursivt kall som venter på at Inorder(v.left) blir ferdig. Kall som venter på høyre subtre trenger ikke huskes, for de har ingenting igjen å gjøre." },
       { code: "while v ≠ null or S is not empty do", indent: 1,
         eli5: "Vi fortsetter så lenge vi står på en node, eller har noen lapper igjen i bunken.",
         normal: "Gjenta så lenge det er mer å gjøre: enten står markøren v på en node, eller så venter det noder på stakken.",
         teknisk: "v er markøren: noden vi står på nå. Løkka stopper først når vi har falt av treet og ingen forfedre venter.",
         grense: { q: "Hvorfor «or», og ikke bare «while S is not empty»?",
-          a: t("Helt i starten er bunken tom, men vi står på roten. Og når vi har tatt den siste lappen og gått til høyre, kan bunken være tom mens det fortsatt er noder igjen der vi står.",
+          a: t("Helt i starten er bunken tom, men vi står på roten. Senere kan bunken også bli tom rett etter at vi har gått til høyre, mens det fortsatt er noder der vi står.",
                "Stakken er tom i to situasjoner der vi likevel ikke er ferdige: helt i starten (v er roten), og rett etter at roten er tatt av stakken og vi har gått til høyre (hele høyre subtre gjenstår). Med bare «S is not empty» stopper løkka med en gang, eller den hopper over høyre subtre til roten.",
-               "Tilstanden er (v, S): v er subtreet vi ikke har startet på, og S er forfedrene som venter. Vi er ferdige bare når begge er tomme. Å sjekke bare S mister høyre subtre til hver node som tas av en stakk som blir tom. Å kreve begge («and») stopper i første runde.") } },
+               "Tilstanden er (v, S): v er subtreet vi ikke har startet på, og S er forfedrene som venter. Vi er ferdige bare når begge er tomme. Sjekker vi bare S, mister vi høyre subtre hver gang en Pop gjør stakken tom. Krever vi begge («and»), stopper løkka i første runde.") } },
       { code: "if v ≠ null then", indent: 2,
         eli5: "Står vi på en node?",
         normal: "Står markøren på en node, går vi videre ned mot venstre.",
@@ -436,7 +436,7 @@
       { code: "Push(S, v)", indent: 3,
         eli5: "Vi kan ikke hilse på noden ennå, for alt til venstre skal komme først. Vi legger den i bunken så vi finner tilbake.",
         normal: "Legg v på stakken. Vi må tilbake hit når venstre subtre er ferdig.",
-        teknisk: "Stakken tar vare på v til venstre subtre er ferdig. Det er dette hintet i ukesoppgavene om balanserte søketrær peker mot." },
+        teknisk: "Stakken tar vare på v til venstre subtre er ferdig. Det er nettopp dette hintet i ukesoppgavene om balanserte søketrær går ut på." },
       { code: "v ← v.left", indent: 3,
         eli5: "Så går vi ett steg ned til venstre.",
         normal: "Gå til venstre barn. Det kan være null.",
@@ -485,7 +485,7 @@
       { code: "while S is not empty do", indent: 1,
         eli5: "Så lenge det er noe i den første bunken …",
         normal: "Første løkke: gå gjennom alle nodene.",
-        teknisk: "Kjører n ganger." },
+        teknisk: "Kjører n ganger: hver node pushes og poppes én gang på S." },
       { code: "u ← Pop(S)", indent: 2,
         eli5: "Vi tar den øverste noden.",
         normal: "Ta ut noden som ble lagt på sist.",
@@ -501,15 +501,15 @@
         grense: { q: "Hvorfor venstre før høyre her, når preorder gjorde det motsatt?",
           a: t("Her vil vi samle nodene baklengs. Da må høyre komme ut av bunken før venstre, og da må venstre legges i først.",
                "Første løkke skal gi node – høyre – venstre, som R snur til venstre – høyre – node. Høyre må derfor ut av S før venstre, og da må venstre pushes først. Med preorder-rekkefølgen her ville R gitt høyre – venstre – node, som er feil.",
-               "Postorder er det speilvendte av «node – høyre – venstre». Denne preorder-varianten får vi ved å pushe venstre før høyre. R snur hele sekvensen, så resultatet blir venstre – høyre – node.") } },
+               "Postorder er «node – høyre – venstre» lest baklengs. Den rekkefølgen får vi ut av S ved å pushe venstre før høyre. R snur hele sekvensen, så resultatet blir venstre – høyre – node.") } },
       { code: "if u.right ≠ null then Push(S, u.right)", indent: 2,
         eli5: "… og høyre barn oppå, så det kommer ut først.",
         normal: "Legg høyre barn på S sist, så det tas ut neste gang.",
-        teknisk: "Null-sjekk som før." },
+        teknisk: "Null-sjekken holder null ute av S, som i IterativePreorder." },
       { code: "while R is not empty do", indent: 1,
         eli5: "Nå tømmer vi den andre bunken.",
         normal: "Andre løkke: ta nodene av R.",
-        teknisk: "Kjører n ganger." },
+        teknisk: "Kjører n ganger: R inneholder alle n nodene etter første løkke." },
       { code: "u ← Pop(R)", indent: 2,
         eli5: "Den som ligger øverst, la vi sist. Den tar vi først.",
         normal: "Ta øverste node fra R.",
@@ -549,7 +549,7 @@
         normal: "Funnet: returner noden.",
         teknisk: "Beste tilfelle er når x ligger i roten: O(1)." },
       { code: "if x < v.element then return Search(v.left, x)", indent: 1,
-        eli5: "Er tallet vårt mindre, må det ligge til venstre. Vi går dit.",
+        eli5: "Er tallet vårt mindre, kan det bare ligge til venstre. Vi går dit.",
         normal: "x er mindre: det kan bare ligge i venstre subtre.",
         teknisk: "Søketre-egenskapen lar oss forkaste hele høyre subtre i ett skritt.",
         grense: { q: "Hvorfor streng ulikhet og ikke ≤ her?",
@@ -589,7 +589,7 @@
         grense: { q: "Hvorfor v.left ← Insert(…) og ikke bare Insert(v.left, x)?",
           a: t("Den nye noden må festes til forelderen. Ellers blir den liggende løst og forsvinner.",
                "Når v.left er null, lager kallet en ny node og returnerer den. Uten tilordningen kobles den nye noden aldri på treet, og x går tapt.",
-               "Rekursjonen bygger opp en ny peker for hvert subtre. Samme mønster gjør at AVL kan bytte ut roten i et subtre etter en rotasjon.") } },
+               "Hvert kall returnerer roten i sitt subtre, og forelderen lagrer den. Samme mønster lar AVL bytte ut roten i et subtre etter en rotasjon.") } },
       { code: "else if x > v.element then", indent: 1,
         eli5: "Er tallet større, går vi til høyre.",
         normal: "x er større: det hører hjemme i høyre subtre.",
@@ -647,28 +647,28 @@
         normal: "Let videre i venstre subtre.",
         teknisk: "Samme veivalg som i Search." },
       { code: "v.left ← Remove(v.left, x)", indent: 2,
-        eli5: "Vi fjerner der borte og fester det som er igjen.",
+        eli5: "Vi fjerner tallet fra venstre side og fester det som blir igjen, på noden vår.",
         normal: "Fjern fra venstre subtre, og koble den nye roten til subtreet på v.left.",
-        teknisk: "Tilordningen er det som faktisk «klipper ut» noden når den returnerer et barnebarn." },
+        teknisk: "Det er tilordningen som klipper ut noden: returnerer kallet et barnebarn av v, peker v.left forbi den fjernede noden." },
       { code: "return v", indent: 2,
         eli5: "Denne noden blir stående.",
-        normal: "v selv blir stående.",
+        normal: "Returner v. Noden blir stående, bare subtreet under den kan ha endret seg.",
         teknisk: "Roten i dette subtreet er uendret." },
       { code: "if x > v.element then", indent: 1,
         eli5: "Større tall ligger til høyre.",
         normal: "Let videre i høyre subtre.",
         teknisk: "Speilbildet av venstre-grenen." },
       { code: "v.right ← Remove(v.right, x)", indent: 2,
-        eli5: "Vi fjerner der borte og fester det som er igjen.",
+        eli5: "Vi fjerner tallet fra høyre side og fester det som blir igjen, på noden vår.",
         normal: "Fjern fra høyre subtre og koble resultatet på v.right.",
-        teknisk: "Som over." },
+        teknisk: "Samme mønster som for v.left: tilordningen klipper ut noden." },
       { code: "return v", indent: 2,
         eli5: "Denne noden blir stående.",
-        normal: "v selv blir stående.",
+        normal: "Returner v. Noden blir stående, bare subtreet under den kan ha endret seg.",
         teknisk: "Roten i dette subtreet er uendret." },
       { code: "if v.left = null then return v.right", indent: 1,
         eli5: "Vi har funnet noden! Har den ikke noe venstre barn, lar vi det høyre barnet ta plassen.",
-        normal: "Funnet, med 0 eller 1 barn (høyre): erstatt v med høyre barn.",
+        normal: "Funnet, og v har ikke venstre barn: erstatt v med høyre barn (som kan være null).",
         teknisk: "Høyre barn rykker opp og tar v sin plass. Søketre-egenskapen holder, fordi hele subtreet allerede lå på riktig side av forelderen.",
         grense: { q: "Hvordan dekker denne linja også løvnoder?",
           a: t("En løvnode har ingen barn. Da er det høyre barnet «ingenting», og noden blir bare borte.",
@@ -684,7 +684,7 @@
         teknisk: "Etterfølgeren er større enn alt i venstre subtre og mindre enn resten av høyre subtre. Den passer derfor på v sin plass. Den har ikke venstre barn.",
         grense: { q: "Hvorfor FindMin(v.right) og ikke FindMin(v.left)?",
           a: t("Det minste til høyre er akkurat stort nok: større enn alle til venstre, mindre enn alle andre til høyre.",
-               "Det minste i venstre subtre er mindre enn alt annet til venstre, så det ville brutt ordningen der. Kurset bruker det minste i høyre subtre. Det største i venstre subtre ville også fungert.",
+               "Flytter vi det minste fra venstre subtre opp i v, blir v mindre enn resten av venstre subtre, og ordningen er brutt. Kurset bruker det minste i høyre subtre. Det største i venstre subtre ville også fungert.",
                "Erstatteren må ligge mellom venstre og høyre subtre i sortert rekkefølge. Det gjør de to inorder-naboene til v: forgjengeren FindMax(v.left) og etterfølgeren FindMin(v.right).") } },
       { code: "v.element ← u.element", indent: 1,
         eli5: "Vi kopierer det tallet inn i noden vår.",
@@ -711,7 +711,7 @@
       { code: "if v = null then return true", indent: 1,
         eli5: "Et tomt tre er alltid i orden.",
         normal: "Et tomt subtre bryter ingen regler.",
-        teknisk: "Basistilfellet." },
+        teknisk: "Basistilfellet: et tomt tre er alltid et søketre." },
       { code: "if v.element ≤ low or v.element ≥ high then return false", indent: 1,
         eli5: "Tallet må ligge mellom grensene vi har fått ovenfra. Gjør det ikke det, er treet feil.",
         normal: "v.element må ligge strengt mellom low og high. Grensene arves fra alle forfedrene.",
@@ -781,7 +781,7 @@
     lines: [
       { code: "if v = null then return", indent: 1,
         eli5: "Ingen node her: ingenting å skrive.",
-        normal: "Basistilfellet.",
+        normal: "Tomt subtre: ingenting å skrive ut.",
         teknisk: "Basistilfellet." },
       { code: "if a < v.element then InRange(v.left, a, b)", indent: 1,
         eli5: "Bare hvis det kan finnes treff til venstre, går vi dit.",
@@ -802,7 +802,7 @@
     ],
     bigO: { best: "O(1)", worst: "O(n)", space: "O(h)",
       why: t("Vi går bare ned der det kan ligge tall i intervallet, og hopper over hele grener som er for små eller for store. Tiden avhenger av hvor høyt treet er, og av hvor mange tall vi finner.",
-             "Vi følger to stier nedover, én mot hvert endepunkt av intervallet (O(h)) og besøker i tillegg treffene. Er hele treet i intervallet, blir det O(n). Er a = b i et balansert tre, blir det O(log n).",
+             "Vi følger to stier nedover, én mot a og én mot b. Det er O(h). I tillegg besøker vi treffene. Er hele treet i intervallet, blir det O(n). Er a = b i et balansert tre, blir det O(log n).",
              "Kjøretiden er O(h + k), der k er antall utskrevne verdier. Uten beskjæring er det en vanlig inorder på O(n), som H2021 ga mindre uttelling for.") }
   });
 
@@ -898,8 +898,8 @@
     output: "Den laveste noden som har både u og v som etterkommere",
     lines: [
       { code: "if u = v then return u", indent: 1,
-        eli5: "Har de to klatrerne møttes i samme node, har vi svaret.",
-        normal: "Møttes de? Da er dette den laveste felles forfederen.",
+        eli5: "Er de to nodene blitt den samme noden, har vi funnet svaret.",
+        normal: "Er u og v samme node, er det den laveste felles forfederen.",
         teknisk: "Eksamen H2024 regner en node som etterkommer av seg selv, så LCA(u, u) = u." },
       { code: "if u.depth < v.depth then", indent: 1,
         eli5: "Hvem står lengst nede? Den må klatre først.",
@@ -1139,14 +1139,14 @@
       { code: "if BalanceFactor(v.left) < 0 then", indent: 2,
         eli5: "Bøyer venstre barn seg innover mot høyre? Rett det ut først.",
         normal: "Venstre barn er høyretungt: dobbelrotasjon.",
-        teknisk: "Knekken venstre–høyre." },
+        teknisk: "Knekken venstre–høyre, speilbildet av høyre–venstre over." },
       { code: "v.left ← LeftRotate(v.left)", indent: 3,
         eli5: "Vri venstre barn rett.",
-        normal: "Første halvdel av dobbelrotasjonen.",
-        teknisk: "Gjør knekken om til en rett venstre-linje." },
+        normal: "Første halvdel av dobbelrotasjonen: gjør knekken om til en rett linje.",
+        teknisk: "Etter denne er v.left venstretung, så høyrerotasjonen under retter opp subtreet." },
       { code: "return RightRotate(v)", indent: 2,
         eli5: "Så vrir vi hele greina til høyre.",
-        normal: "Høyrerotasjon rundt v.",
+        normal: "Høyrerotasjon rundt v løfter venstre barn opp.",
         teknisk: "Speilbildet av LeftRotate. Ved innsetting går høyden til subtreet ned med 1; ved fjerning kan den bli uendret (når v.left har balansefaktor 0)." },
       { code: "return v", indent: 1,
         eli5: "Alt var i orden. Ingenting å gjøre.",
@@ -1167,7 +1167,7 @@
     lines: [
       { code: "if v = null then", indent: 1,
         eli5: "Tom plass? Da skal tallet stå her.",
-        normal: "Tom plass funnet.",
+        normal: "Tom plass funnet: her skal x stå.",
         teknisk: "Som i et vanlig binært søketre." },
       { code: "v ← new Node(x)", indent: 2,
         eli5: "Lag en ny node.",
@@ -1188,13 +1188,13 @@
       { code: "v.right ← Insert(v.right, x)", indent: 2,
         eli5: "Fortsett nedover til høyre.",
         normal: "Sett inn rekursivt og koble på v.right.",
-        teknisk: "Speilbildet." },
+        teknisk: "Speilbildet av venstre-grenen. Også her kan roten i subtreet være byttet ut etter en rotasjon." },
       { code: "SetHeight(v)", indent: 1,
         eli5: "På vei tilbake opp måler vi hver node på nytt.",
         normal: "Oppdater høyden til v på veien tilbake opp.",
-        teknisk: "Barnas høyder er alt riktige, fordi rekursjonen har returnert fra dem." },
+        teknisk: "Barnas høyder er allerede riktige, fordi rekursjonen har returnert fra dem." },
       { code: "return Balance(v)", indent: 1,
-        eli5: "Og sjekker om noden står skjevt. Gjør den det, vrir vi.",
+        eli5: "Så sjekker vi om noden står skjevt. Gjør den det, vrir vi den på plass.",
         normal: "Rebalanser v hvis balansefaktoren er utenfor [−1, 1], og returner roten i subtreet.",
         teknisk: "Skjer for hver node på stien opp til roten. Ved innsetting holder det med én (enkel eller dobbel) rotasjon i den laveste ubalanserte noden." }
     ],
@@ -1213,34 +1213,34 @@
       { code: "if v = null then return null", indent: 1,
         eli5: "Fant ikke tallet.", normal: "x finnes ikke.", teknisk: "Basistilfellet." },
       { code: "if x < v.element then", indent: 1,
-        eli5: "Mindre: gå til venstre.", normal: "Let til venstre.", teknisk: "Som i BST." },
+        eli5: "Mindre: gå til venstre.", normal: "Let til venstre.", teknisk: "Samme veivalg som i et vanlig BST." },
       { code: "v.left ← Remove(v.left, x)", indent: 2,
         eli5: "Fjern der og fest det som er igjen.", normal: "Fjern fra venstre subtre.", teknisk: "Subtreet kan ha blitt rotert, så vi henger på det som returneres." },
       { code: "else if x > v.element then", indent: 1,
-        eli5: "Større: gå til høyre.", normal: "Let til høyre.", teknisk: "Som i BST." },
+        eli5: "Større: gå til høyre.", normal: "Let til høyre.", teknisk: "Samme veivalg som i et vanlig BST." },
       { code: "v.right ← Remove(v.right, x)", indent: 2,
-        eli5: "Fjern der og fest det som er igjen.", normal: "Fjern fra høyre subtre.", teknisk: "Som over." },
+        eli5: "Fjern der og fest det som er igjen.", normal: "Fjern fra høyre subtre.", teknisk: "Subtreet kan ha blitt rotert, så vi henger på det som returneres." },
       { code: "else if v.left = null then", indent: 1,
         eli5: "Funnet! Ingen venstre barn?", normal: "Funnet, uten venstre barn.", teknisk: "0 barn eller bare høyre barn." },
       { code: "v ← v.right", indent: 2,
         eli5: "Høyre barn tar plassen.", normal: "Erstatt med høyre barn (kan være null).", teknisk: "Vi tilordner v i stedet for å returnere, så SetHeight og Balance under også kjører." },
       { code: "else if v.right = null then", indent: 1,
-        eli5: "Bare venstre barn?", normal: "Funnet, bare venstre barn.", teknisk: "Speilbildet." },
+        eli5: "Bare venstre barn?", normal: "Funnet, bare venstre barn.", teknisk: "Speilbildet: her vet vi allerede at v.left ≠ null." },
       { code: "v ← v.left", indent: 2,
-        eli5: "Venstre barn tar plassen.", normal: "Erstatt med venstre barn.", teknisk: "Som over." },
+        eli5: "Venstre barn tar plassen.", normal: "Erstatt med venstre barn.", teknisk: "Tilordning i stedet for retur, så SetHeight og Balance under også kjører." },
       { code: "else", indent: 1,
         eli5: "To barn.", normal: "Funnet, med to barn.", teknisk: "Bruker etterfølgeren, som i BST." },
       { code: "u ← FindMin(v.right)", indent: 2,
-        eli5: "Finn minste til høyre.", normal: "Etterfølgeren.", teknisk: "Minste i høyre subtre." },
+        eli5: "Finn det minste tallet til høyre.", normal: "Finn etterfølgeren: det minste elementet i høyre subtre.", teknisk: "Etterfølgeren har ikke venstre barn, så den er lett å fjerne etterpå." },
       { code: "v.element ← u.element", indent: 2,
         eli5: "Kopier tallet inn.", normal: "Kopier verdien inn i v.", teknisk: "Strukturen er uendret." },
       { code: "v.right ← Remove(v.right, u.element)", indent: 2,
-        eli5: "Fjern den gamle kopien.", normal: "Fjern etterfølgeren fra høyre subtre.", teknisk: "Rebalanserer også på veien opp i høyre subtre." },
+        eli5: "Fjern den gamle kopien.", normal: "Fjern den gamle kopien av etterfølgeren fra høyre subtre.", teknisk: "Rebalanserer også på veien opp i høyre subtre." },
       { code: "SetHeight(v)", indent: 1,
-        eli5: "Mål høyden på nytt.", normal: "Oppdater høyden.", teknisk: "SetHeight tåler v = null." },
+        eli5: "Mål høyden på nytt.", normal: "Oppdater høyden.", teknisk: "SetHeight tåler v = null. Det skjer når vi fjernet en løvnode." },
       { code: "return Balance(v)", indent: 1,
         eli5: "Vri hvis det står skjevt.", normal: "Rebalanser og returner.",
-        teknisk: "Ved fjerning kan det trengs rotasjoner på flere nivåer på vei opp, men fortsatt O(log n) totalt." }
+        teknisk: "Ved fjerning kan det trenges rotasjoner på flere nivåer på vei opp, men fortsatt O(log n) totalt." }
     ],
     bigO: { best: "O(log n)", avg: "O(log n)", worst: "O(log n)", space: "O(log n)",
       why: t("Kort vei ned og opp igjen, fordi treet er lavt.",
@@ -1259,7 +1259,7 @@
     output: "Et Anti-AVL-tre med x satt inn",
     lines: [
       { code: "if v = null then", indent: 1,
-        eli5: "Tom plass? Her skal tallet stå.", normal: "Tom plass funnet.", teknisk: "Som i et BST." },
+        eli5: "Tom plass? Her skal tallet stå.", normal: "Tom plass funnet: her skal x stå.", teknisk: "Som i et BST: nye noder settes inn som løvnoder." },
       { code: "v ← new Node(x)", indent: 2,
         eli5: "Lag en ny node.", normal: "Ny løvnode. Den har ikke noe venstre barn, så linje 9 slår ikke til, og linje 12 returnerer den.", teknisk: "Den nye noden har ingen barn. Kallet ender i return v på linje 12." },
       { code: "else if x < v.element then", indent: 1,
@@ -1326,7 +1326,7 @@
       { code: "for (s, f) ∈ C do", indent: 1,
         eli5: "For hver bokstav og hvor ofte den brukes …",
         normal: "Gå gjennom alle symbolene.",
-        teknisk: "n symboler." },
+        teknisk: "Løkka går n ganger, én gang per symbol." },
       { code: "Insert(Q, new Node(s, f))", indent: 2,
         eli5: "… lager vi en liten node og stiller den i køen.",
         normal: "Én løvnode per symbol, uten barn.",
@@ -1346,11 +1346,11 @@
       { code: "v2 ← RemoveMin(Q)", indent: 2,
         eli5: "… og den nest minste.",
         normal: "Ta ut treet med nest lavest frekvens.",
-        teknisk: "Ved lik frekvens kan valget variere. Kodelengdene kan da bli ulike, men den totale kodelengden blir like god." },
+        teknisk: "Ved lik frekvens kan valget variere. Enkelte kodelengder kan da bli ulike, men den totale kodelengden blir like god." },
       { code: "v ← new Node(null, v1.freq + v2.freq)", indent: 2,
         eli5: "Vi lager en ny node over dem, med summen av tallene deres.",
         normal: "Ny intern node uten symbol, med frekvens lik summen.",
-        teknisk: "Grådig valg: de to sjeldneste symbolene havner dypest og får de lengste kodene." },
+        teknisk: "Grådig valg: de to trærne med lavest frekvens slås sammen. Slik havner de sjeldneste symbolene dypest og får de lengste kodene." },
       { code: "v.left ← v1", indent: 2,
         eli5: "Den minste henger til venstre (kant 0) …",
         normal: "Venstre kant får bit 0.",
@@ -1362,7 +1362,7 @@
       { code: "Insert(Q, v)", indent: 2,
         eli5: "Den nye noden stiller seg i køen igjen.",
         normal: "Legg det sammenslåtte treet tilbake i køen.",
-        teknisk: "O(log n)." },
+        teknisk: "O(log n) med heap. Det nye treet konkurrerer med de andre i neste runde." },
       { code: "return RemoveMin(Q)", indent: 1,
         eli5: "Den siste som står igjen, er toppen av treet.",
         normal: "Den eneste noden igjen er roten.",
@@ -1413,7 +1413,7 @@
       }
       function seq() { return visited.map(function (v) { return v.k; }).join(", "); }
       var SIDE = { l: "venstre", r: "høyre" }, FIELD = { l: "v.left", r: "v.right" };
-      snap(null, null, t("Vi skal hilse på alle nodene i treet, i " + NAME.toLowerCase() + "-rekkefølge. Kallstakken under viser hvilke kall som er i gang.",
+      snap(null, null, t("Vi skal hilse på alle nodene i treet, i " + NAME.toLowerCase() + "-rekkefølge. Boksen «Kallstakk» under viser hvilke kall som er i gang.",
         "Start: " + call(root ? root.k : null) + " kalles. Kallstakken under treet viser kallene som er i gang, med toppen øverst.",
         "Vi kaller " + call(root ? root.k : null) + ". Hver ramme på kallstakken er et kall som ikke er ferdig ennå. Toppen er kallet som jobber nå."), "Start");
       function rec(v, par) {
@@ -1496,7 +1496,7 @@
     }
     while (Q.length) {
       var u = Q.shift();
-      snap(5 + O, u, t(u.k + " står først i køen og får komme fram.", "Dequeue: u = " + u.k + ".", "u ← " + u.k + " (dybde-orden bevares av FIFO)."), "Ta ut " + u.k);
+      snap(5 + O, u, t(u.k + " står først i køen og får komme fram.", "Dequeue: u = " + u.k + ".", "u ← " + u.k + ". FIFO gjør at nodene tas ut nivå for nivå."), "Ta ut " + u.k);
       visited.push(u);
       var leaf = !u.l && !u.r;
       if (cfg.list) snap(7, u, t(u.k + " skrives bakerst på lista." + (leaf ? " Den har ingen barn." : ""),
@@ -1775,10 +1775,10 @@
         return steps;
       }
       if (x < v.k) {
-        snap(4, { cur: v.id }, t(x + " er mindre enn " + v.k + ". Da må det ligge til venstre, så alt til høyre kan vi glemme.", x + " < " + v.k + ": gå til venstre.", x + " < " + v.k + ": høyre subtre forkastes."), "Venstre");
+        snap(4, { cur: v.id }, t(x + " er mindre enn " + v.k + ". Da kan det bare ligge til venstre, så alt til høyre kan vi glemme.", x + " < " + v.k + ": gå til venstre.", x + " < " + v.k + ": høyre subtre forkastes."), "Venstre");
         v = v.l;
       } else {
-        snap(5, { cur: v.id }, t(x + " er større enn " + v.k + ". Da må det ligge til høyre.", x + " > " + v.k + ": gå til høyre.", x + " > " + v.k + ": venstre subtre forkastes."), "Høyre");
+        snap(5, { cur: v.id }, t(x + " er større enn " + v.k + ". Da kan det bare ligge til høyre.", x + " > " + v.k + ": gå til høyre.", x + " > " + v.k + ": venstre subtre forkastes."), "Høyre");
         v = v.r;
       }
     }
@@ -1937,7 +1937,7 @@
       last = [NV("v", v), VV("hL", A.h), VV("dL", A.d), VV("hR", B.h), VV("dR", B.d), VV("h", h), VV("d", d)];
       snap(L6, { cur: v.id }, leaf
         ? t(v.k + " har ingen barn. Høyde 0, og ingen sti å gå: (0, 0).", "Løvnode " + v.k + ": begge null-kallene ga (−1, 0), så hL = hR = −1. Da blir h = 0 og d = −1 + (−1) + 2 = 0.", "Løvnode: h = 1 + Max(−1, −1) = 0, hL + hR + 2 = 0.")
-        : t("Hos " + v.k + ": venstre side er " + neg(A.h) + " høy, høyre side " + neg(B.h) + ". En sti gjennom " + v.k + " blir " + through + " lang. Den lengste stien så langt er " + d + ".",
+        : t("Hos " + v.k + ": venstre side er " + (A.h < 0 ? "tom" : A.h + " høy") + ", høyre side " + (B.h < 0 ? "tom" : B.h + " høy") + ". En sti gjennom " + v.k + " blir " + through + " lang. Den lengste stien så langt er " + d + ".",
             v.k + ": hL = " + neg(A.h) + ", hR = " + neg(B.h) + ". h = " + h + ". Gjennom " + v.k + ": " + par(A.h) + " + " + par(B.h) + " + 2 = " + through + ". d = Max(" + through + ", " + A.d + ", " + B.d + ") = " + d + (src === "gjennom" ? " (gjennom " + v.k + ")." : " (ligger i " + src + " subtre)."),
             "h = 1 + Max(" + neg(A.h) + ", " + neg(B.h) + ") = " + h + ", d = Max(" + through + ", " + A.d + ", " + B.d + ") = " + d + "."), "(" + h + ", " + d + ")", edges,
         { vars: last, frame: NAME });
@@ -2005,7 +2005,7 @@
       }
       frames.forEach(function (f) { f.ret = true; f.note = "returnerer " + u.k + " ↩"; });
       snap(2, { found: u.id }, t("Klatrerne møttes i " + u.k + "! Det er den laveste felles forfederen.",
-        "u = v = " + u.k + ": return " + u.k + ". Svaret sendes uendret ned gjennom alle kallene på stakken.",
+        "u = v = " + u.k + ": return " + u.k + ". Svaret sendes uendret tilbake gjennom alle kallene på stakken.",
         "u = v: returner " + u.k + ". Antall kall var " + frames.length + ", høyst dybde(u) + dybde(v) + 1."), "LCA = " + u.k, { svar: String(u.k) });
       return steps;
     };
@@ -2139,7 +2139,7 @@
         snap(7, { cur: v.id, path: path.slice() }, t(x + " er større enn " + v.k + ": til høyre.", x + " > " + v.k + ": gå til høyre.", "Insert(v.right, " + x + ")."), "Høyre");
         ins(v.r, x, function (s) { v.r = s; }, path);
       } else {
-        snap(9, { found: v.id, path: path.slice() }, t(x + " finnes alt. Ingenting skjer.", "Duplikat: ignoreres.", "Likhet: ingen endring."), "Duplikat");
+        snap(9, { found: v.id, path: path.slice() }, t(x + " finnes allerede. Ingenting skjer.", "Duplikat: ignoreres.", "Likhet: ingen endring."), "Duplikat");
         path.pop();
         return v;
       }

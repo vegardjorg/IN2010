@@ -50,7 +50,7 @@
     lines: [
       { code: "i ← n", indent: 1,
         eli5: "Vi begynner med hele tallet.",
-        normal: "Startverdi for telleren.",
+        normal: "i starter på n.",
         teknisk: "i halveres hver runde, og det er det som gir log n." },
       { code: "while i > 0 do", indent: 1,
         eli5: "Vi fortsetter så lenge det er noe igjen å halvere.",
@@ -148,7 +148,7 @@
   var SUMGRENSE = { q: "Hvorfor 1 to n og ikke 0 to n − 1?",
     a: t("Vi skal legge sammen 1, 2, 3 og helt opp til n. Da starter vi på 1 og stopper på n.",
          "Her teller vi tall, ikke array-plasser. «to» tar med sluttverdien, så 1 to n gir nøyaktig tallene 1, 2, …, n. Med 0 to n − 1 ville vi tatt med 0 (som ikke gjør noe) og mistet n.",
-         "0-indeksering gjelder arrayer. Når løkkevariabelen er selve tallet som summeres, er 1 to n den naturlige grensen. Begge varianter gir n runder, så kjøretiden er den samme; det er svaret som blir feil.") };
+         "0-indeksering gjelder arrayer. Når løkkevariabelen er selve tallet som summeres, er 1 to n den naturlige grensen. Begge varianter gir n runder, så kjøretiden er den samme. Det er svaret som blir feil.") };
 
   reg(IN.algos, "stSumTo1", {
     title: "SumTo med dobbel løkke", name: "SumTo1", params: "n",
@@ -157,15 +157,15 @@
       { code: "s ← 0", indent: 1,
         eli5: "Vi starter med en tom krukke.",
         normal: "Summen starter på 0.",
-        teknisk: "O(1)." },
+        teknisk: "O(1), og bare én gang, så den påvirker ikke veksten." },
       { code: "for i ← 1 to n do", indent: 1,
         eli5: "For hvert tall fra 1 til n …",
         normal: "Ytre løkke: n runder.",
         teknisk: "i = 1, …, n.",
         grense: SUMGRENSE },
       { code: "for j ← 1 to i do", indent: 2,
-        eli5: "… legger vi én klinkekule i krukka, i ganger.",
-        normal: "Indre løkke: i runder. Den blir lengre og lengre.",
+        eli5: "… legger vi én klinkekule i krukka, like mange ganger som tallet vi er på.",
+        normal: "Indre løkke: i runder, så den blir én runde lengre hver gang i øker.",
         teknisk: "Totalt 1 + 2 + … + n = n(n + 1)/2 runder." },
       { code: "s ← s + 1", indent: 3,
         eli5: "Én kule til.",
@@ -174,7 +174,7 @@
       { code: "return s", indent: 1,
         eli5: "Tell kulene i krukka.",
         normal: "Returner summen.",
-        teknisk: "O(1)." }
+        teknisk: "O(1). Det er løkkene over som avgjør kjøretiden." }
     ],
     bigO: { best: "O(n²)", avg: "O(n²)", worst: "O(n²)", space: "O(1)",
       why: t("Vi legger én kule om gangen. Det blir veldig mange kuler.",
@@ -189,20 +189,20 @@
       { code: "s ← 0", indent: 1,
         eli5: "Tom krukke igjen.",
         normal: "Summen starter på 0.",
-        teknisk: "O(1)." },
+        teknisk: "O(1), og bare én gang, så den påvirker ikke veksten." },
       { code: "for i ← 1 to n do", indent: 1,
         eli5: "For hvert tall fra 1 til n …",
         normal: "n runder.",
         teknisk: "n runder.",
         grense: SUMGRENSE },
       { code: "s ← s + i", indent: 2,
-        eli5: "… heller vi i hele i kuler på én gang.",
+        eli5: "… tar vi en hel neve: like mange kuler som tallet vi er på, på én gang.",
         normal: "Legg til hele i, ikke 1 om gangen.",
         teknisk: "Ett steg per runde: O(n) totalt." },
       { code: "return s", indent: 1,
         eli5: "Ferdig.",
         normal: "Returner summen.",
-        teknisk: "O(1)." }
+        teknisk: "O(1). Det er løkka over som avgjør kjøretiden." }
     ],
     bigO: { best: "O(n)", avg: "O(n)", worst: "O(n)", space: "O(1)",
       why: t("Én runde per tall.", "Én løkke med n runder og O(1) arbeid.", "Vi fjernet den indre løkka ved å legge til i direkte. Samme svar, én faktor n mindre arbeid.") }
@@ -215,7 +215,7 @@
       { code: "return n · (n + 1) / 2", indent: 1,
         eli5: "En lur regel gir svaret med en gang, uten å telle i det hele tatt.",
         normal: "Gauss-formelen gir summen direkte.",
-        teknisk: "Tre aritmetiske operasjoner: O(1). Problemet var det samme, men algoritmen er mye bedre." }
+        teknisk: "Tre aritmetiske operasjoner: O(1). Samme problem som SumTo1 og SumTo2, men en mye raskere algoritme." }
     ],
     bigO: { best: "O(1)", avg: "O(1)", worst: "O(1)", space: "O(1)",
       why: t("Ett regnestykke, uansett hvor stor n er.", "Et fast antall regneoperasjoner.", "Aritmetikk regnes som O(1) i kurset. Moralen: kjøretid hører til algoritmen, ikke problemet.") }
@@ -230,20 +230,20 @@
     output: "JA hvis C er en hamiltonsk sykel i G, ellers NEI",
     lines: [
       { code: "N ← |C|", indent: 1,
-        eli5: "Vi teller hvor mange steg det er i forslaget.",
+        eli5: "Vi teller hvor mange byer det er i forslaget.",
         normal: "N er antall noder i sertifikatet.",
         teknisk: "Oppgaven lover at C inneholder hver node nøyaktig én gang, så N = |V|, og det trenger vi ikke sjekke." },
       { code: "for i ← 0 to N − 1 do", indent: 1,
-        eli5: "Vi går gjennom forslaget, ett steg om gangen.",
-        normal: "Én runde for hvert par av naboer i sertifikatet, også paret fra siste til første node.",
+        eli5: "Vi går gjennom forslaget, by for by.",
+        normal: "Én runde for hvert par av noder som står etter hverandre i C, også paret siste–første.",
         teknisk: "N runder, én per kant i den foreslåtte sykelen.",
         grense: { q: "Hvorfor N − 1 og ikke N − 2?",
-          a: t("En sykel har like mange kanter som noder. Den siste kanten går tilbake til start, så vi må ta med den også.",
+          a: t("En rundtur innom 4 byer bruker 4 veier: den siste veien går hjem til start. Den må vi også sjekke.",
                "En sti gjennom N noder har N − 1 kanter, men en sykel har N. Runden med i = N − 1 sjekker kanten fra den siste noden tilbake til den første. Stopper vi på N − 2, godtar vi en hamiltonsk sti som ikke er en sykel.",
-               "Løkka sjekker N kanter: C[0]C[1], …, C[N − 2]C[N − 1] og C[N − 1]C[0]. H2020 trakk 1 poeng for å glemme den lukkende kanten.") } },
+               "Løkka sjekker N kanter: C[0]C[1], …, C[N − 2]C[N − 1] og C[N − 1]C[0]. H2020 8a trakk 1 poeng for å glemme den lukkende kanten.") } },
       { code: "if {C[i], C[(i + 1) mod N]} ∉ E then", indent: 2,
         eli5: "Finnes det en vei mellom denne byen og den neste i forslaget? Hvis ikke, er forslaget feil.",
-        normal: "Sjekk at to nabonoder i sertifikatet har en kant i G. mod N gjør at nabo til den siste er den første.",
+        normal: "Sjekk at C[i] og noden etter den i C har en kant mellom seg i G. mod N gjør at noden etter den siste er den første.",
         teknisk: "Et kantoppslag er O(1) med nabomatrise og O(grad) med naboliste. mod N lukker sykelen uten et eget spesialtilfelle.",
         grense: { q: "Hvorfor (i + 1) mod N og ikke bare i + 1?",
           a: t("Når vi står på den siste byen, finnes det ingen «neste». Da hopper vi tilbake til den første.",
@@ -256,7 +256,7 @@
       { code: "return JA", indent: 1,
         eli5: "Alle veiene fantes. Forslaget er en tur innom alle byene og hjem igjen.",
         normal: "Alle N kantene finnes, og hver node er med én gang: C er en hamiltonsk sykel.",
-        teknisk: "Vi har sjekket alle kantene i polynomiell tid. Det er det som viser at problemet er i NP." }
+        teknisk: "Alle kantene er sjekket i polynomiell tid. At en slik verifikator finnes, er det som viser at problemet er i NP." }
     ],
     bigO: { best: "O(1)", worst: "O(|V| + |E|)", space: "O(1)",
       why: t("Vi sjekker hvert steg i forslaget én gang. Det går fort, selv om det kan være vanskelig å finne et slikt forslag.",
@@ -312,8 +312,8 @@
         teknisk: "O(w) per kall, høyst s kall." },
       { code: "return r.length = 0", indent: 1,
         eli5: "Er alle bokstavene krysset ut, kunne vi lage ordet.",
-        normal: "W er et subanagram hvis alt i kopien ble brukt opp. Lengden er O(1).",
-        teknisk: "O(1)." }
+        normal: "W er et subanagram hvis alt i kopien ble brukt opp. Å lese lengden er O(1).",
+        teknisk: "O(1), så det er løkka som avgjør kjøretiden." }
     ],
     bigO: { worst: "O(s · w)", space: "O(w)",
       why: t("For hver bokstav i S leter vi gjennom hele kopien av W.",
@@ -332,7 +332,7 @@
     { id: "en-lokke", tag: "Løkke", name: "Sum", params: "A", input: "Et array A med n elementer",
       lines: [{ code: "s ← 0", indent: 1 }, { code: "for i ← 0 to |A| − 1 do", indent: 1 }, { code: "s ← s + A[i]", indent: 2 }, { code: "return s", indent: 1 }],
       answer: "O(n)",
-      why: t("Vi ser på hvert tall i arrayet én gang og legger det til. Dobbelt så mange tall, dobbelt så mye arbeid.",
+      why: t("Vi ser på hvert tall én gang og legger det til. Dobbelt så mange tall, dobbelt så mye arbeid.",
              "Løkka går n ganger, og hver runde er ett steg. n · O(1) = O(n).",
              "Antall runder er n, og kroppen er O(1). Linjene utenfor løkka bidrar med O(1). Totalt O(n).") },
 
@@ -355,7 +355,7 @@
       answer: "O(n²)",
       why: t("Hvert tall sammenlignes bare med dem som kommer etter. Det blir omtrent halvparten av alle par, men halvparten av veldig mange er fortsatt veldig mange.",
              "Verste tilfelle er at det ikke finnes duplikater. Da går den indre løkka n − 1, n − 2, …, 1, 0 ganger. Summen er n(n − 1)/2, som er O(n²).",
-             "Summen starter på n − 1 (ikke n) fordi j starter på i + 1: for i = 0 er det n − 1 verdier av j. (n − 1) + (n − 2) + … + 0 = n(n − 1)/2. Halveringen er bare en konstant, så det er fortsatt O(n²). I beste tilfelle (like naboer først) er det O(1).") },
+             "Summen starter på n − 1 (ikke n) fordi j starter på i + 1: for i = 0 er det n − 1 verdier av j. (n − 1) + (n − 2) + … + 0 = n(n − 1)/2. Halveringen er bare en konstant, så det er fortsatt O(n²). I beste tilfelle (A[0] = A[1]) er det O(1).") },
 
     { id: "halvering", tag: "Halvering", name: "Halve", params: "n", input: "Et heltall n ≥ 1", q: "Hva er kjøretiden, uttrykt i n?",
       lines: [{ code: "i ← n", indent: 1 }, { code: "c ← 0", indent: 1 }, { code: "while i > 1 do", indent: 1 }, { code: "i ← ⌊i/2⌋", indent: 2 }, { code: "c ← c + 1", indent: 2 }, { code: "return c", indent: 1 }],
@@ -367,14 +367,14 @@
     { id: "fast-indre", tag: "Nøsting", name: "AddSmall", params: "A", input: "Et array A med n elementer",
       lines: [{ code: "for i ← 0 to |A| − 1 do", indent: 1 }, { code: "for j ← 0 to 9 do", indent: 2 }, { code: "Print(A[i] + j)", indent: 3 }],
       answer: "O(n)",
-      why: t("Inni hver runde gjør vi alltid ti ting, uansett hvor langt arrayet er. Ti er ikke et stort tall som vokser.",
+      why: t("Inni hver runde gjør vi alltid ti ting, uansett hvor mange tall det er. Ti er ikke et stort tall som vokser.",
              "Den indre løkka går 10 ganger, ikke n ganger. 10 · n = O(n). To løkker inni hverandre betyr ikke automatisk n².",
              "Den indre løkka har en konstant grense, så kroppen til den ytre løkka er O(1). n · O(1) = O(n). Spør alltid: hva avhenger grensen av?") },
 
     { id: "lokke-halvering", tag: "Kombinert", name: "LoopHalve", params: "A", input: "Et array A med n elementer",
       lines: [{ code: "for i ← 0 to |A| − 1 do", indent: 1 }, { code: "j ← |A|", indent: 2 }, { code: "while j > 1 do", indent: 2 }, { code: "j ← ⌊j/2⌋", indent: 3 }],
       answer: "O(n log n)",
-      why: t("For hvert tall i arrayet halverer vi n ned til 1. Det er n små halveringsleker.",
+      why: t("For hvert tall gjør vi en liten halveringslek helt ned til 1. Det blir like mange halveringsleker som det er tall.",
              "Ytre løkke: n runder. Indre while: log n runder, fordi j halveres. n · log n.",
              "Den indre løkka avhenger ikke av i, så hver ytre runde koster O(log n). n · O(log n) = O(n log n), samme klasse som Merge sort.") },
 
@@ -417,7 +417,7 @@
     { id: "rek-ett", tag: "Rekursjon", name: "R", params: "n", input: "Et heltall n ≥ 0", q: "Hva er kjøretiden, uttrykt i n?",
       lines: [{ code: "if n ≤ 0 then return 0", indent: 1 }, { code: "return n + R(n − 1)", indent: 1 }],
       answer: "O(n)",
-      why: t("Hvert kall ber om hjelp fra ett nytt kall med et tall som er én mindre, helt ned til 0. Det blir n + 1 kall i en kø.",
+      why: t("Hvert kall ber om hjelp fra ett nytt kall med et tall som er én mindre, helt ned til 0. Det blir n + 1 kall etter hverandre.",
              "Ett kall per verdi n, n − 1, …, 0: n + 1 kall med O(1) arbeid hver. O(n).",
              "Antall kall ganger arbeid per kall: (n + 1) · O(1) = O(n). Kallstakken blir n + 1 dyp, så minnet er også O(n).") },
 
@@ -426,7 +426,7 @@
       answer: "O(2ⁿ)",
       why: t("Hvert kall ber om hjelp fra to nye kall. De ber hver om to til … Antall hjelpere dobles for hvert trinn ned.",
              "To kall på n − 1 dobler antall kall for hvert nivå. Med n nivåer blir det omtrent 2ⁿ kall. Eksponentiell tid.",
-             "Kalltreet har 2ᵈ kall på dybde d, for d = 0, …, n. Totalt 2ⁿ⁺¹ − 1 kall à O(1): O(2ⁿ). Ett kall og lagre svaret (2 · F(n − 1)) ville gitt O(n).") },
+             "Kalltreet har 2ᵈ kall på dybde d, for d = 0, …, n. Totalt 2ⁿ⁺¹ − 1 kall à O(1): O(2ⁿ). Med bare ett kall, return 2 · F(n − 1), ville det blitt O(n).") },
 
     { id: "rek-halv", tag: "Rekursjon", name: "H", params: "n", input: "Et heltall n ≥ 1", q: "Hva er kjøretiden, uttrykt i n?",
       lines: [{ code: "if n ≤ 1 then return 0", indent: 1 }, { code: "return 1 + H(⌊n/2⌋)", indent: 1 }],
@@ -438,7 +438,7 @@
     { id: "rek-merge", tag: "Rekursjon", name: "Split", params: "A, low, high", input: "Et array A. Første kall er Split(A, 0, n − 1)",
       lines: [{ code: "if low ≥ high then return", indent: 1 }, { code: "mid ← ⌊(low + high)/2⌋", indent: 1 }, { code: "Split(A, low, mid)", indent: 1 }, { code: "Split(A, mid + 1, high)", indent: 1 }, { code: "for i ← low to high do", indent: 1 }, { code: "Print(A[i])", indent: 2 }],
       answer: "O(n log n)",
-      why: t("Vi deler arrayet i to, så hver halvdel i to, og så videre. På hvert trinn ser vi til sammen på alle tallene én gang. Det er log n trinn.",
+      why: t("Vi deler tallrekka i to, så hver halvdel i to, og så videre. På hvert trinn ser vi til sammen på alle tallene én gang. Det er log n trinn.",
              "Halvering gir log n nivåer. På hvert nivå dekker kallene til sammen hele arrayet, så løkkene koster O(n) per nivå. O(n) · log n.",
              "Dette er mønsteret til Merge sort: to kall på halvparten pluss lineært arbeid. Nivåer ganger arbeid per nivå: O(log n) · O(n) = O(n log n).") },
 

@@ -7,9 +7,9 @@
   <title>Blokk 6 · Grafer · IN2010</title>
   <meta name="description" content="Grafer i IN2010: begreper, bredde-først og dybde-først søk, topologisk sortering, Dijkstra og Bellman-Ford, minimale spenntrær (Prim og Kruskal), sterkt sammenhengende komponenter, sykler og 2-sammenheng – med stegvise demoer, pseudokode og eksamensoppgaver.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261127g">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129a">
 </head>
 <body data-page="grafer">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -780,23 +780,23 @@
     <p class="muted small">IN2010 · Blokk 6 · Grafer. Egne forklaringer og demoer basert på pensum. Eksamensoppgavene er gjengitt ordrett med kildelinje.</p>
   </footer>
 
-  <script src="assets/js/core.js?v=20261127g"></script>
-<script src="assets/js/eksamensvekt.js?v=20261127g"></script>
-  <script src="assets/js/symboler.js?v=20261127g"></script>
-  <script src="assets/js/begreper-data.js?v=20261127g"></script>
-  <script src="assets/js/begrep-tips.js?v=20261127g"></script>
-  <script src="assets/js/data-tf.js?v=20261127g"></script>
-  <script src="assets/js/pseudocode.js?v=20261127g"></script>
-  <script src="assets/js/stepplayer.js?v=20261127g"></script>
-  <script src="assets/js/varline.js?v=20261127g"></script>
-  <script src="assets/js/viz-graph.js?v=20261127g"></script>
-  <script src="assets/js/data-algos.js?v=20261127g"></script>
-  <script src="assets/js/data-grafer.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/grafer.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261127g"></script>
-  <script src="assets/js/kort/grafer.js?v=20261127g"></script>
-  <script src="assets/js/dra.js?v=20261127g"></script>
-  <script src="assets/js/data-dra.js?v=20261127g"></script>
+  <script src="assets/js/core.js?v=20261129a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261129a"></script>
+  <script src="assets/js/symboler.js?v=20261129a"></script>
+  <script src="assets/js/begreper-data.js?v=20261129a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261129a"></script>
+  <script src="assets/js/data-tf.js?v=20261129a"></script>
+  <script src="assets/js/pseudocode.js?v=20261129a"></script>
+  <script src="assets/js/stepplayer.js?v=20261129a"></script>
+  <script src="assets/js/varline.js?v=20261129a"></script>
+  <script src="assets/js/viz-graph.js?v=20261129a"></script>
+  <script src="assets/js/data-algos.js?v=20261129a"></script>
+  <script src="assets/js/data-grafer.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/grafer.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261129a"></script>
+  <script src="assets/js/kort/grafer.js?v=20261129a"></script>
+  <script src="assets/js/dra.js?v=20261129a"></script>
+  <script src="assets/js/data-dra.js?v=20261129a"></script>
   <script>
   (function () {
     "use strict";
@@ -869,8 +869,8 @@
 
     /* ===================== TOPOLOGISK ===================== */
     IN.explain("#intro-topologisk", t(
-      "Noen ting må gjøres før andre. Topologisk sortering lager en huskeliste der alt kommer etter det det venter på.",
-      "Vi teller inngrader, starter med nodene som ikke venter på noen, og hver gang vi tar en node, teller vi ned for naboene. Kommer ikke alle med, har grafen en sykel. O(|V| + |E|).",
+      "Noen ting må gjøres før andre. Topologisk sortering lager en huskeliste der hver oppgave kommer etter alt den må vente på.",
+      "Vi teller inngraden til hver node og starter med nodene som har inngrad 0: de venter ikke på noen. Hver gang vi tar ut en node, teller vi ned inngraden til naboene dens. Kommer ikke alle nodene med, har grafen en sykel. O(|V| + |E|).",
       "Algoritmen fjerner (logisk) én node med inngrad 0 om gangen. I en DAG finnes det alltid en slik node, så alle kommer med. Har grafen en sykel, står nodene på sykelen igjen: |output| < |V|. Både ordning og sykeltest i O(|V| + |E|)."
     ), { label: "Nivå:" });
     mountDemo("#demo-topsort", { algo: "topSort", gen: "grTopSort", legend: LEG_TOP,
@@ -881,7 +881,7 @@
     /* ===================== KORTESTE VEI ===================== */
     IN.explain("#intro-dijkstra", t(
       "Dijkstra finner raskeste vei fra ett sted til alle andre, som en GPS. Den gjør alltid ferdig det stedet som er nærmest av de som er igjen.",
-      "Dijkstra bruker en prioritetskø ordnet på foreløpig avstand. Den nærmeste noden tas ut, og avstanden dens er da endelig. Så relakseres kantene ut fra den. Virker bare når ingen vekter er negative. O((|V| + |E|) · log(|V|)).",
+      "Dijkstra bruker en prioritetskø ordnet på foreløpig avstand. Den nærmeste noden tas ut, og avstanden dens er da endelig. Så relakserer vi kantene ut fra den: gir en kant kortere vei til en nabo, oppdaterer vi avstanden til naboen. Virker bare når ingen vekter er negative. O((|V| + |E|) · log(|V|)).",
       "Dijkstra er grådig: når u tas ut av køen, er dist[u] riktig, fordi alle andre stier til u må gå via en node med minst like stor dist og deretter kanter med vekt ≥ 0. Kurset viser to varianter: én som senker prioriteten (DecreasePriority), og én som legger inn noden på nytt og hopper over gamle oppføringer med en visited-sjekk. Vi bruker den siste."
     ), { label: "Nivå:" });
     mountDemo("#demo-dijkstra", { algo: "dijkstra", gen: "grDijkstra", legend: LEG_DIJ,
@@ -928,7 +928,7 @@
 
     /* ===================== 2-SAMMENHENG ===================== */
     IN.explain("#intro-sammenheng", t(
-      "Finnes det én separasjonsnode som alt avhenger av? Hvis én person i en vennegjeng er den eneste som kjenner folk i to grupper, faller gjengen fra hverandre når den personen ikke kommer.",
+      "Finnes det ett punkt som alt henger på? Hvis én person i en vennegjeng er den eneste som kjenner folk i to grupper, faller gjengen fra hverandre når den personen ikke kommer.",
       "En separasjonsnode er en node som deler grafen i flere deler hvis den fjernes. En graf uten slike er 2-sammenhengende. De finnes med ett dybde-først søk som holder styr på depth og low: O(|V| + |E|).",
       "En sammenhengende graf er 2-sammenhengende hvis den fortsatt henger sammen uansett hvilken ene node vi fjerner, altså hvis den ikke har noen separasjonsnoder. Forelesningen viser også en likeverdig beskrivelse: med minst tre noder har hvert par av noder to stier mellom seg som ikke deler andre noder. Separasjonsnodene finnes med depth og low i ett DFS. Roten behandles for seg: den er en separasjonsnode hvis den har mer enn ett barn i DFS-treet."
     ), { label: "Nivå:" });

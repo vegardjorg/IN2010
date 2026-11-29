@@ -112,7 +112,7 @@
         eli5: "Lag en ny bøtte med bare dette paret i.", normal: "Lag en liste som inneholder (k, v), og legg den på plass i.",
         teknisk: "Ny liste med ett element, O(1)." },
       { code: "return A", indent: 2,
-        eli5: "Ferdig! Bøtta var tom, så nøkkelen kunne ikke finnes fra før.", normal: "Ferdig: nøkkelen kan ikke finnes fra før, for bøtta var tom.", teknisk: "Ferdig." },
+        eli5: "Ferdig! Det fantes ingen bøtte her, så nøkkelen kan ikke ha vært lagt inn før.", normal: "Ferdig. Plassen hadde ingen liste, så k kunne ikke ligge der fra før, og vi trenger ikke lete.", teknisk: "Ingen sammenligninger trengs: O(1), og n øker med 1." },
       { code: "for j ← 0 to |B| − 1 do", indent: 1,
         eli5: "Se på hvert par i bøtta, ett om gangen.", normal: "Gå gjennom alle parene i bøtta.",
         teknisk: "Lineært søk i bøtta: O(|B|). Med god hashfunksjon og lav Load factor er |B| forventet O(1).",
@@ -122,7 +122,7 @@
           "0-indeksert: gyldige indekser er 0, …, |B| − 1. Er bøtta tom (|B| = 0), kjører løkka null ganger, og vi går rett til append.") } },
       { code: "if B[j].key = k then", indent: 2,
         eli5: "Er dette den samme nøkkelen som vi skal sette inn? Da skal vi ikke lage en til.", normal: "Ligger nøkkelen k allerede i bøtta?",
-        teknisk: "Nøkler sammenlignes med likhet. Det er grunnen til at samme nøkkel aldri skal ligge to ganger." },
+        teknisk: "Vi sammenligner selve nøklene, ikke hashverdiene: alle i bøtta har samme hjemmeplass. Sjekken hindrer at samme nøkkel havner der to ganger." },
       { code: "B[j] ← (k, v)", indent: 3,
         eli5: "Bytt ut den gamle verdien med den nye.", normal: "Overskriv det gamle paret. Et hashmap har hver nøkkel bare én gang.",
         teknisk: "Overskriving i stedet for duplikat. H2025 trakk poeng for løsninger som glemte dette." },
@@ -135,7 +135,7 @@
     bigO: { best: "O(1)", avg: "O(1) forventet", worst: "O(n)", space: "O(1) ekstra",
       why: t("Vanligvis er bøtta nesten tom, så det går fort. Men havner alt i samme bøtte, må vi lete gjennom alt.",
         "Vi må lete gjennom én bøtte. Med en god hashfunksjon og lav Load factor (n/N) er bøttene korte, så forventet tid er O(1). Hasher alle n nøklene til samme bøtte, blir det O(n).",
-        "Kostnaden er O(1 + |B|). Med en god hashfunksjon og en tilstrekkelig lav Load factor er lengden på hver liste begrenset av en konstant, så det blir forventet O(1). Verste tilfelle: alle n nøkler i samme bøtte, O(n). Tar vi med rehash for å holde Load factor lav, er innsetting forventet amortisert O(1).") }
+        "Kostnaden er O(1 + |B|). Med en god hashfunksjon og en tilstrekkelig lav Load factor er forventet lengde på hver liste begrenset av en konstant, så det blir forventet O(1). Verste tilfelle: alle n nøkler i samme bøtte, O(n). Tar vi med rehash for å holde Load factor lav, er innsetting forventet amortisert O(1).") }
   });
 
   reg(IN.algos, "hsChainGet", {
@@ -143,17 +143,17 @@
     input: "Et array A av størrelse N med bøtter, og en nøkkel k", output: "Verdien til k, eller null hvis k ikke finnes",
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Regn ut bøttenummeret på samme måte som da nøkkelen ble lagt inn. Da havner vi i riktig bøtte.", normal: "Samme hashfunksjon som ved innsetting, så vi havner i samme bøtte.", teknisk: "O(1)." },
-      { code: "B ← A[i]", indent: 1, eli5: "Hent bøtta på den plassen. Kanskje finnes den ikke.", normal: "Hent bøtta på plass i.", teknisk: "Kan være null." },
+      { code: "B ← A[i]", indent: 1, eli5: "Hent bøtta på den plassen. Kanskje finnes den ikke.", normal: "Hent bøtta på plass i.", teknisk: "A[i] kan være null: bøtta lages først ved første innsetting dit." },
       { code: "if B = null then", indent: 1, eli5: "Er det ingen bøtte her? Da har ingen nøkkel noen gang havnet på denne plassen.", normal: "Ingen bøtte betyr at ingen nøkkel har hashet hit.", teknisk: "Da kan k umulig finnes." },
       { code: "return null", indent: 2, eli5: "Da finnes ikke nøkkelen.", normal: "k finnes ikke.", teknisk: "Mislykket oppslag i O(1)." },
       { code: "for j ← 0 to |B| − 1 do", indent: 1, eli5: "Se på parene i bøtta, ett om gangen.", normal: "Let gjennom bøtta.", teknisk: "O(|B|)." },
-      { code: "if B[j].key = k then", indent: 2, eli5: "Er dette nøkkelen vi leter etter, og ikke bare en annen som havnet i samme bøtte?", normal: "Sammenlign nøkkelen.", teknisk: "Likhetssjekk." },
+      { code: "if B[j].key = k then", indent: 2, eli5: "Er dette nøkkelen vi leter etter, og ikke bare en annen som havnet i samme bøtte?", normal: "Har paret på plass j i bøtta nøkkelen k?", teknisk: "Vi sammenligner nøklene, ikke hashverdiene: alle i bøtta har samme hjemmeplass." },
       { code: "return B[j].value", indent: 3, eli5: "Funnet! Gi tilbake verdien.", normal: "Funnet: returner verdien.", teknisk: "Vellykket oppslag." },
       { code: "return null", indent: 1, eli5: "Vi lette i hele bøtta uten å finne den.", normal: "Hele bøtta er sjekket: k finnes ikke.", teknisk: "Mislykket oppslag i O(1 + |B|)." }
     ],
     bigO: { best: "O(1)", avg: "O(1) forventet", worst: "O(n)", space: "O(1) ekstra",
       why: t("Som oftest er det bare et par ting i bøtta. Men havner alt i samme bøtte, må vi lete gjennom alt.", "Vi leter bare i én bøtte. Den er forventet kort, men kan i verste fall inneholde alle n nøklene.",
-        "O(1 + |B|). Med en god hashfunksjon og lav Load factor er |B| begrenset av en konstant, altså forventet O(1). Verste tilfelle O(n).") }
+        "O(1 + |B|). Med en god hashfunksjon og lav Load factor er forventet |B| begrenset av en konstant, altså forventet O(1). Verste tilfelle O(n).") }
   });
 
   /* ---------- Linear probing ---------- */
@@ -167,7 +167,7 @@
     input: "Et array A av størrelse N som ikke er fullt (ledig plass er null), en nøkkel k og en verdi v",
     output: "Arrayet A, der (k, v) er satt inn",
     lines: [
-      { code: "i ← h(k, N)", indent: 1, eli5: "Finn plassen nøkkelen helst vil ha.", normal: "Start på hjemmeplassen h(k, N).", teknisk: "0 ≤ i ≤ N − 1." },
+      { code: "i ← h(k, N)", indent: 1, eli5: "Finn plassen nøkkelen helst vil ha.", normal: "Start på hjemmeplassen h(k, N).", teknisk: "h gir alltid en gyldig indeks: 0 ≤ i ≤ N − 1." },
       { code: "while A[i] ≠ null do", indent: 1,
         eli5: "Så lenge noen allerede bruker plassen, må vi lete videre …", normal: "Fortsett så lenge plassen er opptatt.",
         teknisk: "Løkka stopper fordi arrayet ikke er fullt. Rehash ved høy Load factor sørger for det." },
@@ -176,8 +176,8 @@
       { code: "break", indent: 3, eli5: "Ja! Da stopper vi her og bytter bare verdien.", normal: "Stopp: vi skal overskrive på denne plassen.", teknisk: "Hopp ut av løkka med i på nøkkelens plass." },
       { code: "i ← (i + 1) mod N", indent: 2, eli5: "Plassen var opptatt av en annen. Vi går ett skritt til høyre. Fra den siste plassen går vi tilbake til den første.", normal: "Kollisjon: gå til neste plass, rundt til 0 etter siste plass.",
         teknisk: "Linear probing: hjemmeplass, så +1, +2, … (mod N).", grense: MODN },
-      { code: "A[i] ← (k, v)", indent: 1, eli5: "Legg paret på plassen vi stoppet på.", normal: "Enten en ledig plass, eller plassen der k lå fra før.",
-        teknisk: "Én skriving. Kostnaden er antall prøvde plasser." },
+      { code: "A[i] ← (k, v)", indent: 1, eli5: "Legg paret på plassen vi stoppet på.", normal: "Plass i er nå enten ledig eller plassen der k lå fra før. Paret skrives der.",
+        teknisk: "Én skriving dekker begge tilfellene: ny innsetting og overskriving." },
       { code: "return A", indent: 1, eli5: "Ferdig! Paret ligger nå i tabellen.", normal: "Ferdig.", teknisk: "Ferdig. Kostnaden var antall prøvde plasser, og det er forventet O(1) når Load factor holdes lav." }
     ],
     bigO: { best: "O(1)", avg: "O(1) forventet", worst: "O(n)", space: "O(1) ekstra",
@@ -193,11 +193,11 @@
       { code: "i ← h(k, N)", indent: 1, eli5: "Start der nøkkelen hører hjemme.", normal: "Start på hjemmeplassen.", teknisk: "Samme startpunkt som innsettingen brukte." },
       { code: "while A[i] ≠ null do", indent: 1, eli5: "Så lenge det ligger noe på plassen, leter vi videre …", normal: "Let til vi treffer en ledig plass.",
         teknisk: "En ledig plass betyr at k aldri ble skjøvet forbi hit. Derfor kan vi stoppe der." },
-      { code: "if A[i].key = k then", indent: 2, eli5: "Er dette nøkkelen vi leter etter, og ikke bare en annen som havnet på samme sted?", normal: "Sammenlign nøkkelen.", teknisk: "Vi sammenligner selve nøklene, ikke hashverdiene: to ulike nøkler kan godt ha samme hjemmeplass." },
+      { code: "if A[i].key = k then", indent: 2, eli5: "Er dette nøkkelen vi leter etter, og ikke bare en annen som havnet på samme sted?", normal: "Er nøkkelen på plass i lik k?", teknisk: "Vi sammenligner selve nøklene, ikke hashverdiene: to ulike nøkler kan godt ha samme hjemmeplass." },
       { code: "return A[i].value", indent: 3, eli5: "Funnet! Vi gir tilbake verdien som hører til nøkkelen.", normal: "Funnet: returner verdien.", teknisk: "Vellykket oppslag. Antall prøvde plasser er avstanden fra hjemmeplassen pluss 1." },
       { code: "i ← (i + 1) mod N", indent: 2, eli5: "Ikke den rette. Vi går ett skritt til høyre, og fra den siste plassen tilbake til den første.", normal: "Neste plass, rundt til 0 etter siste.", teknisk: "Vi går gjennom plassene i samme rekkefølge som innsettingen gjorde, så vi finner k der den ble lagt.", grense: MODN },
       { code: "return null", indent: 1, eli5: "Vi traff en tom plass, så nøkkelen finnes ikke.", normal: "En ledig plass: k finnes ikke.",
-        teknisk: "Dette er grunnen til at sletting ikke bare kan sette en plass til null. Da kan senere oppslag stoppe for tidlig." }
+        teknisk: "Oppslaget stopper ved første null. Derfor kan ikke sletting bare sette en plass til null: da kan senere oppslag stoppe for tidlig." }
     ],
     bigO: { best: "O(1)", avg: "O(1) forventet", worst: "O(n)", space: "O(1) ekstra",
       why: t("Vanligvis er det bare noen få plasser å sjekke. Står mange på rad, må vi gå forbi alle.", "Som innsetting: vi går gjennom segmentet av opptatte plasser fra hjemmeplassen.",
@@ -209,17 +209,17 @@
     input: "Et array A av størrelse N som ikke er fullt, og en nøkkel k", output: "A uten k, der alle andre nøkler fortsatt kan finnes",
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Finn nøkkelen først, akkurat som ved oppslag.", normal: "Start på hjemmeplassen til k.", teknisk: "Samme startpunkt som innsetting og oppslag." },
-      { code: "while A[i] ≠ null and A[i].key ≠ k do", indent: 1, eli5: "Gå videre til vi finner den eller en tom plass.", normal: "Let som ved oppslag.", teknisk: "Samme søk som oppslaget, bare skrevet som én løkkebetingelse. Løkka stopper fordi arrayet ikke er fullt." },
+      { code: "while A[i] ≠ null and A[i].key ≠ k do", indent: 1, eli5: "Gå videre til vi finner nøkkelen eller en tom plass.", normal: "Let som ved oppslag: stopp ved k eller ved en ledig plass.", teknisk: "Samme søk som oppslaget, bare skrevet som én løkkebetingelse. Løkka stopper fordi arrayet ikke er fullt." },
       { code: "i ← (i + 1) mod N", indent: 2, eli5: "Plassen var opptatt av en annen. Vi går ett skritt til høyre. Fra den siste plassen går vi tilbake til den første.", normal: "Neste plass.", teknisk: "Linear probing videre i segmentet.", grense: MODN },
       { code: "if A[i] = null then", indent: 1, eli5: "Kom vi til en tom plass? Da var nøkkelen aldri her.", normal: "Traff vi en ledig plass, finnes ikke k.", teknisk: "En ledig plass betyr at k aldri ble skjøvet forbi hit. Da finnes ikke k i tabellen." },
       { code: "return A", indent: 2, eli5: "Da er det ingenting å slette.", normal: "Ingenting å slette.", teknisk: "Ingen endring: tabellen er som før, og n er uendret." },
-      { code: "A[i] ← null", indent: 1, eli5: "Ta den bort. Nå er det et hull her.", normal: "Fjern paret. Plass i er nå et hull.",
+      { code: "A[i] ← null", indent: 1, eli5: "Ta nøkkelen bort. Nå er det et hull her.", normal: "Fjern paret. Plass i er nå et hull.",
         teknisk: "Et hull midt i et segment kan få oppslag til å stoppe for tidlig. Resten av prosedyren tetter hullet." },
-      { code: "j ← (i + 1) mod N", indent: 1, eli5: "Se på dem som står etter hullet.", normal: "j går gjennom resten av segmentet etter hullet.", teknisk: "j starter rett etter hullet og går gjennom resten av segmentet." },
-      { code: "while A[j] ≠ null do", indent: 1, eli5: "Vi sjekker alle som står på rad etter hullet, helt til vi kommer til en tom plass.", normal: "Bare nøklene fram til neste ledige plass kan være berørt.",
+      { code: "j ← (i + 1) mod N", indent: 1, eli5: "Nå ser vi på nøklene som står rett etter hullet.", normal: "j går gjennom resten av segmentet etter hullet.", teknisk: "j starter på (i + 1) mod N, så et segment som går rundt enden av arrayet også blir sjekket." },
+      { code: "while A[j] ≠ null do", indent: 1, eli5: "Vi sjekker alle som står på rad etter hullet, helt til vi kommer til en tom plass.", normal: "Bare nøklene fram til neste ledige plass kan ha gått forbi hullet.",
         teknisk: "Ingen nøkkel lenger ut kan ha probet forbi hullet, fordi probingen stopper ved første null." },
       { code: "if h(A[j].key, N) ∉ (i, j] then", indent: 2, eli5: "Ville denne nøkkelen ha gått forbi hullet for å komme dit den står?",
-        normal: "Hjemmeplassen til nøkkelen på plass j ligger ikke mellom hullet og j. Da passerte den hullet på veien, og må flyttes inn i det.",
+        normal: "Ligger hjemmeplassen til nøkkelen på plass j utenfor (i, j], startet den i hullet eller før det. Da gikk den forbi hullet og må flyttes inn i det.",
         teknisk: "(i, j] er de sirkulære indeksene i + 1, …, j (mod N). Ligger hjemmeplassen der, nås j uten å passere i, og nøkkelen kan stå. Ellers passeres i, og et hull i ville gjort den usynlig.",
         grense: { q: "Hvorfor (i, j] og ikke [i, j]?", a: t(
           "Hører nøkkelen hjemme akkurat i hullet, skal den også flyttes. Da må hullet være utenfor «bli»-området.",
@@ -227,7 +227,7 @@
           "Intervallet er åpent i i og lukket i j: h = i betyr at proben starter i hullet, og h = j betyr at nøkkelen står på hjemmeplassen sin.") } },
       { code: "A[i] ← A[j]", indent: 3, eli5: "Flytt den inn i hullet, så den kan finnes igjen.", normal: "Flytt paret inn i hullet.", teknisk: "Nå kan den nås igjen fra hjemmeplassen sin." },
       { code: "A[j] ← null", indent: 3, eli5: "Nå er hullet der den sto.", normal: "Det nye hullet er på plass j.", teknisk: "Nøkkelen er flyttet, så nå er plass j hullet. Det nye hullet kan igjen skjule nøkler lenger ut." },
-      { code: "i ← j", indent: 3, eli5: "Vi fortsetter å tette det nye hullet.", normal: "Fortsett med å tette det nye hullet.", teknisk: "Samme som det rekursive kallet i kursets versjon." },
+      { code: "i ← j", indent: 3, eli5: "Nå er det den nye tomme plassen vi prøver å fylle.", normal: "i peker nå på det nye hullet, og vi fortsetter å tette det.", teknisk: "Samme som det rekursive kallet i kursets versjon." },
       { code: "j ← (j + 1) mod N", indent: 2, eli5: "Vi går videre til neste i rekka.", normal: "Se på neste plass.", teknisk: "Neste plass i segmentet. Løkka stopper ved første null, og det kommer siden arrayet ikke er fullt.", grense: MODN },
       { code: "return A", indent: 1, eli5: "Ferdig! Hullet er tettet, og alle de andre kan fortsatt finnes.", normal: "Ferdig.", teknisk: "Ferdig. n gikk ned med 1." }
     ],
@@ -243,17 +243,17 @@
     input: "Array A (ledig = null, slettet = DELETED), nøkkel k, verdi v", output: "A med (k, v)",
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Vi regner ut hvor nøkkelen helst vil bo, og begynner der.", normal: "Start på hjemmeplassen.", teknisk: "Samme startpunkt som uten merker." },
-      { code: "p ← null", indent: 1, eli5: "Vi har ikke sett noe merke ennå.", normal: "p husker det første slettet-merket vi går forbi.", teknisk: "p er indeksen til det første merket på veien, eller null hvis vi ikke har møtt noe merke ennå." },
+      { code: "p ← null", indent: 1, eli5: "Vi har ikke sett noen «slettet»-lapp ennå.", normal: "p husker det første slettet-merket vi går forbi.", teknisk: "p er indeksen til det første merket på veien, eller null hvis vi ikke har møtt noe merke ennå." },
       { code: "while A[i] ≠ null do", indent: 1, eli5: "Vi må gå helt til en tom plass, for nøkkelen kan ligge lenger ut.", normal: "Vi må helt til en ledig plass for å vite at k ikke finnes lenger ut.",
         teknisk: "Kurset sier at innsetting regner merkede plasser som ledige. Vår presisering: vi gjenbruker merket først etter at vi har sjekket fram til en ledig plass. Stopper vi ved første merke, kan k ligge lenger ut, og da får vi duplikat." },
-      { code: "if A[i] = DELETED then", indent: 2, eli5: "Står det en «slettet»-lapp på plassen?", normal: "Et merke kan gjenbrukes.", teknisk: "Et merke er ikke null, så løkka går forbi det. Plassen kan likevel gjenbrukes til slutt." },
-      { code: "if p = null then p ← i", indent: 3, eli5: "Husk den første plassen med slettemerke. Der kan vi sette nøkkelen hvis den ikke finnes fra før.", normal: "Husk det første merket.", teknisk: "Vi husker bare det første merket, fordi det ligger nærmest hjemmeplassen og gir kortest probing neste gang." },
+      { code: "if A[i] = DELETED then", indent: 2, eli5: "Står det en «slettet»-lapp på plassen?", normal: "Er plassen merket som slettet? Den kan gjenbrukes hvis k ikke finnes.", teknisk: "Et merke er ikke null, så løkka går forbi det. Plassen kan likevel gjenbrukes til slutt." },
+      { code: "if p = null then p ← i", indent: 3, eli5: "Husk den første plassen med slettemerke. Der kan vi sette nøkkelen hvis den ikke finnes fra før.", normal: "Husk plassen til det første merket i p.", teknisk: "Vi husker bare det første merket, fordi det ligger nærmest hjemmeplassen og gir kortest probing neste gang." },
       { code: "else if A[i].key = k then", indent: 2, eli5: "Bor nøkkelen allerede her? Da skal vi bare bytte verdien.", normal: "Ligger k her fra før?", teknisk: "Et merke har ingen nøkkel. Derfor sjekker vi merket først, og leser key bare på ekte par." },
       { code: "A[i] ← (k, v)", indent: 3, eli5: "Bytt ut den gamle verdien med den nye.", normal: "Overskriv.", teknisk: "Overskriving: n er uendret, og vi får ingen duplikat." },
       { code: "return A", indent: 3, eli5: "Ferdig! Vi byttet ut den gamle verdien.", normal: "Ferdig.", teknisk: "Ferdig. Vi gikk bare fram til plassen der nøkkelen lå." },
       { code: "i ← (i + 1) mod N", indent: 2, eli5: "Plassen var opptatt av en annen. Vi går ett skritt til høyre. Fra den siste plassen går vi tilbake til den første.", normal: "Neste plass.", teknisk: "Linear probing videre, forbi både andre nøkler og merker.", grense: MODN },
-      { code: "if p ≠ null then i ← p", indent: 1, eli5: "Fant vi et merke, bruker vi den plassen.", normal: "Gjenbruk det første merket hvis vi fant et.", teknisk: "Kortere probing neste gang." },
-      { code: "A[i] ← (k, v)", indent: 1, eli5: "Legg paret her. Nøkkelen fantes ikke fra før.", normal: "Sett inn.", teknisk: "Én skriving, enten i det første merket eller i den ledige plassen. n øker med 1, og et gjenbrukt merke forsvinner." },
+      { code: "if p ≠ null then i ← p", indent: 1, eli5: "Fant vi et merke, bruker vi den plassen.", normal: "Gjenbruk det første merket hvis vi fant et.", teknisk: "Merket ligger nærmere hjemmeplassen enn den ledige plassen, så neste oppslag etter k blir kortere." },
+      { code: "A[i] ← (k, v)", indent: 1, eli5: "Legg paret her. Nøkkelen fantes ikke fra før.", normal: "Sett inn paret på plass i.", teknisk: "Én skriving, enten i det første merket eller i den ledige plassen. n øker med 1, og et gjenbrukt merke forsvinner." },
       { code: "return A", indent: 1, eli5: "Ferdig! Paret ligger nå i tabellen.", normal: "Ferdig.", teknisk: "Ferdig etter én skriving." }
     ],
     bigO: { best: "O(1)", avg: "O(1) forventet", worst: "O(n)", space: "O(1) ekstra",
@@ -266,14 +266,14 @@
     input: "Array A (ledig = null, slettet = DELETED), nøkkel k", output: "Verdien til k, eller null",
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Vi regner ut hvor nøkkelen helst vil bo, og begynner der.", normal: "Start på hjemmeplassen.", teknisk: "Samme startpunkt som innsettingen brukte." },
-      { code: "while A[i] ≠ null do", indent: 1, eli5: "Vi stopper bare ved helt tomme plasser. En «slettet»-lapp betyr at vi må lete videre.", normal: "Et merke er ikke null, så vi går forbi det.", teknisk: "Det er hele poenget med merket." },
+      { code: "while A[i] ≠ null do", indent: 1, eli5: "Vi stopper bare ved helt tomme plasser. En «slettet»-lapp betyr at vi må lete videre.", normal: "Et merke er ikke null, så vi går forbi det.", teknisk: "Det er hele poenget med merket: oppslaget stopper ikke der en nøkkel er slettet." },
       { code: "if A[i] ≠ DELETED and A[i].key = k then", indent: 2, eli5: "Er dette nøkkelen vi leter etter? Plasser med slettemerke hopper vi over.", normal: "Sjekk nøkkelen hvis plassen ikke er et merke.", teknisk: "Et merke har ingen nøkkel, så vi sjekker merket før vi leser key." },
       { code: "return A[i].value", indent: 3, eli5: "Funnet! Vi gir tilbake verdien som hører til nøkkelen.", normal: "Funnet.", teknisk: "Vellykket oppslag." },
       { code: "i ← (i + 1) mod N", indent: 2, eli5: "Ikke denne. Vi går ett skritt videre, også forbi plasser med slettemerke.", normal: "Neste plass.", teknisk: "Linear probing videre, forbi både andre nøkler og merker.", grense: MODN },
       { code: "return null", indent: 1, eli5: "Vi kom til en helt tom plass. Hadde nøkkelen vært i tabellen, ville vi ha møtt den før dette. Den finnes ikke.", normal: "k finnes ikke.", teknisk: "Mislykket oppslag. Merkene gjør at vi kan måtte gå forbi flere plasser før vi treffer null." }
     ],
     bigO: { best: "O(1)", avg: "O(1) forventet", worst: "O(n)", space: "O(1) ekstra",
-      why: t("Vi må gå forbi slettemerkene også, for de teller som opptatt. Har vi slettet mye, blir køene lange og oppslaget tregere. Derfor bygger man tabellen på nytt av og til.", "Merker gjør segmentene lengre, ikke kortere.", "Forventet O(1) så lenge plasser med enten element eller merke holdes under en fast andel av N.") }
+      why: t("Vi må gå forbi slettemerkene også, for de teller som opptatt. Har vi slettet mye, blir køene lange og oppslaget tregere. Derfor bygger man tabellen på nytt av og til.", "Merker teller som opptatte plasser når vi leter, så de gjør segmentene lengre.", "Forventet O(1) så lenge plasser med enten element eller merke holdes under en fast andel av N.") }
   });
 
   reg(IN.algos, "hsMarkRemove", {
@@ -281,7 +281,7 @@
     input: "Array A (ledig = null, slettet = DELETED), nøkkel k", output: "A der k er erstattet med et merke",
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Først må vi finne nøkkelen. Vi starter der den hører hjemme.", normal: "Let som ved oppslag.", teknisk: "Samme søk som oppslaget." },
-      { code: "while A[i] ≠ null do", indent: 1, eli5: "Gå til vi finner den, eller en tom plass.", normal: "Let til en ledig plass.", teknisk: "Løkka stopper ved null, ikke ved merker." },
+      { code: "while A[i] ≠ null do", indent: 1, eli5: "Gå til vi finner nøkkelen, eller en tom plass.", normal: "Let til vi finner k eller en ledig plass.", teknisk: "Løkka stopper ved null, ikke ved merker." },
       { code: "if A[i] ≠ DELETED and A[i].key = k then", indent: 2, eli5: "Er dette nøkkelen vi skal slette? Plasser med slettemerke hopper vi over.", normal: "Fant vi k?", teknisk: "Merker hoppes over, de har ingen nøkkel." },
       { code: "A[i] ← DELETED", indent: 3, eli5: "Sett en lapp «slettet» på plassen i stedet for å tømme den.", normal: "Marker plassen som slettet. Den er ikke null, så oppslag går videre forbi den.",
         teknisk: "Ingen elementer flyttes. Til gjengjeld blir merkene liggende til neste rehash." },
@@ -306,7 +306,7 @@
           "Etter sjekken er n/N < 0,75, altså n < N. Da finnes det en ledig plass, og probe-løkka stopper.",
           "Invarianten n < N gjør at while-løkka terminerer. Med grense 0,75 holdes dessuten forventet probelengde konstant.") } },
       { code: "Rehash()", indent: 2, eli5: "Lag en større tabell og flytt alt over.", normal: "Doble arrayet og sett inn alt på nytt.", teknisk: "Forventet O(n), men sjelden." },
-      { code: "i ← h(k, N)", indent: 1, eli5: "Finn hjemmeplassen. Har tabellen nettopp blitt større, kan den være en annen enn før.", normal: "Hjemmeplassen med den (kanskje nye) N-en.", teknisk: "Hjemmeplassen avhenger av N. Etter en rehash er N doblet, så vi regner den ut med den nye N-en." },
+      { code: "i ← h(k, N)", indent: 1, eli5: "Finn hjemmeplassen. Har tabellen nettopp blitt større, kan den være en annen enn før.", normal: "Regn ut hjemmeplassen med N slik den er nå, kanskje nettopp doblet.", teknisk: "Hjemmeplassen avhenger av N. Etter en rehash er N doblet, så vi regner den ut med den nye N-en." },
       { code: "while A[i] ≠ null do", indent: 1, eli5: "Så lenge plassen er opptatt …", normal: "Linear probing som før.", teknisk: "Løkka stopper, fordi sjekken på linje 2 sørger for at n < N, så det finnes en ledig plass." },
       { code: "if A[i].key = k then", indent: 2, eli5: "Bor nøkkelen allerede her? Da skal vi bare bytte verdien.", normal: "Ligger k her fra før?", teknisk: "Samme nøkkel skal overskrives, ikke legges inn to ganger." },
       { code: "A[i] ← (k, v)", indent: 3, eli5: "Bytt ut den gamle verdien med den nye.", normal: "Overskriv.", teknisk: "Overskriving: n er uendret." },
@@ -325,15 +325,15 @@
     title: "Rehash", name: "Rehash", params: "",
     input: "Hashmapet (A, N, n)", output: "A er dobbelt så stort, og alle par er satt inn på nytt",
     lines: [
-      { code: "B ← A", indent: 1, eli5: "Ta vare på den gamle tabellen.", normal: "Det gamle arrayet.", teknisk: "B peker bare på det gamle arrayet. Ingenting kopieres her." },
+      { code: "B ← A", indent: 1, eli5: "Ta vare på den gamle tabellen.", normal: "B er det gamle arrayet.", teknisk: "B peker bare på det gamle arrayet. Ingenting kopieres her." },
       { code: "N ← 2 · N", indent: 1, eli5: "Den nye tabellen blir dobbelt så stor, så det blir lenge til neste gang den blir full.", normal: "Doble størrelsen.", teknisk: "Etter doblingen er Load factor omtrent halvert.",
         grense: { q: "Hvorfor doble, og ikke bare legge til litt?", a: t(
           "Gjør vi tabellen bare litt større, blir den full igjen med en gang, og vi må flytte alt hele tiden.",
           "Med N ← N + 1 måtte vi rehashet nesten ved hver innsetting, og alt ville blitt O(n). Dobling gjør rehash sjelden.",
           "Dobling gir en geometrisk rekke 1 + 2 + 4 + … < 2n flytt totalt, altså amortisert O(1). Å legge til en konstant gir O(n) amortisert.") } },
       { code: "A ← new array of size N", indent: 1, eli5: "Lag en ny, tom tabell.", normal: "Nytt array der alle plasser er null.", teknisk: "Å lage et nytt array med N plasser tar O(N) tid." },
-      { code: "n ← 0", indent: 1, eli5: "Den nye tabellen er tom, så vi begynner å telle på null.", normal: "Insert teller opp igjen.", teknisk: "Insert øker n for hvert par, så n blir riktig igjen etter løkka." },
-      { code: "for j ← 0 to |B| − 1 do", indent: 1, eli5: "Gå gjennom hele den gamle tabellen.", normal: "Alle plassene i det gamle arrayet.", teknisk: "O(N) plasser, og O(n) innsettinger." },
+      { code: "n ← 0", indent: 1, eli5: "Den nye tabellen er tom, så vi begynner å telle på null.", normal: "n starter på 0, og Insert teller opp igjen for hvert par.", teknisk: "Insert øker n for hvert par, så n blir riktig igjen etter løkka." },
+      { code: "for j ← 0 to |B| − 1 do", indent: 1, eli5: "Gå gjennom hele den gamle tabellen.", normal: "Gå gjennom alle plassene i det gamle arrayet B.", teknisk: "|B| er den gamle N-en: O(N) plasser og n innsettinger." },
       { code: "if B[j] ≠ null then", indent: 2, eli5: "Ligger det noe på denne plassen i den gamle tabellen? Tomme plasser hopper vi over.", normal: "Hopp over ledige plasser.", teknisk: "Bare opptatte plasser settes inn på nytt. Ledige plasser (og eventuelle slettet-merker) blir ikke med." },
       { code: "Insert(B[j].key, B[j].value)", indent: 3, eli5: "Flytt det over. Det kan havne et nytt sted!", normal: "Sett inn på nytt med h(k, N) for den nye N-en.",
         teknisk: "Nøklene må hashes på nytt, fordi hjemmeplassen avhenger av N. Insert utløser ikke ny rehash: n/N ≤ 1/2 etter doblingen." }
@@ -349,7 +349,7 @@
     title: "Ordbok med indices og entries: oppslag", name: "DictGet", params: "k",
     input: "Nøkkel k. indices har N plasser (null eller en indeks i entries), entries er tettpakket", output: "Verdien til k, eller null",
     lines: [
-      { code: "N ← |indices|", indent: 1, eli5: "Det er den store tabellen med hull vi hasher inn i.", normal: "Det er indices som har N plasser og hull.", teknisk: "entries har bare n plasser." },
+      { code: "N ← |indices|", indent: 1, eli5: "N er antall plasser i den store tabellen med hull.", normal: "N er størrelsen på indices, tabellen med hull.", teknisk: "Ikke |entries|: entries har bare n plasser, uten hull." },
       { code: "i ← h(k, N)", indent: 1, eli5: "Finn hjemmeplassen i den store tabellen med hull.", normal: "Hjemmeplass i indices.", teknisk: "Samme hashfunksjon som før, men nå mod N = |indices|." },
       { code: "while indices[i] ≠ null do", indent: 1, eli5: "Så lenge det står et tall her …", normal: "Linear probing i indices.", teknisk: "Linear probing i indices: en ledig plass betyr at k ikke finnes." },
       { code: "e ← entries[indices[i]]", indent: 2, eli5: "Tallet sier hvor i lista paret ligger.", normal: "Følg indeksen til paret i entries.", teknisk: "Ett ekstra oppslag, O(1)." },
@@ -366,10 +366,10 @@
     title: "Ordbok med indices og entries: innsetting", name: "DictInsert", params: "k, v",
     input: "Nøkkel k og verdi v", output: "(k, v) ligger i entries, og indices peker på det",
     lines: [
-      { code: "N ← |indices|", indent: 1, eli5: "Vi hasher inn i den store tabellen.", normal: "Probing skjer i indices.", teknisk: "N er størrelsen på indices, ikke på entries." },
+      { code: "N ← |indices|", indent: 1, eli5: "N er antall plasser i den store tabellen med hull.", normal: "N er størrelsen på indices. Det er der vi prober.", teknisk: "N er størrelsen på indices, ikke på entries." },
       { code: "i ← h(k, N)", indent: 1, eli5: "Finn hjemmeplassen i den store tabellen med hull.", normal: "Hjemmeplass i indices.", teknisk: "Hjemmeplassen ligger i indices." },
       { code: "while indices[i] ≠ null do", indent: 1, eli5: "Så lenge plassen er opptatt …", normal: "Linear probing.", teknisk: "Linear probing i indices, som i en vanlig hashtabell." },
-      { code: "e ← entries[indices[i]]", indent: 2, eli5: "Se hvilket par plassen peker på.", normal: "Følg indeksen.", teknisk: "Ett ekstra arrayoppslag, O(1)." },
+      { code: "e ← entries[indices[i]]", indent: 2, eli5: "Se hvilket par plassen peker på.", normal: "Følg indeksen til paret i entries.", teknisk: "Ett ekstra arrayoppslag, O(1)." },
       { code: "if e.key = k then", indent: 2, eli5: "Er det samme nøkkel? Da skal vi bare bytte verdien.", normal: "Finnes k fra før?", teknisk: "Samme nøkkel skal overskrives, ikke legges inn to ganger." },
       { code: "entries[indices[i]] ← (k, v)", indent: 3, eli5: "Bytt verdien der den står i lista.", normal: "Overskriv i entries. Rekkefølgen beholdes.", teknisk: "indices endres ikke." },
       { code: "return", indent: 3, eli5: "Ferdig! Verdien er byttet, og paret står på samme plass i lista.", normal: "Ferdig.", teknisk: "Ferdig. n er uendret." },
@@ -393,19 +393,19 @@
     input: "Et array A med n ≥ 1 elementer", output: "Et element som forekommer flest ganger",
     lines: [
       { code: "F ← empty hashmap", indent: 1, eli5: "Vi lager en tom telleliste. Der skriver vi ned hvor mange vi har sett av hvert tall.", normal: "F teller hvor mange ganger hvert element er sett.", teknisk: "Frekvenstabell: element ↦ antall." },
-      { code: "m ← A[0]", indent: 1, eli5: "Gjett at det første er vinneren.", normal: "Foreløpig beste.", teknisk: "Første iterasjon teller A[0], så F.get(m) er definert når vi sammenligner." },
-      { code: "for x in A do", indent: 1, eli5: "Se på hvert element én gang.", normal: "Én gjennomgang.", teknisk: "n iterasjoner." },
-      { code: "if F.get(x) = null then", indent: 2, eli5: "Er dette første gang vi ser dette tallet?", normal: "Ny nøkkel?", teknisk: "get gir null for en nøkkel som ikke finnes. Forventet O(1)." },
+      { code: "m ← A[0]", indent: 1, eli5: "Vi gjetter at det første tallet er vinneren.", normal: "m er det foreløpig hyppigste elementet. Vi starter med A[0].", teknisk: "Første iterasjon teller A[0], så F.get(m) er definert når vi sammenligner." },
+      { code: "for x in A do", indent: 1, eli5: "Se på hvert element én gang.", normal: "Gå gjennom A én gang.", teknisk: "n iterasjoner." },
+      { code: "if F.get(x) = null then", indent: 2, eli5: "Er dette første gang vi ser dette tallet?", normal: "Mangler x i F?", teknisk: "get gir null for en nøkkel som ikke finnes. Forventet O(1)." },
       { code: "F.put(x, 0)", indent: 3, eli5: "Da skriver vi tallet opp på lista, med null streker.", normal: "Start telleren på 0.", teknisk: "Telleren starter på 0, så neste linje kan øke den uten et eget spesialtilfelle." },
-      { code: "F.put(x, F.get(x) + 1)", indent: 2, eli5: "Sett én strek til ved tallet.", normal: "Øk telleren.", teknisk: "To forventet O(1)-operasjoner." },
+      { code: "F.put(x, F.get(x) + 1)", indent: 2, eli5: "Sett én strek til ved tallet.", normal: "Øk telleren til x med 1.", teknisk: "To forventet O(1)-operasjoner." },
       { code: "if F.get(x) > F.get(m) then", indent: 2, eli5: "Har denne nå flere enn vinneren?", normal: "Er x nå hyppigere enn m?", teknisk: "Streng ulikhet: har to elementer like mange, beholder vi det som nådde antallet først." },
-      { code: "m ← x", indent: 3, eli5: "Ny vinner! Nå har dette tallet flest streker.", normal: "Ny beste.", teknisk: "Invariant: etter hver runde er m et element med flest forekomster så langt." },
-      { code: "return m", indent: 1, eli5: "Tallet med flest streker er vinneren.", normal: "Ferdig.", teknisk: "Invarianten gjelder nå for hele A, så m er svaret. Totalt forventet O(n)." }
+      { code: "m ← x", indent: 3, eli5: "Ny vinner! Nå har dette tallet flest streker.", normal: "x er det nye hyppigste elementet.", teknisk: "Invariant: etter hver runde er m et element med flest forekomster så langt." },
+      { code: "return m", indent: 1, eli5: "Tallet med flest streker er vinneren.", normal: "m er et element som forekommer flest ganger.", teknisk: "Invarianten gjelder nå for hele A, så m er svaret. Totalt forventet O(n)." }
     ],
     bigO: { best: "O(n)", avg: "O(n) forventet", worst: "O(n²)", space: "O(n)",
       why: t("Vi ser på hvert tall én gang, og hver titt i tellelista er vanligvis rask.",
         "n hashmap-operasjoner, hver forventet O(1). Med svært mange kollisjoner kan hver bli O(n).",
-        "n · O(1) forventet = O(n). Verste tilfelle n · O(n) = O(n²). Et telle-array i stedet gir O(n + k), der k er største verdi.") }
+        "n · O(1) forventet = O(n). Verste tilfelle n · O(n) = O(n²). For ikke-negative heltall gir et telle-array i stedet O(n + k), der k er største verdi.") }
   });
 
   reg(IN.algos, "hsSubanagram", {
@@ -483,10 +483,10 @@
       var wrapTxt = ni === 0 && i === N - 1;
       return t("Vi prøver neste plass" + (wrapTxt ? ". Etter siste plass går vi rundt til plass 0." : ", plass " + ni + "."),
         "i ← (" + i + " + 1) mod " + N + " = " + ni + (wrapTxt ? ". Vi går rundt til starten av arrayet." : "."),
-        "i ← (" + i + " + 1) mod " + N + " = " + ni + (wrapTxt ? " (rundt enden)." : "."));
+        "i ← " + ni + (wrapTxt ? ": mod N sender oss fra siste plass tilbake til 0." : ". Vi går i samme rekkefølge som et senere oppslag vil gå."));
     }
 
-    snap(null, {}, t("Et tomt array med " + N + " plasser. «_» er en ledig plass.",
+    snap(null, {}, t("En tom tabell med " + N + " plasser. «_» er en ledig plass.",
       "Tomt array, N = " + N + ". Hashfunksjon: " + (fixed ? "fast hashverdi per nøkkel" : "h(k, N) = k mod N for tall") + ".",
       "Tomt array, N = " + N + ". Alle plasser er null." + (mark ? " Slettet-merker vises som ×." : "")), "Start");
 
@@ -523,18 +523,18 @@
             : t("Verdien er byttet ut.", "Paret på plass " + i + " er overskrevet.", "Overskrevet. Ingen duplikat."), isNew ? "Satt inn" : "Overskrevet", hx);
         } else {
           var p = null;
-          snap(L + 3, { home: home, cur: i }, t("Vi har ikke sett noe merke ennå. Det noterer vi som p = null.", "p ← null. p skal huske det første slettet-merket vi går forbi.", "p ← null: ingen merker sett ennå."), "Sett inn " + show(k), withP(hx, p));
+          snap(L + 3, { home: home, cur: i }, t("Vi har ikke sett noen «slettet»-lapp ennå.", "p ← null. p skal huske det første slettet-merket vi går forbi.", "p ← null: ingen merker sett ennå."), "Sett inn " + show(k), withP(hx, p));
           var done = false;
           while (A[i] != null && g++ < N) {
             if (A[i].tomb) {
-              if (p === null) { p = i; snap(L + 6, { home: home, cur: i, occ: seen, keep: p }, t("Plass " + i + " er merket som slettet. Vi husker den (p), men leter videre i tilfelle " + show(k) + " finnes lenger ut.",
+              if (p === null) { p = i; snap(L + 6, { home: home, cur: i, occ: seen, keep: p }, t("Plass " + i + " har en «slettet»-lapp. Vi husker den plassen, men leter videre i tilfelle " + show(k) + " finnes lenger ut.",
                 "A[" + i + "] = DELETED. p ← " + i + ". Vi må fortsatt sjekke resten av segmentet for k.", "p ← " + i + ". Fortsett til null for å utelukke duplikat."), "Husk merket", withP(hx, p)); }
-              else snap(L + 6, { home: home, cur: i, occ: seen, keep: p }, t("Enda et merke. Vi har allerede husket et, så p blir som før.", "A[" + i + "] = DELETED, men p = " + p + " er allerede satt.", "p ≠ null, så p beholdes."), "Merke", withP(hx, p));
+              else snap(L + 6, { home: home, cur: i, occ: seen, keep: p }, t("Enda en «slettet»-lapp. Vi husker allerede den første, så vi bryr oss ikke om denne.", "A[" + i + "] = DELETED, men p = " + p + " er allerede satt.", "p ≠ null, så p beholdes."), "Merke", withP(hx, p));
             } else if (A[i].k === k) {
               A[i] = { k: k, v: o.v };
-              snap(L + 8, { home: home, found: i, occ: seen }, t("Her ligger " + show(k) + " allerede. Vi bytter verdien.", "A[" + i + "].key = k: overskriv.", "Overskrevet."), "Overskrevet", withP(hx, p));
+              snap(L + 8, { home: home, found: i, occ: seen }, t("Her ligger " + show(k) + " allerede. Vi bytter verdien.", "A[" + i + "].key = k: overskriv.", "Overskrevet: n er uendret, og vi får ingen duplikat."), "Overskrevet", withP(hx, p));
               done = true; break;
-            } else snap(L + 7, { home: home, cur: i, occ: seen, keep: p }, t("Plass " + i + " er opptatt av " + show(A[i].k) + ".", "A[" + i + "] har " + show(A[i].k) + " ≠ " + show(k) + ".", "Kollisjon."), "Kollisjon", withP(hx, p));
+            } else snap(L + 7, { home: home, cur: i, occ: seen, keep: p }, t("Plass " + i + " er opptatt av " + show(A[i].k) + ".", "A[" + i + "] har " + show(A[i].k) + " ≠ " + show(k) + ".", "Kollisjon: en annen nøkkel. Vi leter videre etter k."), "Kollisjon", withP(hx, p));
             seen.push(i); var nj = (i + 1) % N;
             snap(L + 10, { home: home, cur: nj, occ: seen, keep: p }, nextText(i, nj), "Neste plass", withP(hx, p));
             i = nj;
@@ -548,7 +548,7 @@
       } else if (o.op === "get") {
         var Lg = 200;
         snap(Lg + 2, { home: i, cur: i }, t("Vi leter etter " + show(k) + ". Vi starter der den hører hjemme, på plass " + i + ".",
-          hText(k, N, fixed) + ". Start på plass " + i + ".", hText(k, N, fixed) + "."), "Søk " + show(k), hx);
+          hText(k, N, fixed) + ". Start på plass " + i + ".", hText(k, N, fixed) + ". Samme startplass som innsettingen brukte."), "Søk " + show(k), hx);
         var hit = false;
         while (A[i] != null && g++ < N) {
           if (!A[i].tomb && A[i].k === k) {
@@ -568,7 +568,7 @@
       } else if (o.op === "del") {
         var Ld = 300;
         if (mark) {
-          snap(Ld + 2, { home: i, cur: i }, t("Vi skal slette " + show(k) + ". Først må vi finne den.", hText(k, N, fixed) + ".", hText(k, N, fixed) + "."), "Slett " + show(k), hx);
+          snap(Ld + 2, { home: i, cur: i }, t("Vi skal slette " + show(k) + ". Først må vi finne den.", hText(k, N, fixed) + ". Let som ved oppslag.", hText(k, N, fixed) + ". Søket er det samme som ved oppslag, og merker hoppes over."), "Slett " + show(k), hx);
           var got = false;
           while (A[i] != null && g++ < N) {
             if (!A[i].tomb && A[i].k === k) {
@@ -577,7 +577,7 @@
                 "A[" + i + "] ← DELETED. Plassen er ikke null, så oppslag går forbi den.", "Merket. Ingen flytting. Merket blir liggende til neste rehash."), "Merket", hx);
               got = true; break;
             }
-            snap(Ld + 4, { home: home, cur: i, occ: seen }, t("Ikke her.", A[i].tomb ? "Et merke, gå videre." : "A[" + i + "] har " + show(A[i].k) + ".", "Fortsett."), "Ikke her", hx);
+            snap(Ld + 4, { home: home, cur: i, occ: seen }, t("Ikke her.", A[i].tomb ? "Et merke, gå videre." : "A[" + i + "] har " + show(A[i].k) + ".", A[i].tomb ? "Et merke er ikke null, så løkka stopper ikke." : "Ulik nøkkel, så løkka går videre."), "Ikke her", hx);
             seen.push(i); var nm = (i + 1) % N;
             snap(Ld + 7, { home: home, cur: nm, occ: seen }, nextText(i, nm), "Neste plass", hx);
             i = nm;
@@ -586,7 +586,7 @@
           if (!got) snap(Ld + 8, { home: home, miss: i, occ: seen }, t("Tom plass: " + show(k) + " finnes ikke.", "A[" + i + "] = null: løkka stopper uten treff, og ingenting slettes.", "Løkka er ferdig uten treff: return A."), "Ikke funnet", hx);
           return;
         }
-        snap(Ld + 2, { home: i, cur: i }, t("Vi skal slette " + show(k) + ". Først må vi finne den.", hText(k, N, fixed) + ". Let som ved oppslag.", hText(k, N, fixed) + "."), "Slett " + show(k), hx);
+        snap(Ld + 2, { home: i, cur: i }, t("Vi skal slette " + show(k) + ". Først må vi finne den.", hText(k, N, fixed) + ". Let som ved oppslag.", hText(k, N, fixed) + ". Først et vanlig oppslag, så tetting av hullet."), "Slett " + show(k), hx);
         while (A[i] != null && A[i].k !== k && g++ < N) {
           seen.push(i); var nd = (i + 1) % N;
           snap(Ld + 4, { home: home, cur: nd, occ: seen }, t("Plass " + i + " har " + show(A[i].k) + ". Videre til plass " + nd + ".",
@@ -604,11 +604,11 @@
           "Løkka stopper fordi A[" + i + "].key = " + show(k) + ". A[" + i + "] er ikke null, så k finnes, og vi sletter.",
           "Funnet etter " + tries(seen.length + 1) + ". Sjekken A[i] = null er usann, så vi går videre til slettingen."), "Funnet", hx);
         A[i] = null;
-        snap(Ld + 7, { hole: i }, t("Funnet på plass " + i + ". Vi tar den bort. Nå er det et hull der.",
+        snap(Ld + 7, { hole: i }, t(show(k) + " tas bort fra plass " + i + ". Nå er det et hull der.",
           "A[" + i + "] ← null. Hullet kan gjøre nøkler lenger ut i segmentet usynlige for oppslag, så det må tettes.",
           "A[" + i + "] ← null. Nå tetter vi hullet."), "Fjernet", hx);
         var j = (i + 1) % N;
-        snap(Ld + 8, { hole: i, cur: j }, t("Vi ser på dem som står etter hullet.", "j ← " + j + ".", "j ← (" + i + " + 1) mod " + N + " = " + j + "."), "Tett hullet");
+        snap(Ld + 8, { hole: i, cur: j }, t("Nå ser vi på nøklene som står etter hullet, én om gangen.", "j ← " + j + ": vi starter på plassen rett etter hullet.", "j ← (" + i + " + 1) mod " + N + " = " + j + "."), "Tett hullet");
         var gg = 0;
         while (A[j] != null && gg++ < N) {
           var hk = h(A[j].k), stays = inCyc(hk, i, j, N), iv = cycList(i, j, N).join(", ");
@@ -630,7 +630,7 @@
           snap(Ld + 14, { hole: i, cur: nj2 }, t("Neste plass.", "j ← " + nj2 + ".", "j ← (" + j + " + 1) mod " + N + " = " + nj2 + "."), "Neste");
           j = nj2;
         }
-        snap(Ld + 9, { cur: j, _i: i }, t("Tom plass: ingen lenger ut kan ha gått forbi hullet. Ferdig!",
+        snap(Ld + 9, { cur: j, _i: i }, t("Plass " + j + " er tom. Nøkler lenger ut kan ikke ha gått forbi hullet, så vi er ferdige!",
           "A[" + j + "] = null: segmentet er slutt. Alle gjenværende nøkler kan nås fra hjemmeplassen sin.",
           "Invarianten er gjenopprettet: ingen nøkkel har et hull mellom hjemmeplassen og plassen sin."), "Ferdig");
       }
@@ -667,14 +667,14 @@
       var cv = chainVars(line, marks || {});
       steps.push({ line: line, parts: [{ type: "chain", N: N, rows: rows(), marks: marks || {} }], info: inf, text: text, tag: tag, vars: cv.vars, frame: cv.frame });
     }
-    snap(null, {}, t("Et tomt array med " + N + " plasser. Hver plass kan få sin egen bøtte (en liste).",
+    snap(null, {}, t("En tom tabell med " + N + " plasser. Hver plass kan få sin egen bøtte (en liste).",
       "Tomt array, N = " + N + ". Alle plasser er null: bøttene lages først når noe hasher dit.", "N = " + N + ", alle plasser null."), "Start");
     (cfg.ops || []).forEach(function (o) {
       var k = o.k, i = hash(k, N, fixed), hx = { label: "h", html: hText(k, N, fixed) }, B = A[i], seen = [];
       OP = o;
       if (o.op === "ins") {
         var L = 100, item = pv(o);
-        snap(L + 2, { row: i }, t(item + " hører hjemme i bøtte " + i + ".", hText(k, N, fixed) + ".", hText(k, N, fixed) + "."), "Sett inn " + item, hx);
+        snap(L + 2, { row: i }, t(item + " hører hjemme i bøtte " + i + ".", hText(k, N, fixed) + ".", hText(k, N, fixed) + ". Bare denne bøtta kan inneholde k."), "Sett inn " + item, hx);
         if (!B) {
           A[i] = [{ k: k, v: o.v }]; n++;
           snap(L + 5, { row: i, fresh: [i, 0] }, t("Det fantes ingen bøtte her, så vi lager en ny med " + item + " i.",
@@ -688,19 +688,19 @@
               "B[" + j + "].key = " + show(k) + ": overskriv " + old + " med " + item + ". Ingen duplikat.", "Overskrevet på plass " + j + " i bøtta. n endres ikke."), "Overskrevet", hx);
             return;
           }
-          snap(L + 8, { row: i, cur: [i, j], seen: seen.slice() }, t("Er " + pv(B[j]) + " samme nøkkel? Nei.", "B[" + j + "].key = " + show(B[j].k) + " ≠ " + show(k) + ".", "Ikke lik."), "Sammenlign", hx);
+          snap(L + 8, { row: i, cur: [i, j], seen: seen.slice() }, t("Har " + pv(B[j]) + " samme nøkkel? Nei.", "B[" + j + "].key = " + show(B[j].k) + " ≠ " + show(k) + ".", "Ulik nøkkel, så vi sjekker neste par i bøtta."), "Sammenlign", hx);
           seen.push([i, j]);
         }
         B.push({ k: k, v: o.v }); n++;
         snap(L + 11, { row: i, fresh: [i, B.length - 1], seen: seen }, t("Nøkkelen fantes ikke i bøtta, så " + item + " legges bakerst.",
-          "Hele bøtta er sjekket uten treff: append " + item + ". Det er en kollisjon, men den løses ved at begge ligger i samme bøtte.", "Append, O(1)."), "Lagt bakerst", hx);
+          "Hele bøtta er sjekket uten treff: append " + item + ". Det er en kollisjon, og den løses ved at nøklene deler bøtte.", "Append, O(1)."), "Lagt bakerst", hx);
       } else if (o.op === "get") {
         var Lg = 200;
-        snap(Lg + 2, { row: i }, t("Vi leter etter " + show(k) + " i bøtte " + i + ".", hText(k, N, fixed) + ".", hText(k, N, fixed) + "."), "Søk " + show(k), hx);
+        snap(Lg + 2, { row: i }, t("Vi leter etter " + show(k) + " i bøtte " + i + ".", hText(k, N, fixed) + ".", hText(k, N, fixed) + ". Bare denne bøtta kan inneholde k."), "Søk " + show(k), hx);
         if (!B) { snap(Lg + 5, { miss: i }, t("Ingen bøtte her, så " + show(k) + " finnes ikke.", "A[" + i + "] = null: returner null.", "Mislykket oppslag i O(1)."), "Ikke funnet", hx); return; }
         for (var q = 0; q < B.length; q++) {
           if (B[q].k === k) { snap(Lg + 8, { row: i, found: [i, q], seen: seen.slice() }, t("Funnet: " + pv(B[q]) + ".", "B[" + q + "].key = " + show(k) + ": returner " + (B[q].v != null ? B[q].v : "verdien") + ".", "Funnet etter " + (q + 1) + (q === 0 ? " sammenligning" : " sammenligninger") + " i bøtta."), "Funnet", hx); return; }
-          snap(Lg + 7, { row: i, cur: [i, q], seen: seen.slice() }, t("Ikke denne.", "B[" + q + "].key = " + show(B[q].k) + " ≠ " + show(k) + ".", "Ikke lik."), "Sammenlign", hx);
+          snap(Lg + 7, { row: i, cur: [i, q], seen: seen.slice() }, t("Ikke denne: " + pv(B[q]) + " har en annen nøkkel.", "B[" + q + "].key = " + show(B[q].k) + " ≠ " + show(k) + ".", "Ulik nøkkel, så vi sjekker neste par i bøtta."), "Sammenlign", hx);
           seen.push([i, q]);
         }
         snap(Lg + 9, { row: i, miss: i, seen: seen }, t("Vi lette i hele bøtta. " + show(k) + " finnes ikke.", "Hele bøtta er sjekket: returner null.", "Mislykket oppslag, O(1 + |B|)."), "Ikke funnet", hx);
@@ -750,13 +750,13 @@
           text: t("Rehash() kalles. Først tar vi vare på den gamle tabellen og kaller den B.", "Rehash() (linje 3 i Insert) kalles. B ← A: B er det gamle arrayet.", "B ← A. Ingen kopiering ennå, B peker bare på det gamle arrayet."), tag: "Rehash()",
           vars: [kv("N", N), kv("n", n), at("j", null)], frame: "Rehash" });
         N = 2 * N; A = emptyArr(N); n = 0;
-        snap(204, {}, t("Vi lager en ny, tom tabell som er dobbelt så stor: " + N + " plasser. Telleren n starter på 0 igjen.",
+        snap(204, {}, t("Vi lager en ny, tom tabell som er dobbelt så stor: " + N + " plasser. Telleren starter på 0 igjen.",
           "N ← 2 · " + oldN + " = " + N + ", A ← nytt array med bare null, og n ← 0 (linje 3–5 samlet i ett steg).", "N ← " + N + ", nytt array, n ← 0 (linje 3–5 samlet)."), "Dobling", bPart());
         for (var j = 0; j < B.length; j++) {
           if (!B[j]) continue;
           var nk = B[j].k, to = place(A, nk), probed = mod(to - hash(nk, N), N); n++; total++; moves++;
           snap(208, { fresh: to }, t(show(nk) + " flyttes over. Den havner på plass " + to + ".",
-            "B[" + j + "] = " + show(nk) + ": Insert på nytt. " + hText(nk, N) + (probed ? ", og Insert prøvde " + (probed + 1) + " plasser før den fant plass " + to + " (probene vises ikke her)" : "") + ". Med ny N kan plassen bli en annen enn før.",
+            "B[" + j + "] = " + show(nk) + ": Insert på nytt. " + hText(nk, N) + (probed ? ". Insert måtte prøve " + (probed + 1) + " plasser og endte på plass " + to + " (probene vises ikke her)" : "") + ". Med ny N kan plassen bli en annen enn før.",
             hText(nk, N) + " → plass " + to + (probed ? " etter " + probed + (probed === 1 ? " kollisjon" : " kollisjoner") + " (samlet i ett steg)" : "") + ". Ingen ny rehash: n/N ≤ 1/2."), "Flytt " + show(nk), bPart({ cur: j }));
         }
         snap(206, {}, t("Vi har gått gjennom hele den gamle tabellen. Tomme plasser hoppet vi over. Alle nøklene har fått ny plass.",
@@ -767,7 +767,7 @@
           "n/N = " + lfTxt + " < 0,75: ingen rehash.", "Sjekken er usann (" + lfTxt + " < 0,75), så vi hopper over Rehash()."), "Plass nok");
       }
       var i = hash(k, N), home = i, seen = [], hx = { label: "h", html: hText(k, N) };
-      snap(104, { home: i, cur: i }, t(show(k) + " hører hjemme på plass " + i + ".", hText(k, N) + ".", hText(k, N) + "."), "Sett inn " + show(k), null, hx);
+      snap(104, { home: i, cur: i }, t(show(k) + " hører hjemme på plass " + i + ".", hText(k, N) + ".", hText(k, N) + ". Hjemmeplassen regnes alltid med dagens N."), "Sett inn " + show(k), null, hx);
       var dup = false;
       while (A[i] != null) {
         if (A[i].k === k) { dup = true; break; }
@@ -831,13 +831,13 @@
       var k = o.k, i = hash(k, N, fixed), home = i, seen = [], hx = { label: "h", html: hText(k, N, fixed) };
       var L = o.op === "get" ? 100 : 200;
       OP = o; E = null;
-      snap(L + 3, { home: i, cur: i }, {}, t(show(k) + " hører hjemme på plass " + i + " i indices.", hText(k, N, fixed) + ".", hText(k, N, fixed) + "."), (o.op === "get" ? "Søk " : "Sett inn ") + show(k), hx);
+      snap(L + 3, { home: i, cur: i }, {}, t(show(k) + " hører hjemme på plass " + i + " i indices.", hText(k, N, fixed) + ".", hText(k, N, fixed) + ". Vi prober i indices, ikke i entries."), (o.op === "get" ? "Søk " : "Sett inn ") + show(k), hx);
       var g = 0;
       while (idx[i] != null && g++ < N) {
         var e = ent[idx[i]];
         if (e.k === k) {
           if (o.op === "get") { snap(L + 7, { home: home, found: i, occ: seen }, { found: idx[i] }, t("Funnet: " + pv({ k: k, v: e.v }) + ".", "indices[" + i + "] = " + idx[i] + ", og entries[" + idx[i] + "] har nøkkelen. Returner " + e.v + ".", "Funnet."), "Funnet", hx); }
-          else { var at = idx[i]; ent[at] = { k: k, v: o.v }; snap(L + 7, { home: home, found: i, occ: seen }, { repl: at }, t("Nøkkelen fantes. Vi bytter verdien der den står i lista.", "entries[" + at + "] ← " + pv(o) + ". indices og rekkefølgen er uendret.", "Overskrevet."), "Overskrevet", hx); }
+          else { var at = idx[i]; ent[at] = { k: k, v: o.v }; snap(L + 7, { home: home, found: i, occ: seen }, { repl: at }, t("Nøkkelen fantes. Vi bytter verdien der den står i lista.", "entries[" + at + "] ← " + pv(o) + ". indices og rekkefølgen er uendret.", "Overskrevet: n er uendret."), "Overskrevet", hx); }
           return;
         }
         snap(L + 6, { home: home, cur: i, occ: seen }, { cur: idx[i] }, t("Plass " + i + " peker på " + pv({ k: e.k, v: e.v }) + ". Feil nøkkel.",
@@ -863,7 +863,7 @@
     });
     OP = null;
     snap(null, {}, {}, t("Ferdig! Lista med par har ingen hull, og den husker rekkefølgen.",
-      "Ferdig. Sammenlign med den gamle layouten: der har parene N plasser, her bare n.",
+      "Ferdig. Sammenlign med den gamle layouten nederst: der bruker parene N plasser, her bare n.",
       "Iterasjon går gjennom entries (n steg) i innsettingsrekkefølge, i stedet for gjennom N plasser."), "Ferdig");
     return linkVars(steps);
   });

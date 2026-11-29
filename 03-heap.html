@@ -7,9 +7,9 @@
   <title>Blokk 3 · Heap · IN2010</title>
   <meta name="description" content="Binære heaper i IN2010: array-representasjon, insert (boble opp), removeMin (boble ned), BuildMinHeap på O(n), level-order, mediankø, Heapsort og prioritetskøer – med stegvise demoer og eksamensoppgaver.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261127g">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129a">
 </head>
 <body data-page="heap">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -646,24 +646,24 @@
 
   <footer class="footer">IN2010-guide · Blokk 3 · Heap</footer>
 
-  <script src="assets/js/core.js?v=20261127g"></script>
-<script src="assets/js/eksamensvekt.js?v=20261127g"></script>
-  <script src="assets/js/varline.js?v=20261127g"></script>
-  <script src="assets/js/viz-tree.js?v=20261127g"></script>
-  <script src="assets/js/symboler.js?v=20261127g"></script>
-  <script src="assets/js/begreper-data.js?v=20261127g"></script>
-  <script src="assets/js/begrep-tips.js?v=20261127g"></script>
-  <script src="assets/js/data-tf.js?v=20261127g"></script>
-  <script src="assets/js/pseudocode.js?v=20261127g"></script>
-  <script src="assets/js/stepplayer.js?v=20261127g"></script>
-  <script src="assets/js/viz-bars.js?v=20261127g"></script>
-  <script src="assets/js/data-algos.js?v=20261127g"></script>
-  <script src="assets/js/data-heap.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/heap.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261127g"></script>
-  <script src="assets/js/kort/heap.js?v=20261127g"></script>
-  <script src="assets/js/dra.js?v=20261127g"></script>
-  <script src="assets/js/data-dra.js?v=20261127g"></script>
+  <script src="assets/js/core.js?v=20261129a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261129a"></script>
+  <script src="assets/js/varline.js?v=20261129a"></script>
+  <script src="assets/js/viz-tree.js?v=20261129a"></script>
+  <script src="assets/js/symboler.js?v=20261129a"></script>
+  <script src="assets/js/begreper-data.js?v=20261129a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261129a"></script>
+  <script src="assets/js/data-tf.js?v=20261129a"></script>
+  <script src="assets/js/pseudocode.js?v=20261129a"></script>
+  <script src="assets/js/stepplayer.js?v=20261129a"></script>
+  <script src="assets/js/viz-bars.js?v=20261129a"></script>
+  <script src="assets/js/data-algos.js?v=20261129a"></script>
+  <script src="assets/js/data-heap.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/heap.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261129a"></script>
+  <script src="assets/js/kort/heap.js?v=20261129a"></script>
+  <script src="assets/js/dra.js?v=20261129a"></script>
+  <script src="assets/js/data-dra.js?v=20261129a"></script>
   <script>
   (function () {
     var IN = window.IN, qs = IN.qs, el = IN.el;
@@ -765,7 +765,7 @@
     intro("#intro-ins", {
       eli5: "<p>Et nytt tall stiller seg bakerst i køen, nederst i treet. Så sammenligner det seg med «sjefen» over seg. Er det nye tallet mindre, bytter de plass. Det fortsetter til tallet møter en sjef som er mindre, eller til det står helt på toppen.</p>",
       normal: "<p>Legg x på første ledige plass, <span class=\"mono\">A[n]</span>, så treet forblir komplett. Så lenge x er mindre enn foreldernoden, bytter vi dem. Det kalles å <b>boble opp</b>. O(log n).</p>",
-      teknisk: "<p>Å skrive til <span class=\"mono\">A[n]</span> bevarer formen, men kan bryte heap-egenskapen langs én sti: mellom den nye noden og forfedrene. Boble opp reparerer den stien. Etter hvert bytte er heap-egenskapen bare mulig brutt mellom i og foreldernoden. Løkka slutter når i = 0 eller når forelderen ≤ A[i]. Den nye noden står på plass n, på dybde ⌊log(n + 1)⌋, så det blir høyst ⌊log(n + 1)⌋ runder, altså O(log n) i verste tilfelle.</p>"
+      teknisk: "<p>Å skrive til <span class=\"mono\">A[n]</span> bevarer formen, men kan bryte heap-egenskapen langs én sti: mellom den nye noden og forfedrene. Boble opp reparerer den stien. Etter hvert bytte kan heap-egenskapen bare være brutt mellom i og foreldernoden. Løkka slutter når i = 0 eller når forelderen ≤ A[i]. Den nye noden står på plass n, på dybde ⌊log(n + 1)⌋, så det blir høyst ⌊log(n + 1)⌋ runder, altså O(log n) i verste tilfelle.</p>"
     });
     var hIns = render("#pc-ins", "heapInsert");
     IN.stepPlayer("#tracer-ins", {
@@ -788,7 +788,7 @@
     intro("#intro-rm", {
       eli5: "<p>Det minste tallet sitter alltid på toppen, så det er lett å ta. Men da blir toppen tom. Vi tar det bakerste tallet og setter det på toppen. Så lar vi det synke ned, ved å bytte med det minste barnet, helt til det står riktig.</p>",
       normal: "<p>Ta vare på <span class=\"mono\">A[0]</span>, flytt siste element til roten, og la det <b>boble ned</b>. Bytt med det <b>minste</b> barnet så lenge et barn er mindre. O(log n).</p>",
-      teknisk: "<p>Minimum er roten (O(1)). For å bevare formen fjernes den siste noden, og verdien dens flyttes til roten. Heap-egenskapen kan da bare være brutt mellom i og barna. Ved å bytte med det minste barnet blir minimum av de tre forelder, og feilen flyttes ett nivå ned. Høyst ⌊log n⌋ runder, altså O(log n) i verste tilfelle.</p>"
+      teknisk: "<p>Minimum er roten (O(1)). For å bevare formen fjernes den siste noden, og verdien dens flyttes til roten. Heap-egenskapen kan da bare være brutt mellom i og barna. Bytter vi med det minste barnet, blir den minste av de tre verdiene forelder, og en eventuell feil flyttes ett nivå ned. Høyst ⌊log n⌋ runder, altså O(log n) i verste tilfelle.</p>"
     });
     var hRm = render("#pc-rm", "removeMin");
     IN.stepPlayer("#tracer-rm", {
@@ -831,7 +831,7 @@
 
     /* ================= LEVEL-ORDER ================= */
     intro("#intro-lo", {
-      eli5: "<p>Les treet slik du leser en bok: øverste linje først, fra venstre mot høyre, så neste linje. En heap ligger allerede i arrayet i akkurat den rekkefølgen!</p>",
+      eli5: "<p>Les treet slik du leser en bok: øverste linje først, fra venstre mot høyre, så neste linje. En heap ligger allerede lagret i rekka si i akkurat den rekkefølgen!</p>",
       normal: "<p>Level-order besøker nodene nivå for nivå. En heap fylles nivå for nivå fra venstre, så <span class=\"mono\">A[0], A[1], …, A[n − 1]</span> er allerede level-order. O(n).</p>",
       teknisk: "<p>Indeks i ligger på dybde ⌊log(i + 1)⌋. Nivå d dekker indeksene 2<sup>d</sup> − 1 til 2<sup>d + 1</sup> − 2, så indeksrekkefølgen er nøyaktig level-order. LevelOrderHeap er derfor en kopi, O(n), eller O(1) hvis vi returnerer A selv.</p>"
     });
@@ -849,7 +849,7 @@
     intro("#intro-med", {
       eli5: "<p>Medianen er tallet i midten når alle står i rekkefølge. Vi holder tallene i to bunker: en for den minste halvdelen (med det største av dem øverst) og en for den største halvdelen (med det minste øverst). Da ligger midten alltid på toppen av den første bunken.</p>",
       normal: "<p>En <b>mediankø</b> har <span class=\"mono\">insert(Q, x)</span> og <span class=\"mono\">removeMedian(Q)</span>. Bruk to heaper: <span class=\"mono\">Q.small</span> er en <b>max-heap</b> med den nedre halvdelen, og <span class=\"mono\">Q.large</span> er en heap (minste i roten) med den øvre. Etter hver operasjon balanserer vi, slik at Q.small har like mange eller ett mer. Begge operasjonene er O(log n).</p>",
-      teknisk: "<p>Invariantene er orden (max(Q.small) ≤ min(Q.large)) og størrelse (|Q.small| − |Q.large| ∈ {0, 1}). Insert velger bunke ved å sammenligne med <span class=\"mono\">Peek(Q.small)</span>, og Balance flytter høyst ett element. Hver operasjon er O(1) heap-operasjoner à O(log n). Ved partall er roten i Q.small den nedre av de to midterste, akkurat som oppgaven definerer medianen.</p>"
+      teknisk: "<p>Invariantene er orden (max(Q.small) ≤ min(Q.large)) og størrelse (|Q.small| − |Q.large| ∈ {0, 1}). Insert velger bunke ved å sammenligne med <span class=\"mono\">Peek(Q.small)</span>, og Balance flytter høyst ett element. Hver operasjon gjør et fast antall heap-operasjoner à O(log n). Ved partall er roten i Q.small den nedre av de to midterste, akkurat som oppgaven definerer medianen.</p>"
     });
     var hMi = render("#pc-med-ins", "medianInsert"), hMb = render("#pc-med-bal", "medianBalance"), hMr = render("#pc-med-rm", "removeMedian");
     IN.stepPlayer("#tracer-med", {

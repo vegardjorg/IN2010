@@ -7,9 +7,9 @@
   <title>Lister &amp; stakk · IN2010</title>
   <meta name="description" content="Lister i IN2010: arrayer, dynamiske arrayer, enkelt- og dobbeltlenkede lister, stakk, kø og deque, nylige søk (LRU) og eksamensoppgaven om velformaterte tagger – med stegvise demoer, pseudokode og sant/usant.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261127g">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129a">
 </head>
 <body data-page="lister">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -427,22 +427,22 @@
     <p class="muted small">IN2010 · Lister &amp; stakk. Egne forklaringer og demoer basert på pensum. Eksamensoppgaven og sensorveiledningen er gjengitt ordrett med kildelinje, og avvik fra arket står på kortet.</p>
   </footer>
 
-  <script src="assets/js/core.js?v=20261127g"></script>
-<script src="assets/js/eksamensvekt.js?v=20261127g"></script>
-  <script src="assets/js/symboler.js?v=20261127g"></script>
-  <script src="assets/js/begreper-data.js?v=20261127g"></script>
-  <script src="assets/js/begrep-tips.js?v=20261127g"></script>
-  <script src="assets/js/data-tf.js?v=20261127g"></script>
-  <script src="assets/js/pseudocode.js?v=20261127g"></script>
-  <script src="assets/js/stepplayer.js?v=20261127g"></script>
-  <script src="assets/js/varline.js?v=20261127g"></script>
-  <script src="assets/js/viz-list.js?v=20261127g"></script>
-  <script src="assets/js/data-algos.js?v=20261127g"></script>
-  <script src="assets/js/data-lister.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/lister.js?v=20261127g"></script>
-  <script src="assets/js/kort/lister.js?v=20261127g"></script>
-  <script src="assets/js/dra.js?v=20261127g"></script>
-  <script src="assets/js/data-dra.js?v=20261127g"></script>
+  <script src="assets/js/core.js?v=20261129a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261129a"></script>
+  <script src="assets/js/symboler.js?v=20261129a"></script>
+  <script src="assets/js/begreper-data.js?v=20261129a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261129a"></script>
+  <script src="assets/js/data-tf.js?v=20261129a"></script>
+  <script src="assets/js/pseudocode.js?v=20261129a"></script>
+  <script src="assets/js/stepplayer.js?v=20261129a"></script>
+  <script src="assets/js/varline.js?v=20261129a"></script>
+  <script src="assets/js/viz-list.js?v=20261129a"></script>
+  <script src="assets/js/data-algos.js?v=20261129a"></script>
+  <script src="assets/js/data-lister.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/lister.js?v=20261129a"></script>
+  <script src="assets/js/kort/lister.js?v=20261129a"></script>
+  <script src="assets/js/dra.js?v=20261129a"></script>
+  <script src="assets/js/data-dra.js?v=20261129a"></script>
   <script>
   (function () {
     "use strict";
@@ -491,7 +491,7 @@
     /* ===================== LISTER ===================== */
     IN.explain("#intro-begreper", t(
       "En liste er bare ting i en rekkefølge: den første, den andre, den tredje … Vi kan be om en bestemt plass, bytte ut noe, sette inn noe eller ta bort noe. Spørsmålet er hvordan vi lagrer det, for det bestemmer hva som går fort.",
-      "Lista er en ADT med Get, Set, Add og Remove. Med et dynamisk array er Get og Set O(1), men Add og Remove O(n), fordi elementer må flyttes. Med en lenket liste er det å hekte inn og ut O(1), men alle fire er O(n), fordi vi først må gå til plass i.",
+      "Lista er en ADT med Get, Set, Add og Remove. Med et dynamisk array er Get og Set O(1), men Add og Remove O(n), fordi elementer må flyttes. Med en lenket liste koster selve inn- og uthektingen bare O(1), men alle fire operasjonene er O(n), fordi vi først må gå fram til plass i.",
       "Liste-ADT-en: Get(L, i), Set(L, i, e), Add(L, i, e), Remove(L, i) med 0 ≤ i &lt; n (for Add: 0 ≤ i ≤ n). Dynamisk array: Get/Set O(1), Add/Remove O(n) i verste tilfelle (flyttingen er O(n − i), og Add kan i tillegg måtte doble arrayet). Lenket liste: alle O(i) på grunn av NodeAt, mens operasjonen på selve noden er O(1)."
     ), { label: "Nivå:" });
     IN.tips(qs("#ops-table"));
@@ -682,7 +682,7 @@
     /* ===================== NYLIGE SØK (LRU) ===================== */
     IN.explain("#intro-lru", t(
       "Tenk på en liten tavle med plass til tre ord. Hver gang noen søker, skriver du ordet øverst. Står det der fra før, flytter du det opp. Er tavla full, visker du ut det nederste. For å slippe å lete etter ordet, har du en huskeliste som sier nøyaktig hvor på tavla hvert ord står.",
-      "Hashmapet M går fra nøkkel til node i en dobbeltlenket liste L med nyeste først. update(key): finnes key, ta noden ut av L. Ellers, hvis det er fullt, fjern den siste noden fra både L og M. Sett så inn key fremst og oppdater M. Alt er forventet O(1).",
+      "Hashmapet M går fra nøkkel til node i en dobbeltlenket liste L med nyeste først. update(key): Finnes key i M, tar vi noden ut av L. Finnes den ikke og lista er full, fjerner vi den siste noden fra både L og M. Til slutt settes key inn fremst i L, og M oppdateres. Alt er forventet O(1).",
       "Invariant: nøklene i M og i L er de samme, |M| ≤ N, og L er sortert etter siste bruk. Hashmapet gir forventet O(1)-oppslag på noden, og dobbeltlenkingen gir O(1) RemoveNode og innsetting etter hodet."
     ), { label: "Nivå:" });
     mountOps("#demo-lru", {

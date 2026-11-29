@@ -108,12 +108,12 @@
     lines: [
       L("add s to visited", 1,
         "Vi setter et kryss ved startnoden, så vi vet at vi har vært der.",
-        "Startnoden merkes som besøkt med en gang.",
-        "Vi merker noder når de <b>oppdages</b>, ikke når de tas ut av køen. Da kommer ingen node i køen to ganger."),
+        "Startnoden s legges i visited med en gang.",
+        "Vi merker en node når vi <b>finner</b> den, ikke når den tas ut av køen. Da havner ingen node i køen to ganger."),
       L("queue ← queue containing only s", 1,
         "Startnoden stiller seg først i en kø.",
-        "Køen holder nodene vi har oppdaget, men ikke sett på naboene til ennå.",
-        "En FIFO-kø. Det er den som gjør søket bredde-først."),
+        "Køen er ventelista: noder vi har funnet, men ennå ikke har sjekket naboene til.",
+        "En FIFO-kø (først inn, først ut). Det er køen som gjør søket bredde-først."),
       L("while queue is not empty do", 1,
         "Så lenge noen står i køen, fortsetter vi.",
         "Vi holder på til køen er tom.",
@@ -121,22 +121,22 @@
       L("u ← queue.dequeue()", 2,
         "Den som har stått lengst i køen, får tur.",
         "Ta ut noden som har ventet lengst.",
-        "Nodene tas ut i ikke-synkende avstand fra s: alle på avstand d før noen på avstand d + 1.",
+        "Nodene kommer ut sortert etter avstand fra s: alle på avstand d før noen på avstand d + 1.",
         { q: "Hvorfor en kø og ikke en stakk?",
           a: t("En kø tar den som kom først. Da blir vi ferdige med de nærmeste før vi går videre utover.",
                "Køen gir nodene tilbake i den rekkefølgen de ble oppdaget, altså lag for lag. Med en stakk tas den sist oppdagede ut først, og da går vi dypt før vi går bredt.",
-               "FIFO bevarer invarianten at køen inneholder noder på avstand d foran noder på avstand d + 1. Uten den gjelder ikke garantien om korteste stier i uvektede grafer.") }),
+               "Med FIFO gjelder hele tiden: i køen står noder på avstand d foran noder på avstand d + 1. Uten det får vi ikke garantien om korteste stier i uvektede grafer.") }),
       L("for (u, v) ∈ E do", 2,
-        "Vi ser på alle som henger fast i u.",
+        "Vi ser på alle som har en strek til u.",
         "Gå gjennom alle naboene v til u.",
         "Med naboliste tar dette O(1 + antall naboer). Summert over alle u blir det O(|E|)."),
       L("if v ∉ visited then", 3,
         "Har vi ikke vært hos v før?",
-        "Hopp over naboer vi allerede har oppdaget.",
+        "Bare en v som ikke er i visited ennå, skal videre. De andre hopper vi over.",
         "Oppslag i en hashmengde er O(1) i forventning."),
       L("add v to visited", 4,
         "Vi setter kryss ved v med en gang vi ser den. Da havner ikke v i køen en gang til.",
-        "Merk v som oppdaget.",
+        "Legg v i visited nå, før den settes i køen.",
         "Å merke her (og ikke ved uttak) er det som gjør at hver node havner i køen bare én gang."),
       L("queue.enqueue(v)", 4,
         "v stiller seg bakerst i køen.",
@@ -193,7 +193,7 @@
       A[u].forEach(function (nb) {
         var v = nb.v; hot = ek(u, v);
         if (inV[v]) {
-          snap(7, t(v + " har vi vært hos før. Vi går videre.", "Naboen " + v + " er alt besøkt. Hopp over.", "v = " + v + " ∈ visited, så testen på linje 7 feiler."), "Hopp over " + v);
+          snap(7, t(v + " har vi vært hos før. Vi går videre.", "Naboen " + v + " er alt besøkt. Hopp over.", "v = " + v + " ∈ visited, så testen på linje 7 er usann."), "Hopp over " + v);
         } else {
           vis.push(v); inV[v] = 1; Q.push(v); dist[v] = dist[u] + 1; tree[ek(u, v)] = 1;
           snap(9, t(v + " er ny! Den får kryss og stiller seg bakerst i køen.",
@@ -251,7 +251,7 @@
     output: "Ingenting – alle noder blir besøkt",
     lines: [
       L("visited ← empty set", 1, "Vi lager én liste med kryss som alle søkene deler, så ingen node blir besøkt to ganger.", "Én felles mengde for hele søket.", "Felles visited er det som gjør totalen lineær."),
-      L("for v ∈ V do", 1, "Vi går gjennom alle nodene.", "Prøv hver node som start.", "O(|V|) iterasjoner."),
+      L("for v ∈ V do", 1, "Vi går gjennom alle nodene.", "Prøv hver node som start.", "O(|V|) runder. Grafen kan ha deler som ikke henger sammen med resten."),
       L("if v ∉ visited then", 2, "Har ingen av søkene nådd v ennå? Da starter vi et nytt søk derfra.", "Start et nytt søk bare fra noder vi ikke har nådd.", "I en urettet graf: hvert nye kall her er en ny sammenhengende komponent."),
       L("DFSVisit(G, v, visited)", 3, "Vi går så dypt vi kan ut fra v og setter kryss ved alt vi når.", "Besøk alt som kan nås fra v.", "Kallene deler visited, så summen av arbeidet er O(|V| + |E|).")
     ],
@@ -321,7 +321,7 @@
   var TOP_LINES = [
     L("stack ← empty stack", 1,
       "Vi lager en bunke for de som er klare.",
-      "Stakken holder noder som ikke har noen gjenstående inngående kanter.",
+      "På stakken ligger noder som er klare: ingen kanter inn til dem gjenstår.",
       "Kurset bruker en stakk. En kø virker like godt; rekkefølgen blir annerledes, men fortsatt gyldig."),
     L("output ← empty list", 1,
       "Her skriver vi opp rekkefølgen.",
@@ -361,7 +361,7 @@
       "Tilsvarer å fjerne kanten fra grafen, men koster bare O(1)."),
     L("if inDeg[v] = 0 then stack.push(v)", 3,
       "Venter v ikke på noen lenger? Da er v klar.",
-      "Når den siste forgjengeren er tatt, blir v klar.",
+      "Er inDeg[v] blitt 0, ligger alle forgjengerne til v i output. Da er v klar.",
       "Skjer høyst én gang per node. Noder som har inngrad 0 fra starten, ble pushet i den første løkka. Er G en DAG, blir hver node pushet nøyaktig én gang til sammen."),
     L("if |output| < |V| then error \"G har en sykel\"", 1,
       "Ble noen igjen? Da venter noen på hverandre i ring.",
@@ -372,7 +372,7 @@
              "En node kommer med bare når alle forgjengerne er med. På en sykel venter hver node på den forrige, så ingen av dem kommer med. Er grafen asyklisk, finnes det alltid en node med inngrad 0, så alle kommer med: |output| = |V|.",
              "Begge veier: i en DAG har enhver ikke-tom delgraf en node med inngrad 0, så algoritmen stopper ikke før alle er med. Har G en sykel, får ingen node på sykelen inngrad 0, så |output| < |V|. Testen er derfor både en sykelsjekk og en sjekk av at G er en DAG.") }),
     L("return output", 1,
-      "Nå har vi en rekkefølge der alle kommer etter de de venter på.",
+      "Nå har vi en rekkefølge der alle kommer etter dem de venter på.",
       "Returner den topologiske ordningen.",
       "For hver kant (u, v) står u før v i output.")
   ];
@@ -397,16 +397,16 @@
     output: "true hvis G har en sykel, ellers false",
     lines: [
       L("stack ← empty stack", 1, "En bunke for de som er klare.", "Samme oppsett som topologisk sortering.", "Vi trenger ikke selve ordningen, bare antallet."),
-      L("processed ← 0", 1, "Vi teller hvor mange som blir klare.", "Antall noder som har fått inngrad 0.", "Erstatter output-lista; O(1) plass i stedet for O(|V|)."),
+      L("processed ← 0", 1, "Vi teller hvor mange som slipper gjennom.", "Teller hvor mange noder vi har tatt ut av stakken.", "Erstatter output-lista; O(1) plass i stedet for O(|V|)."),
       L("for v ∈ V do", 1, "Vi går gjennom alle nodene og teller hvor mange hver av dem venter på.", "Tell inngrader.", "O(|V| + |E|)."),
       L("inDeg[v] ← indegree(v)", 2, "Hvor mange må komme før v?", "Antall kanter inn til v.", "Antall (x, v) ∈ E."),
       L("if inDeg[v] = 0 then stack.push(v)", 2, "Ingen før v? Da er v klar.", "Noder uten forgjengere starter.", "Ingen slik node ⇒ sykel."),
       L("while stack is not empty do", 1, "Så lenge noen er klare, fortsetter vi. Er bunken tom, er vi ferdige.", "Gjenta til stakken er tom.", "Høyst |V| runder."),
-      L("u ← stack.pop()", 2, "Vi tar en av dem som ikke venter på noe lenger.", "Ta ut en node med inngrad 0.", ""),
-      L("processed ← processed + 1", 2, "Vi teller at én til slapp gjennom. Til slutt ser vi om alle kom med.", "Tell u som behandlet.", ""),
+      L("u ← stack.pop()", 2, "Vi tar en av dem som ikke venter på noe lenger.", "Ta ut en node med inngrad 0.", "Hvilken vi tar, påvirker ikke svaret."),
+      L("processed ← processed + 1", 2, "Vi teller at én til slapp gjennom. Til slutt ser vi om alle kom med.", "Tell u som behandlet.", "processed blir det samme tallet som |output| i TopSort."),
       L("for (u, v) ∈ E do", 2, "Se på dem som ventet på u.", "Kantene ut fra u.", "Hver kant én gang: O(|E|)."),
-      L("inDeg[v] ← inDeg[v] − 1", 3, "u er gjort, så v har én mindre å vente på.", "Tell ned inngraden til v.", ""),
-      L("if inDeg[v] = 0 then stack.push(v)", 3, "Venter v ikke på noen lenger? Da legger vi v i bunken med de klare.", "Push v når den ikke venter på noen.", ""),
+      L("inDeg[v] ← inDeg[v] − 1", 3, "u er gjort, så v har én mindre å vente på.", "Tell ned inngraden til v.", "Tilsvarer å fjerne kanten (u, v), men koster bare O(1)."),
+      L("if inDeg[v] = 0 then stack.push(v)", 3, "Venter v ikke på noen lenger? Da legger vi v i bunken med de klare.", "Push v når inngraden er blitt 0.", "Skjer høyst én gang per node."),
       L("return processed < |V|", 1,
         "Ble noen aldri klare? Da står de i ring.",
         "Har vi ikke behandlet alle nodene, finnes det en sykel.",
@@ -477,7 +477,7 @@
     var left = V.filter(function (v) { return !inOut[v]; });
     if (left.length) {
       snap(LN.check, t("Stakken er tom, men " + left.join(", ") + " ble aldri klare. De venter på hverandre i ring!",
-        "Bare " + out.length + " av " + V.length + " noder kom med. Resten ligger på eller etter en sykel" + (mode === "count" ? ": svaret er true." : ": feil."),
+        "Bare " + out.length + " av " + V.length + " noder kom med. Resten ligger på en sykel eller kan nås fra en" + (mode === "count" ? ": svaret er true." : ": feil."),
         "|output| = " + out.length + " < |V| = " + V.length + ". Nodene " + left.join(", ") + " fikk aldri inngrad 0" + (mode === "count" ? " ⇒ return true." : " ⇒ error.")), "Sykel!", { warn: left });
     } else {
       snap(LN.check, t("Alle kom med. Det finnes ingen ring.", "Alle " + V.length + " nodene kom med, så grafen er en DAG" + (mode === "count" ? ": svaret er false." : "."),
@@ -497,8 +497,8 @@
     output: "En stakk der nodene, tatt av fra toppen, kommer i topologisk rekkefølge",
     lines: [
       L("stack ← empty stack", 1, "En bunke vi legger ferdige noder på.", "Nodene pushes når de er ferdige.", "Den sist ferdige ligger øverst."),
-      L("visited ← empty set", 1, "Vi lager én liste med kryss som alle søkene deler.", "Felles visited for alle kallene.", ""),
-      L("for u ∈ V do", 1, "Vi prøver hver node som start, så vi får med alle – også dem ingen peker på.", "Som DFSFull.", "O(|V|) iterasjoner."),
+      L("visited ← empty set", 1, "Vi lager én liste med kryss som alle søkene deler.", "Felles visited for alle kallene.", "Deles av alle kallene, så hver node besøkes bare én gang."),
+      L("for u ∈ V do", 1, "Vi prøver hver node som start, så vi får med alle – også dem ingen peker på.", "Som DFSFull.", "O(|V|) runder. Uten den ytre løkka ville vi mistet noder som ingen kant peker til."),
       L("if u ∉ visited then DFSVisit(G, u, visited, stack)", 2, "Ikke besøkt? Gå dypt derfra.", "DFS fra hver ubesøkt node. Varianten av DFSVisit pusher u når den er ferdig.", "Alle kallene til sammen: O(|V| + |E|)."),
       L("return stack", 1, "Ta av fra toppen, så får du rekkefølgen.", "Toppen av stakken er en node uten forgjengere.",
         "For hver kant (u, v) blir v ferdig før u (v er enten besøkt alt, eller besøkes inni kallet for u). Derfor ligger u over v.")
@@ -510,10 +510,10 @@
     title: "DFSVisit som pusher ferdige noder",
     name: "DFSVisit", params: "G, u, visited, stack",
     lines: [
-      L("add u to visited", 1, "Vi setter kryss ved u, så vi ikke kommer hit igjen.", "Merk u som besøkt.", ""),
-      L("for (u, v) ∈ E do", 1, "Vi ser på alle pilene ut fra u, én om gangen.", "Gå gjennom kantene ut fra u.", ""),
-      L("if v ∉ visited then DFSVisit(G, v, visited, stack)", 2, "Har vi ikke vært hos denne naboen? Da går vi dit, og så langt vi kan derfra, før vi kommer tilbake.", "Rekursivt kall på ubesøkte naboer.", ""),
-      L("stack.push(u)", 1, "Nå er alt etter u gjort. Legg u på bunken.", "u er ferdig: alt som kan nås fra u, ligger alt på stakken.",
+      L("add u to visited", 1, "Vi setter kryss ved u, så vi ikke kommer hit igjen.", "Merk u som besøkt.", "Som i vanlig DFSVisit."),
+      L("for (u, v) ∈ E do", 1, "Vi ser på alle pilene ut fra u, én om gangen.", "Gå gjennom kantene ut fra u.", "O(1 + antall kanter ut fra u)."),
+      L("if v ∉ visited then DFSVisit(G, v, visited, stack)", 2, "Har vi ikke vært hos v? Da går vi dit, og så langt vi kan derfra, før vi kommer tilbake.", "Rekursivt kall på naboer v som ikke er besøkt.", "Når kallet returnerer, ligger v og alt som kan nås fra v, på stakken."),
+      L("stack.push(u)", 1, "Nå er alt u peker videre til, ferdig. Legg u på bunken.", "u er ferdig: alt som kan nås fra u, ligger allerede på stakken.",
         "Push skjer i <b>postorder</b>. Det er det som gjør at u havner over alle nodene den peker til.")
     ]
   });
@@ -537,11 +537,11 @@
         "Vi starter med s, og det koster 0 å være der.",
         "En prioritetskø (min-heap) med s, prioritet 0.",
         "Køen gir oss alltid noden med lavest foreløpig avstand."),
-      L("dist[s] ← 0", 1, "Vi står allerede i s, så det koster ingenting å komme dit.", "Avstanden til start er 0.", ""),
+      L("dist[s] ← 0", 1, "Vi står allerede i s, så det koster ingenting å komme dit.", "Avstanden til start er 0.", "Samme tall som prioriteten s fikk i køen."),
       L("while queue is not empty do", 1, "Så lenge det er noe i køen …", "Gjenta til køen er tom.", "Køen kan ha flere oppføringer for samme node, høyst én per kant."),
       L("u ← RemoveMin(queue)", 2,
         "Vi tar den som er nærmest.",
-        "Ta ut noden med lavest prioritet.",
+        "Ta ut noden med lavest prioritet, altså kortest foreløpig avstand.",
         "Det grådige valget: når u tas ut første gang, er dist[u] riktig (fordi ingen vekter er negative).",
         { q: "Hvorfor holder det å ta den nærmeste?",
           a: t("Alle andre veier er minst like lange allerede, og med ikke-negative vekter kan de bare bli lengre.",
@@ -549,21 +549,21 @@
                "Enhver annen sti til u må forlate den ferdige mengden via en node x med dist[x] ≥ dist[u], og resten av stien har vekt ≥ 0. Med negative vekter faller argumentet – da trengs Bellman-Ford.") }),
       L("if u ∈ visited then continue", 2,
         "Er u ferdig fra før? Da er dette en gammel lapp. Kast den.",
-        "Gamle oppføringer for u hoppes over.",
-        "Kurset viser to varianter: én som senker prioriteten (DecreasePriority), og denne, som legger inn v på nytt og kaster utdaterte oppføringer her. Begge gir samme svar når ingen vekter er negative. Med negative vekter kan visited-varianten gi feil svar: en node som alt er i visited, blir aldri oppdatert igjen.",
+        "Er u alt i visited, er dette en gammel oppføring. Hopp over den.",
+        "Kurset viser to varianter: én som senker prioriteten (DecreasePriority), og denne, som legger v inn på nytt og hopper over gamle oppføringer her. Med ikke-negative vekter gir de samme svar.",
         { q: "Hva skjer med negative kanter?",
           a: t("Da kan en vei som så lang ut, plutselig bli kortere. Men vi har alt skrevet opp at vi var ferdige med noden, så vi retter det aldri.",
                "Når u er i visited, ser vi aldri på u igjen. Finner vi senere en kortere vei til u via en negativ kant, blir den ikke brukt. Svaret kan da bli feil. Bruk Bellman-Ford når det finnes negative vekter.",
                "Beviset for linje 7 bruker at resten av en sti har vekt ≥ 0. Med en negativ kant kan dist[u] være for stor når u legges i visited, og visited-testen hindrer at feilen rettes. En variant uten visited-test kan gi et annet svar på samme graf, så svaret avhenger av varianten. Med negative vekter bruker vi Bellman-Ford.") }),
-      L("add u to visited", 2, "Nå vet vi sikkert hvor langt det er til u. Den avstanden endrer seg aldri mer.", "dist[u] er endelig.", ""),
+      L("add u to visited", 2, "Nå vet vi sikkert hvor langt det er til u. Den avstanden endrer seg aldri mer.", "dist[u] er endelig.", "Første gang u tas ut, er dist[u] riktig (se linje 7)."),
       L("for (u, v) ∈ E do", 2, "Se på alle veier ut fra u.", "Gå gjennom kantene ut fra u.", "Hver kant behandles én gang (fra hver ende i en urettet graf)."),
-      L("c ← dist[u] + w(u, v)", 3, "Hvor langt blir det til v hvis vi går via u?", "Lengden på stien til v via u.", ""),
+      L("c ← dist[u] + w(u, v)", 3, "Hvor langt blir det til v hvis vi går via u?", "Lengden på stien til v via u.", "c er bare en kandidat. Den brukes bare hvis den er bedre enn dist[v]."),
       L("if c < dist[v] then", 3, "Er det kortere enn det vi visste?", "Fant vi en kortere vei til v?", "Dette kalles å <b>relaksere</b> kanten (u, v)."),
-      L("dist[v] ← c", 4, "Skriv opp den nye, kortere avstanden.", "Oppdater avstanden til v.", ""),
+      L("dist[v] ← c", 4, "Skriv opp den nye, kortere avstanden.", "Oppdater avstanden til v.", "dist[v] synker, men aldri under den korteste avstanden."),
       L("Insert(queue, v) with priority c", 4,
         "Legg en ny lapp for v i køen.",
         "Legg v inn i køen med den nye avstanden.",
-        "O(log |V|) per innsetting. Den gamle oppføringen blir liggende og kastes på linje 8."),
+        "O(log |V|) per innsetting. Den gamle oppføringen blir liggende og hoppes over på linje 8."),
       L("return dist", 1, "Nå vet vi hvor langt det er til alle.", "Returner avstandene.", "Noder som ikke kan nås fra s, har fortsatt dist = ∞.")
     ],
     bigO: { best: "O(1)", avg: "O((|V| + |E|) · log(|V|))", worst: "O((|V| + |E|) · log(|V|))", space: "O(|V| + |E|)",
@@ -632,7 +632,7 @@
         } else {
           snap(12, t("Via " + u + " blir det " + c + " til " + v + ". Det er ikke bedre enn " + fmtD(dist[v]) + ".",
             "c = " + dist[u] + " + " + nb.w + " = " + c + " ≥ dist[" + v + "] = " + fmtD(dist[v]) + ". Ingen endring.",
-            "c = " + c + " ≥ " + fmtD(dist[v]) + ": testen på linje 12 feiler."), "Ikke bedre");
+            "c = " + c + " ≥ " + fmtD(dist[v]) + ": testen på linje 12 er usann."), "Ikke bedre");
         }
       });
       hot = null; hiV = null;
@@ -650,8 +650,8 @@
     input: "En vektet rettet graf G = (V, E) og en startnode s",
     output: "dist: korteste avstand fra s til hver node, eller feil ved negativ sykel",
     lines: [
-      L("dist ← empty map with ∞ as default", 1, "Alle avstander er ukjente.", "Alle starter som ∞.", ""),
-      L("dist[s] ← 0", 1, "Vi står allerede i s, så det koster ingenting å komme dit.", "Avstanden til start er 0.", ""),
+      L("dist ← empty map with ∞ as default", 1, "Alle avstander er ukjente.", "Alle starter som ∞.", "Som i Dijkstra er dist[v] hele tiden en øvre grense."),
+      L("dist[s] ← 0", 1, "Vi står allerede i s, så det koster ingenting å komme dit.", "Avstanden til start er 0.", "Den eneste avstanden vi vet sikkert fra starten."),
       L("repeat |V| − 1 times", 1,
         "Vi går over alle veiene mange ganger, så de gode nyhetene rekker å spre seg.",
         "Gjenta |V| − 1 runder.",
@@ -661,14 +661,14 @@
                "En korteste sti uten sykler besøker hver node høyst én gang, så den har høyst |V| − 1 kanter. Hver runde gjør stiene én kant lengre, så |V| − 1 runder holder.",
                "Uten negative sykler finnes det en enkel korteste sti, med høyst |V| − 1 kanter. Induksjon på antall kanter gir at dist er riktig etter |V| − 1 runder. Runde nummer |V| brukes bare til å oppdage negative sykler (linje 8–9).") }),
       L("for (u, v) ∈ E do", 2, "I hver runde ser vi på hver eneste vei i hele grafen, én om gangen.", "Gå gjennom alle kantene.", "O(|E|) per runde."),
-      L("c ← dist[u] + w(u, v)", 3, "Hvor langt blir det via u?", "Lengden via u.", "Med ∞ + w = ∞."),
-      L("if c < dist[v] then dist[v] ← c", 3, "Er veien via u kortere enn det vi visste? Da skriver vi opp den nye, kortere avstanden.", "Relakser kanten.", ""),
-      L("for (u, v) ∈ E do", 1, "Nå skal alt være riktig. Vi går gjennom alle veiene én gang til for å kontrollere det.", "Gå gjennom alle kantene én gang til.", ""),
+      L("c ← dist[u] + w(u, v)", 3, "Hvor langt blir det til v via u?", "Lengden på stien til v via u.", "Med ∞ + w = ∞."),
+      L("if c < dist[v] then dist[v] ← c", 3, "Er veien via u kortere enn det vi visste? Da skriver vi opp den nye, kortere avstanden.", "Fant vi en kortere vei til v, oppdaterer vi dist[v]. Dette kalles å relaksere kanten.", "Samme relaksering som i Dijkstra, men uten prioritetskø."),
+      L("for (u, v) ∈ E do", 1, "Nå skal alt være riktig. Vi går gjennom alle veiene én gang til for å kontrollere det.", "Gå gjennom alle kantene én gang til.", "Én ekstra runde: O(|E|)."),
       L("if dist[u] + w(u, v) < dist[v] then error \"negativ sykel\"", 2,
         "Blir noe fortsatt kortere? Da finnes det en ring som gjør veien kortere hver gang vi går rundt.",
         "Kan noe fortsatt forbedres, finnes det en negativ sykel som kan nås fra s.",
         "Etter |V| − 1 runder er alle enkle stier tatt med. En forbedring nå betyr en sti med minst |V| kanter som er kortere, altså en sykel med negativ total vekt."),
-      L("return dist", 1, "Ingenting ble kortere i kontrollrunden. Nå vet vi hvor kort veien til hver node kan bli.", "Returner avstandene.", "")
+      L("return dist", 1, "Ingenting ble kortere i kontrollrunden. Nå vet vi hvor kort veien til hver node kan bli.", "Returner avstandene.", "Uten negativ sykel er dist nå riktig. Noder som ikke kan nås fra s, har fortsatt ∞.")
     ],
     bigO: { best: "O(|V| · |E|)", avg: "O(|V| · |E|)", worst: "O(|V| · |E|)", space: "O(|V|)",
       why: t("Vi går over alle kantene nesten like mange ganger som det er noder.", "|V| − 1 runder, hver over alle |E| kanter.", "(|V| − 1) · |E| + |E| relakseringer à O(1): O(|V| · |E|).") }
@@ -681,11 +681,11 @@
     input: "En sammenhengende, vektet, urettet graf G = (V, E)",
     output: "parents: for hver node, forelderen i et minimalt spenntre",
     lines: [
-      L("queue ← empty priority queue", 1, "En kø der den billigste kommer først.", "Prioritetskø over kanter, ordnet på vekt.", "Min-heap."),
+      L("queue ← empty priority queue", 1, "En kø der den billigste kommer først.", "Prioritetskø over kanter, ordnet på vekt.", "En min-heap: RemoveMin og Insert koster O(log |V|)."),
       L("parents ← empty map", 1, "Her skriver vi opp hvem som hekter seg på hvem.", "parents[u] = noden u ble koblet til treet fra.", "Nøklene i parents er nodene som er med i treet."),
       L("Insert(queue, (null, s)) with priority 0, for an arbitrary s ∈ V", 1,
         "Vi starter et vilkårlig sted.", "Start fra en vilkårlig node s.", "Startnoden har ingen forelder (null)."),
-      L("while queue is not empty do", 1, "Så lenge det er kanter igjen i køen …", "Gjenta til køen er tom.", ""),
+      L("while queue is not empty do", 1, "Så lenge det er kanter igjen i køen …", "Gjenta til køen er tom.", "Hver kant kan ligge i køen to ganger, én fra hver ende."),
       L("(p, u) ← RemoveMin(queue)", 2,
         "Ta den billigste kanten vi kjenner til.",
         "Ta ut den letteste kanten (p, u).",
@@ -694,8 +694,8 @@
         "Er u ikke med i treet ennå?",
         "Kanter til noder som alt er i treet, kastes. De ville laget en sykel.",
         "Begge ender i treet ⇒ kanten ville lukket en sykel."),
-      L("parents[u] ← p", 3, "u blir med i treet, koblet til p med den billigste kabelen vi fant.", "Kanten (p, u) blir med i spenntreet.", ""),
-      L("for (u, v) ∈ E do", 3, "Se på alle kanter ut fra u.", "Gå gjennom kantene ut fra den nye noden.", ""),
+      L("parents[u] ← p", 3, "u blir med i treet, koblet til p med den billigste kabelen vi fant.", "Kanten (p, u) blir med i spenntreet.", "Trygt valg: (p, u) er den letteste kanten fra treet til en node utenfor."),
+      L("for (u, v) ∈ E do", 3, "Se på alle kanter ut fra u.", "Gå gjennom kantene ut fra den nye noden u.", "Hver node blir med i treet én gang, så hver kant ses på fra begge ender: O(|E|) innsettinger."),
       L("Insert(queue, (u, v)) with priority w(u, v)", 4,
         "Legg dem i køen, ordnet på pris.",
         "Legg kanten inn med vekten som prioritet.",
@@ -759,10 +759,10 @@
     lines: [
       L("T ← empty set", 1, "Vi har ingen kabler ennå.", "T er kantene vi har valgt.", "Hver node er sitt eget lille tre i starten."),
       L("sort E by weight, lightest first", 1, "Vi sorterer alle kablene fra billigst til dyrest.", "Sorter kantene på vekt.", "Sorteringen koster O(|E| · log(|E|)). Siden |E| ≤ |V|², er log(|E|) ≤ 2 · log(|V|), så det er det samme som O(|E| · log(|V|)). Det er vår egen regning; kurset oppgir ikke kjøretiden til Kruskal."),
-      L("for {u, v} ∈ E in sorted order do", 1, "Vi prøver kablene én etter én, billigste først.", "Gå gjennom kantene i sortert rekkefølge.", ""),
+      L("for {u, v} ∈ E in sorted order do", 1, "Vi prøver kablene én etter én, billigste først.", "Gå gjennom kantene i sortert rekkefølge.", "Én runde per kant: |E| runder."),
       L("if u and v are in different trees in T then", 2,
         "Henger u og v ikke sammen ennå?",
-        "Kanten er med bare hvis den ikke lager en sykel.",
+        "Ligger u og v i ulike trær i T, lager kanten ingen sykel. Bare da tar vi den med.",
         "Samme tre ⇒ det finnes alt en sti mellom u og v, så kanten ville lukket en sykel."),
       L("add {u, v} to T", 3, "Ta med kabelen. Nå henger de to trærne sammen.", "Ta med kanten. To trær slås sammen til ett.", "Grådig: den letteste kanten mellom to trær er trygg."),
       L("return T", 1, "Alle kablene er prøvd. De vi tok med, kobler sammen alt så billig som mulig.", "T er en minimal spennskog.", "Er G sammenhengende, har T |V| − 1 kanter og er et spenntre.")
@@ -840,12 +840,12 @@
         "Så snur vi alle pilene. Hvem som hører til samme gruppe, endrer seg ikke av det.",
         "Lag den omvendte grafen: hver kant (u, v) blir (v, u).",
         "G og Gr har nøyaktig de samme sterkt sammenhengende komponentene. O(|V| + |E|)."),
-      L("visited ← empty set", 1, "Ingen er besøkt i runde to.", "Ny visited for andre fase.", ""),
-      L("components ← empty set", 1, "Her samler vi gruppene vi finner. Den er tom i starten.", "Komponentene vi finner.", ""),
-      L("while stack is not empty do", 1, "Så lenge bunken ikke er tom …", "Gå gjennom nodene i stakk-rekkefølge.", ""),
-      L("u ← stack.pop()", 2, "Vi tar den som ble ferdig sist i første runde. Den ligger øverst i bunken.", "Ta ut den som ble ferdig sist.", ""),
-      L("if u ∉ visited then", 2, "Er den ikke med i en gruppe ennå?", "Bare noder som ikke er i en komponent ennå.", ""),
-      L("component ← empty set", 3, "Vi starter en ny gruppe: en klubb der alle kan nå alle.", "Start en ny komponent.", ""),
+      L("visited ← empty set", 1, "Ingen er besøkt i runde to.", "Ny visited for andre fase.", "visited fra DFSTopSort brukes ikke her."),
+      L("components ← empty set", 1, "Her samler vi gruppene vi finner. Samlingen er tom i starten.", "Komponentene vi finner.", "En mengde av mengder: hver komponent er en mengde noder."),
+      L("while stack is not empty do", 1, "Så lenge bunken ikke er tom …", "Gå gjennom nodene i stakk-rekkefølge.", "Hver node poppes én gang: |V| runder."),
+      L("u ← stack.pop()", 2, "Vi tar den som ble ferdig sist i første runde. Den ligger øverst i bunken.", "Ta ut den som ble ferdig sist.", "Er u ikke besøkt, ligger u i en kilde-komponent blant komponentene vi ikke har funnet ennå."),
+      L("if u ∉ visited then", 2, "Er u ikke med i en gruppe ennå?", "Bare noder som ikke er i en komponent ennå.", "Er u alt besøkt, hører u til en komponent vi har funnet."),
+      L("component ← empty set", 3, "Vi starter en ny gruppe: en klubb der alle kan nå alle.", "Start en ny komponent.", "component fylles av DFSVisit på neste linje."),
       L("DFSVisit(Gr, u, visited, component)", 3,
         "Gå dypt fra u med snudde piler. Alle vi når, er i samme gruppe.",
         "DFS i Gr fra u. Alt den når (og som ikke er besøkt), er komponenten til u.",
@@ -854,7 +854,7 @@
           a: t("Med snudde piler kommer vi ikke ut av gruppen og over i en ny gruppe ved et uhell.",
                "I G kunne et søk fra u lekke over i andre komponenter som u peker til. I Gr peker de pilene inn mot u i stedet, så søket stopper ved grensen.",
                "Topp av stakken ligger i en kilde-komponent i G, altså en sluk-komponent i Gr. DFS fra en sluk kan ikke forlate den. Etter at den er fjernet (besøkt), gjelder det samme for neste.") }),
-      L("add component to components", 3, "Alle vi nådde, er med. Gruppen er ferdig, og vi legger den til de andre.", "Lagre komponenten.", ""),
+      L("add component to components", 3, "Alle vi nådde, er med. Gruppen er ferdig, og vi legger den til de andre.", "Lagre komponenten.", "component er nå én ferdig sterkt sammenhengende komponent."),
       L("return components", 1, "Nå er hver node med i nøyaktig én gruppe. Vi gir tilbake alle gruppene.", "Returner alle komponentene.", "Hver node er i nøyaktig én komponent.")
     ],
     bigO: { best: "O(|V| + |E|)", avg: "O(|V| + |E|)", worst: "O(|V| + |E|)", space: "O(|V| + |E|)",
@@ -933,11 +933,11 @@
     input: "En urettet graf G = (V, E)",
     output: "true hvis G har en sykel, ellers false",
     lines: [
-      L("visited ← empty set", 1, "Vi lager én liste med kryss som alle søkene deler.", "Felles visited for alle komponentene.", ""),
+      L("visited ← empty set", 1, "Vi lager én liste med kryss som alle søkene deler.", "Felles visited for alle komponentene.", "Deles av alle kallene, så hver node besøkes bare én gang."),
       L("for u ∈ V do", 1, "Grafen kan bestå av flere biter, så vi prøver å starte et søk fra hver node.", "Sjekk hver komponent.", "Grafen kan ha flere komponenter, og sykelen kan ligge i hvilken som helst av dem."),
-      L("if u ∉ visited then", 2, "Har vi ikke vært her? Da har vi funnet en bit av grafen vi ikke har lett i ennå.", "Start et søk i hver ny komponent.", ""),
+      L("if u ∉ visited then", 2, "Har vi ikke vært her? Da har vi funnet en bit av grafen vi ikke har lett i ennå.", "Start et søk i hver ny komponent.", "Hver gang testen slår til, har vi funnet en ny komponent."),
       L("if HasCycleFrom(G, null, u, visited) then return true", 3, "Vi leter etter en ring i denne biten. Finner vi en, er vi ferdige med en gang.", "DFS fra u. Roten har ingen forelder (null).", "Summert over alle komponentene: O(|V| + |E|)."),
-      L("return false", 1, "Vi lette i alle bitene og fant ingen ring. Da er grafen et tre, eller flere trær.", "Ingen komponent hadde en sykel: G er en skog.", "")
+      L("return false", 1, "Vi lette i alle bitene og fant ingen ring. Da er grafen et tre, eller flere trær.", "Ingen komponent hadde en sykel: G er en skog.", "En urettet graf uten sykler er per definisjon en skog.")
     ],
     bigO: { best: "O(1)", avg: "O(|V| + |E|)", worst: "O(|V| + |E|)", space: "O(|V|)",
       why: t("Hver node besøkes høyst én gang, og hver kant ses på fra begge ender. Det tar like lang tid som et vanlig dybde-først søk.", "Hver node besøkes én gang; vi kan stoppe tidlig når vi finner en sykel.", "Som DFSFull: O(|V| + |E|), og det er svaret sensor forventer. (Ikke pensum: før vi finner en sykel, har vi bare fulgt kanter i DFS-treet, og en skog har høyst |V| − 1 kanter. Derfor stopper søket etter O(|V|) arbeid.)") }
@@ -948,8 +948,8 @@
     input: "Urettet graf G, forelderen p (eller null), noden u og visited",
     output: "true hvis DFS fra u finner en sykel",
     lines: [
-      L("add u to visited", 1, "Vi setter kryss ved u, så vi kjenner den igjen hvis vi kommer hit en annen vei.", "Merk u som besøkt.", ""),
-      L("for (u, v) ∈ E do", 1, "Vi ser på alle som u er koblet til, én om gangen.", "Gå gjennom naboene.", ""),
+      L("add u to visited", 1, "Vi setter kryss ved u, så vi kjenner den igjen hvis vi kommer hit en annen vei.", "Merk u som besøkt.", "Merkes før naboene, slik at en annen vei hit kan oppdages på linje 5."),
+      L("for (u, v) ∈ E do", 1, "Vi ser på alle som u er koblet til, én om gangen.", "Gå gjennom naboene v til u.", "O(1 + antall naboer) per node."),
       L("if v = p then continue", 2,
         "Den vi nettopp kom fra, teller ikke.",
         "Hopp over kanten tilbake til forelderen.",
@@ -964,7 +964,7 @@
         "Det er en tilbakekant: v er en forfeder til u i DFS-treet, så stien v → … → u pluss kanten {u, v} er en sykel."),
       L("if HasCycleFrom(G, u, v, visited) then return true", 2,
         "Gå videre til v, og husk at vi kom fra u.", "Rekursivt kall med u som forelder til v.", "Svaret bobler opp gjennom kallstakken."),
-      L("return false", 1, "Vi kom oss gjennom alle naboene til u uten å møte et kryss. Her er det ingen ring.", "Ingen sykel i subtreet under u.", "")
+      L("return false", 1, "Vi kom oss gjennom alle naboene til u uten å møte et kryss. Her er det ingen ring.", "Ingen sykel i subtreet under u.", "Ingen tilbakekant fra subtreet under u.")
     ]
   });
 
@@ -1002,7 +1002,7 @@
           var cyc = [u], cycE = [], x = u;
           while (x !== v && par[x] != null) { cycE.push(ek(par[x], x)); x = par[x]; cyc.push(x); }
           found = { cyc: cyc, cycE: cycE, back: ek(u, v) };
-          snap(5, t(v + " har vi vært hos før, men ikke rett før " + u + ". Vi har gått i ring: " + cyc.reverse().join(" – ") + " – " + v + "!",
+          snap(5, t("Vi har vært hos " + v + " før, og " + v + " er ikke den vi kom fra. Vi har gått i ring: " + cyc.reverse().join(" – ") + " – " + v + "!",
             v + " er besøkt og ikke forelderen: sykel " + cyc.join(" – ") + " – " + v + ". Returner true.",
             "Tilbakekant {" + u + ", " + v + "}. Sammen med trestien fra " + v + " til " + u + " gir den en sykel. return true bobler opp."), "Sykel!");
           return true;
@@ -1046,18 +1046,18 @@
     output: "seps: alle separasjonsnodene i G",
     lines: [
       L("depth, low, seps ← empty map, empty map, empty set", 1, "Vi gjør klar tre notatblokker: hvor dypt hver node ligger, hvor høyt den kan klatre, og hvilke noder som holder grafen sammen.", "Delte variabler for alle kallene.", "depth = dybden i DFS-treet; low[u] = laveste dybde vi kan nå fra u ved å gå nedover i DFS-treet og så følge maksimalt én tilbakekant."),
-      L("r ← an arbitrary node in V", 1, "Vi velger en hvilken som helst node å starte i. Den blir roten i treet vi lager.", "Velg en rot.", ""),
+      L("r ← an arbitrary node in V", 1, "Vi velger en hvilken som helst node å starte i. Den blir roten i treet vi lager.", "Velg en rot.", "Hvilken rot vi velger, påvirker ikke svaret."),
       L("depth[r] ← 0", 1, "Roten ligger øverst, på dybde 0. At den har fått en dybde, betyr også at vi har vært der.", "Roten får dybde 0.", "depth fungerer også som visited: en node er besøkt når den har fått en dybde."),
       L("Visit(G, r)", 1, "Vi går dypt gjennom hele grafen.", "Ett DFS fra roten.", "O(|V| + |E|)."),
       L("if r has more than one child in the DFS tree then add r to seps", 1,
-        "Roten er spesiell: den er en separasjonsnode bare hvis den har flere grener.",
+        "Roten er spesiell: den holder grafen sammen bare hvis den har flere grener.",
         "Roten er separasjonsnode hvis den har minst to barn i DFS-treet.",
         "Barna til roten er nodene med dybde 1. To barn betyr at ingen kant går mellom subtrærne deres, ellers ville DFS funnet det andre barnet fra det første.",
         { q: "Hvorfor egen regel for roten?",
           a: t("Det finnes ingen node over roten som kunne blitt avskåret, så vi må sjekke på en annen måte.",
                "Testen depth[u] ≤ low[v] er alltid sann for roten (dybde 0). Derfor sjekker vi i stedet om roten har mer enn ett barn.",
                "For roten gir low-testen ingen informasjon, siden low ≥ 0 = depth[r] alltid. Antall DFS-barn avgjør.") }),
-      L("return seps", 1, "Nå har vi alle separasjonsnodene. Fjerner vi ett av dem, faller grafen i flere deler.", "Returner separasjonsnodene.", "G er 2-sammenhengende hvis og bare hvis seps er tom.")
+      L("return seps", 1, "Nå har vi alle nodene som holder grafen sammen. Fjerner vi en av dem, faller grafen i flere deler.", "Returner separasjonsnodene.", "G er 2-sammenhengende hvis og bare hvis seps er tom.")
     ],
     bigO: { best: "O(|V| + |E|)", avg: "O(|V| + |E|)", worst: "O(|V| + |E|)", space: "O(|V|)",
       why: t("Vi går gjennom grafen én gang og noterer litt ekstra underveis. Det tar like lang tid som et vanlig dybde-først søk.", "Ett DFS med O(1) ekstra arbeid per kant.", "Den naive metoden (fjern hver node og sjekk sammenheng) er O(|V| · (|V| + |E|)).") }
@@ -1066,16 +1066,16 @@
     title: "Visit (separasjonsnoder)",
     name: "Visit", params: "G, u",
     lines: [
-      L("low[u] ← depth[u]", 1, "Foreløpig kommer vi ikke høyere enn der vi står.", "low starter som dybden til u.", ""),
-      L("for (u, v) ∈ E do", 1, "Vi ser på alle som u er koblet til, én om gangen.", "Gå gjennom naboene til u.", ""),
+      L("low[u] ← depth[u]", 1, "Foreløpig kommer vi ikke høyere enn der vi står.", "low starter som dybden til u.", "low[u] kan bare bli mindre herfra."),
+      L("for (u, v) ∈ E do", 1, "Vi ser på alle som u er koblet til, én om gangen.", "Gå gjennom naboene til u.", "Hver kant ses på fra begge ender: O(|E|) til sammen."),
       L("if v ∈ depth then", 2, "Har v allerede fått en dybde? Da har vi vært hos v før.", "v er besøkt (har fått dybde).", "Kanten {u, v} går opp til en forfeder (kanskje forelderen), eller ned til en etterkommer som allerede er ferdig – samme kant sett fra den andre enden. I det siste tilfellet er depth[v] > depth[u] ≥ low[u], så Min endrer ingenting."),
-      L("low[u] ← Min(low[u], depth[v])", 3, "Via denne kanten kan vi klatre til v. Ligger v høyere opp enn vi har klart før, noterer vi det.", "Oppdater low med dybden til v.", ""),
+      L("low[u] ← Min(low[u], depth[v])", 3, "Via denne kanten kan vi klatre til v. Ligger v høyere opp enn vi har klart før, noterer vi det.", "Oppdater low med dybden til v.", "Dette er tilbakekanten fra u. Den teller med i low[u]."),
       L("else", 2, "Har vi ikke vært hos v før, blir v et nytt barn under u.", "v er ikke besøkt ennå.", "Da blir {u, v} en kant i DFS-treet."),
-      L("depth[v] ← depth[u] + 1", 3, "v ligger ett hakk lenger ned i treet enn u.", "v blir barn av u i DFS-treet.", ""),
-      L("Visit(G, v)", 3, "Vi går dypt fra v og finner ut hvor høyt alle under v kan klatre.", "Rekursivt kall.", ""),
-      L("low[u] ← Min(low[u], low[v])", 3, "Det v kommer opp til, kommer u også opp til.", "low arves oppover fra barna.", ""),
+      L("depth[v] ← depth[u] + 1", 3, "v ligger ett hakk lenger ned i treet enn u.", "v blir barn av u i DFS-treet.", "Å gi v en dybde merker også v som besøkt."),
+      L("Visit(G, v)", 3, "Vi går dypt fra v og finner ut hvor høyt alle under v kan klatre.", "Rekursivt kall.", "Når kallet returnerer, er low[v] ferdig regnet ut."),
+      L("low[u] ← Min(low[u], low[v])", 3, "Det v kommer opp til, kommer u også opp til.", "low arves oppover fra barna.", "Til slutt er low[u] det minste av depth[u], low for hvert barn og depth[v] for hver tilbakekant fra u."),
       L("if depth[u] ≠ 0 and depth[u] ≤ low[v] then add u to seps", 3,
-        "Kommer ingen under v høyere opp enn u? Da er u den eneste broen. Fjerner vi u, faller v av.",
+        "Kommer ingen under v høyere opp enn u? Da er u eneste vei opp. Fjerner vi u, faller v og alle under v av.",
         "Kan ingen i subtreet til v nå over u, er u en separasjonsnode.",
         "Alle stier fra subtreet til v og opp til resten av grafen må gå via u.",
         { q: "Hvorfor ≤ og ikke <?",
@@ -1168,18 +1168,18 @@
     output: "Skriver ut to distinkte stier fra s til t",
     lines: [
       L("N ← |C|", 1, "Vi teller husene på rundturen.", "N er antall noder i sykelen.", "C er en hamiltonsk sykel, så alle nodene står i C, også s og t."),
-      L("si ← 0", 1, "Vi begynner å lete etter s fra starten av lista.", "si skal bli plassen til s i C.", ""),
+      L("si ← 0", 1, "Vi begynner å lete etter s fra starten av lista.", "si skal bli plassen til s i C.", "Et lineært søk etter s i C."),
       L("while C[si] ≠ s do", 1, "Er dette s? Hvis ikke, ser vi på neste plass.", "Let fram til s.", "Høyst N runder: O(|V|)."),
-      L("si ← si + 1", 2, "Ett hakk videre.", "Neste plass i C.", ""),
-      L("i ← si", 1, "Første tur starter i s.", "Start den første stien i s.", ""),
+      L("si ← si + 1", 2, "Ett hakk videre.", "Neste plass i C.", "si blir aldri N, fordi s står i C."),
+      L("i ← si", 1, "Første tur starter i s.", "Start den første stien i s.", "si beholdes, så den andre stien kan starte samme sted."),
       L("while C[i] ≠ t do", 1, "Vi går rundt én vei til vi kommer til t.", "Gå framover i C til vi treffer t.", "Løkka stopper alltid, fordi t står et sted i C."),
-      L("print(C[i])", 2, "Skriv opp huset vi står ved.", "Skriv ut noden.", ""),
+      L("print(C[i])", 2, "Skriv opp huset vi står ved.", "Skriv ut noden C[i].", "t skrives ikke ut inne i løkka. Det skjer etter løkka."),
       L("i ← (i + 1) mod N", 2, "Gå til neste hus på rundturen. Etter det siste kommer det første.", "Ett steg framover langs sykelen.",
         "mod N gjør at vi går fra C[N − 1] til C[0]. Kanten mellom dem er med i sykelen."),
-      L("print(C[i])", 1, "Nå står vi ved t. Den skriver vi også opp.", "Skriv ut t. Første sti er ferdig.", ""),
-      L("i ← si", 1, "Tilbake til s for å gå den andre veien.", "Start den andre stien i s.", ""),
-      L("while C[i] ≠ t do", 1, "Nå går vi rundt motsatt vei til vi kommer til t.", "Gå bakover i C til vi treffer t.", ""),
-      L("print(C[i])", 2, "Skriv opp huset vi står ved.", "Skriv ut noden.", ""),
+      L("print(C[i])", 1, "Nå står vi ved t. Den skriver vi også opp.", "Skriv ut t. Første sti er ferdig.", "Første sti: s, C[si + 1], …, t."),
+      L("i ← si", 1, "Tilbake til s for å gå den andre veien.", "Start den andre stien i s.", "Samme start, motsatt retning."),
+      L("while C[i] ≠ t do", 1, "Nå går vi rundt motsatt vei til vi kommer til t.", "Gå bakover i C til vi treffer t.", "Stopper også, fordi t står i C."),
+      L("print(C[i])", 2, "Skriv opp huset vi står ved.", "Skriv ut noden C[i].", "Som i den første løkka."),
       L("i ← (i − 1 + N) mod N", 2, "Gå til forrige hus. Før det første kommer det siste.", "Ett steg bakover langs sykelen.",
         "De to stiene bruker hver sin bue av sykelen. Bortsett fra s og t har de ingen felles noder.",
         { q: "Hvorfor + N før mod N?",
@@ -1268,17 +1268,17 @@
       L("visited ← empty set", 1, "En liste over objekter som noen fortsatt kan nå. Den er tom i starten.", "Én felles mengde for alle søkene.",
         "Felles visited gjør at hvert objekt besøkes høyst én gang, uansett hvor mange røtter som når det."),
       L("for r ∈ R do", 1, "Vi starter fra hvert objekt som programmet bruker direkte.", "Gå gjennom røttene i R.", "|R| ≤ |V| runder."),
-      L("if r ∉ visited then", 2, "Har vi alt nådd r fra en annen rot? Da er det ingen vits å starte der igjen.", "Start bare fra røtter vi ikke har nådd.", ""),
+      L("if r ∉ visited then", 2, "Har vi alt nådd r fra en annen rot? Da er det ingen vits å starte der igjen.", "Start bare fra røtter vi ikke har nådd.", "Et nytt søk fra en nådd rot ville ikke funnet noe nytt."),
       L("DFSVisit(G, r, visited)", 3, "Vi følger alle pilene ut fra r, så langt de går, og setter kryss ved alt vi når.",
         "Dybde-først søk fra r. Etterpå er alt som kan nås fra r, med i visited.",
         "Kursets DFSVisit legger alle noder som kan nås fra r, i visited. Kallene deler visited, så til sammen er det O(|V| + |E|)."),
-      L("for v ∈ V do", 1, "Nå går vi gjennom alle objektene.", "Gå gjennom alle objektene.", "O(|V|)."),
-      L("if v ∉ visited then", 2, "Fikk ikke v et kryss? Da kan ingen nå det.", "Ikke nådd fra noen rot ⇒ søppel.",
+      L("for v ∈ V do", 1, "Nå går vi gjennom alle objektene.", "Gå gjennom alle objektene.", "O(|V|). Nå er visited ferdig, så vi kan avgjøre hvert objekt med ett oppslag."),
+      L("if v ∉ visited then", 2, "Fikk ikke v et kryss? Da kan ingen nå v.", "Ikke nådd fra noen rot ⇒ søppel.",
         "Det finnes ingen sti fra noen r ∈ R til v, så programmet kan aldri bruke v igjen."),
-      L("Free(v)", 3, "Kast det.", "Frigjør v.", "Også objekter som peker på hverandre i ring, blir frigjort, så lenge ingen rot når dem.")
+      L("Free(v)", 3, "Kast v.", "Frigjør v.", "Også objekter som peker på hverandre i ring, blir frigjort, så lenge ingen rot når dem.")
     ],
     bigO: { best: "O(|V| + |E|)", worst: "O(|V| + |E|)", space: "O(|V|)",
-      why: t("Vi går gjennom hver pil og hvert objekt én gang.", "Søkene deler visited, så hver node og kant behandles høyst én gang. Så én runde over V.",
+      why: t("Vi går gjennom hver pil og hvert objekt én gang.", "Søkene deler visited, så hver node og kant behandles høyst én gang. Til slutt én runde over V.",
              "O(|V| + |E|) for søkene og O(|V|) for løkka til slutt. Sensorveiledningen trekker 2 poeng for løsninger som er tregere enn O(|V| + |E|).") }
   });
   reg(IN.gen, "grGC", function (inp) {
@@ -1331,17 +1331,17 @@
     lines: [
       L("s ← an arbitrary node in V", 1, "Vi begynner hos en hvilken som helst node.", "Velg en startnode.", "Grafen er sammenhengende, så ett søk når alle nodene."),
       L("s.color ← R", 1, "Den første får rød farge.", "Startnoden blir rød.", "Valget er fritt: bytter vi alle fargene, er det fortsatt en gyldig farging."),
-      L("stack ← stack containing only s", 1, "s legges i en bunke med noder vi skal se på naboene til.", "Stakken holder fargede noder vi ikke har sjekket naboene til.", ""),
+      L("stack ← stack containing only s", 1, "s legges i en bunke. Der ligger noder som venter på at vi ser på naboene deres.", "På stakken ligger noder som har fått farge, men som vi ennå ikke har sjekket naboene til.", "En node pushes i det den får farge."),
       L("while stack is not empty do", 1, "Så lenge noen ligger i bunken …", "Gjenta til stakken er tom.", "Hver node pushes én gang (når den får farge), så høyst |V| runder."),
-      L("u ← stack.pop()", 2, "Ta den øverste.", "Ta ut en farget node.", ""),
+      L("u ← stack.pop()", 2, "Ta den øverste.", "Ta ut en farget node.", "Stakk gir DFS-rekkefølge. En kø ville virket like godt."),
       L("for (u, v) ∈ E do", 2, "Se på alle naboene til u.", "Gå gjennom naboene.", "Til sammen O(|E|)."),
-      L("if v.color = null then", 3, "Har naboen ingen farge ennå?", "v er ikke besøkt.", "v.color = null fungerer som «ikke besøkt»."),
+      L("if v.color = null then", 3, "Har naboen ingen farge ennå?", "v har ingen farge, altså er v ikke besøkt.", "v.color = null fungerer som «ikke besøkt»."),
       L("v.color ← FlipColor(u.color)", 4, "Da får den motsatt farge av u.", "Naboer må ha ulik farge.", "Fargen er bestemt av u, så vi har ikke noe valg her."),
-      L("stack.push(v)", 4, "Og så skal vi sjekke naboene til v senere.", "Legg v på stakken.", ""),
-      L("else if v.color = u.color then", 3, "Har naboen samme farge som u? Da har vi et problem.", "To naboer med samme farge.",
+      L("stack.push(v)", 4, "Og så skal vi sjekke naboene til v senere.", "Legg v på stakken.", "Hver node pushes høyst én gang, fordi den bare får farge én gang."),
+      L("else if v.color = u.color then", 3, "Har naboen samme farge som u? Da har vi et problem.", "u og naboen v har samme farge.",
         "Begge fargene var tvunget fram av søket. Da finnes det en sykel med et odde antall noder, og den kan ikke fargelegges med to farger."),
-      L("print(\"ikke mulig\") and return", 4, "Det går ikke. Vi sier fra og stopper.", "Skriv ut at det ikke er mulig.", ""),
-      L("return G", 1, "Alle har farge, og ingen naboer er like.", "G er fargelagt.", "")
+      L("print(\"ikke mulig\") and return", 4, "Det går ikke. Vi sier fra og stopper.", "Skriv ut at det ikke er mulig.", "Én slik kant holder: da har G en sykel med odde lengde."),
+      L("return G", 1, "Alle har farge, og ingen naboer har samme farge.", "G er fargelagt.", "Alle kanter er sjekket, og hver går mellom en R-node og en B-node.")
     ],
     bigO: { best: "O(|V| + |E|)", worst: "O(|V| + |E|)", space: "O(|V|)",
       why: t("Vi ser på hver node og hver kant høyst et par ganger.", "Vanlig DFS med en stakk: hver node én gang, hver kant fra begge ender.", "O(|V| + |E|), som et vanlig dybde-først søk.") }
@@ -1399,16 +1399,16 @@
       L("H ← empty priority queue ordered by v.ts", 1, "En kø der den med lavest tidsstempel kommer først.", "En min-heap ordnet på tidsstempel.",
         "Det er den eneste endringen fra kursets topologiske sortering: en heap i stedet for en stakk."),
       L("for v ∈ V do", 1, "Vi går gjennom alle hendelsene.", "Tell inngrader.", "O(|V| + |E|)."),
-      L("inDeg[v] ← indegree(v)", 2, "Hvor mange hendelser må komme før v?", "Antall kanter inn til v.", ""),
+      L("inDeg[v] ← indegree(v)", 2, "Hvor mange hendelser må komme før v?", "Antall kanter inn til v.", "Antall (x, v) ∈ E."),
       L("if inDeg[v] = 0 then Insert(H, v)", 2, "Ingen må komme før v? Da er v klar.", "Noder uten forgjengere legges i heapen.", "O(log |V|) per innsetting."),
       L("while H is not empty do", 1, "Så lenge noen er klare …", "Gjenta til heapen er tom.", "Hver node settes inn og tas ut nøyaktig én gang (G er en DAG)."),
       L("u ← RemoveMin(H)", 2, "Av alle som er klare, tar vi den med lavest tidsstempel.",
         "Ta ut den klare noden med minst ts.",
         "Alle noder i H har alle forgjengerne sine skrevet ut. Å ta minst ts blant dem er det grådige valget som oppfyller krav nummer to uten å bryte krav nummer én."),
-      L("print(u)", 2, "Skriv den ut.", "Skriv ut u.", ""),
+      L("print(u)", 2, "Skriv u ut.", "Skriv ut u.", "Rekkefølgen av utskriftene er svaret."),
       L("for (u, v) ∈ E do", 2, "Se på hendelsene som ventet på u.", "Kantene ut fra u.", "Til sammen O(|E|)."),
-      L("inDeg[v] ← inDeg[v] − 1", 3, "v har én mindre å vente på.", "Tell ned inngraden.", ""),
-      L("if inDeg[v] = 0 then Insert(H, v)", 3, "Venter v ikke på noen lenger? Da er den klar.", "v blir klar.", "O(log |V|).")
+      L("inDeg[v] ← inDeg[v] − 1", 3, "v har én mindre å vente på.", "Tell ned inngraden til v.", "O(1) per kant."),
+      L("if inDeg[v] = 0 then Insert(H, v)", 3, "Venter v ikke på noen lenger? Da er den klar.", "v blir klar.", "Hver node settes inn én gang, O(log |V|) per innsetting.")
     ],
     bigO: { best: "O((|V| + |E|) · log(|V|))", worst: "O((|V| + |E|) · log(|V|))", space: "O(|V|)",
       why: t("Som vanlig topologisk sortering, men køen må holdes sortert. Det koster litt hver gang.",
@@ -1460,20 +1460,20 @@
     input: "En graf G = (V, E) og en tabell av heltall T",
     output: "true hvis oppgjøret går opp, false ellers",
     lines: [
-      L("visited ← empty set", 1, "Ingen er besøkt ennå.", "Felles mengde for alle søkene.", ""),
-      L("for v ∈ V do", 1, "Vi går gjennom alle personene.", "Prøv hver node som start.", ""),
-      L("if v ∉ visited then", 2, "Er v med i en gruppe vi alt har sjekket? Da hopper vi over.", "Ny komponent bare fra ubesøkte noder.", "Hver ny start her er en ny sammenhengende komponent."),
-      L("C ← empty set", 3, "Vi lager en ny gruppe.", "C skal bli komponenten til v.", ""),
+      L("visited ← empty set", 1, "Ingen er besøkt ennå.", "Felles mengde for alle søkene.", "Deles av alle søkene, så hver node havner i én komponent."),
+      L("for v ∈ V do", 1, "Vi går gjennom alle personene.", "Prøv hver node som start.", "O(|V|) runder i tillegg til søkene."),
+      L("if v ∉ visited then", 2, "Er v ikke med i noen gruppe vi har sjekket? Da starter vi en ny gruppe fra v.", "Ny komponent bare fra ubesøkte noder.", "Hver ny start her er en ny sammenhengende komponent."),
+      L("C ← empty set", 3, "Vi lager en ny gruppe.", "C skal bli komponenten til v.", "En egen mengde per komponent, så vi kan summere over akkurat den."),
       L("DFSVisit(G, v, C)", 3, "Vi finner alle som henger sammen med v.", "Dybde-først søk fra v. Etterpå er C komponenten til v.", "Kursets DFSVisit legger alt som kan nås fra v, i mengden C."),
       L("add every u ∈ C to visited", 3, "Alle i gruppa er nå sjekket.", "Merk hele komponenten som besøkt.", "Hver node havner i nøyaktig én komponent, så til sammen O(|V|)."),
-      L("if Σ_{u ∈ C} T[u] ≠ 0 then", 3, "Går ikke pengene i gruppa opp i null?", "Summer T over komponenten.",
+      L("if Σ_{u ∈ C} T[u] ≠ 0 then", 3, "Går ikke pengene i gruppa opp i null?", "Er summen av T over komponenten C noe annet enn 0?",
         "Penger kan bare flyttes langs kanter, altså innenfor en komponent. Summen i en komponent endrer seg derfor aldri.",
         { q: "Hvorfor holder det å se på summen?",
           a: t("Innenfor en gruppe kan alle betale videre til hverandre, så det eneste som betyr noe, er om det går opp til slutt.",
                "I en sammenhengende komponent kan penger sendes langs stier til alle. Er summen 0, kan alle gjøres opp. Er den ikke 0, går det aldri, fordi penger aldri forlater komponenten.",
                "Summen per komponent er invariant under overføringer langs kanter. Summen 0 er nødvendig, og fordi komponenten er sammenhengende, er den også tilstrekkelig.") }),
-      L("return false", 4, "Da går det ikke.", "Oppgjøret går ikke opp.", ""),
-      L("return true", 1, "Alle gruppene gikk opp i null.", "Alle komponenter summerer til 0.", "")
+      L("return false", 4, "Da går det ikke.", "Oppgjøret går ikke opp.", "Én komponent som ikke går opp, holder."),
+      L("return true", 1, "Alle gruppene gikk opp i null.", "Alle komponenter summerer til 0.", "Summen 0 i hver komponent er både nødvendig og nok.")
     ],
     bigO: { best: "O(|V| + |E|)", worst: "O(|V| + |E|)", space: "O(|V|)",
       why: t("Vi besøker hver person og hvert vennskap én gang.", "Ett DFS per komponent, til sammen hele grafen én gang.", "Som DFSFull: O(|V| + |E|), pluss O(|V|) for summene.") }
@@ -1525,13 +1525,13 @@
     input: "En rettet asyklisk graf G = (V, E)",
     output: "true hvis G har en diamantavhengighet, false ellers",
     lines: [
-      L("for s ∈ V do", 1, "Vi ser på alle bibliotekene.", "Finn startnodene.", ""),
+      L("for s ∈ V do", 1, "Vi ser på alle bibliotekene.", "Finn startnodene.", "|V| runder, men bare noder med inngrad 0 starter et søk."),
       L("if indegree(s) = 0 then", 2, "Vi starter bare fra biblioteker som ingen andre bruker.", "Søk bare fra noder med inngrad 0.",
         "Enhver node kan nås fra en node med inngrad 0, fordi G er asyklisk. Da holder det å søke derfra."),
       L("visited ← empty set", 3, "Ny liste med kryss for hvert søk.", "Nytt visited for hvert søk.", "Søk fra ulike startnoder kan godt nå samme node uten at det er en diamant."),
-      L("stack ← stack containing only s", 3, "Vi begynner i s.", "Stakken starter med s.", ""),
-      L("while stack is not empty do", 3, "Så lenge det ligger noe i bunken …", "Gjenta til stakken er tom.", ""),
-      L("u ← stack.pop()", 4, "Ta den øverste.", "Ta ut en node.", ""),
+      L("stack ← stack containing only s", 3, "Vi begynner i s.", "Stakken starter med s.", "En stakk gir DFS. En kø ville også virket."),
+      L("while stack is not empty do", 3, "Så lenge det ligger noe i bunken …", "Gjenta til stakken er tom.", "Stopper tidlig hvis vi finner en diamant."),
+      L("u ← stack.pop()", 4, "Ta den øverste.", "Ta ut en node.", "Samme node kan ligge på stakken flere ganger."),
       L("if u ∈ visited then return true", 4, "Har vi vært her før i dette søket? Da fant vi to veier hit!",
         "u er nådd på to måter fra s: diamant.",
         "u ble pushet to ganger, fra to ulike forgjengere. To stier fra s til u skiller lag et sted og møtes igjen i u (eller før). Der de skilles og møtes første gang, har vi to distinkte stier.",
@@ -1539,10 +1539,10 @@
           a: t("Vi vil merke det når vi kommer til samme sted for andre gang. Da må vi la begge veiene legge noden i bunken.",
                "Her pusher vi alle naboer, også besøkte. Kommer en node ut av stakken for andre gang, har den blitt pushet fra to steder, altså to veier.",
                "Testen ved uttak oppdager at u ble pushet minst to ganger. Siden G er asyklisk, betyr det to ulike stier fra s til u, ikke en sykel.") }),
-      L("add u to visited", 4, "Sett kryss ved u.", "Merk u.", ""),
-      L("for (u, v) ∈ E do", 4, "Se på alle bibliotekene u bruker.", "Kantene ut fra u.", ""),
+      L("add u to visited", 4, "Sett kryss ved u.", "Merk u som besøkt.", "visited gjelder bare dette søket."),
+      L("for (u, v) ∈ E do", 4, "Se på alle bibliotekene u bruker.", "Kantene ut fra u.", "Før vi stopper, følges hver kant høyst én gang per søk."),
       L("stack.push(v)", 5, "Legg dem i bunken, også om vi har sett dem før.", "Push alle naboene.", "Ingen sjekk her; det er det som gjør at et nytt besøk blir oppdaget."),
-      L("return false", 1, "Ingen søk kom til samme sted to ganger.", "Ingen diamant.", "")
+      L("return false", 1, "Ingen søk kom til samme sted to ganger.", "Ingen diamant.", "Fra ingen startnode ble en node nådd på to måter.")
     ],
     bigO: { best: "O(|V|)", worst: "O(|V| · (|V| + |E|))", space: "O(|V| + |E|)",
       why: t("Vi gjør ett søk for hver startnode. Er det få startnoder, går det fort.",
@@ -1597,12 +1597,12 @@
     output: "En streng \"jazz\" eller \"klassisk\"",
     lines: [
       L("dist ← empty map", 1, "Her skriver vi hvor mange venneledd unna hver person er.", "dist[v] = antall ledd fra s.", "dist fungerer også som visited."),
-      L("dist[s] ← 0", 1, "Du selv er 0 ledd unna.", "s har avstand 0.", ""),
-      L("queue ← queue containing only s", 1, "Du står først i køen.", "En vanlig FIFO-kø.", "Køen gir oss nodene lag for lag: først alle på avstand 1, så alle på avstand 2 osv."),
-      L("jazz, klassisk ← 0, 0", 1, "To tellere som starter på null.", "Tell opp sjangrene.", ""),
-      L("while queue is not empty do", 1, "Så lenge noen står i køen …", "Gjenta til køen er tom.", ""),
-      L("u ← queue.dequeue()", 2, "Den som har stått lengst, får tur.", "Ta ut neste node.", ""),
-      L("if u ≠ s and \"jazz\" ∈ M[u] then jazz ← jazz + 1", 2, "Liker u jazz? Tell en til.", "Tell jazz.", "Vi teller vennene, ikke deg selv. Sensorveiledningens kode teller også s; begge tolkninger virker rimelige."),
+      L("dist[s] ← 0", 1, "Du selv er 0 ledd unna.", "s har avstand 0.", "Dette merker også s som besøkt."),
+      L("queue ← queue containing only s", 1, "Du står først i køen.", "En vanlig kø: først inn, først ut.", "Køen gir oss nodene lag for lag: først alle på avstand 1, så alle på avstand 2 osv."),
+      L("jazz, klassisk ← 0, 0", 1, "To tellere som starter på null.", "To tellere, én per sjanger.", "Vi trenger bare antallene, ikke hvem som liker hva."),
+      L("while queue is not empty do", 1, "Så lenge noen står i køen …", "Gjenta til køen er tom.", "Hver node legges i køen høyst én gang, så høyst |V| runder."),
+      L("u ← queue.dequeue()", 2, "Den som har stått lengst, får tur.", "Ta ut neste node.", "Nodene kommer ut sortert etter avstand fra s."),
+      L("if u ≠ s and \"jazz\" ∈ M[u] then jazz ← jazz + 1", 2, "Liker u jazz? Tell en til.", "Liker u jazz, øker jazz med 1. s selv telles ikke.", "Vi teller vennene, ikke deg selv. Sensorveiledningens kode teller også s; begge tolkninger virker rimelige."),
       L("if u ≠ s and \"klassisk\" ∈ M[u] then klassisk ← klassisk + 1", 2, "Liker u klassisk? Tell en til.", "Tell klassisk.", "En person kan like begge."),
       L("if dist[u] < k then", 2, "Er u nærmere enn k ledd? Da kan vi gå videre til vennene til u.", "Gå bare videre fra noder på avstand mindre enn k.",
         "Noder på avstand k telles, men vi går ikke videre fra dem.",
@@ -1610,12 +1610,12 @@
           a: t("De som er k ledd unna, skal være med. Men vennene deres er k + 1 ledd unna, og dem vil vi ikke ha.",
                "En nabo til u får avstand dist[u] + 1. Den skal være ≤ k, altså må dist[u] < k.",
                "Med ≤ k ville BFS lagt noder på avstand k + 1 i køen, og de ville blitt telt.") }),
-      L("for (u, v) ∈ E do", 3, "Se på alle vennene til u.", "Naboene til u.", ""),
-      L("if v ∉ dist then", 4, "Har vi ikke sett v før?", "Bare nye noder.", "BFS finner den korteste avstanden første gang den ser v. Derfor er det trygt å merke v her."),
-      L("dist[v] ← dist[u] + 1", 5, "v er ett ledd lenger unna enn u.", "Avstanden til v.", ""),
-      L("queue.enqueue(v)", 5, "v stiller seg bakerst i køen.", "Legg v i køen.", ""),
-      L("if jazz > klassisk then return \"jazz\"", 1, "Flest liker jazz?", "Sammenlign tellerne.", "Oppgaven lover at de ikke er like."),
-      L("return \"klassisk\"", 1, "Ellers klassisk.", "Klassisk vant.", "")
+      L("for (u, v) ∈ E do", 3, "Se på alle vennene til u.", "Naboene til u.", "Med naboliste: O(|E|) til sammen."),
+      L("if v ∉ dist then", 4, "Har vi ikke sett v før?", "Bare v som ikke har fått avstand ennå.", "BFS finner den korteste avstanden første gang den ser v. Derfor er det trygt å merke v her."),
+      L("dist[v] ← dist[u] + 1", 5, "v er ett ledd lenger unna enn u.", "Avstanden til v.", "v ligger i laget rett utenfor u."),
+      L("queue.enqueue(v)", 5, "v stiller seg bakerst i køen.", "Legg v bakerst i køen.", "v står bak alle som er nærmere s."),
+      L("if jazz > klassisk then return \"jazz\"", 1, "Liker flere jazz enn klassisk?", "Sammenlign tellerne.", "Oppgaven lover at de ikke er like."),
+      L("return \"klassisk\"", 1, "Ellers klassisk.", "Klassisk vant.", "Oppgaven lover at tellerne ikke er like, så her er klassisk > jazz.")
     ],
     bigO: { best: "O(1)", worst: "O(|V| + |E|)", space: "O(|V|)",
       why: t("Vi ser bare på folk innen k ledd, og hver av dem én gang.", "En BFS som stopper ved dybde k. I verste fall hele grafen.", "O(|V| + |E|) i verste fall, men bare den delen av grafen som ligger innen k ledd, blir sett på.") }

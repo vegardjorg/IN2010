@@ -405,7 +405,7 @@
     lines: [
       { code: "x ← A[0]", indent: 1,
         eli5: "Det minste tallet ligger alltid helt på toppen. Vi tar vare på det, for det er det vi skal gi fra oss.",
-        normal: "Roten er minimum – husk den, den skal returneres.",
+        normal: "Roten A[0] er det minste elementet. Vi lagrer det i x, fordi det er x vi skal returnere.",
         teknisk: "Heap-egenskapen gir at minimum alltid ligger i roten, A[0], så vi finner det på O(1). Jobben er å reparere heapen etterpå." },
       { code: "A[0] ← A[n − 1]", indent: 1,
         eli5: "Nå er toppen tom. Vi tar det aller siste tallet (nederst til høyre) og setter det på toppen.",
@@ -416,7 +416,7 @@
             "Med n elementer og 0-indeksering er siste element A[n − 1]. A[n] er første ledige plass, der Insert legger nye elementer. Det er lett å blande de to.",
             "Heapen er A[0..n − 1]. A[n] er neste ledige plass (der Insert skriver), så A[n] ville hentet en verdi som ikke er med i heapen.")) },
       { code: "i ← 0", indent: 1,
-        eli5: "Vi følger tallet som nettopp kom på toppen. «i» sier hvor det står.",
+        eli5: "Vi følger tallet som nettopp kom på toppen, og holder øye med hvor det står.",
         normal: "i følger elementet som skal boble ned.",
         teknisk: "Boble ned starter i roten og vandrer nedover ett nivå per runde." },
       { code: "while 2i + 1 < n − 1 do", indent: 1,
@@ -433,11 +433,11 @@
         teknisk: "j er kandidaten for det minste barnet; vi starter med venstre." },
       { code: "if j + 1 < n − 1 and A[j + 1] < A[j] then", indent: 2,
         eli5: "Finnes det et høyre barn, og er det enda mindre? Vi vil alltid bytte med det MINSTE barnet.",
-        normal: "Har i et høyre barn som er mindre, velg det i stedet.",
-        teknisk: "Vi må velge det minste barnet. Bytter vi med det største, havner en større verdi over en mindre søsken, og heap-egenskapen brytes.",
+        normal: "Har i et høyre barn, og er det mindre enn venstre barn? Da velger vi høyre i stedet.",
+        teknisk: "Vi må velge det minste barnet. Bytter vi med det største, havner det største barnet over det minste, og heap-egenskapen brytes.",
         grense: g("Hvorfor sjekke j + 1 < n − 1, og hvorfor «<» mellom barna?",
           t("Ikke alle har to barn. Før vi ser på høyre barn, sjekker vi at det finnes. Er barna like store, spiller det ingen rolle hvem vi velger.",
-            "j + 1 er høyre barn (2i + 2), og det må også ligge innenfor den krympede heapen. Ved likhet beholder vi venstre (streng <). Det er like riktig å velge høyre ved likhet, så lenge vi velger et minste barn.",
+            "j + 1 er høyre barn (2i + 2). Det finnes bare hvis j + 1 også ligger innenfor den krympede heapen. Ved likhet beholder vi venstre (streng <). Det er like riktig å velge høyre ved likhet, så lenge vi velger et minste barn.",
             "Høyst én node i heapen har bare ett barn, så vi må sjekke at høyre barn finnes før vi leser det. Streng < gjør at vi velger venstre ved likhet. Det er et fritt valg. Å velge det største barnet er derimot feil.")) },
       { code: "j ← j + 1", indent: 3,
         eli5: "Ja, høyre barn er minst – det er det vi sammenligner med.",
@@ -445,8 +445,8 @@
         teknisk: "j = 2i + 2, høyre barn." },
       { code: "if A[i] ≤ A[j] then", indent: 2,
         eli5: "Er tallet vårt mindre enn eller likt det minste barnet? Da står det riktig!",
-        normal: "Står i riktig i forhold til barna? Da er vi ferdige.",
-        teknisk: "Er A[i] ≤ det minste barnet, er den ≤ begge barna, og heap-egenskapen holder i hele treet.",
+        normal: "Er A[i] ≤ det minste barnet, står elementet riktig, og vi er ferdige.",
+        teknisk: "Er A[i] ≤ det minste barnet, er A[i] ≤ begge barna. Resten av treet var allerede en heap, så nå holder heap-egenskapen overalt.",
         grense: g("Hvorfor ≤ og ikke <?",
           t("Er tallet vårt likt barnet, står det allerede riktig. Da er det ingen grunn til å bytte.",
             "Heap-egenskapen er «barn ≥ forelder», så likhet er lov. Med < ville vi byttet like verdier unødvendig. Det er fortsatt riktig, men gir ekstra bytter.",
@@ -473,7 +473,7 @@
       why: t(
         "Treet har bare noen få etasjer, fordi hver etasje har dobbelt så mange plasser som den over. Tallet vi flytter til toppen synker høyst én etasje om gangen.",
         "Elementet som flyttes til roten synker høyst fra roten til en løvnode, altså høyden til treet. Et komplett binærtre med n noder har høyde ⌊log n⌋, så det blir O(log n). Best O(1) hvis elementet står riktig med en gang.",
-        "Hver runde gjør konstant arbeid (to sammenligninger og kanskje ett bytte) og flytter i ett nivå ned. Indeksen går fra i til 2i + 1 eller 2i + 2, så i + 1 minst dobles per runde, så det blir høyst ⌊log n⌋ runder. Verste tilfelle er O(log n). Det siste elementet er gjerne stort, så i praksis synker det ofte nesten helt ned. Alt skjer inne i arrayet, så ekstra minne er O(1)."
+        "Hver runde gjør konstant arbeid (to sammenligninger og kanskje ett bytte) og flytter i ett nivå ned. Indeksen går fra i til 2i + 1 eller 2i + 2, så i + 1 minst dobles per runde. Derfor blir det høyst ⌊log n⌋ runder. Verste tilfelle er O(log n). Det siste elementet er gjerne stort, så i praksis synker det ofte nesten helt ned. Alt skjer inne i arrayet, så ekstra minne er O(1)."
       )
     }
   });
@@ -511,21 +511,21 @@
         teknisk: "Streng < gjør at vi ikke bytter når verdiene er like.",
         grense: G_LEFT },
       { code: "smallest ← left", indent: 2,
-        eli5: "Venstre barn er minst så langt.",
-        normal: "Venstre barn er minst hittil.",
-        teknisk: "Oppdater kandidaten." },
+        eli5: "Venstre barn er minst så langt, så vi husker det.",
+        normal: "Venstre barn er det minste hittil.",
+        teknisk: "smallest peker nå på venstre barn. Neste linje sammenligner høyre barn med dette." },
       { code: "if right < n and A[right] < A[smallest] then", indent: 1,
         eli5: "Finnes høyre barn, og er det enda mindre?",
         normal: "Er høyre barn mindre enn det minste hittil?",
         teknisk: "Sammenlign med det beste hittil, ikke med A[i]: slik finner vi minimum av alle tre.",
         grense: G_RIGHT },
       { code: "smallest ← right", indent: 2,
-        eli5: "Høyre barn er det minste av alle tre, mindre enn både tallet vårt og venstre barn. Det er det tallet vårt skal bytte plass med.",
-        normal: "Høyre barn er minst.",
-        teknisk: "Oppdater kandidaten." },
+        eli5: "Høyre barn er det minste av de tre. Det er dette barnet tallet vårt skal bytte plass med.",
+        normal: "Høyre barn er det minste av de tre.",
+        teknisk: "smallest peker nå på høyre barn, som er minimum av A[i] og begge barna." },
       { code: "if i ≠ smallest then", indent: 1,
-        eli5: "Er et av barna mindre enn tallet vårt? Da står det feil.",
-        normal: "Står i feil? (Et barn er mindre.)",
+        eli5: "Er et av barna mindre enn tallet vårt? Da står tallet vårt feil.",
+        normal: "Pekte smallest om til et barn? Da er barnet mindre enn A[i], og vi må bytte.",
         teknisk: "Er i fortsatt minst, holder heap-egenskapen her. Begge subtrærne var allerede heaper, så vi er ferdige." },
       { code: "swap A[i] and A[smallest]", indent: 2,
         eli5: "Tallet bytter plass med det minste barnet og synker én etasje.",
@@ -563,7 +563,7 @@
         teknisk: "Vi går nedenfra og opp. Når vi kommer til i, er begge subtrærne under i allerede heaper. Det er nettopp forutsetningen BubbleDown trenger.",
         grense: G_BUILD },
       { code: "BubbleDownMin(A, i, n)", indent: 2,
-        eli5: "Vi lar tallet på plass i synke ned til det står riktig.",
+        eli5: "Vi lar tallet på denne plassen synke ned til det står riktig.",
         normal: "Reparer subtreet med rot i ved å boble ned.",
         teknisk: "Etter kallet er subtreet med rot i en heap (invariant). Når i = 0 er hele arrayet en heap." }
     ],
@@ -589,31 +589,31 @@
         normal: "Anta at i er størst.",
         teknisk: "largest skal ende opp som indeksen til det største av A[i] og barna." },
       { code: "left ← 2i + 1", indent: 1,
-        eli5: "Venstre barn står på 2i + 1.", normal: "Venstre barn.", teknisk: "0-indeksert venstre barn." },
+        eli5: "Venstre barn står på 2i + 1.", normal: "Indeksen til venstre barn.", teknisk: "0-indeksert: venstre barn er 2i + 1." },
       { code: "right ← 2i + 2", indent: 1,
-        eli5: "Høyre barn står på 2i + 2.", normal: "Høyre barn.", teknisk: "0-indeksert høyre barn." },
+        eli5: "Høyre barn står rett etter, på 2i + 2.", normal: "Indeksen til høyre barn.", teknisk: "Høyre barn er 2i + 2." },
       { code: "if left < n and A[largest] < A[left] then", indent: 1,
         eli5: "Finnes venstre barn, og er det større?",
         normal: "Er venstre barn større enn det største hittil?",
         teknisk: "I en max-heap skal forelderen være størst. Vi leter etter det største av de tre.",
         grense: G_LEFT },
       { code: "largest ← left", indent: 2,
-        eli5: "Venstre barn er størst så langt.", normal: "Venstre er størst hittil.", teknisk: "Oppdater kandidaten." },
+        eli5: "Venstre barn er størst så langt, så vi husker det.", normal: "Venstre barn er det største hittil.", teknisk: "largest peker nå på venstre barn. Neste linje sammenligner høyre barn med dette." },
       { code: "if right < n and A[largest] < A[right] then", indent: 1,
         eli5: "Finnes høyre barn, og er det enda større?",
         normal: "Er høyre barn større enn det største hittil?",
         teknisk: "Sammenlign med det beste hittil, så finner vi maksimum av alle tre.",
         grense: G_RIGHT },
       { code: "largest ← right", indent: 2,
-        eli5: "Høyre barn er det største av alle tre, større enn både tallet vårt og venstre barn. Det er det tallet vårt skal bytte plass med.", normal: "Høyre er størst.", teknisk: "Oppdater kandidaten." },
+        eli5: "Høyre barn er det største av de tre. Det er dette barnet tallet vårt skal bytte plass med.", normal: "Høyre barn er det største av de tre.", teknisk: "largest peker nå på høyre barn, som er maksimum av A[i] og begge barna." },
       { code: "if i ≠ largest then", indent: 1,
-        eli5: "Er et av barna større? Da står tallet vårt feil.",
-        normal: "Står i feil?",
+        eli5: "Er et av barna større enn tallet vårt? Da står tallet vårt feil.",
+        normal: "Pekte largest om til et barn? Da er barnet større enn A[i], og vi må bytte.",
         teknisk: "Er i størst, holder max-heap-egenskapen her, og vi er ferdige." },
       { code: "swap A[i] and A[largest]", indent: 2,
         eli5: "Tallet bytter plass med det største barnet og synker én etasje. Nå står det største av de tre øverst.",
         normal: "Bytt med det største barnet.",
-        teknisk: "Feilen flytter seg ned i subtreet til largest." },
+        teknisk: "Nå er det største av de tre øverst. Feilen kan bare ha flyttet seg ned i subtreet til largest." },
       { code: "BubbleDown(A, largest, n)", indent: 2,
         eli5: "Fortsett der tallet havnet.",
         normal: "Fortsett nedover (rekursivt).",
@@ -638,7 +638,7 @@
         teknisk: "Samme idé som BuildMinHeap, bare med motsatt sammenligning i BubbleDown.",
         grense: G_BUILD },
       { code: "BubbleDown(A, i, n)", indent: 2,
-        eli5: "La tallet på plass i synke til det står riktig.",
+        eli5: "La tallet på denne plassen synke til det står riktig.",
         normal: "Reparer subtreet med rot i.",
         teknisk: "Etter kallet er subtreet med rot i en max-heap." }
     ],
@@ -656,17 +656,17 @@
         normal: "Gjør arrayet om til en max-heap på O(n).",
         teknisk: "Etter dette er A[0] det største elementet." },
       { code: "for i ← n − 1 down to 0 do", indent: 1,
-        eli5: "Så fyller vi arrayet bakfra: den bakerste plassen først.",
-        normal: "i er plassen det neste største elementet skal på.",
+        eli5: "Så fyller vi tallraden bakfra: den bakerste plassen først.",
+        normal: "i er plassen der det neste største elementet skal stå.",
         teknisk: "Invariant: A[i + 1..n − 1] er sortert og inneholder de største elementene. A[0..i] er en max-heap.",
         grense: g("Hvorfor n − 1, og hvorfor helt ned til 0?",
-          t("Den bakerste plassen er n − 1, fordi vi teller fra 0. Det største tallet skal stå der. Den siste runden (i = 0) bytter tallet med seg selv, så den gjør ingenting, men den skader heller ikke.",
+          t("Den bakerste plassen er n − 1, fordi vi teller fra 0. Det største tallet skal stå der. Den aller siste runden bytter det første tallet med seg selv, så den gjør ingenting, men den skader heller ikke.",
             "Det største elementet hører hjemme på siste plass, A[n − 1]. Forelesningen går ned til 0. Den siste runden bytter A[0] med seg selv og er ufarlig, så «down to 1» er like riktig.",
             "i er neste plass i den sorterte halen, og den første er A[n − 1]. Ved i = 0 er det ett element igjen, og det er det minste, så runden er en ufarlig «swap med seg selv». «down to 1» sparer den runden. Å starte på n ville vært feil, fordi A[n] ikke finnes.")) },
       { code: "swap A[0] and A[i]", indent: 2,
         eli5: "Det største tallet på toppen bytter plass med tallet bakerst. Nå står det største riktig.",
         normal: "Flytt maksimum til plass i.",
-        teknisk: "Det tilsvarer en removeMax der det fjernede elementet lagres i plassen som ble ledig." },
+        teknisk: "Dette virker som en RemoveMax der det fjernede elementet lagres på plassen som ble ledig bakerst i heapen." },
       { code: "BubbleDown(A, 0, i)", indent: 2,
         eli5: "Tallet som kom på toppen, synker ned. Men vi rører ikke de tallene som allerede står riktig bakerst.",
         normal: "Reparer heapen A[0..i − 1]. Halen fra i og ut er ferdig.",
@@ -700,9 +700,9 @@
       { code: "L ← empty list", indent: 1,
         eli5: "Vi lager en tom liste vi skal fylle.",
         normal: "Start med en tom resultatliste.",
-        teknisk: "Resultatliste L." },
+        teknisk: "L blir svaret. Vi fyller den i indeksrekkefølge." },
       { code: "for i ← 0 to n − 1 do", indent: 1,
-        eli5: "Vi går gjennom arrayet fra venstre mot høyre.",
+        eli5: "Vi går gjennom tallraden fra venstre mot høyre.",
         normal: "Gå gjennom arrayet i indeksrekkefølge.",
         teknisk: "Indeksrekkefølgen 0, 1, 2, … er nøyaktig level-order: først roten (nivå 0), så nivå 1 fra venstre, så nivå 2, og så videre.",
         grense: g("Hvorfor «to n − 1» og ikke «to n»?",
@@ -710,9 +710,9 @@
       { code: "append A[i] to L", indent: 2,
         eli5: "Vi legger tallet bakerst i lista.",
         normal: "Legg A[i] bakerst i lista.",
-        teknisk: "O(1) per element." },
+        teknisk: "Å legge til bakerst i en liste er O(1), så hvert element koster O(1)." },
       { code: "return L", indent: 1,
-        eli5: "Lista er ferdig – og den er helt lik arrayet!",
+        eli5: "Lista er ferdig – og den er helt lik tallraden!",
         normal: "L er identisk med A.",
         teknisk: "Heapen fylles nivå for nivå fra venstre, så arrayet er i seg selv svaret. Total O(n)." }
     ],
@@ -734,17 +734,17 @@
     output: "x er satt inn, og Q er balansert",
     lines: [
       { code: "if |Q.small| = 0 or x < Peek(Q.small) then", indent: 1,
-        eli5: "Er x mindre enn det største tallet i den nedre bunken? Da hører det hjemme der.",
+        eli5: "Er den nedre bunken tom, eller er det nye tallet mindre enn det største tallet der? Da hører det nye tallet hjemme i den nedre bunken.",
         normal: "Hører x til nedre halvdel? Sammenlign med toppen av Q.small (største i nedre halvdel).",
         teknisk: "Peek gir roten i O(1). Alt i Q.small skal være ≤ alt i Q.large." },
       { code: "Insert(Q.small, x)", indent: 2,
-        eli5: "Legg x i den nedre bunken.",
+        eli5: "Legg det nye tallet i den nedre bunken.",
         normal: "Sett x inn i max-heapen for nedre halvdel.",
-        teknisk: "O(log n) med boble opp (speilvendt sammenligning)." },
+        teknisk: "Vanlig boble opp, men med motsatt sammenligning fordi Q.small er en max-heap. O(log n)." },
       { code: "else Insert(Q.large, x)", indent: 1,
-        eli5: "Ellers legger vi x i den øvre bunken.",
+        eli5: "Ellers legger vi det nye tallet i den øvre bunken.",
         normal: "Ellers: sett x inn i heapen for øvre halvdel.",
-        teknisk: "O(log n)." },
+        teknisk: "Insert i heapen Q.large med vanlig boble opp, O(log n)." },
       { code: "Balance(Q)", indent: 1,
         eli5: "Til slutt passer vi på at bunkene er like store, eller at den nedre har ett ekstra.",
         normal: "Gjenopprett størrelsesregelen.",
@@ -767,8 +767,8 @@
     lines: [
       { code: "if |Q.small| > |Q.large| + 1 then", indent: 1,
         eli5: "Har den nedre bunken blitt for stor?",
-        normal: "Har nedre halvdel to flere enn øvre?",
-        teknisk: "Skjevhet etter innsetting i Q.small.",
+        normal: "Har nedre halvdel minst to flere elementer enn øvre?",
+        teknisk: "Dette kan skje etter en innsetting i Q.small.",
         grense: g("Hvorfor «+ 1»?",
           t("Den nedre bunken får lov å ha ett ekstra tall. Det er det ekstra tallet som er medianen når antallet er oddetall.",
             "Q.small får ha ett element mer enn Q.large, så medianen ligger på toppen av Q.small også ved oddetall. Uten + 1 ville vi flyttet frem og tilbake hver gang antallet er oddetall.",
@@ -779,8 +779,8 @@
         teknisk: "Største i nedre halvdel er ≤ alt i øvre, så ordningen bevares." },
       { code: "if |Q.small| < |Q.large| then", indent: 1,
         eli5: "Har den øvre bunken blitt større enn den nedre?",
-        normal: "Har øvre halvdel for mange?",
-        teknisk: "Skjevhet etter innsetting i Q.large eller etter removeMedian." },
+        normal: "Har øvre halvdel flere elementer enn nedre?",
+        teknisk: "Dette kan skje etter en innsetting i Q.large, eller etter at removeMedian har tatt ett fra Q.small." },
       { code: "Insert(Q.small, RemoveMin(Q.large))", indent: 2,
         eli5: "Flytt det minste tallet fra den øvre bunken ned til den nedre.",
         normal: "Flytt minste fra øvre til nedre halvdel.",
@@ -799,7 +799,7 @@
     lines: [
       { code: "x ← RemoveMax(Q.small)", indent: 1,
         eli5: "Medianen ligger alltid på toppen av den nedre bunken. Vi tar den.",
-        normal: "Toppen av Q.small er medianen.",
+        normal: "Ta ut toppen av Q.small. Det er medianen.",
         teknisk: "Med invarianten fra Balance er roten i Q.small det midterste elementet. Ved partall er den det minste av de to midterste, akkurat slik oppgaven krever." },
       { code: "Balance(Q)", indent: 1,
         eli5: "Nå kan den øvre bunken ha blitt for stor, så vi passer på størrelsene igjen.",
@@ -808,7 +808,7 @@
       { code: "return x", indent: 1,
         eli5: "Vi gir fra oss medianen.",
         normal: "Returner medianen.",
-        teknisk: "O(log n) totalt." }
+        teknisk: "Ett RemoveMax og én Balance, til sammen O(log n)." }
     ],
     bigO: {
       best: "O(log n)", avg: "O(log n)", worst: "O(log n)", space: "O(1)",
@@ -856,7 +856,7 @@
         "Sett inn " + x, null, null, [V("x", x), V("n", n), I("i", undefined)]);
       var i = n;
       snap(3, { target: i },
-        t("Vi følger " + x + " med «i» = " + i + ".", "i ← " + i + ".", "i ← " + i + ": boble opp starter i den nye løvnoden."), null, null, null, [V("x", x), V("n", n), I("i", i)]);
+        t(x + " står på plass " + i + ". Vi holder øye med tallet når det flytter seg.", "i ← " + i + ": i peker på det nye elementet.", "i ← " + i + ": boble opp starter i den nye løvnoden."), null, null, null, [V("x", x), V("n", n), I("i", i)]);
       while (true) {
         if (i === 0) {
           snap(4, { target: 0 },
@@ -864,7 +864,7 @@
               ? t(x + " er det første tallet, så det står allerede i roten. Ingenting å gjøre.",
                   "i = 0: heapen var tom, og " + x + " står i roten. Løkka stopper med en gang.",
                   "i = 0, så løkkevilkåret er usant. Heapen hadde bare dette ene elementet.")
-              : t(x + " har klatret helt til toppen. Nå er det det minste tallet i hele heapen.",
+              : t(x + " har klatret helt til toppen. Nå er " + x + " det minste tallet i hele heapen.",
               "i = 0: roten er nådd, løkka stopper.",
               "i = 0, så løkkevilkåret er usant. " + x + " er nytt minimum i roten."), n === 0 ? "Første element" : "Roten nådd", null,
             [["i > 0?", "nei"]], [V("x", x), V("n", n), I("i", 0)]);
@@ -951,7 +951,7 @@
       A[0] = A[n - 1];
       snap(3, n > 1 ? { moved: [0, n - 1] } : { min: 0 }, n,
         n > 1
-          ? t("Det siste tallet, " + A[0] + ", kopieres opp på toppen for å fylle hullet. Det er en flytting, ikke et bytte: " + x + " ligger trygt i x. Den bakerste plassen hører ikke med lenger.",
+          ? t("Det siste tallet, " + A[0] + ", kopieres opp på toppen og fyller hullet. Vi bytter ikke, for " + x + " har vi allerede tatt vare på. Den bakerste plassen hører ikke med i heapen lenger.",
               "A[0] ← A[" + (n - 1) + "] = " + A[0] + " (en kopi, ikke et bytte). Heapen har nå n − 1 = " + m + " elementer.",
               "Hullet i roten fylles med en kopi av siste element, A[" + (n - 1) + "] = " + A[0] + ". Heapen er nå A[0.." + (m - 1) + "], altså n − 1 = " + m + " elementer.")
           : t("Det var bare ett tall, så toppen er også det siste. Nå er heapen tom.", "n = 1: heapen blir tom.", "n = 1: n − 1 = 0, heapen er tom etterpå."),
@@ -973,7 +973,7 @@
           snap(7, { target: i, compare: [j, j + 1] }, m,
             t("Hvilket barn er minst: " + A[j] + " eller " + A[j + 1] + "? " + (right ? "Høyre (" + A[j + 1] + ")." : "Venstre (" + A[j] + ")."),
               "Barn: A[" + j + "] = " + A[j] + ", A[" + (j + 1) + "] = " + A[j + 1] + " → minste er " + (right ? "høyre" : "venstre") + ".",
-              "Vi må velge det minste barnet: min(" + A[j] + ", " + A[j + 1] + ") = " + Math.min(A[j], A[j + 1]) + (right ? "" : ". Ved likhet beholder vi venstre") + "."),
+              "Vi må velge det minste barnet: min(" + A[j] + ", " + A[j + 1] + ") = " + Math.min(A[j], A[j + 1]) + (A[j] === A[j + 1] ? ". Barna er like, og da beholder vi venstre" : "") + "."),
             "Minste barn", null, [X, ["i", i], ["j", j], ["A[j + 1] < A[j]?", A[j + 1] + " < " + A[j] + ": " + (right ? "ja" : "nei")]]);
           if (right) { j = j + 1; snap(8, { target: i, compare: [j] }, m, t("Vi går videre med høyre barn.", "j ← " + j + ".", "j ← j + 1 = " + j + " (høyre barn)."), null, null, [X, ["i", i], ["j", j]]); }
         } else {
@@ -1043,11 +1043,11 @@
     while (true) {
       var s = i, l = 2 * i + 1, r = 2 * i + 2;
       snap(code(2), M({ target: i }, V(s, l, r)),
-        t("Vi ser på " + A[i] + " (plass " + i + ") og barna under.", key + " ← " + i + ", left = " + l + ", right = " + r + ".", key + " ← " + i + "; barna har indeks 2i + 1 = " + l + " og 2i + 2 = " + r + "."), null);
+        t("Vi ser på " + A[i] + " (plass " + i + ") og barna under det.", key + " ← " + i + ", left = " + l + ", right = " + r + ".", key + " ← " + i + "; barna har indeks 2i + 1 = " + l + " og 2i + 2 = " + r + "."), null);
       if (l < n) {
         var bl = better(A[l], A[s]);
         snap(code(5), M({ target: i, compare: [l] }, V(s, l, r, ["left < n og A[left] " + (isMax ? ">" : "<") + " A[" + key + "]?", A[l] + (isMax ? " > " : " < ") + A[s] + ": " + (bl ? "ja" : "nei")])),
-          t("Venstre barn er " + A[l] + ". Er det " + bigW + " så langt? " + (bl ? "Ja." : "Nei."), "A[left] = " + A[l] + " mot A[" + key + "] = " + A[s] + ": " + (bl ? "ja" : "nei") + ".", "left = " + l + " < n = " + n + ". " + A[l] + (bl ? (isMax ? " > " : " < ") : (isMax ? " ≤ " : " ≥ ")) + A[s] + "."), null, [i, l]);
+          t("Venstre barn er " + A[l] + ". Er det " + bigW + " så langt? " + (bl ? "Ja." : "Nei."), "A[left] = " + A[l] + (isMax ? " > " : " < ") + "A[" + key + "] = " + A[s] + "? " + (bl ? "Ja." : "Nei."), "left = " + l + " < n = " + n + ". " + A[l] + (bl ? (isMax ? " > " : " < ") : (isMax ? " ≤ " : " ≥ ")) + A[s] + "."), null, [i, l]);
         if (bl) { s = l; snap(code(6), M({ target: i, compare: [l] }, V(s, l, r)), t("Venstre barn er " + bigW + " hittil.", key + " ← " + l + ".", key + " ← left = " + l + "."), null); }
       } else {
         snap(code(5), M({ target: i }, V(s, l, r, ["left < n?", l + " < " + n + ": nei"])), t(A[i] + " har ingen barn.", "left = " + l + " er ikke < n = " + n + ".", "left = " + l + " ≥ n = " + n + ": løvnode."), null);
@@ -1055,7 +1055,7 @@
       if (r < n) {
         var br = better(A[r], A[s]);
         snap(code(7), M({ target: i, compare: s === i ? [r] : [s, r] }, V(s, l, r, ["right < n og A[right] " + (isMax ? ">" : "<") + " A[" + key + "]?", A[r] + (isMax ? " > " : " < ") + A[s] + ": " + (br ? "ja" : "nei")])),
-          t("Høyre barn er " + A[r] + ". Er det enda " + (isMax ? "større" : "mindre") + "? " + (br ? "Ja." : "Nei."), "A[right] = " + A[r] + " mot A[" + key + "] = " + A[s] + ": " + (br ? "ja" : "nei") + ".", "right = " + r + " < n. Sammenlign med beste hittil, A[" + s + "] = " + A[s] + "."), null, [i, r]);
+          t("Høyre barn er " + A[r] + ". Er det enda " + (isMax ? "større" : "mindre") + "? " + (br ? "Ja." : "Nei."), "A[right] = " + A[r] + (isMax ? " > " : " < ") + "A[" + key + "] = " + A[s] + "? " + (br ? "Ja." : "Nei."), "right = " + r + " < n. Sammenlign med beste hittil, A[" + s + "] = " + A[s] + "."), null, [i, r]);
         if (br) { s = r; snap(code(8), M({ target: i, compare: [r] }, V(s, l, r)), t("Høyre barn er " + bigW + ".", key + " ← " + r + ".", key + " ← right = " + r + "."), null); }
       } else if (l < n) {
         snap(code(7), M({ target: i }, V(s, l, r, ["right < n?", r + " < " + n + ": nei"])), t("Det finnes ikke noe høyre barn.", "right = " + r + " er ikke < n.", "right = " + r + " ≥ n = " + n + ": bare venstre barn."), null);
@@ -1065,12 +1065,12 @@
           t(A[i] + " står riktig. Ferdig med dette tallet.", "i = " + key + ": ferdig.", "i = " + key + ", så subtreet med rot " + i + " er en " + (isMax ? "max-heap" : "heap") + "."), "Står riktig");
         return;
       }
-      snap(code(9), M({ target: i, compare: [s] }, V(s, l, r, ["i ≠ " + key + "?", i + " ≠ " + s + ": ja"])), t("Barnet " + A[s] + " er " + word + ", så tallet står feil.", "i ≠ " + key + " (" + s + ").", "i ≠ " + key + " = " + s + ": må bytte."), null, [i, s]);
+      snap(code(9), M({ target: i, compare: [s] }, V(s, l, r, ["i ≠ " + key + "?", i + " ≠ " + s + ": ja"])), t("Barnet " + A[s] + " er " + (isMax ? "større" : "mindre") + " enn " + A[i] + ", så " + A[i] + " står feil.", "i = " + i + " ≠ " + key + " = " + s + ": må bytte.", key + " = " + s + " ≠ i, så heap-egenskapen er brutt mellom " + i + " og " + s + "."), null, [i, s]);
       var tmp = A[i]; A[i] = A[s]; A[s] = tmp;
       if (counter) counter.swaps++;
       snap(code(10), M({ swap: [i, s] }, V(s, l, r)),
         t(A[s] + " og " + A[i] + " bytter plass." + (counter ? " (Bytter så langt: " + counter.swaps + ".)" : ""), "Bytt A[" + i + "] og A[" + s + "].", "Bytt: " + A[i] + " opp, " + A[s] + " ned ett nivå." + (counter ? " Bytter totalt: " + counter.swaps + "." : "")), "Bytt", [i, s]);
-      snap(code(11), M({ target: s }, { vl: V(s, l, r).vl, ck: [["kall", frame + "(A, " + s + ", " + n + ")"]] }), t("Vi fortsetter der " + A[s] + " havnet.", "Rekursivt kall fra " + s + ".", "Rekursjon: " + (isMax ? "BubbleDown" : "BubbleDownMin") + "(A, " + s + ", " + n + ")."), null);
+      snap(code(11), M({ target: s }, { vl: V(s, l, r).vl, ck: [["kall", frame + "(A, " + s + ", " + n + ")"]] }), t("Vi fortsetter der " + A[s] + " havnet.", "Rekursivt kall på plass " + s + ".", "Rekursjon: " + (isMax ? "BubbleDown" : "BubbleDownMin") + "(A, " + s + ", " + n + ")."), null);
       i = s;
     }
   }
@@ -1093,7 +1093,7 @@
       steps.push(st);
     }
     snap(null, {},
-      t("Her er tallene, lagt inn i treet akkurat slik de står i arrayet. Det er ikke en heap ennå. De grønne bakerst har ingen barn, så de er allerede i orden.",
+      t("Her er tallene, lagt inn i treet i samme rekkefølge som i raden under. Det er ikke en heap ennå. De grønne bakerst har ingen barn, så de er allerede i orden.",
         "Arrayet " + list(A) + " sett som et komplett tre. Løvnodene (grønne, indeks " + Math.floor(n / 2) + "–" + (n - 1) + ") er allerede heaper.",
         "Utgangspunkt: et vilkårlig array. Hver løvnode (indeks ≥ ⌊n/2⌋ = " + Math.floor(n / 2) + ") er alene en heap. Vi jobber nedenfra og opp, så begge subtrærne er ferdige heaper når vi kommer til en node."),
       "Start");
@@ -1150,7 +1150,7 @@
     snap(null, {}, t("Vi skal sortere " + list(A) + ". Først lager vi en max-heap, der det STØRSTE tallet ligger øverst.",
       "Input " + list(A) + ". Fase 1: BuildMaxHeap. Fase 2: flytt maks bakerst, n ganger.",
       "Heapsort fra forelesningen: in-place med en max-heap. Treet viser heapdelen A[0..i − 1]; den sorterte halen står bare i arrayet."), "Start");
-    snap(2, {}, t("Fase 1: gjør arrayet om til en max-heap.", "BuildMaxHeap(A, " + n + ").", "BuildMaxHeap(A, n) på O(n)."), "Bygg");
+    snap(2, {}, t("Fase 1: ordne tallene som en max-heap.", "BuildMaxHeap(A, " + n + ").", "BuildMaxHeap(A, n) på O(n)."), "Bygg");
     for (i0 = H; i0 >= 0; i0--) {
       if (2 * i0 + 1 >= n) {
         snap(2102, { target: i0 }, t("Plass " + i0 + " har ingen barn – ingenting å gjøre.", "i = " + i0 + ": løvnode.", "i = ⌊n/2⌋ = " + i0 + " er en løvnode; kallet er tomt."), null);
@@ -1198,7 +1198,7 @@
     }
     // asShape: arrayet tolkes bare som et komplett tre (eksamensfiguren i H2025 er ikke en heap)
     if (asShape) snap(null, {},
-      t("Her er treet, lagret i et array nivå for nivå: " + list(A) + ". Hvert nivå har sin egen farge." + (wasHeap ? "" : " Tallene er ikke i heap-orden, men det gjør ingenting. Algoritmen bruker bare at treet ligger nivå for nivå i arrayet."),
+      t("Her er treet, lagret i en tallrad nivå for nivå: " + list(A) + ". Hvert nivå har sin egen farge." + (wasHeap ? "" : " Tallene er ikke i heap-orden, men det gjør ingenting. Algoritmen bruker bare at treet ligger nivå for nivå i raden."),
         "Input: A = " + list(A) + ", n = " + n + ". Nivåene er fargelagt." + (wasHeap ? "" : " (Ikke heap-ordnet, men LevelOrderHeap bruker bare formen.)"),
         "Input: A = " + list(A) + ", n = " + n + ". LevelOrderHeap bruker bare at treet er komplett og lagret i level-order i arrayet. Heap-egenskapen (forelder ≤ barn) brukes ikke" + (wasHeap ? "" : ", så vi kan like gjerne kjøre den på figurtreet, som ikke er heap-ordnet") + "."),
       "Input");
@@ -1210,12 +1210,12 @@
     inLoop = true;
     for (i = 0; i < n; i++) {
       var d = Math.floor(Math.log2(i + 1));
-      snap(3, { target: i }, t("Neste plass i arrayet er " + i + ".", "i = " + i + " (dybde " + d + ").", "i = " + i + " ligger på dybde ⌊log(" + (i + 1) + ")⌋ = " + d + "."), null);
+      snap(3, { target: i }, t("Neste plass i tallraden er " + i + ".", "i = " + i + " (dybde " + d + ").", "i = " + i + " ligger på dybde ⌊log(" + (i + 1) + ")⌋ = " + d + "."), null);
       L.push(A[i]);
       snap(4, { target: i }, t("Vi legger " + A[i] + " bakerst i lista.", "L får " + A[i] + ".", "append A[" + i + "] = " + A[i] + "."), "Dybde " + d);
     }
     inLoop = false;
-    snap(5, {}, t("Ferdig! Lista er nøyaktig lik arrayet. Arrayet var i level-order hele tiden.", "L = A: arrayet er allerede i level-order.", "L = " + list(L) + " = A. Heapen fylles nivå for nivå fra venstre, så indeksrekkefølgen er level-order. O(n)."), "Ferdig");
+    snap(5, {}, t("Ferdig! Lista er nøyaktig lik tallraden. Tallene lå i level-order hele tiden.", "L = A: arrayet er allerede i level-order.", "L = " + list(L) + " = A. Heapen fylles nivå for nivå fra venstre, så indeksrekkefølgen er level-order. O(n)."), "Ferdig");
     steps[steps.length - 1].svar = L.join(", ");
     return linkVars(steps);
   }
@@ -1251,8 +1251,8 @@
     function balance(callLine) {
       var c1 = S.length > L.length + 1;
       snap(callLine * 1000 + 102, c1 ? { s: [0], check: "|Q.small| > |Q.large| + 1? " + S.length + " > " + (L.length + 1) + ": ja" } : { check: "|Q.small| > |Q.large| + 1? " + S.length + " > " + (L.length + 1) + ": nei" },
-        c1 ? t("Den nedre bunken har blitt for stor (" + S.length + " mot " + L.length + ").", "|Q.small| = " + S.length + " > |Q.large| + 1 = " + (L.length + 1) + ".", "Skjevhet: flytt største fra Q.small.")
-           : t("Er den nedre bunken mer enn én større enn den øvre? Nei (" + S.length + " mot " + L.length + ").", "|Q.small| = " + S.length + " > |Q.large| + 1 = " + (L.length + 1) + "? Nei.", "Første sjekk er usann: Q.small har ikke for mange."),
+        c1 ? t("Den nedre bunken har blitt for stor (" + S.length + " mot " + L.length + ").", "|Q.small| = " + S.length + " > |Q.large| + 1 = " + (L.length + 1) + ".", "|Q.small| − |Q.large| = " + (S.length - L.length) + ", så vi flytter største fra Q.small.")
+           : t("Har den nedre bunken mer enn ett tall ekstra? Nei (" + S.length + " mot " + L.length + ").", "|Q.small| = " + S.length + " > |Q.large| + 1 = " + (L.length + 1) + "? Nei.", "Første sjekk er usann: Q.small har ikke for mange."),
         c1 ? "For skjev" : "Sjekk 1");
       if (c1) {
         var v = maxPop(S); minPush(L, v);
@@ -1260,7 +1260,7 @@
       }
       var c2 = S.length < L.length;
       snap(callLine * 1000 + 104, c2 ? { l: [0], check: "|Q.small| < |Q.large|? " + S.length + " < " + L.length + ": ja" } : { check: "|Q.small| < |Q.large|? " + S.length + " < " + L.length + ": nei" },
-        c2 ? t("Den øvre bunken har flere enn den nedre (" + L.length + " mot " + S.length + ").", "|Q.small| = " + S.length + " < |Q.large| = " + L.length + ".", "Skjevhet: flytt minste fra Q.large.")
+        c2 ? t("Den øvre bunken har flere enn den nedre (" + L.length + " mot " + S.length + ").", "|Q.small| = " + S.length + " < |Q.large| = " + L.length + ".", "Q.large har flest, så vi flytter minste fra Q.large.")
            : t("Har den øvre bunken flere enn den nedre? Nei (" + L.length + " mot " + S.length + "). Da er bunkene i balanse, og ingenting mer skal flyttes.", "|Q.small| = " + S.length + " < |Q.large| = " + L.length + "? Nei. Størrelsene er i orden.", "Andre sjekk er usann: |Q.small| − |Q.large| = " + (S.length - L.length) + " ∈ {0, 1}, så invarianten holder."),
         c2 ? "For skjev" : "Balansert");
       if (c2) {
@@ -1273,11 +1273,11 @@
       var toSmall = !S.length || x < S[0];
       snap(2, { s: S.length ? [0] : [] }, t(S.length ? "Skal " + x + " i den nedre bunken? Vi sammenligner med toppen der, " + S[0] + "." : "Den nedre bunken er tom, så " + x + " går dit.",
         S.length ? x + " < Peek(Q.small) = " + S[0] + "? " + (toSmall ? "Ja." : "Nei.") : "Q.small er tom.",
-        S.length ? "Sammenlign " + x + " med største i nedre halvdel, " + S[0] + ": " + (toSmall ? "x er mindre." : "x er ikke mindre.") : "|Q.small| = 0."), "Sett inn " + x);
+        S.length ? "Sammenlign " + x + " med største i nedre halvdel, " + S[0] + ": " + (toSmall ? "x er mindre." : "x er ikke mindre.") : "|Q.small| = 0, så x går rett i Q.small."), "Sett inn " + x);
       if (toSmall) { maxPush(S, x); snap(3, { s: [S.indexOf(x)] }, t(x + " legges i den nedre bunken.", "Insert(Q.small, " + x + ").", "Insert i max-heapen Q.small, O(log n)."), null); }
       else { minPush(L, x); snap(4, { l: [L.indexOf(x)] }, t(x + " legges i den øvre bunken.", "Insert(Q.large, " + x + ").", "Insert i heapen Q.large, O(log n)."), null); }
       balance(5);
-      snap(5, { s: [0] }, t("Alle tallene i rekkefølge: " + sorted().join(", ") + ". Medianen ligger på toppen av den nedre bunken: " + S[0] + ".",
+      snap(5, { s: [0] }, t("Alle tallene sortert: " + sorted().join(", ") + ". Medianen ligger på toppen av den nedre bunken: " + S[0] + ".",
         "Sortert: " + sorted().join(", ") + " → median = " + S[0] + ".", "Balansen holder. Median = roten i Q.small = " + S[0] + "."), "Median " + S[0]);
     });
     for (var r = 0; r < removes; r++) {
@@ -1357,7 +1357,7 @@
         teknisk: "Vi leter etter den første ikke-tomme bøtta. Den inneholder elementene med lavest prioritet.",
         grense: g("Hvorfor «to N − 1»?", "Prioritetene er 0, 1, …, N − 1, altså N bøtter. «to» tar med sluttverdien, så «to N» ville sett etter en bøtte som ikke finnes.") },
       { code: "B ← Q[i]", indent: 2,
-        eli5: "Se på skuff nummer i.",
+        eli5: "Se i neste skuff.",
         normal: "B er bøtta for prioritet i.",
         teknisk: "Oppslag i arrayet, O(1)." },
       { code: "if B is not empty then", indent: 2,
@@ -1596,9 +1596,9 @@
       snap(6, u, t(u.k + " står først i køen og får komme fram.", "u ← Dequeue(Q) = " + u.k + ".", "u ← " + u.k + " fra fronten av køen."), "Ta ut " + u.k);
       L.push(u.k); done.push(u.id);
       snap(7, u, t("Vi skriver " + u.k + " bakerst i lista.", "append " + u.k + " to L.", "L = [" + L.join(", ") + "]."), null);
-      if (u.l) { Q.push(u.l); snap(8, u, t("Venstre barn " + u.l.k + " stiller seg bakerst i køen.", "u.left = " + u.l.k + " ≠ null: Enqueue.", "Enqueue(Q, " + u.l.k + ")."), null); }
+      if (u.l) { Q.push(u.l); snap(8, u, t("Venstre barn " + u.l.k + " stiller seg bakerst i køen.", "u.left = " + u.l.k + " ≠ null: Enqueue.", "Enqueue(Q, " + u.l.k + "). Køen er nå " + byKeys(Q).join(", ") + "."), null); }
       else snap(8, u, t(u.k + " har ikke noe venstre barn.", "u.left = null: ingenting legges i køen.", "u.left = null, så null-sjekken hopper over Enqueue."), null);
-      if (u.r) { Q.push(u.r); snap(9, u, t("Høyre barn " + u.r.k + " stiller seg bakerst i køen.", "u.right = " + u.r.k + " ≠ null: Enqueue.", "Enqueue(Q, " + u.r.k + ")."), null); }
+      if (u.r) { Q.push(u.r); snap(9, u, t("Høyre barn " + u.r.k + " stiller seg bakerst i køen.", "u.right = " + u.r.k + " ≠ null: Enqueue.", "Enqueue(Q, " + u.r.k + "). Køen er nå " + byKeys(Q).join(", ") + "."), null); }
       else snap(9, u, t(u.k + " har ikke noe høyre barn.", "u.right = null: ingenting legges i køen.", "u.right = null, så null-sjekken hopper over Enqueue."), null);
     }
     snap(10, null, t("Ferdig! Lista er " + L.join(", ") + ": først roten, så nivået under, og så videre.",
@@ -1626,7 +1626,7 @@
       { code: "for u in nodes do", indent: 1,
         eli5: "Vi tar tallene ett og ett, i den rekkefølgen.",
         normal: "Gå gjennom lista i level-order.",
-        teknisk: "n runder." },
+        teknisk: "Én runde per element i nodes, altså n runder." },
       { code: "B ← Insert(B, u)", indent: 2,
         eli5: "Vi setter tallet inn i det nye treet på vanlig måte: mindre går til venstre, større til høyre.",
         normal: "Sett u inn i søketreet B.",
@@ -1661,14 +1661,14 @@
     snap(null, {}, t("Til venstre er input-treet v. Vi skal bygge et nytt søketre B ved å sette inn tallene fra v i level-order.",
       "Input: søketreet v (merket «v»). B tegnes til høyre når det får noder.",
       "Input: roten v av et søketre med n = " + order.length + " noder. Spørsmålet er hvordan B forholder seg til v."), "Input");
-    snap(2, {}, t("B er tomt foreløpig.", "B ← tomt søketre.", "B ← tomt søketre."), null);
+    snap(2, {}, t("B er tomt foreløpig.", "B ← tomt søketre.", "B ← tomt søketre. Det bygges opp med vanlig innsetting i søketre."), null);
     nodes = byKeys(order);
     snap(3, {}, t("Vi leser v nivå for nivå: " + nodes.join(", ") + ". Roten kommer først, og hvert tall kommer etter tallet over seg.",
       "nodes = " + nodes.join(", ") + " (LevelOrderBST fra (b)).",
       "nodes = [" + nodes.join(", ") + "]. I level-order kommer hver node etter forelderen sin, så alle forfedrene til u er allerede i B når u settes inn."), null);
     order.forEach(function (u) {
       cu = u;
-      snap(4, { cur: u.id }, t("Neste tall er " + u.k + ".", "u = " + u.k + ".", "u = " + u.k + "."), null);
+      snap(4, { cur: u.id }, t("Neste tall er " + u.k + ".", "u = " + u.k + ".", u === V ? "u = " + u.k + " er roten i v og settes inn først." : "u = " + u.k + ". Forelderen til " + u.k + " i v står allerede i B, fordi level-order tar foreldre før barn."), null);
       var o = bstAdd(B, u.k, "b");
       B = o.root;
       done.push(u.k);

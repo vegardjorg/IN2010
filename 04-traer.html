@@ -7,9 +7,9 @@
   <title>Blokk 4 · Trær · IN2010</title>
   <meta name="description" content="Trær i IN2010: begreper, traverseringer, binære søketrær, diameter, laveste felles forfeder, AVL og rotasjoner, Anti-AVL og Huffman – med stegvise demoer, pseudokode og eksamensoppgaver.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261127g">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261127g">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129a">
   <style>
     /* Sidelokalt: stakk-kolonner ved siden av treet (fanen «Uten rekursjon»). Bare designtokens fra styles.css. */
     .itv { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
@@ -768,24 +768,24 @@
     <p class="muted small">IN2010 · Blokk 4 · Trær. Egne forklaringer og demoer basert på pensum. Eksamensoppgavene er gjengitt ordrett fra eksamensarkene (UiO, IN2010), med kildelinje og eventuelle avvik på hvert kort.</p>
   </footer>
 
-  <script src="assets/js/core.js?v=20261127g"></script>
-<script src="assets/js/eksamensvekt.js?v=20261127g"></script>
-  <script src="assets/js/varline.js?v=20261127g"></script>
-  <script src="assets/js/symboler.js?v=20261127g"></script>
-  <script src="assets/js/begreper-data.js?v=20261127g"></script>
-  <script src="assets/js/begrep-tips.js?v=20261127g"></script>
-  <script src="assets/js/data-tf.js?v=20261127g"></script>
-  <script src="assets/js/pseudocode.js?v=20261127g"></script>
-  <script src="assets/js/stepplayer.js?v=20261127g"></script>
-  <script src="assets/js/viz-bars.js?v=20261127g"></script>
-  <script src="assets/js/viz-tree.js?v=20261127g"></script>
-  <script src="assets/js/data-algos.js?v=20261127g"></script>
-  <script src="assets/js/data-traer.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/traer.js?v=20261127g"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261127g"></script>
-  <script src="assets/js/kort/traer.js?v=20261127g"></script>
-  <script src="assets/js/dra.js?v=20261127g"></script>
-  <script src="assets/js/data-dra.js?v=20261127g"></script>
+  <script src="assets/js/core.js?v=20261129a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261129a"></script>
+  <script src="assets/js/varline.js?v=20261129a"></script>
+  <script src="assets/js/symboler.js?v=20261129a"></script>
+  <script src="assets/js/begreper-data.js?v=20261129a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261129a"></script>
+  <script src="assets/js/data-tf.js?v=20261129a"></script>
+  <script src="assets/js/pseudocode.js?v=20261129a"></script>
+  <script src="assets/js/stepplayer.js?v=20261129a"></script>
+  <script src="assets/js/viz-bars.js?v=20261129a"></script>
+  <script src="assets/js/viz-tree.js?v=20261129a"></script>
+  <script src="assets/js/data-algos.js?v=20261129a"></script>
+  <script src="assets/js/data-traer.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/traer.js?v=20261129a"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261129a"></script>
+  <script src="assets/js/kort/traer.js?v=20261129a"></script>
+  <script src="assets/js/dra.js?v=20261129a"></script>
+  <script src="assets/js/data-dra.js?v=20261129a"></script>
   <script>
   (function () {
     "use strict";
@@ -1006,14 +1006,14 @@
 
     IN.explain("#intro-iter", t(
       "<p>Når vi går gjennom treet med rekursjon, husker datamaskinen hvor vi har vært og hvor vi skal tilbake. Den bruker en bunke som vi ikke ser.</p>" +
-      "<p>Her tar vi fram bunken og passer på den selv. Vi legger noder øverst i bunken når de må vente, og tar alltid den øverste når vi skal videre. Rekkefølgen nodene blir hilst på, blir nøyaktig den samme som før.</p>",
+      "<p>Her tar vi fram bunken og passer på den selv. Vi legger noder øverst i bunken når de må vente, og tar alltid den øverste når vi skal videre. Nodene blir hilst på i nøyaktig samme rekkefølge som før.</p>",
       "Hver rekursiv traversering kan skrives om med en løkke og en stakk S. Stakken husker nodene som venter. Preorder trenger én stakk, inorder en stakk og en markør v, og postorder to stakker. Alle er O(n), som de rekursive.",
       "Rekursive kall behandles LIFO, så kallstakken er en stakk. Å skrive om til en løkke er å bytte den implisitte kallstakken med en eksplisitt stakk vi styrer selv. Tiden er fortsatt O(n). Minnet er O(h) for preorder og inorder, og O(n) for postorder med to stakker, fordi den andre stakken holder alle nodene."
     ), { label: "Nivå:" });
 
     IN.explain("#intro-kallstakk", t(
       "Under kjører vi begge versjonene samtidig og stopper hver gang de hilser på en node. Til venstre ser du bunken datamaskinen har for rekursjonen. Til høyre ser du bunken vi har laget selv.",
-      "Demoen stopper ved hver Visit i både rekursiv Preorder og IterativePreorder. Kallstakken har én ramme per node på stien fra roten. Stakken S har bare de høyre barna som ingen har begynt på ennå.",
+      "Demoen stopper ved hver Visit i både rekursiv Preorder og IterativePreorder. Kallstakken har én ramme per node på stien fra roten. S inneholder bare de høyre barna vi ennå ikke har begynt på.",
       "Sammenlign tilstandene i hver Visit. Rammene som «venter på høyre» svarer nøyaktig til elementene i S. Rammene som bare har retur igjen, har ingen motpart i S, og det er derfor S kan være mindre enn kallstakken."
     ), { label: "Nivå:" });
     IN.stepPlayer("#demo-kallstakk", {
@@ -1146,7 +1146,7 @@
       "<p>Et AVL-tre er et søketre som passer på at det ikke blir skjevt. Etter hver innsetting går vi opp mot roten og sjekker hver node: er den ene siden mer enn ett nivå høyere enn den andre? Da vrir vi litt på treet. Det kaller vi en rotasjon. Det er som å flytte opphenget på en mobil så den henger rett igjen.</p>" +
       "<p>Rekkefølgen er den samme etter vridningen: mindre til venstre, større til høyre.</p>",
       "Etter vanlig BST-innsetting går vi tilbake opp, oppdaterer høyden og sjekker balansefaktoren i hver node. Er den −2 eller 2, roterer vi. Da holder høyden seg O(log n), og alle operasjoner blir O(log n).",
-      "Invariant: |b(v)| ≤ 1 for alle v. Etter én innsetting er |b| høyst 2 langs stien. Én enkel eller dobbel rotasjon i den laveste ubalanserte noden gjenoppretter den. Fjerning kan kreve rotasjoner på flere nivåer."
+      "Invariant: |b(v)| ≤ 1 for alle v. Etter én innsetting er |b| høyst 2 langs stien. Én enkel eller dobbel rotasjon i den laveste ubalanserte noden gjør hele treet balansert igjen. Fjerning kan kreve rotasjoner på flere nivåer."
     ), { label: "Nivå:" });
     (function rotWidget() {
       var host = qs("#rot-tre"), bar = qs("#rot-btns"), txt = qs("#rot-txt");

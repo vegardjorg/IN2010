@@ -38,18 +38,18 @@
         teknisk: "Initialiser kandidat for minimum i delarrayet A[i..n−1]." },
       { code: "for j ← i + 1 to n − 1 do", indent: 2,
         eli5: "Nå ser vi på alle tallene til høyre, ett om gangen, med «j» som peker.",
-        normal: "Indre løkke skanner resten av arrayet etter et mindre element.",
+        normal: "j går gjennom resten av arrayet og leter etter noe mindre enn A[k].",
         teknisk: "Indre løkke er O(n−i); summert gir det O(n²) sammenligninger." },
       { code: "if A[j] < A[k] then", indent: 3,
         eli5: "Er tallet vi ser på nå mindre enn det minste vi har funnet?",
-        normal: "Sammenlign kandidaten med gjeldende element.",
-        teknisk: "Vi bruker streng &lt; og bytter bare kandidat når vi finner noe strengt mindre – det avgjør hvilket minimum vi velger. (Stabiliteten brytes ikke her, men av langdistanse-byttet lenger nede.)" },
+        normal: "Er A[j] mindre enn det minste vi har funnet så langt, A[k]?",
+        teknisk: "Streng &lt; gjør at k bare flyttes ved noe strengt mindre, så ved like verdier beholder vi den første. (Det er byttet på linje 8 som gjør selection ustabil, ikke denne testen.)" },
       { code: "k ← j", indent: 4,
         eli5: "Ja! Da er dette det nye minste. Vi flytter «k» hit.",
         normal: "Nytt minimum funnet: oppdater k.",
         teknisk: "Oppdater indeks for minimum." },
       { code: "if i ≠ k then", indent: 2,
-        eli5: "Fant vi noe mindre lenger ute enn der vi står?",
+        eli5: "Ligger det minste tallet et annet sted enn på plass i?",
         normal: "Bare bytt hvis minimum ikke allerede ligger på plass i.",
         teknisk: "Står minimum allerede på plass i, er byttet unødvendig og hoppes over." },
       { code: "swap A[i] and A[k]", indent: 3,
@@ -62,7 +62,7 @@
       why: t(
         "Vi må alltid se gjennom ALLE de gjenværende tallene for å finne det minste, uansett om de er sortert fra før. Derfor blir det like mange sammenligninger hver gang – massevis.",
         "Alltid O(n²) sammenligninger: ytre løkke n ganger, indre skanner i snitt n/2. Antall bytter er bare O(n). Ingen tidlig stopp hjelper, så best = verst.",
-        "Selection gjør alltid like mye arbeid: for hver i skanner vi hele resten A[i..n−1] etter et minimum, og skannene summerer seg til (n−1) + (n−2) + … + 1 = n(n−1)/2 ≈ O(n²) sammenligninger (første runde sammenligner A[0] med de n−1 andre – ikke n, for et element sammenlignes aldri med seg selv – neste runde med n−2, og så videre) – helt uavhengig av hvordan tallene lå til å begynne med (derfor best = verst). Til gjengjeld gjør vi høyst ett bytte per i, altså O(n) bytter totalt. Den er in-place (ingen ekstra datastruktur), men ikke stabil: langdistanse-byttet kan løfte et element forbi en lik verdi og snu rekkefølgen deres."
+        "For hver i skanner vi hele resten A[i..n−1] etter et minimum. Første runde gjør n − 1 sammenligninger (et element sammenlignes ikke med seg selv), neste n − 2, og så videre. Til sammen blir det (n − 1) + (n − 2) + … + 1 = n(n − 1)/2, altså O(n²), uansett hvordan tallene lå (derfor best = verst). Til gjengjeld gjør vi høyst ett bytte per i, O(n) bytter totalt. Selection er in-place, men ikke stabil: byttet over lang avstand kan flytte et element forbi en lik verdi og snu rekkefølgen deres."
       )
     }
   };
@@ -140,7 +140,7 @@
         normal: "Ytre løkke: én runde per i, n − 1 runder i alt.",
         teknisk: "Etter runde i står de i + 1 største elementene bakerst, på endelig plass. Etter n − 1 runder står også det minste riktig, helt først." },
       { code: "for j ← 0 to n − i − 2 do", indent: 2,
-        eli5: "Vi går gjennom naboparene fra venstre. Vi trenger ikke helt ut, for halen er alt sortert.",
+        eli5: "Vi går gjennom naboparene fra venstre. Vi trenger ikke helt ut, for de bakerste tallene står alt ferdig.",
         normal: "Indre løkke sammenligner naboer. Den øvre grensen krymper med i.",
         teknisk: "Grensen n − i − 2 hopper over den ferdige halen. Runde i gjør n − i − 1 sammenligninger." },
       { code: "if A[j] > A[j + 1] then", indent: 3,
@@ -327,7 +327,7 @@
         teknisk: "Streng &gt; gjør den stabil; i &gt; 0 hindrer at vi leser A[−1]." },
       { code: "A[i−1],A[i] ← A[i],A[i−1]", indent: 3,
         eli5: "Da bytter han dem, så det minste havner til venstre.",
-        normal: "Bytt A[i−1] og A[i]  (swap).",
+        normal: "Bytt A[i−1] og A[i].",
         teknisk: "Nabobytte, som i insertion sort." },
       { code: "i ← i − 1", indent: 3,
         eli5: "Og så går nissen ETT skritt tilbake for å sjekke om det nye paret også må byttes.",
@@ -336,18 +336,18 @@
       { code: "else", indent: 2,
         eli5: "Hvis paret var i rett rekkefølge …",
         normal: "Ellers:",
-        teknisk: "Ingen bytte." },
+        teknisk: "Paret står riktig (eller i = 0), så ingen bytte." },
       { code: "i ← i + 1", indent: 3,
         eli5: "… går nissen ett skritt framover.",
         normal: "Gå ett hakk framover.",
-        teknisk: "Framdrift når paret er ordnet." }
+        teknisk: "A[0..i] er nå sortert seg imellom, så i kan gå ett hakk fram." }
     ],
     bigO: {
       best: "O(n)", avg: "O(n²)", worst: "O(n²)", space: "O(1)", stable: true, inplace: true,
       why: t(
         "Nissen går fram når alt er fint, men hver gang han bytter, må han ett skritt tilbake. Er alt rotet, blir det utrolig mye fram og tilbake.",
         "Gnome er nesten helt lik insertion sort: begge bytter naboer bakover til elementet står riktig. Forskjellen er at gnome bare har én indeks. Etter å ha byttet et element bakover må nissen gå hele veien fram igjen, og det gir omtrent dobbelt så mange sammenligninger, men like mange bytter. Er input sortert, går nissen bare framover (O(n) i beste tilfelle), mens rotete input gir O(n²). Stabil og in-place.",
-        "Antall bytter er lik antall inversjoner, akkurat som i insertion sort, så beste tilfelle (sortert) er O(n) og verste (omvendt) er O(n²). Hvert bytte følges av i ← i − 1, og hvert steg tilbake må tas igjen med et steg fram (i ← i + 1). Insertion sort har en ytre indeks som husker hvor den skal fortsette, mens gnome må gå tilbake dit. Derfor gjør gnome omtrent dobbelt så mange sammenligninger, men kjøretiden er den samme, O(n + antall inversjoner)."
+        "Antall bytter er lik antall inversjoner, akkurat som i insertion sort, så beste tilfelle (sortert) er O(n) og verste (omvendt) er O(n²). Hvert bytte følges av i ← i − 1, og hvert steg tilbake må tas igjen med et steg fram (i ← i + 1). Insertion sort har en ytre indeks som husker hvor den skal fortsette, mens gnome må gå skritt for skritt fram igjen dit. Derfor gjør gnome omtrent dobbelt så mange sammenligninger, men kjøretiden er den samme, O(n + antall inversjoner)."
       )
     }
   };
@@ -361,7 +361,7 @@
     }
     var i = 0;
     snap(2, {}, i,
-      t("Her er tallene: " + A.join(", ") + ". Nissen starter helt til venstre, på plass 0.",
+      t("Her er tallene: " + A.join(", ") + ". Tenk deg at hvert tall er en blomsterpotte, og at en hagenisse sorterer dem. Han starter helt til venstre, på plass 0.",
         "Input: [" + A.join(", ") + "], n = " + n + ". i ← 0.",
         "Input A = [" + A.join(", ") + "]. i ← 0; invariant: A[0..i − 1] er sortert seg imellom."), "Start");
     while (i < n && guard++ < 400) {
@@ -373,7 +373,7 @@
             "i &gt; 0 er usann; «and» kortslutter, så A[−1] leses aldri. Gå til else."), "Ingen nabo bak");
         i++;
         snap(8, { part: range(0, i - 1) }, i,
-          t("Han går ett skritt fram, til plass " + i + ".", "i ← i + 1 = " + i + ".", "i ← " + i + "."), "Framover");
+          t("Han går ett skritt fram, til plass " + i + ".", "i ← i + 1 = " + i + ".", "i ← " + i + ". A[0..0] er sortert seg imellom (ett element)."), "Framover");
         continue;
       }
       var a = A[i - 1], b = A[i], wrong = a > b;
@@ -397,7 +397,7 @@
         snap(8, { part: range(0, i - 1) }, i,
           t("Han går ett skritt fram" + (i < n ? ", til plass " + i + "." : " – forbi den siste potten."),
             "else: i ← i + 1 = " + i + ".",
-            "i ← " + i + "."), "Framover");
+            "i ← " + i + ". Invariant: A[0.." + (i - 1) + "] er sortert seg imellom."), "Framover");
       }
     }
     snap(3, { sorted: range(0, n - 1) }, i,
@@ -414,22 +414,22 @@
     input: "Et sortert array A med n elementer, og et element x",
     output: "Indeksen til x i A, eller −1 hvis x ikke finnes",
     lines: [
-      { code: "low ← 0", indent: 1, eli5: "Vi ser på hele boka. «low» er første side vi vurderer.", normal: "Nedre grense for søkeintervallet.", teknisk: "Intervall [low, high]." },
-      { code: "high ← n − 1", indent: 1, eli5: "«high» er siste side vi vurderer.", normal: "Øvre grense.", teknisk: "Start: hele arrayet." },
-      { code: "while low ≤ high do", indent: 1, eli5: "Så lenge det er sider igjen å lete i …", normal: "Fortsett mens intervallet ikke er tomt.", teknisk: "Halverer intervallet hver runde → O(log n)." },
-      { code: "mid ← ⌊(low + high) / 2⌋", indent: 2, eli5: "Vi slår opp midt i bunken.", normal: "Finn midtindeksen.", teknisk: "Heltallsdivisjon rundet ned. Siden low ≤ high, ligger mid alltid i intervallet [low, high]." },
-      { code: "if A[mid] = x then", indent: 2, eli5: "Er tallet i midten akkurat det vi leter etter?", normal: "Treff?", teknisk: "Likhetssjekk." },
-      { code: "return mid", indent: 3, eli5: "Ja! Vi fant det. Svar med plassen.", normal: "Returner indeksen.", teknisk: "Funnet på mid." },
-      { code: "else if A[mid] < x then", indent: 2, eli5: "Er midten for liten? Da ligger tallet til høyre.", normal: "For lite → søk i høyre halvdel.", teknisk: "Kast venstre halvdel." },
-      { code: "low ← mid + 1", indent: 3, eli5: "Vi flytter «low» forbi midten.", normal: "Snevr inn fra venstre.", teknisk: "A[mid] &lt; x og A er sortert, så alt i A[low..mid] er for lite. Den nye nedre grensen er mid + 1." },
-      { code: "else", indent: 2, eli5: "Ellers er midten for stor, og tallet ligger til venstre.", normal: "For stort → søk i venstre halvdel.", teknisk: "Kast høyre halvdel." },
-      { code: "high ← mid − 1", indent: 3, eli5: "Vi flytter «high» forbi midten.", normal: "Snevr inn fra høyre.", teknisk: "A[mid] &gt; x, så alt i A[mid..high] er for stort. Den nye øvre grensen er mid − 1." },
+      { code: "low ← 0", indent: 1, eli5: "Vi leter i hele boka. «low» er første side vi fortsatt leter på.", normal: "low er nedre grense for søkeintervallet.", teknisk: "Vi leter bare i A[low..high]. Ligger x i A, ligger den der." },
+      { code: "high ← n − 1", indent: 1, eli5: "«high» er siste side vi fortsatt leter på.", normal: "high er øvre grense: siste indeks.", teknisk: "Start: hele arrayet, A[0..n − 1]." },
+      { code: "while low ≤ high do", indent: 1, eli5: "Så lenge det er sider igjen å lete på …", normal: "Fortsett så lenge intervallet ikke er tomt.", teknisk: "Intervallet halveres hver runde → O(log n) runder." },
+      { code: "mid ← ⌊(low + high) / 2⌋", indent: 2, eli5: "Vi slår opp midt mellom low og high.", normal: "mid er midtindeksen i intervallet.", teknisk: "Heltallsdivisjon rundet ned. Siden low ≤ high, ligger mid alltid i intervallet [low, high]." },
+      { code: "if A[mid] = x then", indent: 2, eli5: "Er tallet i midten akkurat det vi leter etter?", normal: "Er A[mid] lik x?", teknisk: "Ved treff returnerer vi med en gang." },
+      { code: "return mid", indent: 3, eli5: "Ja! Vi fant det. Svar med plassen.", normal: "Returner indeksen.", teknisk: "x ligger på indeks mid." },
+      { code: "else if A[mid] < x then", indent: 2, eli5: "Er tallet i midten for lite? Da kan tallet vi leter etter, bare ligge til høyre.", normal: "A[mid] er for lite → let i høyre halvdel.", teknisk: "Kast venstre halvdel, mid medregnet." },
+      { code: "low ← mid + 1", indent: 3, eli5: "Vi flytter «low» forbi midten.", normal: "Neste runde leter vi bare til høyre for mid.", teknisk: "A[mid] &lt; x og A er sortert, så alt i A[low..mid] er for lite. Den nye nedre grensen er mid + 1." },
+      { code: "else", indent: 2, eli5: "Ellers er tallet i midten for stort, og det vi leter etter, kan bare ligge til venstre.", normal: "A[mid] er for stort → let i venstre halvdel.", teknisk: "Kast høyre halvdel, mid medregnet." },
+      { code: "high ← mid − 1", indent: 3, eli5: "Vi flytter «high» forbi midten.", normal: "Neste runde leter vi bare til venstre for mid.", teknisk: "A[mid] &gt; x, så alt i A[mid..high] er for stort. Den nye øvre grensen er mid − 1." },
       { code: "return −1", indent: 1, eli5: "Lette ferdig uten å finne det. Svar −1.", normal: "Ikke funnet.", teknisk: "Intervallet tomt → −1." }
     ],
     bigO: {
       best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(1)",
       why: t(
-        "Hver gang halverer vi bunken vi leter i. Å halvere 1000 sider ned til 1 tar bare ca. 10 steg – derfor er det lynraskt.",
+        "Hver gang halverer vi den delen av boka vi leter i. Å halvere 1000 sider ned til 1 tar bare ca. 10 steg – derfor er det lynraskt.",
         "Intervallet halveres hver runde, så det blir høyst ⌊log n⌋ + 1 runder, altså O(log n). Krever at arrayet er sortert på forhånd. Kursets versjon svarer true/false; her returnerer vi indeksen.",
         "Hver runde gjør konstant arbeid og halverer intervallet, så O(log n) runder. Best O(1) hvis x ligger på første mid. Avvik fra kursets BinarySearch (forelesningen om introduksjon): kurset kaller midtindeksen i, starter med high ← |A| − 1, skriver den siste grenen som «else if A[i] > x» og svarer true/false. Her heter den mid, vi skriver n − 1, bruker else og returnerer indeksen eller −1. Returnerer du indeksen på eksamen, si at du har endret den."
       )
@@ -484,8 +484,8 @@
     lines: [
       { code: "A[n] ← x", indent: 1,
         eli5: "Vi legger det nye tallet bakerst – på den første ledige plassen nederst i treet.",
-        normal: "Sett x inn bakerst (bevarer komplett tre).",
-        teknisk: "Innsetting på indeks n holder treet komplett." },
+        normal: "Sett x inn bakerst, så treet fortsatt er komplett.",
+        teknisk: "Heapen ligger i A[0..n − 1], så indeks n er neste ledige plass på nederste nivå, fra venstre. Treet forblir komplett." },
       { code: "i ← n", indent: 1,
         eli5: "Vi husker hvor det nye tallet står.",
         normal: "i peker på det nye elementet.",
@@ -493,7 +493,7 @@
       { code: "while i > 0 and A[⌊(i−1)/2⌋] > A[i] do", indent: 1,
         eli5: "Så lenge forelderen (tallet over) er STØRRE enn vårt, er det feil i en min-heap.",
         normal: "Mens forelder > barn: heap-egenskapen er brutt.",
-        teknisk: "Forelder til i er ⌊(i−1)/2⌋ (0-indeksert)." },
+        teknisk: "Forelderen til i er ⌊(i−1)/2⌋ (0-indeksert). i &gt; 0 stopper oss ved roten, som ikke har forelder." },
       { code: "swap A[i] and A[⌊(i−1)/2⌋]", indent: 2,
         eli5: "Vi bytter det lille tallet oppover, forbi den større forelderen.",
         normal: "Bytt barn og forelder.",
@@ -501,14 +501,14 @@
       { code: "i ← ⌊(i−1)/2⌋", indent: 2,
         eli5: "Nå står tallet vårt der forelderen var. Vi fortsetter å sjekke oppover.",
         normal: "Flytt i opp til forelderen.",
-        teknisk: "Klatrer mot roten." }
+        teknisk: "i går ett nivå opp, så løkka går høyst like mange ganger som høyden: O(log n)." }
     ],
     bigO: {
       best: "O(1)", avg: "O(log n)", worst: "O(log n)", space: "O(1)",
       why: t(
         "Treet er lavt – bare noen få «etasjer». Tallet kan maks boble opp én etasje om gangen helt til toppen, og det er få etasjer.",
         "Boble opp går høyst fra løvnoden til roten, altså høyden – omtrent log n. Best O(1) hvis x allerede er ≥ forelderen.",
-        "Etter innsettingen har heapen n + 1 noder og høyde ⌊log(n + 1)⌋. Det er det største mulige antallet bytter, altså O(log n) i verste tilfelle, og O(1) ekstra minne."
+        "Etter innsettingen har heapen n + 1 noder og høyde ⌊log(n + 1)⌋. Høyden er det største mulige antallet bytter, altså O(log n) i verste tilfelle, og O(1) ekstra minne."
       )
     }
   };
@@ -543,7 +543,7 @@
       { code: "return Merge(A1, A2, A)", indent: 1,
         eli5: "Til slutt fletter vi de to sorterte bunkene sammen til én.",
         normal: "Flett de to sorterte halvdelene tilbake i A (O(n)).",
-        teknisk: "Flettingen er det lineære arbeidet i hvert kall. Merge skriver over A og returnerer den." }
+        teknisk: "Flettingen er det lineære arbeidet i hvert kall. Merge skriver de flettede elementene inn i A og returnerer A." }
     ],
     bigO: {
       best: "O(n log n)", avg: "O(n log n)", worst: "O(n log n)", space: "O(n)", stable: true, inplace: false,
@@ -565,12 +565,12 @@
     lines: [
       { code: "i ← 0", indent: 1,
         eli5: "Vi peker på det første kortet i venstre bunke (A1) …",
-        normal: "i leser i A1.",
+        normal: "i peker på neste element i A1.",
         teknisk: "i er antall elementer vi har tatt fra A1." },
       { code: "j ← 0", indent: 1,
         eli5: "… og på det første kortet i høyre bunke (A2).",
-        normal: "j leser i A2.",
-        teknisk: "j er antall elementer vi har tatt fra A2. Da er i + j antall skrevne, og neste ledige plass i A." },
+        normal: "j peker på neste element i A2.",
+        teknisk: "j er antall elementer vi har tatt fra A2. Da er i + j antall elementer skrevet til A, og samtidig indeksen til neste ledige plass." },
       BLANK_M,
       { code: "while i < |A1| and j < |A2| do", indent: 1,
         eli5: "Så lenge begge bunkene har kort igjen …",
@@ -591,7 +591,7 @@
       { code: "else", indent: 2,
         eli5: "Ellers er det forreste kortet i høyre bunke minst.",
         normal: "A2[j] er strengt mindre.",
-        teknisk: "Symmetrisk gren." },
+        teknisk: "Her er A2[j] &lt; A1[i], så A2[j] skrives først." },
       { code: "A[i + j] ← A2[j]", indent: 3,
         eli5: "Kortet fra høyre bunke legges på neste ledige plass.",
         normal: "Skriv A2[j] på neste ledige plass i A.",
@@ -608,7 +608,7 @@
       { code: "A[i + j] ← A1[i]", indent: 2,
         eli5: "Neste kort fra venstre bunke.",
         normal: "Skriv A1[i].",
-        teknisk: "Rest-kopiering." },
+        teknisk: "Rest-kopiering: resten av A1 er sortert og ≥ alt som er skrevet." },
       { code: "i ← i + 1", indent: 2,
         eli5: "Videre i venstre bunke.",
         normal: "Neste i A1.",
@@ -617,11 +617,11 @@
       { code: "while j < |A2| do", indent: 1,
         eli5: "Er det kort igjen i høyre bunke, legger vi dem ned etter tur.",
         normal: "Kopier resten av A2.",
-        teknisk: "Høyst én av de to rest-løkkene gjør noe." },
+        teknisk: "Høyst én av de to rest-løkkene gjør noe, for den første while-løkka stoppet da én bunke var tom." },
       { code: "A[i + j] ← A2[j]", indent: 2,
         eli5: "Neste kort fra høyre bunke.",
         normal: "Skriv A2[j].",
-        teknisk: "Rest-kopiering." },
+        teknisk: "Rest-kopiering: resten av A2 er sortert og ≥ alt som er skrevet." },
       { code: "j ← j + 1", indent: 2,
         eli5: "Videre i høyre bunke.",
         normal: "Neste i A2.",
@@ -714,7 +714,7 @@
       }
       var lEmpty = i >= A1.length;
       snap(M(5), aMarks({}),
-        t((lEmpty ? "A1" : "A2") + " er tom. Da kan vi ikke sammenligne mer, så resten av " + (lEmpty ? "A2" : "A1") + " legges rett inn. Tallene der er alt sortert og større enn alt vi har skrevet.",
+        t((lEmpty ? "A1" : "A2") + " er tom. Da kan vi ikke sammenligne mer, så resten av " + (lEmpty ? "A2" : "A1") + " legges rett inn. Tallene der er alt sortert og minst like store som alt vi har lagt ned.",
           "while-testen er usann: " + (lEmpty ? "i = |A1| = " + A1.length : "j = |A2| = " + A2.length) + ". Resten av " + (lEmpty ? "A2" : "A1") + " kopieres inn (linje " + (lEmpty ? "17–19" : "13–15") + ").",
           "Løkka terminerer fordi " + (lEmpty ? "i = |A1|" : "j = |A2|") + ". Elementene igjen i " + (lEmpty ? "A2" : "A1") + " er ≥ alt som er skrevet."), "Én bunke tom",
         ex(false, null));
@@ -756,7 +756,7 @@
       var last = off === 0 && n === N;
       snap(7, last ? { sorted: range(0, N - 1) } : { part: runIdx(-1, -1) },
         t(last ? "Den siste flettingen er ferdig. Nå er hele arrayet sortert: " + A.join(", ") + "."
-               : "Disse " + n + " tallene er nå sortert seg imellom (skravert): " + A.slice(off, off + n).join(", ") + ". De er ikke ferdige ennå, for de skal flettes med naboen sin senere.",
+               : "Disse " + n + " tallene er nå sortert seg imellom (skravert): " + A.slice(off, off + n).join(", ") + ". De står ikke på endelig plass ennå, for de skal flettes med stykket ved siden av senere.",
           last ? "Merge returnerer, og MergeSort(A) returnerer det sorterte arrayet: [" + A.join(", ") + "]."
                : "Merge ferdig. Kallet returnerer [" + A.slice(off, off + n).join(", ") + "] (sortert seg imellom).",
           last ? "Øverste kall returnerer; A er sortert: [" + A.join(", ") + "]."
@@ -830,7 +830,7 @@
       { code: "pivot ← A[high]", indent: 1,
         eli5: "Vi husker hvilket tall pivoten er.",
         normal: "Ta vare på pivotverdien.",
-        teknisk: "Pivotverdien vi sammenligner mot." },
+        teknisk: "Vi lagrer verdien, så pekerne har et fast tall å sammenligne mot." },
       { code: "left ← low", indent: 1,
         eli5: "«left» starter helt til venstre og leter etter tall som er for store.",
         normal: "left leter fra venstre etter et element > pivot.",
@@ -850,7 +850,7 @@
       { code: "left ← left + 1", indent: 3,
         eli5: "«left» tar ett skritt til høyre og ser på neste tall.",
         normal: "Flytt left mot høyre.",
-        teknisk: "left ← left + 1." },
+        teknisk: "A[left] var ≤ pivot og blir stående på venstre side." },
       { code: "while right ≥ left and A[right] ≥ pivot do", indent: 2,
         eli5: "Så lenge tallet ved right er stort nok, står det riktig – gå videre mot venstre.",
         normal: "Hopp over elementer som alt hører til høyre.",
@@ -858,7 +858,7 @@
       { code: "right ← right − 1", indent: 3,
         eli5: "«right» tar ett skritt til venstre og ser på neste tall.",
         normal: "Flytt right mot venstre.",
-        teknisk: "right ← right − 1." },
+        teknisk: "A[right] var ≥ pivot og blir stående på høyre side." },
       { code: "if left < right then", indent: 2,
         eli5: "Har begge pekerne stoppet på et tall som står på feil side?",
         normal: "Står begge feil (og har ikke krysset)?",
@@ -870,11 +870,11 @@
       { code: "swap A[left] and A[high]", indent: 1,
         eli5: "Til slutt flytter vi pivoten inn der pekerne møttes – nå står den helt riktig.",
         normal: "Sett pivoten mellom de to delene.",
-        teknisk: "Pivoten til sin endelige plass left." },
+        teknisk: "Alt før left er ≤ pivot og alt fra left til high − 1 er ≥ pivot, så pivoten havner på sin endelige plass." },
       { code: "return left", indent: 1,
         eli5: "Vi forteller hvor pivoten havnet.",
         normal: "Returner pivotens plass.",
-        teknisk: "p = left." }
+        teknisk: "Quicksort bruker p = left til å dele i A[low..p − 1] og A[p + 1..high]." }
     ],
     bigO: {
       best: "O(n)", avg: "O(n)", worst: "O(n)", space: "O(1)", stable: false, inplace: true,
@@ -951,7 +951,7 @@
           snap(9, { min: high, compare: [left] }, lr(left, right),
             t(A[left] + " er ikke større enn pivoten " + pivot + ", så det står riktig. left går ett skritt videre.",
               "A[" + left + "] = " + A[left] + " ≤ " + pivot + " → left ← " + (left + 1) + ".",
-              "A[left]≤pivot → left++."), "left →");
+              "A[left] ≤ pivot → left ← left + 1."), "left →");
           left++;
         }
         pf();
@@ -964,7 +964,7 @@
           snap(11, { min: high, compare: [right] }, lr(left, right),
             t(A[right] + " er ikke mindre enn pivoten " + pivot + ", så det står riktig. right går ett skritt mot venstre.",
               "A[" + right + "] = " + A[right] + " ≥ " + pivot + " → right ← " + (right - 1) + ".",
-              "A[right]≥pivot → right−−."), "← right");
+              "A[right] ≥ pivot → right ← right − 1."), "← right");
           right--;
         }
         pf();
@@ -980,7 +980,7 @@
               "swap A[" + left + "], A[" + right + "]."), "Bytt");
         } else {
           snap(12, { min: high }, lr(left, right),
-            t("Pekerne har gått forbi hverandre: alt til venstre for left er lite, alt fra left og utover er stort.",
+            t("Pekerne har gått forbi hverandre. Alt til venstre for left er ikke større enn pivoten, og alt fra left og fram til pivoten er ikke mindre.",
               "left > right: pekerne har krysset – ingen bytte.",
               "left=" + left + " > right=" + right + "; løkka avsluttes."), "Krysset");
         }
@@ -1034,7 +1034,7 @@
         normal: "Legg elementet bakerst i bøtta til nøkkelen sin.",
         teknisk: "O(1). Å legge bakerst er det som gjør algoritmen stabil." },
       { code: "j ← 0", indent: 1,
-        eli5: "Nå skal vi helle tallene tilbake. j er plassen vi fyller neste gang.",
+        eli5: "Nå skal vi helle tallene tilbake på rekka, fra første plass.",
         normal: "Samlefasen: j er neste ledige plass i A.",
         teknisk: "Skriveindeks for samlingen." },
       { code: "for k ← 0 to N − 1 do", indent: 1,
@@ -1046,9 +1046,9 @@
         normal: "Ta ut elementene i bøtta forfra.",
         teknisk: "Til sammen n elementer over alle bøttene." },
       { code: "A[j] ← x", indent: 3,
-        eli5: "Tallet legges tilbake i arrayet.",
+        eli5: "Tallet legges tilbake på rekka.",
         normal: "Skriv elementet tilbake i A.",
-        teknisk: "O(1)." },
+        teknisk: "O(1) per element, n skrivinger i alt." },
       { code: "j ← j + 1", indent: 3,
         eli5: "Og vi går til neste ledige plass.",
         normal: "Neste ledige plass.",
@@ -1135,7 +1135,7 @@
       B[it.key].push(it);
       done.push(i); st.i = i; st.k = it.key;
       snap(5, { active: { where: "B", k: it.key, i: B[it.key].length - 1 }, bucket: it.key, src: i },
-        t("Tallet " + it.v + " legges bakerst i bøtte " + it.key + "." + (it.tag ? " Bokstaven viser hvilken " + it.v + "-er det var først i input." : ""),
+        t("Tallet " + it.v + " legges bakerst i bøtte " + it.key + "." + (it.tag ? " Bokstaven (a, b, …) viser rekkefølgen de like " + it.v + "-erne hadde i input." : ""),
           "A[" + i + "] = " + itemTxt(it) + " → bakerst i B[" + it.key + "].",
           "k ← " + it.key + "; append A[" + i + "] to B[" + it.key + "]."), "Fordel");
     }
@@ -1229,28 +1229,28 @@
         teknisk: "Høyst N < 100 bøtter – en konstant." },
       { code: "for i ← 0 to n − 1 do", indent: 1,
         eli5: "Vi går gjennom ordene i alfabetisk rekkefølge.",
-        normal: "Fordel ordene.",
+        normal: "Fordelingsfasen: gå gjennom A fra venstre.",
         teknisk: "n iterasjoner." },
       { code: "append A[i] to B[A[i].category]", indent: 2,
         eli5: "Hvert ord legges bakerst i bøtta til kategorien sin.",
         normal: "Bakerst i bøtta – da holder ordene i bøtta seg alfabetiske.",
         teknisk: "Å legge bakerst gjør sorteringen stabil." },
       { code: "j ← 0", indent: 1,
-        eli5: "Nå heller vi ordene tilbake.",
-        normal: "Neste ledige plass i A.",
-        teknisk: "Skriveindeks." },
+        eli5: "Nå skal ordene tilbake på rekka, fra første plass.",
+        normal: "Samlefasen: j er neste ledige plass i A.",
+        teknisk: "Skriveindeks for samlingen." },
       { code: "for each category c in B, in order do", indent: 1,
         eli5: "Bøttene tas i kategori-rekkefølge.",
-        normal: "Gå gjennom kategoriene i rekkefølge.",
-        teknisk: "N runder." },
+        normal: "Gå gjennom kategoriene i den faste rekkefølgen.",
+        teknisk: "Høyst N runder." },
       { code: "for v in B[c] do", indent: 2,
         eli5: "Vi tar ordene ut av bøtta forfra, i samme rekkefølge som vi la dem inn. Da står de fortsatt alfabetisk.",
         normal: "Ta ut ordene i den rekkefølgen de kom inn.",
         teknisk: "Til sammen n ord." },
       { code: "A[j] ← v", indent: 3,
-        eli5: "Ordet legges tilbake i arrayet.", normal: "Skriv tilbake.", teknisk: "O(1)." },
+        eli5: "Ordet legges tilbake på rekka.", normal: "Skriv ordet tilbake i A.", teknisk: "O(1) per ord." },
       { code: "j ← j + 1", indent: 3,
-        eli5: "Vi flytter oss til neste ledige plass i arrayet, så neste ord ikke skriver over dette.", normal: "Neste ledige plass.", teknisk: "j ender på n." },
+        eli5: "Vi flytter oss til neste ledige plass på rekka, så neste ord ikke skriver over dette.", normal: "Neste ledige plass.", teknisk: "j ender på n." },
       { code: "return A", indent: 1,
         eli5: "Ferdig – gruppert etter kategori, alfabetisk i hver gruppe.",
         normal: "Sortert etter kategori, stabilt.",
@@ -1269,32 +1269,32 @@
         teknisk: "Bare lengder som faktisk finnes, får en bøtte." },
       { code: "for i ← 0 to n − 1 do", indent: 1,
         eli5: "Vi går gjennom ordene i alfabetisk rekkefølge.",
-        normal: "Fordel ordene.",
+        normal: "Fordelingsfasen: gå gjennom A fra venstre.",
         teknisk: "n iterasjoner, O(1) hver." },
       { code: "k ← |A[i]|", indent: 2,
         eli5: "Hvor mange bokstaver har ordet?",
         normal: "Nøkkelen er ordlengden.",
-        teknisk: "Lengden som nøkkel." },
+        teknisk: "Ord med lik lengde får samme nøkkel og havner i samme bøtte." },
       { code: "if k ∉ B then", indent: 2,
         eli5: "Har vi ikke en bøtte for denne lengden ennå?",
         normal: "Ny lengde?",
         teknisk: "Oppslag i hashmap: O(1)." },
       { code: "B[k] ← empty list", indent: 3,
-        eli5: "Da setter vi fram en ny, tom bøtte for denne lengden.", normal: "Lag en tom bøtte.", teknisk: "O(1)." },
+        eli5: "Da setter vi fram en ny, tom bøtte for denne lengden.", normal: "Lag en tom bøtte.", teknisk: "Skjer bare første gang en lengde dukker opp. O(1)." },
       { code: "append A[i] to B[k]", indent: 2,
         eli5: "Ordet legges bakerst i bøtta.",
         normal: "Bakerst – da holder bøtta seg alfabetisk.",
-        teknisk: "Stabilt." },
+        teknisk: "Å legge bakerst gjør sorteringen stabil." },
       { code: "j ← 0", indent: 1,
-        eli5: "Nå heller vi ordene tilbake.", normal: "Neste ledige plass i A.", teknisk: "Skriveindeks." },
+        eli5: "Nå skal ordene tilbake på rekka, fra første plass.", normal: "Samlefasen: j er neste ledige plass i A.", teknisk: "Skriveindeks for samlingen." },
       { code: "for each k in B, in decreasing order do", indent: 1,
         eli5: "De lengste ordene først.",
         normal: "Sorter de N ulike lengdene synkende, og gå gjennom dem.",
         teknisk: "Å sortere de N nøklene koster O(N log N)." },
       { code: "for w in B[k] do", indent: 2,
-        eli5: "Vi tar ordene ut av bøtta forfra. Siden de ble lagt inn alfabetisk, kommer de ut alfabetisk.", normal: "I den rekkefølgen de kom inn.", teknisk: "Til sammen n ord." },
+        eli5: "Vi tar ordene ut av bøtta forfra. Siden de ble lagt inn alfabetisk, kommer de ut alfabetisk.", normal: "Ta ut ordene i den rekkefølgen de kom inn.", teknisk: "Til sammen n ord." },
       { code: "A[j] ← w", indent: 3,
-        eli5: "Ordet legges tilbake i arrayet, på neste ledige plass.", normal: "Skriv tilbake.", teknisk: "O(1)." },
+        eli5: "Ordet legges tilbake på rekka, på neste ledige plass.", normal: "Skriv ordet tilbake i A.", teknisk: "O(1) per ord." },
       { code: "j ← j + 1", indent: 3,
         eli5: "Vi flytter oss til neste ledige plass, så neste ord ikke skriver over dette.", normal: "Neste ledige plass.", teknisk: "j ender på n." },
       { code: "return A", indent: 1,
@@ -1438,7 +1438,7 @@
     },
     gnomeSort: {
       "while i < n do": g("Hvorfor i < n og ikke i ≤ n?",
-        "Siste gyldige indeks er n − 1. Når i blir n, har nissen gått forbi siste element uten å finne noe i feil rekkefølge – da er alt sortert, og vi er ferdige."),
+        "Siste gyldige indeks er n − 1. Når i blir n, har nissen gått forbi siste element, og alt bak ham, A[0..n − 1], er sortert. Da er vi ferdige."),
       "if i > 0 and A[i−1] > A[i] then": g("Hvorfor sjekke i > 0 først?",
         "Vi sammenligner med naboen til venstre, A[i − 1]. Står vi på i = 0, finnes ingen slik nabo – A[−1] er utenfor arrayet. Derfor sjekkes i > 0 først; er den usann, ser vi ikke på resten av betingelsen.")
     },
@@ -1492,7 +1492,7 @@
       "append A[i] to B[k]": g("Hvorfor bakerst i bøtta, og ikke forrest?",
         "Elementer med samme nøkkel havner i samme bøtte. Legger vi bakerst og tar ut forfra, kommer de ut i samme rekkefølge som de kom inn – algoritmen er stabil. Legger vi forrest, snus rekkefølgen innen hver bøtte, og stabiliteten ryker. (Det er nettopp stabiliteten radix sort trenger.)"),
       "for k ← 0 to N − 1 do": g("Hvorfor N − 1 og ikke N?",
-        "Nøklene er 0, 1, …, N − 1 – det er N bøtter, og den siste heter B[N − 1]. «to» tar med sluttverdien, så «to N» ville spurt etter en bøtte som ikke finnes. (Teller du feil her når du lager bøttene, f.eks. for ordlengder 0 … N, trenger du N + 1 bøtter.)")
+        "Nøklene er 0, 1, …, N − 1 – det er N bøtter, og den siste heter B[N − 1]. «to» tar med sluttverdien, så «to N» ville spurt etter en bøtte som ikke finnes. (Går nøklene fra 0 til og med N, f.eks. ordlengder 0 … N, trenger du N + 1 bøtter.)")
     },
     radixSort: {
       "for i ← d − 1 down to 0 do": g("Hvorfor baklengs, fra d − 1 ned til 0?",

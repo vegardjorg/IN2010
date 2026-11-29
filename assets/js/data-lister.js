@@ -51,7 +51,7 @@
         normal: "Sørg for at D.A har minst én ledig plass. Er arrayet fullt, lages et dobbelt så stort array.",
         teknisk: "O(1) hvis det er plass, O(D.n) hvis alt må kopieres. Det er dette kallet som gjør PushBack O(n) i verste tilfelle." },
       { code: "D.A[D.n] ← e", indent: 1,
-        eli5: "Legg e på den første ledige plassen.",
+        eli5: "Legg den nye tingen på den første ledige plassen.",
         normal: "Elementene ligger på plass 0 til D.n − 1, så første ledige plass er D.n.",
         teknisk: "Direkte skriving i et array, O(1)." },
       { code: "D.n ← D.n + 1", indent: 1,
@@ -111,7 +111,7 @@
         normal: "Det siste elementet ligger på plass D.n − 1.",
         teknisk: "Direkte oppslag, O(1). Forutsetter at D ikke er tomt (D.n ≥ 1)." },
       { code: "D.A[D.n − 1] ← null", indent: 1,
-        eli5: "Nå er den plassen tom.", normal: "Tøm plassen.", teknisk: "Ikke strengt nødvendig for korrektheten, men det slipper referansen til elementet." },
+        eli5: "Nå er den bakerste plassen tom.", normal: "Tøm plass D.n − 1.", teknisk: "Trengs ikke for at svaret blir riktig, men da peker ikke arrayet lenger på elementet vi tok ut." },
       { code: "D.n ← D.n − 1", indent: 1,
         eli5: "Én ting mindre.", normal: "Ett element færre.", teknisk: "Ingen flytting og ingen krymping: O(1)." },
       { code: "return e", indent: 1,
@@ -129,17 +129,17 @@
       { code: "EnsureCapacity(D)", indent: 1,
         eli5: "Sørg for at det er plass til én til.", normal: "Samme som i PushBack: det må finnes en ledig plass.", teknisk: "O(1) eller O(D.n)." },
       { code: "for j ← D.n − 1 down to i do", indent: 1,
-        eli5: "Begynn bakerst og flytt hver ting ett hakk til høyre, helt til vi kommer til plass i.",
+        eli5: "Begynn bakerst og flytt hver ting ett hakk til høyre, helt til vi kommer til plassen der den nye tingen skal inn.",
         normal: "Gå baklengs fra det siste elementet ned til plass i.",
         teknisk: "D.n − i runder. Verst for i = 0: O(D.n).",
         grense: { q: "Hvorfor baklengs, og hvorfor fra D.n − 1?", a: t(
-          "Hvis vi flytter forfra, skubber vi en ting oppå naboen før naboen er flyttet. Da blir den borte. Derfor begynner vi bakerst.",
-          "D.n − 1 er det siste elementet. Går vi forlengs, overskriver D.A[j + 1] ← D.A[j] et element vi ikke har flyttet ennå. Baklengs flyttes hvert element før plassen det står på, blir skrevet over.",
+          "Hvis vi flytter forfra, skubber vi en ting oppå naboen før naboen er flyttet. Da blir naboen borte. Derfor begynner vi bakerst.",
+          "D.n − 1 er det siste elementet. Går vi forlengs, overskriver D.A[j + 1] ← D.A[j] et element vi ikke har flyttet ennå. Går vi baklengs, er hvert element alltid flyttet før noen skriver over plassen det stod på.",
           "Baklengs garanterer at D.A[j + 1] er ledig eller allerede kopiert når vi skriver dit. Løkka går fra siste brukte indeks D.n − 1 ned til i, altså D.n − i runder (null runder når i = D.n).") } },
       { code: "D.A[j + 1] ← D.A[j]", indent: 2,
         eli5: "Flytt tingen ett hakk til høyre.", normal: "Kopier elementet én plass til høyre.", teknisk: "Etter steget står elementet på både j og j + 1, til plass j blir skrevet over." },
       { code: "D.A[i] ← e", indent: 1,
-        eli5: "Nå er plass i ledig. Legg e der.", normal: "Plass i er frigjort, så e kan settes inn.", teknisk: "O(1)." },
+        eli5: "Tingen som stod på denne plassen, er allerede flyttet ett hakk. Legg den nye tingen der.", normal: "D.A[i] er allerede kopiert til plass i + 1, så vi kan skrive e der.", teknisk: "Én skriving i arrayet, O(1). Hele kostnaden lå i flyttingen." },
       { code: "D.n ← D.n + 1", indent: 1,
         eli5: "Én ting mer.", normal: "Øk antallet.",
         teknisk: "Flyttingen kostet O(D.n − i). Var arrayet fullt, kopierte EnsureCapacity i tillegg alle D.n elementene, så Add er O(D.n) i verste tilfelle uansett i, slik kurset sier." }
@@ -156,7 +156,7 @@
     output: "D, uten elementet på plass i, og med alt etter i flyttet én plass til venstre",
     lines: [
       { code: "for j ← i to D.n − 2 do", indent: 1,
-        eli5: "Fra plass i og bakover: flytt hver ting ett hakk til venstre, så hullet blir tettet.",
+        eli5: "Fra hullet og mot slutten: flytt hver ting ett hakk til venstre, så hullet blir tettet.",
         normal: "Gå forlengs fra i og flytt elementene etter i én plass til venstre.",
         teknisk: "D.n − 1 − i runder. Verst for i = 0: O(D.n).",
         grense: { q: "Hvorfor D.n − 2 og ikke D.n − 1?", a: t(
@@ -164,9 +164,9 @@
           "Kroppen leser D.A[j + 1]. Den siste lovlige indeksen er D.n − 1, så j kan høyst være D.n − 2. Den siste plassen tømmes etter løkka.",
           "j + 1 ≤ D.n − 1 gir j ≤ D.n − 2. Er i = D.n − 1 (fjern den siste), kjører løkka null ganger.") } },
       { code: "D.A[j] ← D.A[j + 1]", indent: 2,
-        eli5: "Flytt naboen til høyre inn på plassen.", normal: "Kopier elementet til høyre én plass til venstre.", teknisk: "Forlengs er trygt her: vi skriver over plassen vi nettopp har kopiert fra." },
+        eli5: "Flytt naboen til høyre inn på plassen.", normal: "Kopier elementet til høyre én plass til venstre.", teknisk: "Forlengs er trygt her: D.A[j] er enten elementet vi fjerner, eller allerede kopiert ett hakk til venstre." },
       { code: "D.A[D.n − 1] ← null", indent: 1,
-        eli5: "Den siste plassen er nå dobbel, så vi tømmer den.", normal: "Det siste elementet står nå to steder. Tøm den bakerste plassen.", teknisk: "Rydder den gamle bakerste plassen." },
+        eli5: "Den siste tingen står nå på to plasser, så vi tømmer den bakerste.", normal: "Det siste elementet står nå to steder. Tøm den bakerste plassen.", teknisk: "Plass D.n − 1 er ikke i bruk etter Remove, så den tømmes. (Var i = D.n − 1, var det elementet vi fjernet som stod der.)" },
       { code: "D.n ← D.n − 1", indent: 1,
         eli5: "Én ting mindre.", normal: "Ett element færre.", teknisk: "Totalt O(D.n − i), O(n) i verste tilfelle." }
     ],
@@ -190,7 +190,7 @@
         normal: "Gå i steg fram. Etter j steg står vi på node nummer j.",
         teknisk: "i runder, så O(i) og O(n) i verste tilfelle.",
         grense: { q: "Hvorfor i − 1 og ikke i?", a: t(
-          "Vi står allerede på vogn 0. For å komme til vogn 3 må vi gå 3 ganger: 0, 1, 2. Da er vi framme.",
+          "Vi står allerede på vogn 0. For å komme til vogn 3 må vi gå 3 ganger: til vogn 1, 2 og 3. Da er vi framme.",
           "Løkka går for j = 0, 1, …, i − 1. Det er i runder, og hver runde flytter oss én node. Fra node 0 kommer vi da til node i.",
           "Etter k runder peker it på node k (invariant). Løkka gjør i runder og stopper på node i. Med i = 0 kjører den null ganger, og vi returnerer L.first.") } },
       { code: "it ← it.next", indent: 2,
@@ -209,13 +209,13 @@
     input: "En node v i en enkeltlenket liste og et element e", output: "Lista, med en ny node med e rett etter v",
     lines: [
       { code: "u ← new Node(e)", indent: 1,
-        eli5: "Lag en ny vogn med e i.", normal: "Lag en ny node u som inneholder e.", teknisk: "u.next er null til vi setter den." },
+        eli5: "Lag en ny vogn og legg den nye tingen i den.", normal: "Lag en ny node u som inneholder e.", teknisk: "u.next er null til vi setter den." },
       { code: "u.next ← v.next", indent: 1,
-        eli5: "Fest den nye vogna til den som før kom etter v.",
-        normal: "u skal peke på det som før kom etter v.",
+        eli5: "Fest den nye vogna til den som før kom etter vogna vår.",
+        normal: "u skal peke på noden som nå står etter v.",
         teknisk: "Denne må komme først. Setter vi v.next ← u før, mister vi pekeren til resten av lista." },
       { code: "v.next ← u", indent: 1,
-        eli5: "Fest v til den nye vogna. Nå henger alt sammen igjen.", normal: "v peker nå på u, og u er satt inn.", teknisk: "To pekerendringer: O(1), uansett hvor lang lista er." }
+        eli5: "Fest vogna vår til den nye vogna. Nå henger alt sammen igjen.", normal: "v peker nå på u, og u er satt inn.", teknisk: "To pekerendringer: O(1), uansett hvor lang lista er." }
     ],
     bigO: { best: "O(1)", avg: "O(1)", worst: "O(1)", space: "O(1)",
       why: t("Vi bare kobler om to pekere. Det tar like kort tid uansett hvor langt toget er.",
@@ -228,13 +228,13 @@
     input: "En node v der v.next ≠ null", output: "Elementet i noden etter v, som fjernes",
     lines: [
       { code: "e ← v.next.elem", indent: 1,
-        eli5: "Se hva som ligger i vogna etter v.", normal: "Ta vare på elementet vi fjerner.", teknisk: "Forutsetter v.next ≠ null." },
+        eli5: "Se hva som ligger i vogna etter vogna vår.", normal: "Ta vare på elementet vi fjerner.", teknisk: "Forutsetter v.next ≠ null." },
       { code: "v.next ← v.next.next", indent: 1,
-        eli5: "La v hoppe over den vogna. Da er den ikke lenger med i toget.",
-        normal: "v peker forbi noden, så den ikke lenger er med i lista.",
-        teknisk: "Én pekerendring. Ingen peker lenger på den gamle noden." },
+        eli5: "La vogna vår hoppe over neste vogn. Vogna vi hoppet over, er ikke lenger med i toget.",
+        normal: "v peker nå forbi noden etter seg. Da er den noden ikke lenger med i lista.",
+        teknisk: "Én pekerendring. Ingen node peker lenger på den fjernede noden." },
       { code: "return e", indent: 1,
-        eli5: "Gi tilbake det som lå i vogna.", normal: "Returner elementet.", teknisk: "O(1)." }
+        eli5: "Gi tilbake det som lå i vogna.", normal: "Returner elementet.", teknisk: "O(1) totalt, når vi allerede har v." }
     ],
     bigO: { best: "O(1)", avg: "O(1)", worst: "O(1)", space: "O(1)",
       why: t("Bare én peker endres.", "Én pekerendring, uansett lengde. Å finne v kan koste O(n).",
@@ -248,16 +248,16 @@
     output: "Lista, med en ny node med e rett etter v",
     lines: [
       { code: "u ← new Node(e)", indent: 1,
-        eli5: "Lag en ny vogn med e i.", normal: "Lag en ny node u.", teknisk: "u har både next og prev." },
+        eli5: "Lag en ny vogn og legg den nye tingen i den.", normal: "Lag en ny node u.", teknisk: "u har både next og prev." },
       { code: "u.prev ← v", indent: 1,
-        eli5: "Den nye vogna skal vite at v står foran den.", normal: "Noden foran u er v.", teknisk: "Først setter vi begge pekerne i u. Det ødelegger ingenting." },
+        eli5: "Den nye vogna skal vite at vogna vår står foran den.", normal: "Noden foran u er v.", teknisk: "Vi setter begge pekerne i u først. Det er trygt, fordi ingen andre noder endres ennå." },
       { code: "u.next ← v.next", indent: 1,
-        eli5: "… og hvem som står bak den.", normal: "Noden etter u er den som før kom etter v.", teknisk: "Nå peker u riktig begge veier, men ingen peker på u ennå." },
+        eli5: "… og hvem som står bak den nye vogna.", normal: "Noden etter u er den som før kom etter v.", teknisk: "Nå peker u riktig begge veier, men ingen peker på u ennå." },
       { code: "v.next.prev ← u", indent: 1,
-        eli5: "Vogna bak skal nå vite at u står foran den.", normal: "Noden etter v skal ha u som forgjenger.",
+        eli5: "Vogna bak skal nå vite at den nye vogna står foran den.", normal: "Noden etter v skal ha u som forgjenger.",
         teknisk: "Bruker v.next før vi endrer den. Det er derfor denne linja kommer før den siste." },
       { code: "v.next ← u", indent: 1,
-        eli5: "Og v skal ha u bak seg. Ferdig!", normal: "Til slutt peker v på u.", teknisk: "Fire pekerendringer: O(1), omtrent dobbelt så mye arbeid som i enkeltlenket liste." }
+        eli5: "Og vogna vår skal ha den nye vogna bak seg. Ferdig!", normal: "Til slutt peker v på u.", teknisk: "Fire pekerendringer: O(1), omtrent dobbelt så mye arbeid som i enkeltlenket liste." }
     ],
     bigO: { best: "O(1)", avg: "O(1)", worst: "O(1)", space: "O(1)",
       why: t("Vi kobler om fire pekere. Det tar like kort tid uansett lengde.", "Fire pekerendringer, uansett hvor lang lista er.",
@@ -270,11 +270,11 @@
     output: "Elementet i v, som fjernes fra lista",
     lines: [
       { code: "v.prev.next ← v.next", indent: 1,
-        eli5: "Vogna foran v skal hoppe over v.", normal: "Forgjengeren til v peker forbi v.", teknisk: "Med hode foran v er v.prev aldri null." },
+        eli5: "Vogna foran skal hoppe over vogna vi fjerner.", normal: "Forgjengeren til v peker forbi v.", teknisk: "Med hode foran v er v.prev aldri null." },
       { code: "v.next.prev ← v.prev", indent: 1,
-        eli5: "Vogna bak v skal også hoppe over v. Nå er v koblet løs.", normal: "Etterfølgeren til v peker tilbake forbi v.", teknisk: "Med hale bak v er v.next aldri null." },
+        eli5: "Vogna bak skal også hoppe over vogna vi fjerner. Nå er den koblet løs.", normal: "Etterfølgeren til v peker tilbake forbi v.", teknisk: "Med hale bak v er v.next aldri null." },
       { code: "return v.elem", indent: 1,
-        eli5: "Gi tilbake det som lå i v.", normal: "Returner elementet.", teknisk: "O(1): vi trenger ikke lete etter noden foran, fordi v.prev finnes." }
+        eli5: "Gi tilbake det som lå i vogna.", normal: "Returner elementet.", teknisk: "O(1): vi trenger ikke lete etter noden foran, fordi v.prev finnes." }
     ],
     bigO: { best: "O(1)", avg: "O(1)", worst: "O(1)", space: "O(1)",
       why: t("To pekere kobles om.", "To pekerendringer. Vi har både noden foran og bak via prev og next.",
@@ -288,7 +288,7 @@
     output: "true hvis taggene er velformaterte, ellers false",
     lines: [
       { code: "i ← 0", indent: 1,
-        eli5: "Tell hvor mange bokser som står åpne. Ingen ennå.", normal: "i er antall åpne div-er som ikke er lukket ennå.", teknisk: "i er dybden: hvor mange åpne tagger som venter på å bli lukket." },
+        eli5: "Tell hvor mange bokser som står åpne. Ingen ennå.", normal: "i teller div-er som er åpnet, men ikke lukket.", teknisk: "i er dybden: hvor mange åpne tagger som venter på å bli lukket." },
       { code: "for tag in A do", indent: 1,
         eli5: "Se på hver tagg, fra venstre mot høyre.", normal: "Gå gjennom taggene i rekkefølge.", teknisk: "n runder." },
       { code: "if tag = \"<div>\" then", indent: 2,
@@ -298,15 +298,15 @@
       { code: "else", indent: 2,
         eli5: "Ellers lukker taggen en boks.", normal: "Ellers er det en lukketagg.", teknisk: "tag = \"&lt;/div&gt;\"." },
       { code: "i ← i − 1", indent: 3,
-        eli5: "Én boks mindre står åpen.", normal: "Den lukker den sist åpnede.", teknisk: "Dybden minker." },
+        eli5: "Én boks mindre står åpen.", normal: "Lukketaggen lukker den sist åpnede div-en, så én færre er åpen.", teknisk: "Dybden minker." },
       { code: "if i < 0 then", indent: 3,
         eli5: "Lukket vi en boks som aldri ble åpnet?", normal: "Ble det lukket flere enn det var åpnet, så langt?",
-        teknisk: "Må sjekkes underveis, ikke bare til slutt. Sensor trakk 2 poeng for å glemme det." },
+        teknisk: "Må sjekkes underveis, ikke bare til slutt. Sensor trakk 2 poeng for å glemme det (H2020 9a)." },
       { code: "return false", indent: 4,
-        eli5: "Da er det feil!", normal: "Ikke velformatert.", teknisk: "Tidlig retur." },
+        eli5: "Da er det feil!", normal: "Ikke velformatert.", teknisk: "Tidlig retur: resten av taggene trenger vi ikke se på." },
       { code: "return i = 0", indent: 1,
         eli5: "Til slutt: er alle boksene lukket?", normal: "Velformatert bare hvis ingen står åpne til slutt.",
-        teknisk: "Glemt sluttsjekk ga 1 poengs trekk i H2020." }
+        teknisk: "Glemt sluttsjekk ga 1 poengs trekk (H2020 9a)." }
     ],
     bigO: { best: "O(1)", avg: "O(n)", worst: "O(n)", space: "O(1)",
       why: t("Vi ser på hver tagg én gang og teller.", "Én gjennomgang av n tagger, O(1) per tagg.",
@@ -319,8 +319,8 @@
     output: "true hvis taggene er velformaterte, ellers false",
     lines: [
       { code: "s ← empty stack", indent: 1,
-        eli5: "Lag en tom stabel. Her legger vi hver boks vi åpner.", normal: "Stakken holder de åpne taggene, den sist åpnede øverst.",
-        teknisk: "Stakken er det smarte valget hintet peker på: den sist åpnede taggen er den som må lukkes først (LIFO)." },
+        eli5: "Lag en tom stabel. Her legger vi hver boks vi åpner.", normal: "I stakken ligger de åpne taggene, med den sist åpnede øverst.",
+        teknisk: "Oppgaven hinter om en stakk, og den passer: den sist åpnede taggen er den som må lukkes først (LIFO)." },
       { code: "for tag in A do", indent: 1,
         eli5: "Se på hver tagg, fra venstre mot høyre.", normal: "Gå gjennom taggene i rekkefølge.", teknisk: "n runder." },
       { code: "if isOpen(tag) then", indent: 2,
@@ -355,21 +355,21 @@
         teknisk: "Forventet O(1). Uten M måtte vi brukt rett-frem søk gjennom L, O(N)." },
       { code: "RemoveNode(M.get(key))", indent: 2,
         eli5: "Ta den ut der den står, så vi kan legge den fremst.",
-        normal: "Ta noden ut av lista. Den settes inn fremst under.",
+        normal: "Ta noden ut av lista. Nederst i Update settes key inn fremst igjen.",
         teknisk: "RemoveNode er O(1) fordi lista er dobbeltlenket. Det er derfor vi trenger prev." },
       { code: "else if |M| = N then", indent: 1,
         eli5: "Ny nøkkel, men lista er full?", normal: "Ny nøkkel og full kapasitet: den eldste må ut.", teknisk: "|M| = antall nøkler, O(1)." },
       { code: "w ← L.tail.prev", indent: 2,
         eli5: "Den eldste står helt bakerst, rett foran halen.", normal: "Den eldste ligger sist, rett før halenoden.", teknisk: "Halenoden gir O(1)-tilgang til siste node." },
       { code: "RemoveNode(w)", indent: 2,
-        eli5: "Ta den ut.", normal: "Fjern den eldste fra lista.", teknisk: "O(1)." },
+        eli5: "Ta den ut.", normal: "Fjern den eldste fra lista.", teknisk: "O(1), fordi vi har både w.prev og w.next." },
       { code: "M.remove(w.elem)", indent: 2,
         eli5: "Og stryk den fra hashmapet.", normal: "Fjern den også fra hashmapet, ellers peker M på en node som ikke er i lista.",
         teknisk: "Forventet O(1). Glemmer vi dette, blir L og M usynkroniserte." },
       { code: "InsertAfter(L.head, key)", indent: 1,
-        eli5: "Legg nøkkelen helt fremst.", normal: "Sett inn en ny node med key rett etter hodet, altså fremst.", teknisk: "O(1)." },
+        eli5: "Legg nøkkelen helt fremst.", normal: "Sett inn en ny node med key rett etter hodet, altså fremst.", teknisk: "O(1): bare fire pekerendringer." },
       { code: "M.put(key, L.head.next)", indent: 1,
-        eli5: "Skriv i hashmapet hvor den nye noden er.", normal: "M skal peke på den nye noden.", teknisk: "Overskriver den gamle noden hvis key fantes. Forventet O(1)." }
+        eli5: "Skriv i hashmapet hvor den nye noden er.", normal: "M skal peke på den nye noden.", teknisk: "Fantes key fra før, erstatter dette den gamle noden i M. Forventet O(1)." }
     ],
     bigO: { best: "O(1)", avg: "O(1) forventet", worst: "O(N)", space: "O(N)",
       why: t("Hashmapet finner nøkkelen med en gang, og å flytte en node i lista går fort.",
@@ -597,11 +597,11 @@
         snap(202, { ptrs: pu }, t("Lag en ny vogn med " + o.v + " i. Den er ikke koblet på ennå.", "u ← new Node(" + o.v + "). u.next er null.", "Ny node, ikke i lista ennå."), "Ny node");
         nodes[u].next = nodes[vv].next;
         var hl = {}; hl[u] = "next";
-        snap(203, { ptrs: pu, hl: hl }, t("Fest den nye vogna til " + (nodes[u].next ? nodes[nodes[u].next].v : "ingenting (v var sist)") + ".", "u.next ← v.next (" + (nodes[u].next ? nodes[nodes[u].next].v : "null") + ").",
+        snap(203, { ptrs: pu, hl: hl }, t(nodes[u].next ? "Fest den nye vogna til " + nodes[nodes[u].next].v + ", som står etter vogna vår." : "Vogna vår var sist, så den nye vogna har ingen etter seg.", "u.next ← v.next (" + (nodes[u].next ? nodes[nodes[u].next].v : "null") + ").",
           nodes[u].next ? "Nå peker både v.next og u.next på samme node (" + nodes[nodes[u].next].v + ")." : "v var siste node, så v.next er null, og u.next blir også null. Ingen node å dele ennå."), "u.next");
         nodes[vv].next = u; extra = null;
         var hl2 = {}; hl2[vv] = "next";
-        snap(204, { ptrs: pu, hl: hl2, fresh: u }, t("Fest " + nodes[vv].v + " til den nye vogna. Ferdig!", "v.next ← u. " + o.v + " står nå rett etter " + nodes[vv].v + ".", "To pekerendringer, O(1). Selve innsettingen kostet ingenting ekstra etter NodeAt."), "v.next");
+        snap(204, { ptrs: pu, hl: hl2, fresh: u }, t("Fest " + nodes[vv].v + " til den nye vogna. Ferdig!", "v.next ← u. " + o.v + " står nå rett etter " + nodes[vv].v + ".", "To pekerendringer, O(1). Det dyre var å finne v med NodeAt."), "v.next");
       } else if (o.op === "remAfter") {
         var w = nodeAt(o.i, 100);
         if (nodes[w].next == null) { snap(null, {}, t("Det er ingen vogn etter denne, så det er ingenting å ta bort. Vi hopper over den.", "Plass " + o.i + " er den siste noden, så v.next = null. RemoveAfter krever en node etter v, og hoppes over.", "Forutsetningen v.next ≠ null er brutt. RemoveAfter hoppes over."), "Ingen å fjerne"); return; }
@@ -688,11 +688,11 @@
         V = { v: v, e: o.v, u: u };
         row.splice(row.indexOf(v) + 1, 0, u);
         snap(102, { ptrs: pv, fresh: u }, t("Vi har en peker til " + nm(v) + ". Lag en ny vogn med " + o.v + " i.",
-          "u ← new Node(" + o.v + "). Den står ved siden av v, men ingen pekere er satt ennå.", "Ny node, alle pekere null."), "Ny node etter " + nm(v));
+          "u ← new Node(" + o.v + "). u er tegnet ved siden av v, men ingen pekere er satt ennå.", "Ny node, alle pekere null."), "Ny node etter " + nm(v));
         nodes[u].prev = v; var h1 = {}; h1[u] = "prev";
         snap(103, { ptrs: pv, hl: h1, fresh: u }, t("Den nye vogna vet nå at " + nm(v) + " står foran.", "u.prev ← v.", "1 av 4 pekere."), "u.prev");
         nodes[u].next = nodes[v].next; var h2 = {}; h2[u] = "next";
-        snap(104, { ptrs: pv, hl: h2, fresh: u }, t("… og at " + nm(nodes[u].next) + " står bak.", "u.next ← v.next (" + nm(nodes[u].next) + ").", "2 av 4. u er ferdig, men lista vet ikke om u ennå."), "u.next");
+        snap(104, { ptrs: pv, hl: h2, fresh: u }, t("… og at " + nm(nodes[u].next) + " står bak.", "u.next ← v.next (" + nm(nodes[u].next) + ").", "2 av 4. Pekerne i u er ferdige, men ingen node i lista peker på u ennå."), "u.next");
         var w = nodes[v].next; nodes[w].prev = u; var h3 = {}; h3[w] = "prev";
         snap(105, { ptrs: pv, hl: h3, fresh: u }, t(nm(w) + " vet nå at den nye vogna står foran.", "v.next.prev ← u: " + nm(w) + ".prev peker på u.", "3 av 4. Bruker v.next før den endres."), "v.next.prev");
         nodes[v].next = u; var h4 = {}; h4[v] = "next";
@@ -715,7 +715,7 @@
       }
     });
     snap(null, {}, t("Ferdig! Fordi hver vogn kjenner begge naboene, går det fort å sette inn og ta ut hvor som helst.",
-      "Ferdig. Med prev-pekere er både InsertAfter, InsertBefore og RemoveNode O(1) når vi har noden.",
+      "Ferdig. Med prev-pekere er InsertAfter, InsertBefore og RemoveNode alle O(1) når vi har noden.",
       "Ferdig. Prisen er én ekstra peker per node og omtrent dobbelt så mange pekerendringer."), "Ferdig");
     return linkVars(steps);
   });
@@ -776,7 +776,7 @@
         snap(7, k, t(i < 0 ? "Den lukker en boks, men ingen var åpne! Telleren går ned til −1: vi har lukket én for mye."
             : "Den lukker en boks. " + (i === 1 ? "Nå er 1 boks åpen." : "Nå er " + i + " bokser åpne."),
           "Lukketagg: i ← " + i + ".", "i = " + i + "."), "i − 1", i < 0);
-        snap(8, k, t(i < 0 ? "Vi har lukket flere enn vi åpnet." : "Ikke lukket for mange så langt.", "i < 0? " + (i < 0 ? "Ja." : "Nei."), i < 0 ? "i = " + i + " < 0." : "i ≥ 0."), "Sjekk i < 0", i < 0);
+        snap(8, k, t(i < 0 ? "Vi har lukket flere enn vi åpnet." : "Så langt har vi ikke lukket flere enn vi har åpnet.", "i < 0? " + (i < 0 ? "Ja." : "Nei."), i < 0 ? "i = " + i + " < 0." : "i ≥ 0."), "Sjekk i < 0", i < 0);
         if (i < 0) {
           snap(9, k, t("Feil! En boks ble lukket uten å være åpnet.", "return false: " + tagStr(tg) + " på plass " + k + " lukker noe som ikke er åpent.", "Tidlig retur på plass " + k + "."), "false", true, false);
           steps[steps.length - 1].svar = "false, i = −1 ved plass " + k;
@@ -869,7 +869,7 @@
         "M.get(«" + esc(key) + "») " + (hit ? "gir noden." : "= null."), "Oppslag i M, forventet O(1)."), "Update(" + esc(key) + ")");
       if (hit) {
         var at = order.indexOf(key); order.splice(at, 1);
-        snap(3, { goneKey: key, goneAt: at, cur: key }, t("Vi tar «" + esc(key) + "» ut der den sto.", "RemoveNode: noden kobles ut av L. M peker fortsatt på den, men det retter vi under.", "O(1) med prev-pekere."), "RemoveNode");
+        snap(3, { goneKey: key, goneAt: at, cur: key }, t("Vi tar «" + esc(key) + "» ut der den sto.", "RemoveNode: noden kobles ut av L. M peker fortsatt på den gamle noden, men det retter M.put til slutt.", "O(1) med prev-pekere."), "RemoveNode");
       } else {
         snap(4, {}, t(Object.keys(M).length === N ? "Lista er full." : "Det er fortsatt plass.", "|M| = " + Object.keys(M).length + (Object.keys(M).length === N ? " = N." : " < N."), "|M| = " + Object.keys(M).length + "."), "Full?");
         if (Object.keys(M).length === N) {
