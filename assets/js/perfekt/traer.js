@@ -112,6 +112,11 @@
           kode: { name: "InRange", params: "v, a, b",
             input: "Et balansert binært søketre B og to heltall a og b der a ≤ b",
             output: "Skriver ut verdiene innenfor intervallet [a, b] i sortert rekkefølge",
+            vardoc: {
+              v: "noden vi står på (v.x er verdien, v.left og v.right barna)",
+              a: "nedre grense i intervallet",
+              b: "øvre grense i intervallet"
+            },
             lines: [L("if v = null then", 1), L("return null", 2), L("if a < v.x then", 1), L("InRange(v.left, a, b)", 2),
               L("if a ≤ v.x ≤ b then", 1), L("print(v.x)", 2), L("if v.x < b then", 1), L("InRange(v.right, a, b)", 2)] },
           etter: "<p>Denne algoritmen har kjøretidskompleksitet O(log n+min(n, (b−a))), men dette trenger ikke studenten å oppgi.</p>" },
@@ -149,16 +154,45 @@
         { del: "(a)", fasit: "<p>Verdien i hver node må være større enn alle verdier i venstre subtre og mindre enn alle verdier i høyre subtre.</p>",
           kriterier: "<p>Det gis 2 poeng for å oppgi riktig egenskap. Spørsmålet er gitt mest for å sørge for at studenten har dette klart for seg før neste deloppgave.</p>" },
         { del: "(b)", fasit: "<p>Her er tre «naturlige» løsninger på problemet.</p><p>En O(n<sup>2</sup>) løsning som følger definisjonen av binære søketre godt kan se slik ut:</p>",
-          kode: { name: "CheckBST", params: "v", lines: [L("if v = null then", 1), L("return true", 2), L("if v.element < FindMax(v.left) then", 1), L("return false", 2),
+          kode: { name: "CheckBST", params: "v",
+            vardoc: {
+              v: "roten i subtreet vi sjekker (null hvis det er tomt)",
+              "v.element": "verdien i noden v",
+              "v.left": "venstre barn av v, roten i venstre subtre",
+              "v.right": "høyre barn av v, roten i høyre subtre"
+            },
+            lines: [L("if v = null then", 1), L("return true", 2), L("if v.element < FindMax(v.left) then", 1), L("return false", 2),
             L("if v.element > FindMin(v.right) then", 1), L("return false", 2), L("return CheckBST(v.left) and CheckBST(v.right)", 1)] } },
         { fasit: "<p>Ved å regne ut minste og største noder i treet først får vi en fin O(n) løsning:</p>",
-          kode: { name: "CheckBST", params: "v", lines: [L("return CheckBSTHelper(v, FindMin(v), FindMax(v))", 1), L("", 0),
+          kode: { name: "CheckBST", params: "v",
+            vardoc: {
+              v: "roten i subtreet vi sjekker (null hvis det er tomt)",
+              low: "minste verdi som er lov i dette subtreet",
+              high: "største verdi som er lov i dette subtreet",
+              "v.element": "verdien i noden v",
+              "v.left": "venstre barn av v",
+              "v.right": "høyre barn av v",
+              checkLeft: "true hvis venstre subtre er et søketre innenfor grensene",
+              checkRight: "true hvis høyre subtre er et søketre innenfor grensene"
+            },
+            lines: [L("return CheckBSTHelper(v, FindMin(v), FindMax(v))", 1), L("", 0),
             L("Procedure CheckBSTHelper(v, low, high)", 0), L("if v = null then", 1), L("return true", 2), L("", 1),
             L("if v.element < low or v.element > high then", 1), L("return false", 2), L("", 1),
             L("checkLeft ← CheckBSTHelper(v.left, low, v.element)", 1), L("checkRight ← CheckBSTHelper(v.right, v.element, high)", 1), L("", 1),
             L("return checkLeft and checkRight", 1)] } },
         { fasit: "<p>En annen O(n) løsning er å gjøre en in-order traversering av det binære treet, og legge nodene i en liste. Dersom den resulterende listen er sortert, så er treet også et binært søketre.</p>",
-          kode: { name: "CheckBST", params: "v", lines: [L("inorder_list ← InOrder(v, empty list)", 1), L("for consecutive pairs (x, y) in inorder_list do", 1),
+          kode: { name: "CheckBST", params: "v",
+            vardoc: {
+              v: "roten i treet, og i InOrder noden vi står på",
+              inorder_list: "verdiene i treet i inorder-rekkefølge",
+              x: "den første verdien i et par som står etter hverandre",
+              y: "verdien rett etter x i lista",
+              list: "lista InOrder fyller med verdiene",
+              "v.element": "verdien i noden v",
+              "v.left": "venstre barn av v",
+              "v.right": "høyre barn av v"
+            },
+            lines: [L("inorder_list ← InOrder(v, empty list)", 1), L("for consecutive pairs (x, y) in inorder_list do", 1),
             L("if x > y then", 2), L("return false", 3), L("return true", 1), L("", 0), L("Procedure InOrder(v, list)", 0), L("if v = null then", 1), L("return list", 2), L("", 1),
             L("InOrder(v.left, list)", 1), L("append v.element to list", 1), L("InOrder(v.right, list)", 1), L("", 1), L("return list", 1)] },
           kriterier: "<p>Det gis opp til 4 poeng for en kvadratisk løsning, og opp til 6 poeng for en lineær løsning.</p>" },
@@ -205,7 +239,16 @@
             "<p>Hvis vi antar at hL og hR er høydene til venstre og høyre subtre av rotnoden, så vil diameteren være gitt av hL + hR + 2.</p>" +
             "<p>Mer generelt vil den lengste stien som går gjennom en node være gitt av hL + hR + 2 gi (der vi antar at hL og hR er høydene av den aktuelle noden).</p>" +
             "<p>Altså kan problemet løses ved å for hver node beregne lengden på den lengste stien den inngår i, og til slutt returnere den lengste av disse lengdene. Dette kan gjøres i lineær tid.</p>",
-          kode: { name: "Diameter", params: "v", lines: [L("d←0", 1), L("", 1), L("Procedure DiameterRec(v)", 1), L("if v = null then", 2), L("return −1", 3),
+          kode: { name: "Diameter", params: "v",
+            vardoc: {
+              d: "den lengste stien vi har funnet så langt, målt i kanter",
+              v: "roten i treet, og i DiameterRec noden vi står på",
+              hL: "høyden til venstre subtre av v (−1 hvis det er tomt)",
+              hR: "høyden til høyre subtre av v (−1 hvis det er tomt)",
+              "v.left": "venstre barn av v",
+              "v.right": "høyre barn av v"
+            },
+            lines: [L("d←0", 1), L("", 1), L("Procedure DiameterRec(v)", 1), L("if v = null then", 2), L("return −1", 3),
             L("hL ← DiameterRec(v.left)", 2), L("hR ← DiameterRec(v.right)", 2), L("d ← max(d, hL + hR + 2)", 2), L("return 1 + max(hL, hR)", 2), L("", 1),
             L("DiameterRec(v)", 1), L("return d", 1)] },
           etter: "<p>Her er problemet løst ved å gå gjennom treet én gang. Den definerer en indre prosedyre for å unngå å bruke en global variabel, men dette er helt uvesentlig med tanke på vurdering av oppgaven.</p>" +
@@ -247,10 +290,26 @@
         { del: "(a)", fasit: "<p>Maksimalt 1 poeng. Hvert par av noder vil ha en felles forfeder, fordi rotnoden er en forfeder av alle noder i treet.</p>" },
         { del: "(b)", fasit: "<p>Maksimalt 5 poeng.</p>",
           kode: { name: "LowestCommonAncestor", params: "u, v", input: "To noder u of v", output: "Returnerer laveste felles forfeder av u og v",
+            vardoc: {
+              u: "den ene noden",
+              v: "den andre noden",
+              "u.depth": "dybden til u: antall kanter fra roten ned til u",
+              "v.depth": "dybden til v: antall kanter fra roten ned til v",
+              "u.parent": "forelderen til u",
+              "v.parent": "forelderen til v"
+            },
             lines: [L("if u = v then", 1), L("return u", 2), L("if u.depth < v.depth then", 1), L("return LowestCommonAncestor(u, v.parent)", 2), L("return LowestCommonAncestor(u.parent, v)", 1)] },
           etter: "<p>En god løsning vil være i O(h) der h er høyden til treet (slik som den over). Maksimalt 3 poeng for løsninger i lineær tid.</p>" },
         { del: "(c)", fasit: "<p>Maksimalt 5 poeng.</p>",
           kode: { name: "LowestCommonAncestorBST", params: "v, x, y", input: "En node v og to verdier x og y der x < y", output: "Returnerer laveste felles forfeder nodene som har elementene x og y",
+            vardoc: {
+              v: "noden vi står på, først roten",
+              x: "den minste av de to verdiene",
+              y: "den største av de to verdiene",
+              "v.element": "verdien i noden v",
+              "v.left": "venstre barn av v",
+              "v.right": "høyre barn av v"
+            },
             lines: [L("if x ≤ v.element ≤ y then", 1), L("return v", 2), L("if y < v.element then", 1), L("return LowestCommonAncestorBST(v.left, x, y)", 2), L("return LowestCommonAncestorBST(v.right, x, y)", 1)] },
           etter: "<p>En god løsning vil være i O(h) der h er høyden til treet (slik som den over). Maksimalt 3 poeng for løsninger i lineær tid.</p>" },
         { del: "(d)", kriterier: "<p>Maksimalt 1 poeng for riktig kjøretidskompleksitet.</p>" }
@@ -402,6 +461,16 @@
         { del: "(b)", fasit: "<p>1 poeng for riktig svar.</p><p>De vil inneholde symbolene og de relative frekvensene.</p>" },
         { del: "(c)", fasit: "<p>Maksimalt 7 poeng.</p><p>Algoritmen består av å opprette en prioritetskø som ordnes etter frekvensen til noden. Vi oppretter en node for hvert symbol- og frekvens par (uten barn) og plasserer disse på køen. Vi vil så ta ut to noder u og v fra prioritetskøen, og lage en ny node w (uten noe satt symbol) som har u og v som barn, og frekvens som svarer til summen av frekvensene til u og v. Den nye noden plasseres på prioritetskøen. Algoritmen terminerer når det kun er én node igjen på prioritetskøen, og den noden vil være rotnoden for Huffman-treet, som returneres som siste steg av algoritmen.</p>",
           kode: { name: "Huffman", params: "C", input: "En mengde C med par (s, f) der s er et symbol og f er en frekvens", output: "Et Huffman-tre",
+            vardoc: {
+              C: "mengden med par (symbol, frekvens)",
+              Q: "prioritetskøen med noder, ordnet etter frekvens",
+              s: "et symbol",
+              f: "en frekvens: for symbolet s, eller summen for en ny node",
+              v1: "noden med minst frekvens i køen",
+              v2: "noden med nest minst frekvens i køen",
+              "v1.freq": "frekvensen til v1",
+              "v2.freq": "frekvensen til v2"
+            },
             lines: [L("Q ← new PriorityQueue", 1), L("for (s, f) ∈ C do", 1), L("Insert(Q, new Node(s, f, null, null))", 2), L("while Size(Q) > 1 do", 1),
               L("v1 ← RemoveMin(Q)", 2), L("v2 ← RemoveMin(Q)", 2), L("f ← v1.freq + v2.freq", 2), L("Insert(Q, new Node(null, f, v1, v2))", 2), L("return RemoveMin(Q)", 1)] },
           kriterier: ["2.5 poeng for å få frem at det brukes en prioritetskø ordnet etter frekvens.", "2.5 poeng for hvordan to noder slås sammen.", "1 poeng for termineringskriterie.", "1 poeng for returverdien.",

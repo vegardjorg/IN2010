@@ -402,6 +402,13 @@
     name: "RemoveMin", params: "A",
     input: "Et array A som representerer en heap med n ≥ 1 elementer",
     output: "Det minste elementet. Etterpå er A[0..n − 2] en heap med n − 1 elementer",
+    vardoc: {
+      A: "arrayet med heapen, roten ligger i A[0]",
+      x: "det minste elementet, som vi returnerer",
+      n: "antall elementer i heapen før vi tar ut",
+      i: "plassen til elementet som bobler ned",
+      j: "et barn av i, til slutt det minste av barna"
+    },
     lines: [
       { code: "x ← A[0]", indent: 1,
         eli5: "Det minste tallet ligger alltid helt på toppen. Vi tar vare på det, for det er det vi skal gi fra oss.",
@@ -492,6 +499,14 @@
     name: "BubbleDownMin", params: "A, i, n",
     input: "Et array A, en indeks i og heapstørrelsen n, der begge subtrærne til i allerede er heaper",
     output: "Subtreet med rot i er en heap",
+    vardoc: {
+      A: "arrayet med heapen",
+      i: "plassen til noden som bobler ned",
+      n: "heapstørrelsen: bare A[0..n − 1] er med",
+      smallest: "indeksen til det minste av i og barna",
+      left: "indeksen til venstre barn av i",
+      right: "indeksen til høyre barn av i"
+    },
     lines: [
       { code: "smallest ← i", indent: 1,
         eli5: "Vi later først som om tallet vårt er det minste av seg selv og barna.",
@@ -556,6 +571,11 @@
     name: "BuildMinHeap", params: "A, n",
     input: "Et array A med n elementer i vilkårlig rekkefølge",
     output: "A er omorganisert til en heap",
+    vardoc: {
+      A: "arrayet som skal bli en heap",
+      n: "antall elementer i A",
+      i: "noden vi bobler ned fra, baklengs mot roten"
+    },
     lines: [
       { code: "for i ← ⌊n/2⌋ down to 0 do", indent: 1,
         eli5: "Vi starter rundt midten og jobber oss baklengs mot toppen. Tallene bakerst har ingen barn, så de er allerede i orden.",
@@ -583,6 +603,14 @@
     name: "BubbleDown", params: "A, i, n",
     input: "Et array A, en indeks i og heapstørrelsen n, der begge subtrærne til i allerede er max-heaper",
     output: "Subtreet med rot i er en max-heap",
+    vardoc: {
+      A: "arrayet med max-heapen",
+      i: "plassen til noden som bobler ned",
+      n: "heapstørrelsen: bare A[0..n − 1] er med",
+      largest: "indeksen til den største av i og barna",
+      left: "indeksen til venstre barn av i",
+      right: "indeksen til høyre barn av i"
+    },
     lines: [
       { code: "largest ← i", indent: 1,
         eli5: "Vi later først som om tallet vårt er det største av seg selv og barna.",
@@ -631,6 +659,11 @@
     name: "BuildMaxHeap", params: "A, n",
     input: "Et array A med n elementer",
     output: "A er en max-heap (største element i A[0])",
+    vardoc: {
+      A: "arrayet som skal bli en max-heap",
+      n: "antall elementer i A",
+      i: "noden vi bobler ned fra, baklengs mot roten"
+    },
     lines: [
       { code: "for i ← ⌊n/2⌋ down to 0 do", indent: 1,
         eli5: "Start rundt midten og jobb baklengs mot toppen.",
@@ -650,6 +683,11 @@
     name: "HeapSort", params: "A",
     input: "Et array A med n elementer",
     output: "A sortert stigende",
+    vardoc: {
+      A: "arrayet vi sorterer",
+      n: "antall elementer i A",
+      i: "siste plass i heapen, der det største havner"
+    },
     lines: [
       { code: "BuildMaxHeap(A, n)", indent: 1,
         eli5: "Først ordner vi tallene slik at det største ligger på toppen.",
@@ -696,6 +734,12 @@
     name: "LevelOrderHeap", params: "A",
     input: "Et array A med n elementer som representerer en binær heap",
     output: "En liste med elementene i level-order",
+    vardoc: {
+      A: "arrayet med heapen",
+      L: "lista med elementene i level-order",
+      i: "indeksen vi står på i A",
+      n: "antall elementer i A"
+    },
     lines: [
       { code: "L ← empty list", indent: 1,
         eli5: "Vi lager en tom liste vi skal fylle.",
@@ -732,6 +776,12 @@
     name: "MedianInsert", params: "Q, x",
     input: "En mediankø Q med en max-heap Q.small (nedre halvdel), en heap Q.large (øvre halvdel) og et element x",
     output: "x er satt inn, og Q er balansert",
+    vardoc: {
+      Q: "mediankøen med de to heapene",
+      x: "elementet vi setter inn",
+      "Q.small": "max-heap med den nedre halvdelen",
+      "Q.large": "min-heap med den øvre halvdelen"
+    },
     lines: [
       { code: "if |Q.small| = 0 or x < Peek(Q.small) then", indent: 1,
         eli5: "Er den nedre bunken tom, eller er det nye tallet mindre enn det største tallet der? Da hører det nye tallet hjemme i den nedre bunken.",
@@ -764,6 +814,11 @@
     name: "Balance", params: "Q",
     input: "En mediankø Q der størrelsene kan være skjeve med ett element",
     output: "|Q.small| = |Q.large| eller |Q.small| = |Q.large| + 1",
+    vardoc: {
+      Q: "mediankøen med de to heapene",
+      "Q.small": "max-heap med den nedre halvdelen",
+      "Q.large": "min-heap med den øvre halvdelen"
+    },
     lines: [
       { code: "if |Q.small| > |Q.large| + 1 then", indent: 1,
         eli5: "Har den nedre bunken blitt for stor?",
@@ -796,6 +851,11 @@
     name: "RemoveMedian", params: "Q",
     input: "En ikke-tom, balansert mediankø Q",
     output: "Medianen (ved partall antall: den minste av de to midterste)",
+    vardoc: {
+      x: "medianen, som vi tar ut og returnerer",
+      Q: "mediankøen med de to heapene",
+      "Q.small": "max-heap med den nedre halvdelen"
+    },
     lines: [
       { code: "x ← RemoveMax(Q.small)", indent: 1,
         eli5: "Medianen ligger alltid på toppen av den nedre bunken. Vi tar den.",
@@ -1332,6 +1392,12 @@
     name: "Insert", params: "Q, x, p",
     input: BQ_IN + ", og et element x med prioritet p",
     output: "Q med x satt inn med prioritet p",
+    vardoc: {
+      Q: "array med én bøtte per prioritet",
+      x: "elementet vi setter inn",
+      p: "prioriteten til x",
+      B: "bøtta for prioritet p"
+    },
     lines: [
       { code: "B ← Q[p]", indent: 1,
         eli5: "Finn skuffen som har samme nummer som prioriteten.",
@@ -1350,6 +1416,12 @@
     name: "RemoveMin", params: "Q",
     input: BQ_IN,
     output: "En x med lavest mulig prioritet, som er fjernet fra Q",
+    vardoc: {
+      Q: "array med én bøtte per prioritet",
+      i: "prioriteten vi sjekker nå, fra lavest",
+      N: "antall mulige prioriteter, 0 til N − 1",
+      B: "bøtta for prioritet i"
+    },
     lines: [
       { code: "for i ← 0 to N − 1 do", indent: 1,
         eli5: "Se i skuffene én etter én, og start med skuff 0.",
@@ -1521,6 +1593,12 @@
     name: "LevelOrderBST", params: "v",
     input: "Roten v av et binært søketre med n noder",
     output: "En liste med elementene i søketreet i level-order",
+    vardoc: {
+      v: "roten i søketreet",
+      L: "lista med elementene i level-order",
+      Q: "køen med noder som venter på å bli tatt ut",
+      u: "noden vi tar ut av køen; u.left og u.right er barna"
+    },
     lines: [
       { code: "L ← empty list", indent: 1,
         eli5: "Vi lager en tom liste som vi skal fylle med tallene.",
@@ -1614,6 +1692,12 @@
     name: "ConstructBST", params: "v",
     input: "Roten v av et binært søketre",
     output: "Et nytt binært søketre",
+    vardoc: {
+      v: "roten i input-søketreet",
+      B: "det nye søketreet vi bygger",
+      nodes: "elementene i v i level-order",
+      u: "elementet vi setter inn nå"
+    },
     lines: [
       { code: "B ← empty binary search tree", indent: 1,
         eli5: "Vi starter med et nytt, tomt søketre B.",

@@ -117,6 +117,45 @@
   }
   IN.pseudo.grenseHTML = grenseHTML;
 
+  /* Variablene i linja (algo.vardoc): { navn: "kort forklaring" | { eli5, normal, teknisk } }.
+     Under forklaringen vises variablene som står i den valgte linja, i rekkefølgen de står der.
+     Linje 1 (Procedure …) viser parameterne. Et navn treffer bare som helt ord, og ikke etter punktum
+     (left i v.left treffer ikke «left»); nøkler med punktum eller klammer («v.left», «A[i]») treffer ordrett.
+     Et treff som ligger inni et lengre treff («v» i «v.left»), vises ikke. */
+  function varsIn(algo, code) {
+    var doc = algo && algo.vardoc;
+    if (!doc || !code) return [];
+    /* Alle forekomster per nøkkel; en nøkkel skjules bare når hver forekomst ligger inni en lengre nøkkel (H[A[i]] skjuler ikke en egen i). */
+    var spans = [];
+    Object.keys(doc).forEach(function (k) {
+      var m;
+      if (/^[\p{L}_][\p{L}\p{N}_']*$/u.test(k)) {
+        var re = new RegExp("(?<![\\p{L}\\p{N}_.'])" + k + "(?![\\p{L}\\p{N}_'])", "gu");
+        while ((m = re.exec(code))) spans.push({ k: k, a: m.index, b: m.index + k.length });
+      } else {
+        var p = code.indexOf(k);
+        while (p >= 0) { spans.push({ k: k, a: p, b: p + k.length }); p = code.indexOf(k, p + 1); }
+      }
+    });
+    var hits = [], seen = {};
+    spans.sort(function (x, y) { return x.a - y.a; }).forEach(function (h) {
+      if (seen[h.k]) return;
+      var inne = spans.some(function (o) { return o.k !== h.k && o.a <= h.a && o.b >= h.b && (o.b - o.a) > (h.b - h.a); });
+      if (!inne) { seen[h.k] = true; hits.push(h); }
+    });
+    return hits;
+  }
+  function varsHTML(algo, code, lvl) {
+    var hits = varsIn(algo, code);
+    if (!hits.length) return "";
+    return '<dl class="pc-vars" aria-label="Variablene i linja">' + hits.map(function (h) {
+      var d = algo.vardoc[h.k];
+      var txt = typeof d === "string" ? d : IN.level.pick(d, lvl);
+      return txt ? "<dt><code>" + esc(h.k) + "</code></dt><dd>" + txt + "</dd>" : "";
+    }).join("") + "</dl>";
+  }
+  IN.pseudo.varsHTML = varsHTML;
+
   /* ---------- render(host, algo, opts) ---------- */
   IN.pseudo.render = function (host, algo, opts) {
     if (typeof host === "string") host = IN.qs(host);
@@ -216,6 +255,7 @@
       ]);
       panel.appendChild(head);
       panel.appendChild(el("p", { html: txt || "Ingen egen forklaring for denne linja." }));
+      panel.insertAdjacentHTML("beforeend", varsHTML(algo, l.code, IN.level.get ? IN.level.get() : undefined));
       if (l.grense) panel.insertAdjacentHTML("beforeend", grenseHTML(l.grense, IN.level.get ? IN.level.get() : undefined));
       if (IN.symbolTips) IN.symbolTips(panel);
       panel.hidden = false; hint.hidden = true;
@@ -330,7 +370,7 @@
   /* ---------- Nivåstyrt linjeforklarer ---------- */
   var PROC_TEXT = {
     eli5: "Dette er starten på oppskriften. Vi gir den et navn og sier hva den trenger å få inn for å virke.",
-    normal: "Prosedyrens signatur: navnet og parameteren den tar inn.",
+    normal: "Prosedyrens signatur: navnet og parameterne den tar inn.",
     teknisk: "Prosedyredeklarasjon. Input/Output står over; kjøretiden oppgis i boksen «Kjøretid og minne»."
   };
   IN.pseudo.explainer = function (host, algo, opts) {
@@ -383,6 +423,7 @@
       clear(body);
       if (txt) body.appendChild(el("p", { html: txt }));
       else body.appendChild(el("p", { class: "pc-exp-hint", text: "Klikk en linje for forklaring." }));
+      body.insertAdjacentHTML("beforeend", varsHTML(algo, handle.lines[sel - 1].code, lvl));
       var g = handle.lines[sel - 1].grense;
       if (g) body.insertAdjacentHTML("beforeend", grenseHTML(g, lvl));
       if (IN.symbolTips) IN.symbolTips(body);

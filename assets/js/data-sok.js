@@ -42,6 +42,12 @@
     name: "Search", params: "A, x",
     input: "Et array A med n elementer (trenger ikke være sortert), og et element x",
     output: "Indeksen til x i A, eller −1 hvis x ikke finnes",
+    vardoc: {
+      "A": "arrayet vi leter i",
+      "x": "elementet vi leter etter",
+      "i": "indeksen vi ser på nå",
+      "n": "antall elementer i A"
+    },
     lines: [
       { code: "for i ← 0 to n − 1 do", indent: 1,
         eli5: "Vi ser på tallene ett og ett, fra venstre mot høyre – som å lete etter en sokk ved å løfte opp ett plagg om gangen.",
@@ -172,6 +178,15 @@
     name: "BinarySearchFirst", params: "A, x",
     input: "Et sortert array A med n elementer (kan ha like verdier), og et element x",
     output: "Den minste indeksen i der A[i] = x, eller −1 hvis x ikke finnes",
+    vardoc: {
+      "A": "det sorterte arrayet vi leter i",
+      "x": "elementet vi leter etter",
+      "low": "nedre grense: første indeks vi fortsatt leter på",
+      "high": "øvre grense: siste indeks vi fortsatt leter på",
+      "n": "antall elementer i A",
+      "ans": "minste indeks der vi har funnet x så langt, ellers −1",
+      "mid": "midtindeksen i søkeområdet [low, high]"
+    },
     lines: [
       { code: "low ← 0", indent: 1, eli5: "Vi starter med hele bunken: «low» er første plass.", normal: "Nedre grense for søkeområdet.", teknisk: "Som i vanlig binærsøk holder vi et intervall [low, high]." },
       { code: "high ← n − 1", indent: 1, eli5: "«high» er siste plass.", normal: "Øvre grense: hele arrayet.", teknisk: "Start med hele arrayet, [0, n − 1]." },
@@ -249,6 +264,13 @@
     name: "BinarySearchRec", params: "A, x, low, high",
     input: "Et array A der delen A[low..high] er sortert, et element x, og grensene low og high",
     output: "En indeks i med low ≤ i ≤ high og A[i] = x, eller −1",
+    vardoc: {
+      "A": "arrayet vi leter i, sortert i A[low..high]",
+      "x": "elementet vi leter etter",
+      "low": "nedre grense for delen dette kallet leter i",
+      "high": "øvre grense for delen dette kallet leter i",
+      "mid": "midtindeksen i [low, high]"
+    },
     lines: [
       { code: "if low > high then", indent: 1, eli5: "Er bunken vi skal lete i tom?", normal: "Basistilfelle: tomt intervall.", teknisk: "Basistilfellet. Hvert kall krymper intervallet, så vi kommer garantert hit hvis x ikke finnes.",
         grense: { q: "Hvorfor low > high og ikke low ≥ high?", a: t("Hvis «low» og «high» er like, er det fortsatt ett tall igjen å se på. Bunken er bare tom når «low» har gått forbi «high».", "low = high betyr ett element igjen. Bare low &gt; high betyr tomt intervall.", "Basistilfellet er det tomme intervallet, low &gt; high. Med low ≥ high ville vi returnert −1 for et intervall med ett element, selv om det kunne vært x.") } },
@@ -332,6 +354,11 @@
     name: "FindSortedIndicesOfDuplicate", params: "A, x",
     input: "Et sortert array A med n elementer der nøyaktig ett element, x, forekommer to ganger",
     output: "Skriver ut de to indeksene der x står",
+    vardoc: {
+      "A": "det sorterte arrayet, der x står to ganger",
+      "x": "elementet som forekommer to ganger",
+      "i": "indeksen binærsøket fant x på"
+    },
     lines: [
       { code: "i ← BinarySearch(A, x)", indent: 1,
         eli5: "Vi bruker binærsøk for å finne én av de to kopiene av x.",
@@ -406,6 +433,11 @@
     name: "FindSortedDuplicateIndices", params: "A",
     input: "Et sortert array A med n elementer der nøyaktig ett element forekommer to ganger",
     output: "Skriver ut de to indeksene der duplikatet står",
+    vardoc: {
+      "A": "det sorterte arrayet med ett duplikat",
+      "i": "venstre indeks i naboparet vi sjekker",
+      "n": "antall elementer i A"
+    },
     lines: [
       { code: "for i ← 0 to n − 2 do", indent: 1,
         eli5: "Vi går bortover og ser på to og to naboer.",
@@ -456,6 +488,12 @@
     name: "FindDuplicateIndices", params: "A",
     input: "Et array A med n elementer (ikke sortert) der nøyaktig ett element forekommer to ganger",
     output: "Skriver ut de to indeksene der duplikatet står",
+    vardoc: {
+      "A": "arrayet vi leter etter duplikatet i",
+      "H": "hashmap fra verdi til indeksen der vi først så den",
+      "i": "indeksen vi ser på nå",
+      "n": "antall elementer i A"
+    },
     lines: [
       { code: "H ← new HashMap", indent: 1,
         eli5: "Vi tar fram en tom notatbok der vi skriver opp hvert tall vi har sett, og hvor vi så det.",
@@ -521,6 +559,14 @@
     name: "FindMin", params: "A, k",
     input: "Et array A med n sammenlignbare elementer og et heltall k med 1 ≤ k ≤ n",
     output: "De k minste elementene, som A[0..k − 1]",
+    vardoc: {
+      "A": "arrayet vi plukker de minste fra",
+      "k": "hvor mange av de minste vi skal finne",
+      "i": "runden vi er i, og plassen det minste skal flyttes til",
+      "m": "indeksen til det minste elementet sett så langt i runden",
+      "j": "indeksen vi sammenligner med A[m]",
+      "n": "antall elementer i A"
+    },
     lines: [
       { code: "for i ← 0 to k − 1 do", indent: 1,
         eli5: "Vi gjør det samme k ganger: plukker det minste tallet som er igjen.",
@@ -600,6 +646,11 @@
     name: "FindMin", params: "A, k",
     input: "Et array A med n sammenlignbare elementer og et heltall k med 1 ≤ k ≤ n",
     output: "En liste med de k minste elementene",
+    vardoc: {
+      "A": "arrayet vi skal finne de minste i",
+      "k": "hvor mange av de minste vi skal finne",
+      "B": "A sortert fra minst til størst"
+    },
     lines: [
       { code: "B ← MergeSort(A)", indent: 1,
         eli5: "Vi stiller alle tallene i rekkefølge fra minst til størst.",
@@ -626,6 +677,13 @@
     name: "FindMin", params: "A, k",
     input: "Et array A med n sammenlignbare elementer og et heltall k med 1 ≤ k ≤ n",
     output: "Et array R med de k minste elementene, i stigende rekkefølge",
+    vardoc: {
+      "A": "arrayet vi skal finne de minste i",
+      "k": "hvor mange av de minste vi skal finne",
+      "H": "min-heap med alle elementene, minste på toppen",
+      "R": "arrayet med svaret, de k minste i stigende rekkefølge",
+      "i": "plassen i R vi fyller nå"
+    },
     lines: [
       { code: "H ← BuildMinHeap(A)", indent: 1,
         eli5: "Vi bygger en «hvem er minst?»-pyramide av alle tallene. Det minste havner alltid på toppen.",
@@ -764,6 +822,14 @@
     name: "FindSummands", params: "A, x",
     input: "Et sortert array A med n unike heltall, og et heltall x",
     output: "Skriver ut alle par (A[i], A[j]) med A[i] + A[j] = x",
+    vardoc: {
+      "A": "det sorterte arrayet med unike tall",
+      "x": "summen paret skal ha",
+      "i": "venstre peker, starter på minste tall",
+      "j": "høyre peker, starter på største tall",
+      "n": "antall elementer i A",
+      "y": "summen A[i] + A[j]"
+    },
     lines: [
       { code: "i ← 0", indent: 1, eli5: "Én finger på det minste tallet …", normal: "Venstre peker på minste element.", teknisk: "i starter i venstre ende." },
       { code: "j ← n − 1", indent: 1, eli5: "… og én finger på det største.", normal: "Høyre peker på største element.", teknisk: "j starter i høyre ende." },
@@ -825,6 +891,12 @@
     name: "FindSummands", params: "A, x",
     input: "Et array A med n unike heltall (ikke sortert), og et heltall x",
     output: "Skriver ut alle par (y, x − y) fra A",
+    vardoc: {
+      "A": "arrayet med unike tall",
+      "x": "summen paret skal ha",
+      "S": "hashset med tallene vi har sett, men ikke brukt i et par",
+      "y": "tallet vi ser på nå"
+    },
     lines: [
       { code: "S ← new HashSet", indent: 1, eli5: "En tom pose for tallene vi har sett.", normal: "Tomt hashset.", teknisk: "Innsetting, oppslag og sletting er forventet O(1)." },
       { code: "for each y in A do", indent: 1, eli5: "Vi ser på tallene ett og ett.", normal: "Én gjennomgang.", teknisk: "Løkka går n runder, og hver runde gjør forventet konstant arbeid i settet." },
@@ -849,6 +921,14 @@
     name: "MostFrequent", params: "A",
     input: "Et ikke-tomt array A med n elementer",
     output: "Et element som forekommer flest ganger",
+    vardoc: {
+      "A": "arrayet vi teller i",
+      "C": "hashmap fra verdi til antall ganger vi har sett den",
+      "best": "elementet som er talt flest ganger så langt",
+      "y": "elementet vi ser på nå",
+      "C[y]": "hvor mange ganger vi har sett y så langt",
+      "C[best]": "hvor mange ganger vi har sett best så langt"
+    },
     lines: [
       { code: "C ← new HashMap", indent: 1, eli5: "En tom tellebok. Alle tall starter på 0.", normal: "Hashmap fra verdi til antall, med standardverdi 0.", teknisk: "Standardverdi 0 betyr at C[y] er 0 for en nøkkel vi ikke har sett." },
       { code: "best ← A[0]", indent: 1, eli5: "Vi gjetter at det første tallet er vinneren.", normal: "Foreløpig vinner.", teknisk: "Hvilket som helst element i A fungerer som startverdi; det byttes ut så snart et annet tall er talt flere ganger." },
@@ -873,6 +953,13 @@
     name: "Common", params: "A, B",
     input: "To arrayer A og B",
     output: "Skriver ut hvert element som finnes i begge (én gang per element)",
+    vardoc: {
+      "A": "det første arrayet",
+      "B": "det andre arrayet",
+      "S": "hashset med elementene fra A",
+      "y": "elementet i A vi ser på nå",
+      "z": "elementet i B vi ser på nå"
+    },
     lines: [
       { code: "S ← new HashSet", indent: 1, eli5: "Vi tar fram en tom pose. I den skal vi legge tallene fra A, så vi raskt kan sjekke om et tall er der.", normal: "Tomt hashset.", teknisk: "Forventet O(1) per operasjon." },
       { code: "for each y in A do", indent: 1, eli5: "Alle tallene fra A …", normal: "Gå gjennom A.", teknisk: "|A| runder." },
@@ -897,6 +984,13 @@
     name: "IsPermutation", params: "A, B",
     input: "To arrayer A og B",
     output: "true hvis B inneholder nøyaktig de samme elementene som A (like mange av hvert), ellers false",
+    vardoc: {
+      "A": "det første arrayet",
+      "B": "arrayet vi sjekker om er en permutasjon av A",
+      "C": "hashmap fra verdi til antall i A minus antall i B så langt",
+      "y": "elementet i A vi ser på nå",
+      "z": "elementet i B vi ser på nå"
+    },
     lines: [
       { code: "if |A| ≠ |B| then", indent: 1, eli5: "Er listene like lange?", normal: "Ulik lengde kan ikke være en permutasjon.", teknisk: "Rask utsjekk, O(1)." },
       { code: "return false", indent: 2, eli5: "Nei – da er svaret nei.", normal: "Returner false.", teknisk: "Ulik lengde kan aldri være en permutasjon, så vi svarer med en gang." },

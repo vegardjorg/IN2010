@@ -153,7 +153,9 @@
       output: "En liste med elementene i heapen i level-order", lines: [{ code: "// · · ·", indent: 1 }] });
     loSkel("lo-skel-b", { name: "LevelOrderBST", params: "v", input: "Roten v av et binært søketre med n noder",
       output: "En liste med elementene i søketreet i level-order", lines: [{ code: "// · · ·", indent: 1 }] });
-    loSkel("lo-skel-d", { name: "ConstructBST", params: "v", input: "Roten v av et binært søketre", output: "Et nytt binært søketre", lines: [
+    loSkel("lo-skel-d", { name: "ConstructBST", params: "v", input: "Roten v av et binært søketre", output: "Et nytt binært søketre",
+      vardoc: { v: "roten i søketreet vi kopierer fra", B: "det nye binære søketreet vi bygger", nodes: "nodene i treet til v, i level-order", u: "noden fra nodes vi setter inn nå" },
+      lines: [
       { code: "B ← empty binary search tree", indent: 1 }, { code: "nodes ← LevelOrderBST(v)", indent: 1 }, { code: "for u in nodes do", indent: 1 },
       { code: "B ← Insert(B, u)", indent: 2 }, { code: "return B", indent: 1 }] });
     var LEG_TREE = [{ cls: "compare", label: "noden vi ser på (u)" }, { color: "transparent;border:2px dashed var(--c-compare)", label: "står i køen Q" }, { cls: "sorted", label: "skrevet i lista L" }];

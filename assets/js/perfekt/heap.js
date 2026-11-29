@@ -123,6 +123,13 @@
             name: "HeapInsert", params: "A, x",
             input: "Et array A som representerer en heap med n elementer, og et element x",
             output: "Et array som representerer en heap, som inneholder x",
+            vardoc: {
+              A: "arrayet som holder heapen, med roten på plass 0",
+              x: "elementet vi setter inn",
+              n: "antall elementer i heapen før innsettingen, altså neste ledige plass",
+              i: "plassen der x står nå",
+              "A[ParentOf(i)]": "forelderen til elementet på plass i"
+            },
             lines: [
               { code: "A[n] ← x", indent: 1 },
               { code: "i ← n", indent: 1 },
@@ -277,9 +284,21 @@
         { del: "(a)", fasit: "<p>1 poeng. Siden vi har prioriteter fra 0 til et kjent maksimum N , passer et enkelt array av bøtter perfekt. Bøttene kan for eksempel være en enkeltlenket liste. Dette er helt tilsvarende bucket sort.</p>" },
         { del: "(b)", fasit: "<p>Opp til 3 poeng. Legg til x i bøtta på plass p i Q.</p>",
           kode: { name: "Insert", params: "Q, x, p", input: BQ_IN + ", og et element x med prioritet p", output: "Q med x satt inn med prioritet p",
+            vardoc: {
+              Q: "prioritetskøen: et array av bøtter, én for hver prioritet 0 til N − 1",
+              x: "elementet vi setter inn",
+              p: "prioriteten til x, og plassen til bøtta i Q",
+              B: "bøtta for prioritet p"
+            },
             lines: [L("B ← Q[p]", 1), L("add x to B", 1)] } },
         { del: "(c)", fasit: "<p>Opp til 4 poeng. Finn det den første ikke-tomme bøtta, og fjern og returner det første i den bøtta.</p>",
           kode: { name: "RemoveMin", params: "Q", input: BQ_IN, output: "En x med lavest mulig prioritet, som er fjernet fra Q",
+            vardoc: {
+              Q: "prioritetskøen: et array av bøtter, én for hver prioritet",
+              i: "prioriteten vi sjekker nå, fra den laveste og oppover",
+              N: "antall bøtter i Q",
+              B: "bøtta for prioritet i"
+            },
             lines: [L("for i ← 0 to N − 1 do", 1), L("B ← Q[i]", 2), L("if B is not empty then", 2), L("return B.pop()", 3)] } },
         { del: "(d)", fasit: "<p>1 poeng for hver av algoritmene. Siden N er konstant så er begge algoritmene O(1).</p>" },
         { kriterier: "<p>En besvarelse som tar utgangspunkt i en binær heap (eller andre mindre egnede strukturer) kan få maksimalt 4 poeng.</p>" }
@@ -347,7 +366,14 @@
             "<p>En løsning som bruker sortert innsetting i en liste får lineær tid på innsetting, og det vil være mulig å holde styr på hvor medianen er, slik at den kan finnes i konstant tid. Hvis man holder styr på hvor midten er, og bruker en dobbeltlenket liste, så kan man fjerne det minste elementet i konstant tid. Maksimalt 4 poeng for en slik løsning.</p>" +
             "<p>Den beste løsningen (vi har funnet) er å bruke to prioritetskøer (eller binære heaps); en max-heap og en min-heap, som lar oss få logaritmisk tid på begge operasjoner. Vi lar Q.small være en max-heap og Q.large være en min-heap. Hvis vi sørger for at Q.small inneholder den minste halvparten av elementene og Q.large inneholder den største halvparten, vil toppen av Q.small alltid være medianen.</p>" +
             "<p>Merk at denne løsningen, som involverer å holde to datastrukturer like store, ligner på oppgaven Teque, som er blitt gitt som en innleveringsoppgave.</p>",
-          kode: { name: "balance", params: "Q", lines: [
+          kode: { name: "balance", params: "Q",
+            vardoc: {
+              Q: "mediankøen, laget av to heaper",
+              "Q.small": "max-heapen med den minste halvdelen av elementene",
+              "Q.large": "min-heapen med den største halvdelen av elementene",
+              x: "elementet som flyttes, settes inn eller tas ut"
+            },
+            lines: [
             L("if |Q.large| + 1 < |Q.small| then", 1), L("x ← removeMax(Q.small)", 2), L("insert(Q.large, x)", 2),
             L("if |Q.small| < |Q.large| then", 1), L("x ← removeMin(Q.large)", 2), L("insert(Q.small, x)", 2),
             L("", 0), L("Procedure insert(Q, x)", 0),

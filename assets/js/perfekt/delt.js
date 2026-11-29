@@ -56,6 +56,12 @@
         del: "(a)",
         tekst: "<p>En heap er et komplett binærtre som er lagret nivå for nivå, fra venstre mot høyre, i arrayet: roten på plass 0, barna på plass 1 og 2, barnebarna på plass 3–6, og så videre. Arrayet er altså allerede i level-order, så vi kopierer det over i en liste.</p>",
         kode: ["levelOrderHeap", { name: "LevelOrderHeap", params: "A", input: "En binær heap, representert ved et array A med n elementer", output: "En liste med elementene i heapen i level-order",
+          vardoc: {
+            A: "arrayet som holder heapen, nivå for nivå",
+            L: "lista vi bygger opp og returnerer",
+            i: "indeksen vi står på i A",
+            n: "antall elementer i heapen"
+          },
           lines: [L("L ← empty list", 1), L("for i ← 0 to n − 1 do", 1), L("append A[i] to L", 2), L("return L", 1)] }],
         poeng: ["at arrayet allerede er i level-order, og en algoritme som returnerer det som en liste (2p)"]
       },
@@ -91,10 +97,26 @@
       deler: [
         { fasit: "<p>Merk at output for algoritmene under er en liste, men det er en liten detalj som ikke er vesentlig for algoritmene. Vi trekker ikke poeng for dette alene, men det kan være med på å trekke i samspill med andre unøyaktigheter.</p>" },
         { del: "(a)", fasit: "<p>En heap er allerede i level-order, så det er tilstrekkelig å returnere heapen som en liste.</p>",
-          kode: { name: "LevelOrderHeap", params: "A", lines: [L("list ← an empty list", 1), L("for i ← 0 to n − 1 do", 1), L("append A[i] to list", 2), L("return list", 1)] },
+          kode: { name: "LevelOrderHeap", params: "A",
+            vardoc: {
+              A: "arrayet som holder heapen, nivå for nivå",
+              list: "lista vi bygger opp og returnerer",
+              i: "indeksen vi står på i A",
+              n: "antall elementer i heapen"
+            },
+            lines: [L("list ← an empty list", 1), L("for i ← 0 to n − 1 do", 1), L("append A[i] to list", 2), L("return list", 1)] },
           kriterier: ["Inntil 2 poeng."] },
         { del: "(b)", fasit: "<p>Dette gjøres enklest ved hjelp av et bredde-først søk fra rotnoden. Siden input er et tre er det ikke nødvendig å bruke et visited-set.</p>",
-          kode: { name: "LevelOrderBST", params: "v", lines: [
+          kode: { name: "LevelOrderBST", params: "v",
+            vardoc: {
+              v: "roten i treet (null hvis treet er tomt)",
+              list: "lista med elementene i level-order, som vi returnerer",
+              queue: "køen med noder vi har funnet, men ikke tatt ut ennå",
+              u: "noden vi nettopp tok ut av køen",
+              "u.left": "venstre barn av u (null hvis det mangler)",
+              "u.right": "høyre barn av u (null hvis det mangler)"
+            },
+            lines: [
             L("list ← an empty list", 1), L("queue ← an empty queue", 1), L("if v ≠ null then", 1), L("queue.enqueue(v)", 2),
             L("while queue is not empty do", 1), L("u ← queue.dequeue()", 2), L("append u.element to list", 2),
             L("if u.left ≠ null then", 2), L("queue.enqueue(u.left)", 3), L("if u.right ≠ null then", 2), L("queue.enqueue(u.right)", 3),
@@ -259,6 +281,13 @@
         { del: "(b)",
           fasit: "<p>Å bygge en frekvenstabell gjøres på lineær tid. En fin måte å løse denne oppgaven er å lage en frekvenstabell for begge strengene (som kan gjøres i O(w + s)) og sjekke at det for hver bokstav i W er minst like mange av den bokstaven i S:</p>",
           kode: { name: "IsSubanagramOf2", params: "W, S",
+            vardoc: {
+              W: "ordet vi sjekker om er et subanagram av S",
+              S: "strengen med bokstavene vi har tilgjengelig",
+              Fw: "frekvenstabellen for W: hvor mange ganger hver bokstav står der",
+              Fs: "frekvenstabellen for S: hvor mange ganger hver bokstav står der",
+              c: "en bokstav i W"
+            },
             lines: [L("Fw ← FreqTable(W)", 1), L("Fs ← FreqTable(S)", 1), L("for c ∈ W do", 1), L("if Fw.get(c) > Fs.get(c) then", 2), L("return false", 3), L("return true", 1)] },
           etter: "<p>Det finnes mange andre fremgangsmåter her, der man for eksempel heller dekrementerer hver bokstav i S fra frekvenstabellen til W, og sjekker at summen ender opp med å bli 0 eller mindre. Første linje i prosedyren IsSubanagramOf2 er veiledene, men den kan godt fjernes (hvis de for eksempel heller belager seg på en frekvenstabell for S).</p>" +
             "<p>Alle varianter av denne fremgangsmåten (altså benytter seg av en eller to frekvenstabeller på fornuftig vis) kan gi full uttelling dersom pseudokoden er lett forståelig og presis.</p>" +
@@ -317,6 +346,16 @@
             name: "SortSubanagrams", params: "A",
             input: "Et array A av størrelse n som inneholder strenger",
             output: "Et array med de samme n strengene sortert etter lengde der ord av samme lengde er sortert alfabetisk",
+            vardoc: {
+              A: "arrayet med ordene, sortert alfabetisk fra før",
+              B: "hashmapet med bøttene: fra lengde til liste med ord",
+              i: "indeksen vi står på i A",
+              n: "antall ord i A",
+              k: "en ordlengde, nøkkelen til en bøtte i B",
+              "B[k]": "bøtta med ordene som har lengde k",
+              j: "neste ledige plass i A når vi skriver ordene tilbake",
+              x: "et ord i bøtta B[k]"
+            },
             lines: [
               L("B ← empty hashmap", 1),
               L("for i ← 0 to n − 1 do", 1),

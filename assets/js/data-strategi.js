@@ -34,6 +34,9 @@
   reg(IN.algos, "stConstant", {
     title: "Konstant tid", name: "Constant", params: "n",
     input: "Et heltall n", output: "3 · n",
+    vardoc: {
+      n: "tallet vi får inn, altså størrelsen på input"
+    },
     lines: [
       { code: "return n · 3", indent: 1,
         eli5: "Ett regnestykke, uansett hvor stort tallet er. Like raskt for 2 som for to millioner.",
@@ -47,6 +50,10 @@
   reg(IN.algos, "stLog", {
     title: "Logaritmisk tid", name: "Logarithmic", params: "n",
     input: "Et heltall n ≥ 1", output: "Ingenting (vi teller bare runder)",
+    vardoc: {
+      n: "tallet vi får inn, altså størrelsen på input",
+      i: "det som er igjen å halvere, starter på n"
+    },
     lines: [
       { code: "i ← n", indent: 1,
         eli5: "Vi begynner med hele tallet.",
@@ -71,6 +78,10 @@
   reg(IN.algos, "stLinear", {
     title: "Lineær tid", name: "Linear", params: "n",
     input: "Et heltall n", output: "Ingenting",
+    vardoc: {
+      n: "tallet vi får inn, og antall runder",
+      i: "rundetelleren, går fra 0 til n − 1"
+    },
     lines: [
       { code: "for i ← 0 to n − 1 do", indent: 1,
         eli5: "Vi tar én runde for hvert tall fra 0 opp til n − 1.",
@@ -88,6 +99,10 @@
   reg(IN.algos, "stLinLog", {
     title: "Lineæritmisk tid", name: "Linearithmic", params: "n",
     input: "Et heltall n ≥ 1", output: "Ingenting",
+    vardoc: {
+      n: "tallet vi får inn, og antall runder i løkka",
+      i: "rundetelleren, går fra 0 til n − 1"
+    },
     lines: [
       { code: "for i ← 0 to n − 1 do", indent: 1,
         eli5: "Vi tar én runde for hvert tall.",
@@ -105,6 +120,11 @@
   reg(IN.algos, "stQuadratic", {
     title: "Kvadratisk tid", name: "Quadratic", params: "n",
     input: "Et heltall n", output: "Ingenting",
+    vardoc: {
+      n: "tallet vi får inn, og antall runder i hver løkke",
+      i: "telleren i den ytre løkka",
+      j: "telleren i den indre løkka"
+    },
     lines: [
       { code: "for i ← 0 to n − 1 do", indent: 1,
         eli5: "Én runde for hvert tall …",
@@ -126,6 +146,9 @@
   reg(IN.algos, "stExp", {
     title: "Eksponentiell tid", name: "Exponential", params: "n",
     input: "Et heltall n ≥ 0", output: "2ⁿ",
+    vardoc: {
+      n: "tallet vi får inn, blir én mindre for hvert kall"
+    },
     lines: [
       { code: "if n = 0 then return 1", indent: 1,
         eli5: "Er tallet null, svarer vi med en gang.",
@@ -153,6 +176,12 @@
   reg(IN.algos, "stSumTo1", {
     title: "SumTo med dobbel løkke", name: "SumTo1", params: "n",
     input: "Et heltall n ≥ 0", output: "1 + 2 + … + n",
+    vardoc: {
+      n: "det største tallet vi summerer opp til",
+      s: "summen så langt",
+      i: "tallet vi er på i den ytre løkka, fra 1 til n",
+      j: "telleren i den indre løkka, fra 1 til i"
+    },
     lines: [
       { code: "s ← 0", indent: 1,
         eli5: "Vi starter med en tom krukke.",
@@ -185,6 +214,11 @@
   reg(IN.algos, "stSumTo2", {
     title: "SumTo med én løkke", name: "SumTo2", params: "n",
     input: "Et heltall n ≥ 0", output: "1 + 2 + … + n",
+    vardoc: {
+      n: "det største tallet vi summerer opp til",
+      s: "summen så langt",
+      i: "tallet vi legger til nå, fra 1 til n"
+    },
     lines: [
       { code: "s ← 0", indent: 1,
         eli5: "Tom krukke igjen.",
@@ -211,6 +245,9 @@
   reg(IN.algos, "stSumTo3", {
     title: "SumTo med formel", name: "SumTo3", params: "n",
     input: "Et heltall n ≥ 0", output: "1 + 2 + … + n",
+    vardoc: {
+      n: "det største tallet vi summerer opp til"
+    },
     lines: [
       { code: "return n · (n + 1) / 2", indent: 1,
         eli5: "En lur regel gir svaret med en gang, uten å telle i det hele tatt.",
@@ -228,6 +265,15 @@
     title: "Verifikator for hamiltonsk sykel", name: "Type2Verifier", params: "G, C",
     input: "En urettet graf G = (V, E) og et sertifikat C: et array der hver node i V står nøyaktig én gang",
     output: "JA hvis C er en hamiltonsk sykel i G, ellers NEI",
+    vardoc: {
+      G: "grafen, med nodene V og kantene E",
+      C: "sertifikatet: et array med nodene i foreslått rekkefølge",
+      N: "antall noder i C (lik |V|)",
+      i: "indeksen i C vi står på",
+      "C[i]": "noden på plass i i sertifikatet",
+      "C[(i + 1) mod N]": "noden etter C[i] i C, og etter den siste kommer C[0]",
+      E: "kantene i grafen G"
+    },
     lines: [
       { code: "N ← |C|", indent: 1,
         eli5: "Vi teller hvor mange byer det er i forslaget.",
@@ -270,6 +316,10 @@
   reg(IN.algos, "stEvenViaOdd", {
     title: "Løs EVEN med en løser for ODD", name: "Even", params: "n",
     input: "Et heltall n (en instans av EVEN)", output: "JA hvis n er et partall, ellers NEI",
+    vardoc: {
+      n: "tallet vi spør om er et partall (instansen av EVEN)",
+      m: "tallet n + 1, instansen vi gir til ODD"
+    },
     lines: [
       { code: "m ← n + 1", indent: 1,
         eli5: "Vi gjør spørsmålet om: i stedet for «er n et partall?» spør vi «er tallet etter n et oddetall?».",
@@ -293,6 +343,12 @@
     title: "Subanagram, første forsøk", name: "IsSubanagramOf1", params: "W, S",
     input: "To strenger W og S, med w = |W| og s = |S|",
     output: "true hvis W kan skrives med bokstavene i S (uten å bruke noen to ganger)",
+    vardoc: {
+      W: "ordet vi vil lage, med w bokstaver",
+      S: "bokstavene vi har tilgjengelig, s stykker",
+      r: "kopien av W, der vi krysser ut bokstavene vi bruker",
+      c: "bokstaven i S vi ser på nå"
+    },
     lines: [
       { code: "r ← copy of W", indent: 1,
         eli5: "Vi tar en kopi av ordet vi skal lage, så vi kan krysse ut bokstaver.",

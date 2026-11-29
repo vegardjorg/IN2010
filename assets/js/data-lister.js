@@ -45,6 +45,13 @@
     title: "PushBack: legg til bakerst", name: "PushBack", params: "D, e",
     input: "Et dynamisk array D (arrayet D.A og antallet D.n) og et element e",
     output: "D, med e lagt til bakerst",
+    vardoc: {
+      "D": "det dynamiske arrayet: arrayet D.A og antallet D.n",
+      "D.A": "arrayet der elementene ligger, på plass 0 til D.n − 1",
+      "D.n": "antall elementer i D, og første ledige plass",
+      "|D.A|": "kapasiteten: hvor mange plasser D.A har",
+      "e": "elementet vi legger til bakerst"
+    },
     lines: [
       { code: "EnsureCapacity(D)", indent: 1,
         eli5: "Sjekk at det er en ledig plass. Er det fullt, flytter vi til en større hylle først.",
@@ -68,6 +75,14 @@
   reg(IN.algos, "lsEnsureCapacity", {
     title: "EnsureCapacity: doble når det er fullt", name: "EnsureCapacity", params: "D",
     input: "Et dynamisk array D", output: "D, med minst én ledig plass i D.A",
+    vardoc: {
+      "D": "det dynamiske arrayet: arrayet D.A og antallet D.n",
+      "D.A": "arrayet der elementene ligger, på plass 0 til D.n − 1",
+      "D.n": "antall elementer i D, og første ledige plass",
+      "|D.A|": "kapasiteten: hvor mange plasser D.A har",
+      "A": "det nye arrayet, dobbelt så stort som D.A",
+      "i": "indeksen til elementet vi kopierer"
+    },
     lines: [
       { code: "if D.n < |D.A| then", indent: 1,
         eli5: "Er det fortsatt ledig plass?",
@@ -105,6 +120,13 @@
   reg(IN.algos, "lsPopBack", {
     title: "PopBack: fjern bakerst", name: "PopBack", params: "D",
     input: "Et dynamisk array D som ikke er tomt", output: "Det siste elementet, som fjernes fra D",
+    vardoc: {
+      "D": "det dynamiske arrayet: arrayet D.A og antallet D.n",
+      "D.A": "arrayet der elementene ligger, på plass 0 til D.n − 1",
+      "D.n": "antall elementer i D, og første ledige plass",
+      "|D.A|": "kapasiteten: hvor mange plasser D.A har",
+      "e": "det siste elementet, som vi tar ut og returnerer"
+    },
     lines: [
       { code: "e ← D.A[D.n − 1]", indent: 1,
         eli5: "Ta den siste tingen på hylla.",
@@ -125,6 +147,15 @@
     title: "Add: sett inn på plass i", name: "Add", params: "D, i, e",
     input: "Et dynamisk array D, en indeks i med 0 ≤ i ≤ D.n og et element e",
     output: "D, med e på plass i og alle elementer fra i og utover flyttet én plass til høyre",
+    vardoc: {
+      "D": "det dynamiske arrayet: arrayet D.A og antallet D.n",
+      "D.A": "arrayet der elementene ligger, på plass 0 til D.n − 1",
+      "D.n": "antall elementer i D, og første ledige plass",
+      "|D.A|": "kapasiteten: hvor mange plasser D.A har",
+      "i": "plassen der e skal settes inn",
+      "e": "elementet vi setter inn",
+      "j": "indeksen til elementet vi flytter én plass til høyre"
+    },
     lines: [
       { code: "EnsureCapacity(D)", indent: 1,
         eli5: "Sørg for at det er plass til én til.", normal: "Samme som i PushBack: det må finnes en ledig plass.", teknisk: "O(1) eller O(D.n)." },
@@ -154,6 +185,14 @@
     title: "Remove: fjern plass i", name: "Remove", params: "D, i",
     input: "Et dynamisk array D og en indeks i med 0 ≤ i < D.n",
     output: "D, uten elementet på plass i, og med alt etter i flyttet én plass til venstre",
+    vardoc: {
+      "D": "det dynamiske arrayet: arrayet D.A og antallet D.n",
+      "D.A": "arrayet der elementene ligger, på plass 0 til D.n − 1",
+      "D.n": "antall elementer i D, og første ledige plass",
+      "|D.A|": "kapasiteten: hvor mange plasser D.A har",
+      "i": "plassen til elementet vi fjerner",
+      "j": "plassen vi fyller med naboen til høyre"
+    },
     lines: [
       { code: "for j ← i to D.n − 2 do", indent: 1,
         eli5: "Fra hullet og mot slutten: flytt hver ting ett hakk til venstre, så hullet blir tettet.",
@@ -180,6 +219,13 @@
   reg(IN.algos, "lsNodeAt", {
     title: "NodeAt: finn noden på plass i", name: "NodeAt", params: "L, i",
     input: "En lenket liste L og en indeks i med 0 ≤ i < n", output: "Noden på plass i",
+    vardoc: {
+      "L": "den lenkede lista vi går gjennom",
+      "i": "plassnummeret til noden vi leter etter",
+      "it": "noden vi står på nå",
+      "L.first": "den første noden i lista",
+      "j": "teller for hvor mange steg vi har gått"
+    },
     lines: [
       { code: "it ← L.first", indent: 1,
         eli5: "Start ved den første vogna i toget.",
@@ -207,6 +253,12 @@
   reg(IN.algos, "lsInsertAfter", {
     title: "InsertAfter: sett inn etter v (enkeltlenket)", name: "InsertAfter", params: "v, e",
     input: "En node v i en enkeltlenket liste og et element e", output: "Lista, med en ny node med e rett etter v",
+    vardoc: {
+      "v": "noden vi setter inn etter",
+      "e": "elementet som skal ligge i den nye noden",
+      "u": "den nye noden",
+      "v.next": "noden som står rett etter v"
+    },
     lines: [
       { code: "u ← new Node(e)", indent: 1,
         eli5: "Lag en ny vogn og legg den nye tingen i den.", normal: "Lag en ny node u som inneholder e.", teknisk: "u.next er null til vi setter den." },
@@ -226,6 +278,11 @@
   reg(IN.algos, "lsRemoveAfter", {
     title: "RemoveAfter: fjern noden etter v", name: "RemoveAfter", params: "v",
     input: "En node v der v.next ≠ null", output: "Elementet i noden etter v, som fjernes",
+    vardoc: {
+      "v": "noden rett foran den vi fjerner",
+      "e": "elementet i noden vi fjerner",
+      "v.next": "noden rett etter v, den vi fjerner"
+    },
     lines: [
       { code: "e ← v.next.elem", indent: 1,
         eli5: "Se hva som ligger i vogna etter vogna vår.", normal: "Ta vare på elementet vi fjerner.", teknisk: "Forutsetter v.next ≠ null." },
@@ -246,6 +303,12 @@
     title: "InsertAfter: sett inn etter v (dobbeltlenket)", name: "InsertAfter", params: "v, e",
     input: "En node v i en dobbeltlenket liste der v.next ≠ null, og et element e",
     output: "Lista, med en ny node med e rett etter v",
+    vardoc: {
+      "v": "noden vi setter inn etter",
+      "e": "elementet som skal ligge i den nye noden",
+      "u": "den nye noden, med pekere både fram (next) og tilbake (prev)",
+      "v.next": "noden som står rett etter v"
+    },
     lines: [
       { code: "u ← new Node(e)", indent: 1,
         eli5: "Lag en ny vogn og legg den nye tingen i den.", normal: "Lag en ny node u.", teknisk: "u har både next og prev." },
@@ -268,6 +331,11 @@
     title: "RemoveNode: fjern v (dobbeltlenket)", name: "RemoveNode", params: "v",
     input: "En node v i en dobbeltlenket liste med hode og hale (v er ikke hode eller hale)",
     output: "Elementet i v, som fjernes fra lista",
+    vardoc: {
+      "v": "noden vi fjerner fra lista",
+      "v.prev": "noden rett foran v",
+      "v.next": "noden rett etter v"
+    },
     lines: [
       { code: "v.prev.next ← v.next", indent: 1,
         eli5: "Vogna foran skal hoppe over vogna vi fjerner.", normal: "Forgjengeren til v peker forbi v.", teknisk: "Med hode foran v er v.prev aldri null." },
@@ -286,6 +354,11 @@
     title: "GoodDivs (H2020 9a)", name: "GoodDivs", params: "A",
     input: "Et array A med n strenger, der hver er \"<div>\" eller \"</div>\"",
     output: "true hvis taggene er velformaterte, ellers false",
+    vardoc: {
+      "A": "arrayet med taggene, hver er \"&lt;div&gt;\" eller \"&lt;/div&gt;\"",
+      "i": "antall div-er som er åpnet, men ikke lukket ennå",
+      "tag": "taggen vi ser på nå"
+    },
     lines: [
       { code: "i ← 0", indent: 1,
         eli5: "Tell hvor mange bokser som står åpne. Ingen ennå.", normal: "i teller div-er som er åpnet, men ikke lukket.", teknisk: "i er dybden: hvor mange åpne tagger som venter på å bli lukket." },
@@ -317,6 +390,11 @@
     title: "GoodTags (H2020 9b)", name: "GoodTags", params: "A",
     input: "Et array A med n tagger. isOpen(tag) sier om taggen åpner, og TagType(tag) gir typen, for eksempel \"div\" eller \"p\"",
     output: "true hvis taggene er velformaterte, ellers false",
+    vardoc: {
+      "A": "arrayet med taggene",
+      "s": "stakken med åpne tagger, den sist åpnede øverst",
+      "tag": "taggen vi ser på nå"
+    },
     lines: [
       { code: "s ← empty stack", indent: 1,
         eli5: "Lag en tom stabel. Her legger vi hver boks vi åpner.", normal: "I stakken ligger de åpne taggene, med den sist åpnede øverst.",
@@ -348,6 +426,16 @@
     title: "Update: nylige søk med kapasitet N", name: "Update", params: "key",
     input: "En nøkkel key. M er et hashmap fra nøkkel til node i L, L er en dobbeltlenket liste med hode og hale (nyeste først), og N er kapasiteten",
     output: "L og M, der key ligger fremst, og der det ligger høyst N nøkler",
+    vardoc: {
+      "key": "nøkkelen (søket) som skal ligge fremst",
+      "M": "hashmapet fra nøkkel til noden dens i L",
+      "|M|": "antall nøkler vi husker nå",
+      "N": "kapasiteten: høyst så mange nøkler huskes",
+      "L": "dobbeltlenket liste med nøklene, nyeste først",
+      "w": "den bakerste noden, med den eldste nøkkelen",
+      "L.tail": "halenoden, en tom node helt bakerst",
+      "L.head": "hodenoden, en tom node helt fremst"
+    },
     lines: [
       { code: "if M.get(key) ≠ null then", indent: 1,
         eli5: "Har vi søkt på dette før? Hashmapet svarer med en gang.",

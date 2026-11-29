@@ -58,7 +58,13 @@
           fasit: "<p>Dette er en forholdsvis enkel oppgave, som først og fremst var ment som en oppvarming til oppgave (b). Merk at et (riktig) svar på (b) også egentlig er et riktig svar på denne oppgaven. " +
             "Den enkleste måten å gå frem på her er å løpe gjennom alle tagene og øke en teller ved \"&lt;div&gt;\" og senkes ved \"&lt;/div&gt;\". Dersom telleren på noe tidspunkt blir negativ kan vi returnere false. " +
             "Etter alle tag-ene er løpt gjennom må vi sjekke at telleren er 0.</p>",
-          kode: { name: "GoodDivs", params: "A", lines: [
+          kode: { name: "GoodDivs", params: "A",
+            vardoc: {
+              A: "lista med tagger, i den rekkefølgen de står i fila",
+              i: "telleren: hvor mange &lt;div&gt; som er åpne og ikke lukket ennå",
+              tag: "taggen vi ser på nå"
+            },
+            lines: [
             L("i ← 0", 1), L("for tag in A do", 1), L("if tag = \"<div>\" then", 2), L("i ← i + 1", 3), L("else", 2), L("i ← i − 1", 3),
             L("if i < 0 then", 2), L("return false", 3), L("return i = 0", 1)] },
           kriterier: "<p>Veiledende poengfordeling:</p>" +
@@ -72,7 +78,13 @@
           fasit: "<p>Oppgaveteksten åpner for at [\"&lt;div&gt;\", \"&lt;p&gt;\", \"&lt;/div&gt;\", \"&lt;/p&gt;\"] teller som velformatert. Dette var ikke intensjonen. Løsninger som teller dette som velformatert vil også kunne gi full uttelling. " +
             "Det kan enkelt gjøres ved å ha et map fra tag-type til en teller, som brukes på samme måte som forrige deloppgave. " +
             "Løsningen som følger intensjonen (som faktisk vil validere balanserte HTML-filer) kan se slik ut:</p>",
-          kode: { name: "GoodDivs", params: "A", lines: [
+          kode: { name: "GoodDivs", params: "A",
+            vardoc: {
+              A: "lista med tagger, i den rekkefølgen de står i fila",
+              s: "stakken med åpningstagger som ikke er lukket ennå",
+              tag: "taggen vi ser på nå"
+            },
+            lines: [
             L("s ← empty stack", 1), L("for tag ∈ A do", 1), L("if isOpen(tag) then", 2), L("s.push(tag)", 3), L("continue", 3),
             L("if s is empty or TagType(s.pop()) ≠ TagType(tag) then", 2), L("return false", 3), L("return s is empty", 1)] },
           kriterier: "<p>Her vektes poeng og trekk vanligvis på samme måte som i (a).</p>"

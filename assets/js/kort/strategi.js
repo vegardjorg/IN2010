@@ -76,10 +76,13 @@
     "<p>Her er noen eksempler på subanagramer av \"aghilmort\":</p><ul><li>\"algorithm\"</li><li>\"logarithm\"</li><li>\"alright\"</li><li>\"right\"</li><li>\"math\"</li><li>\"git\"</li></ul>" +
     "<p>I oppgavene som følger ser vi på ulike måter å finne subanagrammer fra en gitt ordbok.</p>";
   var PC_SUB1 = { name: "IsSubanagramOf1", params: "W, S", input: "En streng W og en streng S", output: "Returner true hvis W et subanagram av S, false ellers",
+    vardoc: { W: "ordet vi sjekker", S: "bokstavene vi har tilgjengelig", r: "bokstavene i W vi ennå ikke har funnet i S", c: "bokstaven i S vi står på" },
     lines: [Ln("r ← copy of W", 1), Ln("for c in S do", 1), Ln("if c is in r then", 2), Ln("remove an occurrence of c from r", 3), Ln("return r.length = 0", 1)] };
   var PC_STRAT1 = { name: "SubanagramsOf1", params: "D, S",
+    vardoc: { D: "ordboka, et array med d ord", S: "bokstavene vi har tilgjengelig", r: "lista med subanagrammene vi har funnet", d: "antall ord i ordboka D", i: "indeksen til ordet i D vi står på", W: "ordet fra D vi sjekker nå" },
     lines: [Ln("r ← empty list", 1), Ln("for i ← 0 to d − 1 do", 1), Ln("W ← D[i]", 2), Ln("if IsSubanagramOf2(W, S) then", 2), Ln("add W to r", 3), Ln("return r", 1)] };
   var PC_STRAT2 = { name: "Build", params: "D",
+    vardoc: { D: "ordboka, et array med d ord", M: "hashmapet fra sorterte bokstaver til ordene i D med de bokstavene", d: "antall ord i ordboka D", i: "indeksen til ordet i D vi står på", sortedword: "bokstavene i D[i] sortert alfabetisk", S: "bokstavene vi har tilgjengelig", r: "lista med subanagrammene vi har funnet", x: "en sortert substreng av S, brukt som nøkkel i M" },
     lines: [Ln("M ← empty map", 1), Ln("for i ← 0 to d − 1 do", 1), Ln("sortedword ← Sort(D[i])", 2), Ln("if M.get(sortedword) is empty then", 2), Ln("M.put(sortedword, empty list)", 3), Ln("add D[i] to M.get(sortedword)", 2), Ln("return M", 1),
       { code: "Procedure SubanagramsOf2(M, S)", indent: 0 }, Ln("r ← empty list", 1), Ln("for x in sorted substrings of S do", 1), Ln("append M.get(x) to r", 2), Ln("return r", 1)] };
 

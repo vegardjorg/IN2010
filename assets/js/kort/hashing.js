@@ -75,21 +75,33 @@
     lpi: { name: "LinearProbingInsert", params: "A, k, v", input: "Et array A av størrelse N, en nøkkel k og verdi v",
       output: "Et array som inneholder (k, v)", lines: [L("// . . .", 1)] },
     // H2021-9
-    mf1: { name: "MostFrequent1", params: "A", input: "Et array A med n positive heltall", output: "Tallet som forekommer flest ganger i A", lines: [
+    mf1: { name: "MostFrequent1", params: "A", input: "Et array A med n positive heltall", output: "Tallet som forekommer flest ganger i A",
+      vardoc: { A: "arrayet med de n positive heltallene", H: "hashmapet som teller hvor mange ganger hvert tall forekommer", x: "tallet i A vi står på", f: "hvor mange ganger vi har sett x så langt", m: "tallet som forekommer flest ganger så langt" },
+      lines: [
       L("H ← new HashMap()", 1), L("for x in A do", 1), L("H.put(x, 0)", 2), L("m ← A[0]", 1), L("for x in A do", 1),
       L("f ← H.get(x)", 2), L("H.put(x, f + 1)", 2), L("if H.get(x) > H.get(m) then", 2), L("m ← x", 3), L("return m", 1)] },
-    mf2: { name: "MostFrequent2", params: "A", input: "Et array A med n positive heltall", output: "Tallet som forekommer flest ganger i A", lines: [
+    mf2: { name: "MostFrequent2", params: "A", input: "Et array A med n positive heltall", output: "Tallet som forekommer flest ganger i A",
+      vardoc: { A: "arrayet med de n positive heltallene", k: "det største tallet i A", B: "tellearrayet: B[x] er hvor mange ganger vi har sett x", i: "indeksen i B vi nullstiller", x: "tallet i A vi står på", m: "tallet som forekommer flest ganger så langt" },
+      lines: [
       L("k ← maximum element in A", 1), L("B ← array of size k + 1", 1), L("for i ← 0 to k do", 1), L("B[i] ← 0", 2), L("m ← A[0]", 1),
       L("for x in A do", 1), L("B[x] ← B[x] + 1", 2), L("if B[x] > B[m] then", 2), L("m ← x", 3), L("return m", 1)] },
     // H2020-7
-    sub1: { name: "IsSubanagramOf1", params: "W, S", input: "En streng W og en streng S", output: "Returner true hvis W et subanagram av S, false ellers", lines: [
+    sub1: { name: "IsSubanagramOf1", params: "W, S", input: "En streng W og en streng S", output: "Returner true hvis W et subanagram av S, false ellers",
+      vardoc: { W: "ordet vi sjekker", S: "bokstavene vi har tilgjengelig", r: "bokstavene i W vi ennå ikke har funnet i S", c: "bokstaven i S vi står på" },
+      lines: [
       L("r ← copy of W", 1), L("for c in S do", 1), L("if c is in r then", 2), L("remove an occurrence of c from r", 3), L("return r.length = 0", 1)] },
-    sub2: { name: "IsSubanagramOf2", params: "W, S", input: "En streng W og en streng S", output: "Returner true hvis W et subanagram av S, false ellers", lines: [
+    sub2: { name: "IsSubanagramOf2", params: "W, S", input: "En streng W og en streng S", output: "Returner true hvis W et subanagram av S, false ellers",
+      vardoc: { W: "ordet vi sjekker", S: "bokstavene vi har tilgjengelig", F: "frekvenstabellen: hvor mange ganger hver bokstav står i W" },
+      lines: [
       L("F ← FreqTable(W)", 1), L("// Fyll ut", 1)] },
-    subs1: { name: "SubanagramsOf1", params: "D, S", lines: [
+    subs1: { name: "SubanagramsOf1", params: "D, S",
+      vardoc: { D: "ordboka, et array med d ord", S: "bokstavene vi har tilgjengelig", r: "lista med subanagrammene vi har funnet", d: "antall ord i ordboka D", i: "indeksen til ordet i D vi står på", W: "ordet fra D vi sjekker nå" },
+      lines: [
       L("r ← empty list", 1), L("for i ← 0 to d − 1 do", 1), L("W ← D[i]", 2), L("if IsSubanagramOf2(W, S) then", 2), L("add W to r", 3), L("return r", 1)] },
     // Strategi 2 står som én blokk i arket, med fortløpende linjenumre (Build 1–8, SubanagramsOf2 9–13)
-    strat2: { name: "Build", params: "D", lines: [
+    strat2: { name: "Build", params: "D",
+      vardoc: { D: "ordboka, et array med d ord", M: "hashmapet fra sorterte bokstaver til ordene i D med de bokstavene", d: "antall ord i ordboka D", i: "indeksen til ordet i D vi står på", sortedword: "bokstavene i D[i] sortert alfabetisk", S: "bokstavene vi har tilgjengelig", r: "lista med subanagrammene vi har funnet", x: "en sortert substreng av S, brukt som nøkkel i M" },
+      lines: [
       L("M ← empty map", 1), L("for i ← 0 to d − 1 do", 1), L("sortedword ← Sort(D[i])", 2), L("if M.get(sortedword) is empty then", 2),
       L("M.put(sortedword, empty list)", 3), L("add D[i] to M.get(sortedword)", 2), L("return M", 1),
       L("Procedure SubanagramsOf2(M, S)", 0), L("r ← empty list", 1), L("for x in sorted substrings of S do", 1), L("append M.get(x) to r", 2), L("return r", 1)] }

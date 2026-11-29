@@ -98,6 +98,17 @@
             name: "EtymologySort", params: "A",
             input: "Et array A med n ordobjekter",
             output: "Et array A med de samme n ordobjektene som er ordnet etter category",
+            vardoc: {
+              B: "bøttene: en ordnet ordbok fra kategori til liste med ord",
+              i: "indeksen vi står på i A",
+              n: "antall ordobjekter i A",
+              k: "en kategori, nøkkelen til en bøtte i B",
+              A: "arrayet med ordobjektene vi sorterer",
+              "A[i]": "ordobjektet på plass i",
+              "B[k]": "bøtta med ordene i kategori k",
+              j: "neste ledige plass i A når vi skriver ordene tilbake",
+              x: "et ordobjekt i bøtta B[k]"
+            },
             lines: [
               L("B ← ordered dictionary with an empty list as default value", 1),
               L("for i ← 0 to n − 1 do", 1),

@@ -7,8 +7,8 @@
   <title>Pseudokode-skolen · IN2010</title>
   <meta name="description" content="Lær eksamensformatet for pseudokode: notasjon, linjeleser, tracer og øving.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261129a">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129a">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261129b">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129b">
 </head>
 <body data-page="pseudokode">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -129,15 +129,15 @@
 
   <footer class="footer">IN2010-guide · Pseudokode-skolen</footer>
 
-  <script src="assets/js/core.js?v=20261129a"></script>
-  <script src="assets/js/symboler.js?v=20261129a"></script>
-  <script src="assets/js/begreper-data.js?v=20261129a"></script>
-  <script src="assets/js/begrep-tips.js?v=20261129a"></script>
-  <script src="assets/js/pseudocode.js?v=20261129a"></script>
-  <script src="assets/js/stepplayer.js?v=20261129a"></script>
-  <script src="assets/js/varline.js?v=20261129a"></script>
-  <script src="assets/js/viz-bars.js?v=20261129a"></script>
-  <script src="assets/js/data-algos.js?v=20261129a"></script>
+  <script src="assets/js/core.js?v=20261129b"></script>
+  <script src="assets/js/symboler.js?v=20261129b"></script>
+  <script src="assets/js/begreper-data.js?v=20261129b"></script>
+  <script src="assets/js/begrep-tips.js?v=20261129b"></script>
+  <script src="assets/js/pseudocode.js?v=20261129b"></script>
+  <script src="assets/js/stepplayer.js?v=20261129b"></script>
+  <script src="assets/js/varline.js?v=20261129b"></script>
+  <script src="assets/js/viz-bars.js?v=20261129b"></script>
+  <script src="assets/js/data-algos.js?v=20261129b"></script>
   <script>
   (function () {
     var IN = window.IN, el = IN.el, qs = IN.qs;
@@ -258,6 +258,10 @@
     /* ---- Skriveguide før/etter ---- */
     IN.pseudo.render("#sg-bad", {
       name: "Finn", params: "A, x", input: "", output: "",
+      vardoc: {
+        A: "arrayet vi leter i",
+        x: "elementet vi leter etter"
+      },
       lines: [
         { code: "gå gjennom A og let etter x", indent: 1 },
         { code: "hvis du finner den, si fra", indent: 1 }
@@ -267,6 +271,12 @@
       name: "Finn", params: "A, x",
       input: "Et array A med n elementer og et element x",
       output: "Indeksen til x, eller −1",
+      vardoc: {
+        A: "arrayet vi leter i",
+        x: "elementet vi leter etter",
+        i: "indeksen vi står på i A",
+        n: "antall elementer i A"
+      },
       lines: [
         { code: "for i ← 0 to n − 1 do", indent: 1 },
         { code: "if A[i] = x then", indent: 2 },

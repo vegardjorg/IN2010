@@ -88,10 +88,24 @@
             "<p>Studenten trenger ikke implementere det modifiserte binærsøket, men bør nevne at binærsøket må modifiseres litt.</p><p>Med dette kan algoritmen uttrykkes slik:</p>",
           kode: combo([
             { name: "BinarySearch", params: "A, x", input: "Et ordnet array A og et element x i A", output: "Returner i slik at A[i] = x",
+              vardoc: {
+                A: "det sorterte arrayet vi søker i",
+                x: "elementet vi leter etter",
+                low: "venstre ende av delen av A der x kan ligge",
+                high: "høyre ende av delen av A der x kan ligge",
+                i: "midten av delen vi søker i",
+                "A[i]": "elementet på midten, som vi sammenligner med x"
+              },
               lines: [L("low ← 0", 1), L("high ← |A| − 1", 1), L("while low ≤ high do", 1), L("i ← ⌊(low + high)/2⌋", 2),
                 L("if A[i] = x then", 2), L("return i", 3), L("else if A[i] < x then", 2), L("low ← i + 1", 3),
                 L("else if A[i] > x then", 2), L("high ← i − 1", 3)] },
             { name: "FindSortedIndicesOfDuplicate", params: "A, x",
+              vardoc: {
+                A: "det sorterte arrayet",
+                x: "elementet som står to ganger i A",
+                i: "en plass der x står, funnet med binærsøk",
+                n: "antall elementer i A"
+              },
               lines: [L("i ← BinarySearch(A, x)", 1), L("print(i)", 1), L("if 0 < i and A[i - 1] = x then", 1), L("print(i − 1)", 2),
                 L("if i < n − 1 and A[i + 1] = x then", 1), L("print(i + 1)", 2)] }
           ]),
@@ -106,6 +120,11 @@
           fasit: "<p>Denne oppgaven løses best på lineær tid, og bør være ganske rett frem.</p>",
           kode: { name: "FindSortedDuplicateIndices", params: "A",
             input: "Et sortert array A med n sammenlignbare elementer", output: "Skriver ut de to posisjonene 0 ≤ i < j < n hvor A[i] = A[j]",
+            vardoc: {
+              A: "det sorterte arrayet",
+              i: "indeksen vi står på, vi sammenligner A[i] med naboen A[i + 1]",
+              n: "antall elementer i A"
+            },
             lines: [L("for i ← 0 to n − 2 do", 1), L("if A[i] = A[i + 1] then", 2), L("print(i)", 3), L("print(i + 1)", 3), L("return", 3)] },
           kriterier: "<ul><li>Opptil 3 poeng for en løsning i lineær tid.</li><li>Det trekkes 1 poeng for feil (eller ikke oppgitt) kjøretidskompleksitet.</li><li>Opptil 1 poeng for løsninger over lineær tid.</li></ul>"
         },
@@ -114,6 +133,13 @@
           fasit: "<p>Dette kan også løses på (amortisert og forventet) lineær tid ved å bruke et hash map eller et hash set. Studenten kan anta at disse datastrukturene har konstant tid på de relevante operasjonene (altså kreves det ingen bemerkning om amortisert eller forventet kjøretidskompleksitet).</p>",
           kode: { name: "FindSortedDuplicateIndices", params: "A",
             input: "Et sortert array A med n sammenlignbare elementer", output: "Skriver ut de to posisjonene 0 ≤ i < j < n hvor A[i] = A[j]",
+            vardoc: {
+              A: "arrayet vi leter etter et duplikat i",
+              firstSeen: "hashmapet fra element til plassen der vi så det første gang",
+              i: "indeksen vi står på i A",
+              n: "antall elementer i A",
+              x: "elementet på plass i"
+            },
             lines: [L("firstSeen ← empty hash map", 1), L("for i ← 0 to n − 1 do", 1), L("x ← A[i]", 2), L("if x is a key in firstSeen then", 2),
               L("print(firstSeen[x])", 3), L("print(i)", 3), L("return", 3), L("firstSeen[x] ← i", 2)] },
           kriterier: "<p>Den kan løses i lineæritmisk tid ved å sortere med en god sammenligningsbasert sorteringsalgoritme. Merge sort og Heapsort er gode valg. Quicksort er også et godt valg (men bør også nevnes at den strengt tatt er kvadratisk i verste tilfelle). Bucket- og Radix sort kan ikke brukes her, siden alt vi vet om elementene er at de er sammenlignbare.</p>" +
@@ -168,6 +194,15 @@
             "<p>Merk igjen at output for algoritmene under er en liste, men det er en liten detalj som ikke er vesentlig for algoritmene. Vi trekker ikke poeng for dette alene, men det kan være med på å trekke i samspill med andre unøyaktigheter.</p>" +
             "<p>En naturlig algoritme i O(k · n) er å finne det minste elementet, deretter finne det nest minste, og så videre, k ganger. En annen måte å se på det er å gjøre k iterasjoner av SelectionSort. Løsningen under er utledet fra SelectionSort.</p>",
           kode: { name: "FindMin", params: "A, k",
+            vardoc: {
+              A: "arrayet vi finner de k minste elementene i",
+              k: "hvor mange av de minste elementene vi skal finne",
+              list: "lista med de minste elementene, som vi returnerer",
+              i: "runden vi er i, og plassen det minste gjenværende skal byttes til",
+              m: "indeksen til det minste elementet vi har sett i denne runden",
+              j: "indeksen vi sjekker i den indre løkka",
+              n: "antall elementer i A"
+            },
             lines: [L("list ← an empty list", 1), L("for i ← 0 to k do", 1), L("m ← i", 2), L("for j ← i + 1 to n − 1 do", 2),
               L("if A[j] < A[m] then", 3), L("m ← j", 4), L("append A[m] to list", 2), L("A[i], A[m] ← A[m], A[i]", 2), L("return list", 1)] },
           kriterier: "<ul><li>Inntil 3 poeng for en løsning i O(k · n).</li><li>Trekk 1 poeng dersom man ikke ser vekk fra elementer som allerede er lagt til i resultatet.</li><li>Trekk 1 poeng dersom man ikke håndterer at to elementer kan være like.</li></ul>"
@@ -176,6 +211,12 @@
           del: "(b)",
           fasit: "<p>Denne løsningen svarer til å sortere arrayet med en O(n · log(n)) sorteringsalgoritme, og plukke ut de k første.</p>",
           kode: { name: "FindMin", params: "A, k",
+            vardoc: {
+              A: "arrayet, som vi sorterer først",
+              k: "hvor mange av de minste elementene vi skal finne",
+              list: "lista med de k minste elementene, som vi returnerer",
+              i: "indeksen vi står på i det sorterte A"
+            },
             lines: [L("list ← an empty list", 1), L("A ← MergeSort(A)", 1), L("for i ← 0 to k do", 1), L("append A[i] to list", 2), L("return list", 1)] },
           kriterier: "<ul><li>Inntil 4 poeng for en korrekt løsning.</li><li>Inntil 3 poeng dersom Quicksort benyttes (denne er i O(n²), men er vanligvis rask).</li><li>Inntil 1 poeng for løsninger som baserer seg på en kvadratisk sorteringsalgoritme.</li></ul>"
         },
@@ -184,9 +225,24 @@
           fasit: "<p>Problemet kan løses i O(n·log(k)) ved å bruke en max-heap til å holde på de k minste elementene.</p>",
           kode: combo([
             { name: "FindMin", params: "A, k",
+              vardoc: {
+                A: "arrayet vi finner de k minste elementene i",
+                k: "hvor mange av de minste elementene vi skal finne",
+                list: "lista med de k minste elementene, som vi returnerer",
+                heap: "max-heapen med de k minste elementene vi har sett så langt",
+                i: "indeksen vi står på i A",
+                n: "antall elementer i A"
+              },
               lines: [L("list ← an empty list", 1), L("heap ← an empty max-heap", 1), L("for i ← 0 to k − 1 do", 1), L("add A[i] to heap", 2),
                 L("for i ← k to n − 1 do", 1), L("heap.push(min(heap.pop(), A[i]))", 2), L("for i ← 0 to k − 1 do", 1), L("prepend heap.pop () to list", 2), L("return list", 1)] },
             { name: "FindMin", params: "A, k",
+              vardoc: {
+                A: "arrayet vi finner de k minste elementene i",
+                k: "hvor mange av de minste elementene vi skal finne",
+                list: "lista med de k minste elementene, som vi returnerer",
+                heap: "min-heapen med alle elementene i A",
+                i: "teller for hvor mange vi har tatt ut"
+              },
               lines: [L("list ← an empty list", 1), L("heap ← BuildMinHeap(A)", 1), L("for i ← 0 to k − 1 do", 1), L("append heap.pop () to list", 2), L("return list", 1)] }
           ]),
           kriterier: "<p>Merk at man også kan anta at heapen har metode peek, og kun poppe dersom A[i] er mindre enn det største elementet på heapen.</p>" +
@@ -232,12 +288,25 @@
           del: "(a) og (b), kvadratisk",
           fasit: "<p>Både oppgave (a) og (b) kan enkelt løses i kvadratisk tid, slik:</p>",
           kode: { name: "FindSummands", params: "A, x",
+            vardoc: {
+              A: "arrayet med tallene",
+              x: "summen vi leter etter par til",
+              i: "indeksen til det første tallet i paret",
+              j: "indeksen til det andre tallet i paret, alltid etter i"
+            },
             lines: [L("for i ← 0 to |A| − 1 do", 1), L("for j ← i + 1 to |A| − 1 do", 2), L("if A[i] + A[j] = x then", 2), L("print (A[i], A[j])", 3)] }
         },
         {
           del: "(a)",
           fasit: "<p>I oppgave (a) kan vi oppnå lineærtid ved å holde styr på to indekser i og j, der i initielt er 0 og økes, og j initielt er |A| og minkes.</p>",
           kode: { name: "FindSummands", params: "A, x",
+            vardoc: {
+              A: "det sorterte arrayet med tallene",
+              x: "summen vi leter etter par til",
+              i: "venstre peker, starter først og går mot høyre",
+              j: "høyre peker, starter bakerst og går mot venstre",
+              y: "summen A[i] + A[j] av de to tallene pekerne står på"
+            },
             lines: [L("i ← 0", 1), L("j ← |A| − 1", 1), L("", 1), L("while i < j do", 1), L("y ← A[i] + A[j]", 2), L("if x < y then", 2), L("j ← j − 1", 2),
               L("else if x > y then", 2), L("i ← i + 1", 2), L("else", 2), L("print(A[i], A[j])", 2), L("i ← i + 1", 2)] }
         },
@@ -245,6 +314,12 @@
           del: "(b)",
           fasit: "<p>I oppgave (b) kan vi oppnå O(n) ved å sortere med radix-sort først, og deretter bruke løsningen fra (a), eventuelt O(n · log(n)) ved merge sort eller lignende. Vi kan også oppnå forventet linærtid ved å lagre elementer vi har sett i en mengde (implementert ved hashing), og for hvert element i y ∈ A sjekke om x − y er i mengden.</p>",
           kode: { name: "FindSummands", params: "A, x",
+            vardoc: {
+              A: "arrayet med tallene, i vilkårlig rekkefølge",
+              x: "summen vi leter etter par til",
+              H: "hashsettet med tall vi har sett, men ikke funnet partner til ennå",
+              y: "tallet i A vi ser på nå"
+            },
             lines: [L("H ← new HashSet()", 1), L("for y in A do", 1), L("if x − y is in H then", 2), L("print(y, x − y)", 2), L("H.remove(x - y)", 2),
               L("else", 2), L("H.add(y)", 2)] },
           kriterier: "<p>For full uttelling forventer vi O(n) i forventet kjøretidskompleksitet for (a) og (b). Dersom noen har en O(n) algoritme i oppgave (b), med en kommentar om at den kan brukes for (a), så gir det full uttelling. Man kan også få full uttelling for a bruke løsningen fra (a) og bruke radix sort først i (b).</p>" +

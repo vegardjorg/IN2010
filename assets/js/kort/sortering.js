@@ -41,6 +41,7 @@
     name: "GnomeSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    vardoc: { A: "arrayet vi sorterer", n: "antall elementer i A", i: "indeksen vi står på i A", "A[i]": "elementet på plass i", "A[i-1]": "elementet rett til venstre for A[i]" },
     lines: [
       { code: "i ← 0", indent: 1 },
       { code: "while i < n do", indent: 1 },

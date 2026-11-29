@@ -67,6 +67,17 @@
           fasit: "<p>Det viktigste er at studenten formidler en god forståelse av hvordan separate chaining fungerer. Innsetting med separate chaining tar utgangspunkt i å bruke hashen av nøkkelen som indeks, og plassere nøkkel-/verdi-paret i en bøtte (som regel implementert som en lenket liste). Dersom nøkkel-/verdi-paret allerede finnes i listen, skal verdien erstattes.</p><p>I implementasjonen under antar vi lister som er implementert som dynamiske arrayer.</p>",
           kode: { name: "SeparateChainingInsert", params: "A, k, v",
             input: "Et array A av størrelse N , en nøkkel k og verdi v", output: "Et array der (k, v) er satt inn med separate chaining",
+            vardoc: {
+              A: "hashtabellen: et array av bøtter, med plass 0 til N − 1",
+              k: "nøkkelen vi setter inn",
+              v: "verdien som hører til nøkkelen k",
+              i: "plassen i A som k hasher til",
+              h: "hashfunksjonen, gir en plass fra 0 til N − 1",
+              N: "størrelsen på arrayet A",
+              B: "bøtta på plass i: en liste med par (nøkkel, verdi)",
+              j: "indeksen vi står på i bøtta B",
+              "B[j]": "paret (nøkkel, verdi) på plass j i bøtta"
+            },
             lines: [L("i ← h(k, N )", 1), L("B ← A[i]", 1), L("if B = null then", 1), L("A[i] ← a list containing the element (k, v)", 2), L("return A", 2),
               L("for j ← 0 to |B| − 1 do", 1), L("if key of B[j] is k then", 2), L("B[j] ← (k, v)", 3), L("return A", 3), L("append (k, v) to B", 1), L("return A", 1)] },
           kriterier: ["5 poeng for en god forklaring med pseudokode.", "Det gis full uttelling for selvforklarende eller godt kommentert pseudokode.", "Det gis inntil 3 poeng dersom pseudokoden mangler.",
@@ -134,6 +145,15 @@
             "<p>Dersom posisjonen er opptatt må vi:</p><ul><li>dersom nøkkelen på posisjonen er lik k må vi overskrive verdien;</li><li>dersom nøkkelen på posisjonen er ulik må vi prøve neste posisjon.</li></ul>",
           kode: { name: "LinearProbingInsert", params: "A, k, v",
             input: "Et array A av størrelse N , en nøkkel k og verdi v", output: "Et array som inneholder (k, v)",
+            vardoc: {
+              A: "hashtabellen: et array med plass 0 til N − 1",
+              k: "nøkkelen vi setter inn",
+              v: "verdien som hører til nøkkelen k",
+              i: "plassen vi prøver nå, først den k hasher til",
+              h: "hashfunksjonen, gir en plass fra 0 til N − 1",
+              N: "størrelsen på arrayet A",
+              "A[i]": "det som ligger på plass i (null hvis plassen er ledig)"
+            },
             lines: [L("i ← h(k, N )", 1), L("", 1), L("while A[i] ≠ null do", 1), L("if key at A[i] is k then", 2), L("break // Overskriv med ny verdi", 3), L("i ← i + 1 mod N", 2), L("", 1), L("A[i] ← (k, v)", 1)] },
           kriterier: "<p>Det viktigste er at studenten formidler en god forståelse av hvordan linear probing fungerer. Opp til 5 poeng kan tildeles for en god forklaring; for full uttelling må også korrekt pseudokode være på plass. Et par ting å være oppmerksom på:</p>" +
             "<ul><li>Det trekkes 1 poeng for å ikke overskrive en lik nøkkel med ny verdi.</li><li>Det trekkes 2 poeng dersom prosedyren vil aksessere indekser utenfor området 1 . . . N − 1.</li><li>Det trekkes 1 poeng for feil bruk av hash-funksjonen (for eksempel i ← h(i + 1, N ) og lignende).</li></ul>" }

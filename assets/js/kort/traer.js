@@ -49,7 +49,9 @@
     if (vb) { svg.style.width = Math.round(+vb.split(" ")[2] * f) + "px"; svg.style.maxWidth = "100%"; }
   }
   // H2025: ConstructBST, ordrett fra eksamensarket (oppgave 5 (d))
-  var CONSTRUCTBST = { name: "ConstructBST", params: "v", input: "Roten v av et binært søketre", output: "Et nytt binært søketre", lines: [
+  var CONSTRUCTBST = { name: "ConstructBST", params: "v", input: "Roten v av et binært søketre", output: "Et nytt binært søketre",
+    vardoc: { v: "roten i søketreet vi kopierer fra", B: "det nye binære søketreet vi bygger", nodes: "nodene i treet til v, i level-order", u: "noden fra nodes vi setter inn nå" },
+    lines: [
     { code: "B ← empty binary search tree", indent: 1 },
     { code: "nodes ← LevelOrderBST(v)", indent: 1 },
     { code: "for u in nodes do", indent: 1 },

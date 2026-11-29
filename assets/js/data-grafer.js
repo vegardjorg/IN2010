@@ -105,6 +105,15 @@
     name: "BFSVisit", params: "G, s, visited",
     input: "En graf G = (V, E), en startnode s og en mengde visited",
     output: "Ingenting – alle noder som kan nås fra s, havner i visited, lag for lag",
+    vardoc: {
+      G: "grafen vi søker i, med nodene V og kantene E",
+      s: "startnoden, der søket begynner",
+      visited: "mengden av noder vi har funnet så langt",
+      queue: "ventelista: noder vi har funnet, men ikke sjekket naboene til",
+      u: "noden vi tar ut av køen og sjekker naboene til nå",
+      v: "en nabo av u (det er en kant fra u til v)",
+      E: "kantene i grafen"
+    },
     lines: [
       L("add s to visited", 1,
         "Vi setter et kryss ved startnoden, så vi vet at vi har vært der.",
@@ -154,6 +163,12 @@
     name: "BFSFull", params: "G",
     input: "En graf G = (V, E)",
     output: "Ingenting – alle noder blir besøkt, også i andre komponenter",
+    vardoc: {
+      G: "grafen vi søker i",
+      V: "alle nodene i grafen",
+      visited: "mengden av noder vi har funnet så langt",
+      v: "noden vi står på i løkka over alle nodene"
+    },
     lines: [
       L("visited ← empty set", 1, "Vi lager én liste med kryss som alle søkene deler, så ingen node blir besøkt to ganger.", "En felles mengde for hele søket.", "Mengden deles av alle kallene, så ingen node besøkes to ganger."),
       L("for v ∈ V do", 1, "Vi går gjennom alle nodene.", "Prøv hver node som start.", "Løkka gir O(|V|) arbeid i tillegg til selve søkene."),
@@ -220,6 +235,13 @@
     name: "DFSVisit", params: "G, u, visited",
     input: "En graf G = (V, E), en node u og en mengde visited",
     output: "Ingenting – alle noder som kan nås fra u, havner i visited",
+    vardoc: {
+      G: "grafen vi søker i",
+      u: "noden vi står i nå",
+      visited: "mengden av noder vi har funnet så langt",
+      v: "en nabo av u (det er en kant fra u til v)",
+      E: "kantene i grafen"
+    },
     lines: [
       L("add u to visited", 1,
         "Vi setter et kryss ved u.",
@@ -249,6 +271,12 @@
     name: "DFSFull", params: "G",
     input: "En graf G = (V, E)",
     output: "Ingenting – alle noder blir besøkt",
+    vardoc: {
+      G: "grafen vi søker i",
+      V: "alle nodene i grafen",
+      visited: "mengden av noder vi har funnet så langt",
+      v: "noden vi står på i løkka over alle nodene"
+    },
     lines: [
       L("visited ← empty set", 1, "Vi lager én liste med kryss som alle søkene deler, så ingen node blir besøkt to ganger.", "Én felles mengde for hele søket.", "Felles visited er det som gjør totalen lineær."),
       L("for v ∈ V do", 1, "Vi går gjennom alle nodene.", "Prøv hver node som start.", "O(|V|) runder. Grafen kan ha deler som ikke henger sammen med resten."),
@@ -381,6 +409,16 @@
     name: "TopSort", params: "G",
     input: "En rettet graf G = (V, E)",
     output: "En liste med alle nodene der u står før v for hver kant (u, v), eller feil hvis G har en sykel",
+    vardoc: {
+      G: "den rettede grafen vi sorterer",
+      stack: "noder uten innkanter igjen, klare for output",
+      output: "nodene i topologisk rekkefølge så langt",
+      V: "alle nodene i grafen",
+      v: "en node: først i løkka over V, så en nabo av u",
+      "inDeg[v]": "antall kanter inn til v som ikke er fjernet ennå",
+      u: "noden vi tar av stakken nå",
+      E: "kantene i grafen"
+    },
     lines: TOP_LINES,
     bigO: { best: "O(|V| + |E|)", avg: "O(|V| + |E|)", worst: "O(|V| + |E|)", space: "O(|V|)",
       why: t("Hver node og hver kant blir behandlet høyst én gang.",
@@ -395,6 +433,16 @@
     name: "HasCycleDirected", params: "G",
     input: "En rettet graf G = (V, E)",
     output: "true hvis G har en sykel, ellers false",
+    vardoc: {
+      G: "den rettede grafen vi sjekker",
+      stack: "noder uten innkanter igjen",
+      processed: "antall noder vi har tatt av stakken",
+      V: "alle nodene i grafen",
+      v: "en node: først i løkka over V, så en nabo av u",
+      "inDeg[v]": "antall kanter inn til v som ikke er fjernet ennå",
+      u: "noden vi tar av stakken nå",
+      E: "kantene i grafen"
+    },
     lines: [
       L("stack ← empty stack", 1, "En bunke for de som er klare.", "Samme oppsett som topologisk sortering.", "Vi trenger ikke selve ordningen, bare antallet."),
       L("processed ← 0", 1, "Vi teller hvor mange som slipper gjennom.", "Teller hvor mange noder vi har tatt ut av stakken.", "Erstatter output-lista; O(1) plass i stedet for O(|V|)."),
@@ -495,6 +543,13 @@
     name: "DFSTopSort", params: "G",
     input: "En rettet asyklisk graf G = (V, E)",
     output: "En stakk der nodene, tatt av fra toppen, kommer i topologisk rekkefølge",
+    vardoc: {
+      G: "den rettede asykliske grafen",
+      stack: "stakken nodene pushes på når de er ferdige",
+      visited: "mengden av noder vi har funnet så langt",
+      u: "noden vi kanskje starter et DFS-søk fra",
+      V: "alle nodene i grafen"
+    },
     lines: [
       L("stack ← empty stack", 1, "En bunke vi legger ferdige noder på.", "Nodene pushes når de er ferdige.", "Den sist ferdige ligger øverst."),
       L("visited ← empty set", 1, "Vi lager én liste med kryss som alle søkene deler.", "Felles visited for alle kallene.", "Deles av alle kallene, så hver node besøkes bare én gang."),
@@ -509,6 +564,14 @@
   reg(IN.algos, "dfsVisitStack", {
     title: "DFSVisit som pusher ferdige noder",
     name: "DFSVisit", params: "G, u, visited, stack",
+    vardoc: {
+      G: "grafen vi søker i",
+      u: "noden vi står i nå",
+      visited: "mengden av noder vi har funnet så langt",
+      stack: "stakken nodene pushes på når de er ferdige",
+      v: "en nabo av u (det er en kant fra u til v)",
+      E: "kantene i grafen"
+    },
     lines: [
       L("add u to visited", 1, "Vi setter kryss ved u, så vi ikke kommer hit igjen.", "Merk u som besøkt.", "Som i vanlig DFSVisit."),
       L("for (u, v) ∈ E do", 1, "Vi ser på alle pilene ut fra u, én om gangen.", "Gå gjennom kantene ut fra u.", "O(1 + antall kanter ut fra u)."),
@@ -524,6 +587,18 @@
     name: "Dijkstra", params: "G, s",
     input: "En vektet graf G = (V, E) med w(u, v) ≥ 0, og en startnode s",
     output: "dist: korteste avstand fra s til hver node",
+    vardoc: {
+      G: "den vektede grafen",
+      s: "startnoden",
+      dist: "korteste avstand fra s til hver node funnet så langt",
+      visited: "nodene der avstanden er endelig",
+      queue: "prioritetskø med noder, minst avstand først",
+      u: "noden med minst avstand, som vi tar ut nå",
+      v: "en nabo av u (det er en kant fra u til v)",
+      c: "avstanden til v hvis vi går via u",
+      w: "vekten på en kant: w(u, v) er vekten fra u til v",
+      E: "kantene i grafen"
+    },
     lines: [
       L("dist ← empty map with ∞ as default", 1,
         "Vi vet ikke hvor langt det er noe sted ennå, så vi skriver «uendelig».",
@@ -649,6 +724,17 @@
     name: "BellmanFord", params: "G, s",
     input: "En vektet rettet graf G = (V, E) og en startnode s",
     output: "dist: korteste avstand fra s til hver node, eller feil ved negativ sykel",
+    vardoc: {
+      G: "den vektede, rettede grafen",
+      s: "startnoden",
+      dist: "korteste avstand fra s til hver node funnet så langt",
+      V: "alle nodene; |V| er antall noder",
+      u: "noden kanten går fra",
+      v: "noden kanten går til",
+      c: "avstanden til v hvis vi går via u",
+      w: "vekten på en kant: w(u, v) er vekten fra u til v",
+      E: "kantene i grafen"
+    },
     lines: [
       L("dist ← empty map with ∞ as default", 1, "Alle avstander er ukjente.", "Alle starter som ∞.", "Som i Dijkstra er dist[v] hele tiden en øvre grense."),
       L("dist[s] ← 0", 1, "Vi står allerede i s, så det koster ingenting å komme dit.", "Avstanden til start er 0.", "Den eneste avstanden vi vet sikkert fra starten."),
@@ -680,6 +766,18 @@
     name: "Prim", params: "G",
     input: "En sammenhengende, vektet, urettet graf G = (V, E)",
     output: "parents: for hver node, forelderen i et minimalt spenntre",
+    vardoc: {
+      G: "den vektede, urettede grafen",
+      queue: "prioritetskø med par (forelder, node), lettest kant først",
+      parents: "for hver node i treet: forelderen dens",
+      s: "en vilkårlig startnode",
+      V: "alle nodene i grafen",
+      p: "forelderen til u i treet (null for startnoden)",
+      u: "noden vi kanskje legger til i treet nå",
+      v: "en nabo av u (det er en kant fra u til v)",
+      w: "vekten på en kant: w(u, v) er vekten mellom u og v",
+      E: "kantene i grafen"
+    },
     lines: [
       L("queue ← empty priority queue", 1, "En kø der den billigste kommer først.", "Prioritetskø over kanter, ordnet på vekt.", "En min-heap: RemoveMin og Insert koster O(log |V|)."),
       L("parents ← empty map", 1, "Her skriver vi opp hvem som hekter seg på hvem.", "parents[u] = noden u ble koblet til treet fra.", "Nøklene i parents er nodene som er med i treet."),
@@ -756,6 +854,13 @@
     name: "Kruskal", params: "G",
     input: "En vektet, urettet graf G = (V, E)",
     output: "T: kantene i en minimal spennskog (ett spenntre hvis G er sammenhengende)",
+    vardoc: {
+      G: "den vektede, urettede grafen",
+      T: "kantene vi har valgt til spennskogen",
+      E: "kantene i grafen",
+      u: "den ene enden av kanten {u, v}",
+      v: "den andre enden av kanten {u, v}"
+    },
     lines: [
       L("T ← empty set", 1, "Vi har ingen kabler ennå.", "T er kantene vi har valgt.", "Hver node er sitt eget lille tre i starten."),
       L("sort E by weight, lightest first", 1, "Vi sorterer alle kablene fra billigst til dyrest.", "Sorter kantene på vekt.", "Sorteringen koster O(|E| · log(|E|)). Siden |E| ≤ |V|², er log(|E|) ≤ 2 · log(|V|), så det er det samme som O(|E| · log(|V|)). Det er vår egen regning; kurset oppgir ikke kjøretiden til Kruskal."),
@@ -831,6 +936,15 @@
     name: "StronglyConnectedComponents", params: "G",
     input: "En rettet graf G = (V, E)",
     output: "Mengden av sterkt sammenhengende komponenter",
+    vardoc: {
+      G: "den rettede grafen",
+      stack: "nodene fra DFSTopSort, sist ferdig øverst",
+      Gr: "grafen G med alle kantene snudd",
+      visited: "mengden av noder vi har funnet så langt",
+      components: "komponentene vi har funnet så langt",
+      component: "nodene i komponenten vi bygger nå",
+      u: "noden vi tar av stakken nå"
+    },
     lines: [
       L("stack ← DFSTopSort(G)", 1,
         "Først går vi dypt gjennom hele grafen og legger nodene i en bunke når vi er ferdige med dem.",
@@ -932,6 +1046,12 @@
     name: "HasCycle", params: "G",
     input: "En urettet graf G = (V, E)",
     output: "true hvis G har en sykel, ellers false",
+    vardoc: {
+      G: "den urettede grafen vi sjekker",
+      visited: "mengden av noder vi har funnet så langt",
+      u: "noden vi kanskje starter et søk fra",
+      V: "alle nodene i grafen"
+    },
     lines: [
       L("visited ← empty set", 1, "Vi lager én liste med kryss som alle søkene deler.", "Felles visited for alle komponentene.", "Deles av alle kallene, så hver node besøkes bare én gang."),
       L("for u ∈ V do", 1, "Grafen kan bestå av flere biter, så vi prøver å starte et søk fra hver node.", "Sjekk hver komponent.", "Grafen kan ha flere komponenter, og sykelen kan ligge i hvilken som helst av dem."),
@@ -947,6 +1067,14 @@
     name: "HasCycleFrom", params: "G, p, u, visited",
     input: "Urettet graf G, forelderen p (eller null), noden u og visited",
     output: "true hvis DFS fra u finner en sykel",
+    vardoc: {
+      G: "den urettede grafen vi sjekker",
+      p: "noden vi kom fra (forelderen til u), eller null",
+      u: "noden vi står i nå",
+      visited: "mengden av noder vi har funnet så langt",
+      v: "en nabo av u",
+      E: "kantene i grafen"
+    },
     lines: [
       L("add u to visited", 1, "Vi setter kryss ved u, så vi kjenner den igjen hvis vi kommer hit en annen vei.", "Merk u som besøkt.", "Merkes før naboene, slik at en annen vei hit kan oppdages på linje 5."),
       L("for (u, v) ∈ E do", 1, "Vi ser på alle som u er koblet til, én om gangen.", "Gå gjennom naboene v til u.", "O(1 + antall naboer) per node."),
@@ -1044,6 +1172,14 @@
     name: "SeparationVertices", params: "G",
     input: "En sammenhengende urettet graf G = (V, E)",
     output: "seps: alle separasjonsnodene i G",
+    vardoc: {
+      G: "den sammenhengende, urettede grafen",
+      depth: "dybden til hver besøkt node i DFS-treet",
+      low: "for hver node: den laveste dybden den kan nå",
+      seps: "separasjonsnodene vi har funnet",
+      r: "roten i DFS-treet",
+      V: "alle nodene i grafen"
+    },
     lines: [
       L("depth, low, seps ← empty map, empty map, empty set", 1, "Vi gjør klar tre notatblokker: hvor dypt hver node ligger, hvor høyt den kan klatre, og hvilke noder som holder grafen sammen.", "Delte variabler for alle kallene.", "depth = dybden i DFS-treet; low[u] = laveste dybde vi kan nå fra u ved å gå nedover i DFS-treet og så følge maksimalt én tilbakekant."),
       L("r ← an arbitrary node in V", 1, "Vi velger en hvilken som helst node å starte i. Den blir roten i treet vi lager.", "Velg en rot.", "Hvilken rot vi velger, påvirker ikke svaret."),
@@ -1065,6 +1201,15 @@
   reg(IN.algos, "sepVisit", {
     title: "Visit (separasjonsnoder)",
     name: "Visit", params: "G, u",
+    vardoc: {
+      G: "den urettede grafen",
+      u: "noden vi står i nå",
+      low: "for hver node: den laveste dybden den kan nå",
+      depth: "dybden til hver besøkt node i DFS-treet",
+      v: "en nabo av u",
+      E: "kantene i grafen",
+      seps: "separasjonsnodene vi har funnet"
+    },
     lines: [
       L("low[u] ← depth[u]", 1, "Foreløpig kommer vi ikke høyere enn der vi står.", "low starter som dybden til u.", "low[u] kan bare bli mindre herfra."),
       L("for (u, v) ∈ E do", 1, "Vi ser på alle som u er koblet til, én om gangen.", "Gå gjennom naboene til u.", "Hver kant ses på fra begge ender: O(|E|) til sammen."),
@@ -1101,6 +1246,13 @@
     name: "Type2Verifier", params: "G, C",
     input: "En graf G og et array av noder C",
     output: "Returner JA hvis C viser at G er av type 2, NEI ellers",
+    vardoc: {
+      G: "grafen vi sjekker",
+      C: "sertifikatet: nodene i den påståtte hamiltonske sykelen, i rekkefølge",
+      N: "antall noder i C",
+      i: "indeksen i C vi står på",
+      E: "kantene i grafen"
+    },
     lines: [
       L("N ← |C|", 1, "Vi teller hvor mange hus som er med i forslaget.", "N er antall noder i sertifikatet.",
         "Oppgaven lover at hver node står nøyaktig én gang i C. Da er N = |V|, og det trenger vi ikke sjekke."),
@@ -1166,6 +1318,15 @@
     name: "TwoPaths", params: "G, C, s, t",
     input: "En graf G, to noder s og t og et sertifikat C",
     output: "Skriver ut to distinkte stier fra s til t",
+    vardoc: {
+      G: "grafen",
+      C: "sertifikatet: en hamiltonsk sykel, nodene i rekkefølge",
+      s: "noden stiene starter i",
+      t: "noden stiene ender i",
+      N: "antall noder i C",
+      si: "plassen til s i C",
+      i: "plassen i C vi står på nå"
+    },
     lines: [
       L("N ← |C|", 1, "Vi teller husene på rundturen.", "N er antall noder i sykelen.", "C er en hamiltonsk sykel, så alle nodene står i C, også s og t."),
       L("si ← 0", 1, "Vi begynner å lete etter s fra starten av lista.", "si skal bli plassen til s i C.", "Et lineært søk etter s i C."),
@@ -1264,6 +1425,14 @@
     name: "GarbageCollect", params: "G, R",
     input: "En objektgraf G = (V, E) og en mengde R med objekter",
     output: "Frigjør alle objekter det ikke finnes en referanse til",
+    vardoc: {
+      G: "objektgrafen: objektene og referansene mellom dem",
+      R: "røttene: objektene programmet bruker direkte",
+      visited: "objektene vi kan nå fra røttene",
+      r: "en av røttene i R",
+      V: "alle objektene",
+      v: "et objekt i V"
+    },
     lines: [
       L("visited ← empty set", 1, "En liste over objekter som noen fortsatt kan nå. Den er tom i starten.", "Én felles mengde for alle søkene.",
         "Felles visited gjør at hvert objekt besøkes høyst én gang, uansett hvor mange røtter som når det."),
@@ -1328,6 +1497,19 @@
     name: "TwoColor", params: "G",
     input: "En sammenhengende graf G = (V, E)",
     output: "En graf der nodene er fargelagt hvis det er mulig",
+    vardoc: {
+      G: "den sammenhengende grafen vi fargelegger",
+      s: "en vilkårlig startnode",
+      V: "alle nodene i grafen",
+      "s.color": "fargen til s",
+      R: "fargen rød",
+      stack: "noder med farge som ikke har fått naboene sjekket",
+      u: "noden vi tar av stakken nå",
+      E: "kantene i grafen",
+      v: "en nabo av u (det er en kant fra u til v)",
+      "v.color": "fargen til v (null hvis den ikke har fått farge)",
+      "u.color": "fargen til u"
+    },
     lines: [
       L("s ← an arbitrary node in V", 1, "Vi begynner hos en hvilken som helst node.", "Velg en startnode.", "Grafen er sammenhengende, så ett søk når alle nodene."),
       L("s.color ← R", 1, "Den første får rød farge.", "Startnoden blir rød.", "Valget er fritt: bytter vi alle fargene, er det fortsatt en gyldig farging."),
@@ -1395,6 +1577,16 @@
     name: "PrintLog", params: "G",
     input: "En rettet graf G = (V, E)",
     output: "Skriver ut nodene i V slik at kantene respekteres og tidsstemplene kommer så tidlig som mulig",
+    vardoc: {
+      G: "den rettede grafen",
+      H: "prioritetskø med noder som er klare, lavest tidsstempel først",
+      "v.ts": "tidsstempelet til node v",
+      V: "alle nodene i grafen",
+      v: "en node: først i løkka over V, så en nabo av u",
+      "inDeg[v]": "antall kanter inn til v som ikke er fjernet ennå",
+      u: "noden med lavest tidsstempel, som vi tar ut nå",
+      E: "kantene i grafen"
+    },
     lines: [
       L("H ← empty priority queue ordered by v.ts", 1, "En kø der den med lavest tidsstempel kommer først.", "En min-heap ordnet på tidsstempel.",
         "Det er den eneste endringen fra kursets topologiske sortering: en heap i stedet for en stakk."),
@@ -1459,6 +1651,15 @@
     name: "Settleable", params: "G, T",
     input: "En graf G = (V, E) og en tabell av heltall T",
     output: "true hvis oppgjøret går opp, false ellers",
+    vardoc: {
+      G: "grafen: personene og kantene mellom dem",
+      T: "tabellen med ett heltall (beløp) per node",
+      visited: "mengden av noder vi har funnet så langt",
+      V: "alle nodene i grafen",
+      v: "noden vi kanskje starter et nytt søk fra",
+      C: "komponenten til v: nodene vi nådde fra v",
+      u: "en node i komponenten C"
+    },
     lines: [
       L("visited ← empty set", 1, "Ingen er besøkt ennå.", "Felles mengde for alle søkene.", "Deles av alle søkene, så hver node havner i én komponent."),
       L("for v ∈ V do", 1, "Vi går gjennom alle personene.", "Prøv hver node som start.", "O(|V|) runder i tillegg til søkene."),
@@ -1524,6 +1725,16 @@
     name: "IsDiamond", params: "G",
     input: "En rettet asyklisk graf G = (V, E)",
     output: "true hvis G har en diamantavhengighet, false ellers",
+    vardoc: {
+      G: "den rettede asykliske grafen",
+      s: "noden vi starter søket fra",
+      V: "alle nodene i grafen",
+      visited: "nodene vi har besøkt i dette søket",
+      stack: "nodene vi skal besøke",
+      u: "noden vi tar av stakken nå",
+      E: "kantene i grafen",
+      v: "en nabo av u (det er en kant fra u til v)"
+    },
     lines: [
       L("for s ∈ V do", 1, "Vi ser på alle bibliotekene.", "Finn startnodene.", "|V| runder, men bare noder med inngrad 0 starter et søk."),
       L("if indegree(s) = 0 then", 2, "Vi starter bare fra biblioteker som ingen andre bruker.", "Søk bare fra noder med inngrad 0.",
@@ -1595,6 +1806,19 @@
     name: "JazzOrClassical", params: "G, M, s, k",
     input: "En graf G = (V, E), en ordbok M, en startnode s ∈ V og et heltall k",
     output: "En streng \"jazz\" eller \"klassisk\"",
+    vardoc: {
+      G: "vennegrafen",
+      M: "ordboka: for hver person, sjangrene personen liker",
+      s: "startnoden (deg selv)",
+      k: "hvor mange ledd unna vi teller med",
+      dist: "antall ledd fra s til hver node vi har funnet",
+      queue: "ventelista: noder vi har funnet, men ikke behandlet",
+      jazz: "antall som liker jazz",
+      klassisk: "antall som liker klassisk",
+      u: "noden vi tar ut av køen nå",
+      E: "kantene i grafen",
+      v: "en nabo av u (det er en kant fra u til v)"
+    },
     lines: [
       L("dist ← empty map", 1, "Her skriver vi hvor mange venneledd unna hver person er.", "dist[v] = antall ledd fra s.", "dist fungerer også som visited."),
       L("dist[s] ← 0", 1, "Du selv er 0 ledd unna.", "s har avstand 0.", "Dette merker også s som besøkt."),

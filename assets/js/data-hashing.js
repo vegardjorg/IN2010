@@ -97,6 +97,16 @@
     title: "Separate chaining: innsetting", name: "SeparateChainingInsert", params: "A, k, v",
     input: "Et array A av størrelse N (hver plass er null eller en liste), en nøkkel k og en verdi v",
     output: "Arrayet A, der (k, v) er satt inn",
+    vardoc: {
+      A: "arrayet med N bøtter, hver er null eller en liste",
+      k: "nøkkelen vi setter inn",
+      v: "verdien som hører til k",
+      i: "hjemmeplassen til k, altså nummeret på bøtta",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      N: "antall plasser i A",
+      B: "bøtta på plass i: en liste med (nøkkel, verdi)-par",
+      j: "indeksen til paret vi ser på i bøtta"
+    },
     lines: [
       { code: "i ← h(k, N)", indent: 1,
         eli5: "Regn ut hvilken bøtte nøkkelen hører hjemme i.",
@@ -141,6 +151,15 @@
   reg(IN.algos, "hsChainGet", {
     title: "Separate chaining: oppslag", name: "SeparateChainingGet", params: "A, k",
     input: "Et array A av størrelse N med bøtter, og en nøkkel k", output: "Verdien til k, eller null hvis k ikke finnes",
+    vardoc: {
+      A: "arrayet med N bøtter, hver er null eller en liste",
+      k: "nøkkelen vi leter etter",
+      i: "hjemmeplassen til k, altså nummeret på bøtta",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      N: "antall plasser i A",
+      B: "bøtta på plass i: en liste med (nøkkel, verdi)-par",
+      j: "indeksen til paret vi ser på i bøtta"
+    },
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Regn ut bøttenummeret på samme måte som da nøkkelen ble lagt inn. Da havner vi i riktig bøtte.", normal: "Samme hashfunksjon som ved innsetting, så vi havner i samme bøtte.", teknisk: "O(1)." },
       { code: "B ← A[i]", indent: 1, eli5: "Hent bøtta på den plassen. Kanskje finnes den ikke.", normal: "Hent bøtta på plass i.", teknisk: "A[i] kan være null: bøtta lages først ved første innsetting dit." },
@@ -166,6 +185,14 @@
     title: "Linear probing: innsetting", name: "LinearProbingInsert", params: "A, k, v",
     input: "Et array A av størrelse N som ikke er fullt (ledig plass er null), en nøkkel k og en verdi v",
     output: "Arrayet A, der (k, v) er satt inn",
+    vardoc: {
+      A: "arrayet med N plasser, hver er null eller et (nøkkel, verdi)-par",
+      k: "nøkkelen vi setter inn",
+      v: "verdien som hører til k",
+      i: "plassen vi prøver nå, først hjemmeplassen til k",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      N: "antall plasser i A"
+    },
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Finn plassen nøkkelen helst vil ha.", normal: "Start på hjemmeplassen h(k, N).", teknisk: "h gir alltid en gyldig indeks: 0 ≤ i ≤ N − 1." },
       { code: "while A[i] ≠ null do", indent: 1,
@@ -189,6 +216,13 @@
   reg(IN.algos, "hsProbeGet", {
     title: "Linear probing: oppslag", name: "LinearProbingGet", params: "A, k",
     input: "Et array A av størrelse N og en nøkkel k", output: "Verdien til k, eller null",
+    vardoc: {
+      A: "arrayet med N plasser, hver er null eller et (nøkkel, verdi)-par",
+      k: "nøkkelen vi leter etter",
+      i: "plassen vi prøver nå, først hjemmeplassen til k",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      N: "antall plasser i A"
+    },
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Start der nøkkelen hører hjemme.", normal: "Start på hjemmeplassen.", teknisk: "Samme startpunkt som innsettingen brukte." },
       { code: "while A[i] ≠ null do", indent: 1, eli5: "Så lenge det ligger noe på plassen, leter vi videre …", normal: "Let til vi treffer en ledig plass.",
@@ -207,6 +241,14 @@
   reg(IN.algos, "hsProbeRemove", {
     title: "Linear probing: sletting (tett hullet)", name: "LinearProbingRemove", params: "A, k",
     input: "Et array A av størrelse N som ikke er fullt, og en nøkkel k", output: "A uten k, der alle andre nøkler fortsatt kan finnes",
+    vardoc: {
+      A: "arrayet med N plasser, hver er null eller et (nøkkel, verdi)-par",
+      k: "nøkkelen vi skal slette",
+      i: "plassen vi står på: først der k ligger, så hullet",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      N: "antall plasser i A",
+      j: "plassen etter hullet som vi sjekker nå"
+    },
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Finn nøkkelen først, akkurat som ved oppslag.", normal: "Start på hjemmeplassen til k.", teknisk: "Samme startpunkt som innsetting og oppslag." },
       { code: "while A[i] ≠ null and A[i].key ≠ k do", indent: 1, eli5: "Gå videre til vi finner nøkkelen eller en tom plass.", normal: "Let som ved oppslag: stopp ved k eller ved en ledig plass.", teknisk: "Samme søk som oppslaget, bare skrevet som én løkkebetingelse. Løkka stopper fordi arrayet ikke er fullt." },
@@ -241,6 +283,16 @@
   reg(IN.algos, "hsMarkInsert", {
     title: "Linear probing med slettet-merker: innsetting", name: "InsertWithMarks", params: "A, k, v",
     input: "Array A (ledig = null, slettet = DELETED), nøkkel k, verdi v", output: "A med (k, v)",
+    vardoc: {
+      A: "arrayet med N plasser: null, et par eller et slettet-merke",
+      k: "nøkkelen vi setter inn",
+      v: "verdien som hører til k",
+      i: "plassen vi prøver nå, først hjemmeplassen til k",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      N: "antall plasser i A",
+      p: "plassen til det første slettet-merket, eller null",
+      DELETED: "slettet-merket: ikke null, men uten nøkkel"
+    },
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Vi regner ut hvor nøkkelen helst vil bo, og begynner der.", normal: "Start på hjemmeplassen.", teknisk: "Samme startpunkt som uten merker." },
       { code: "p ← null", indent: 1, eli5: "Vi har ikke sett noen «slettet»-lapp ennå.", normal: "p husker det første slettet-merket vi går forbi.", teknisk: "p er indeksen til det første merket på veien, eller null hvis vi ikke har møtt noe merke ennå." },
@@ -264,6 +316,14 @@
   reg(IN.algos, "hsMarkGet", {
     title: "Linear probing med slettet-merker: oppslag", name: "GetWithMarks", params: "A, k",
     input: "Array A (ledig = null, slettet = DELETED), nøkkel k", output: "Verdien til k, eller null",
+    vardoc: {
+      A: "arrayet med N plasser: null, et par eller et slettet-merke",
+      k: "nøkkelen vi leter etter",
+      i: "plassen vi prøver nå, først hjemmeplassen til k",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      N: "antall plasser i A",
+      DELETED: "slettet-merket: ikke null, men uten nøkkel"
+    },
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Vi regner ut hvor nøkkelen helst vil bo, og begynner der.", normal: "Start på hjemmeplassen.", teknisk: "Samme startpunkt som innsettingen brukte." },
       { code: "while A[i] ≠ null do", indent: 1, eli5: "Vi stopper bare ved helt tomme plasser. En «slettet»-lapp betyr at vi må lete videre.", normal: "Et merke er ikke null, så vi går forbi det.", teknisk: "Det er hele poenget med merket: oppslaget stopper ikke der en nøkkel er slettet." },
@@ -279,6 +339,14 @@
   reg(IN.algos, "hsMarkRemove", {
     title: "Linear probing med slettet-merker: sletting", name: "RemoveWithMark", params: "A, k",
     input: "Array A (ledig = null, slettet = DELETED), nøkkel k", output: "A der k er erstattet med et merke",
+    vardoc: {
+      A: "arrayet med N plasser: null, et par eller et slettet-merke",
+      k: "nøkkelen vi skal slette",
+      i: "plassen vi prøver nå, først hjemmeplassen til k",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      N: "antall plasser i A",
+      DELETED: "slettet-merket: ikke null, men uten nøkkel"
+    },
     lines: [
       { code: "i ← h(k, N)", indent: 1, eli5: "Først må vi finne nøkkelen. Vi starter der den hører hjemme.", normal: "Let som ved oppslag.", teknisk: "Samme søk som oppslaget." },
       { code: "while A[i] ≠ null do", indent: 1, eli5: "Gå til vi finner nøkkelen, eller en tom plass.", normal: "Let til vi finner k eller en ledig plass.", teknisk: "Løkka stopper ved null, ikke ved merker." },
@@ -298,6 +366,15 @@
   reg(IN.algos, "hsInsertRehash", {
     title: "Innsetting med rehash (Linear probing)", name: "Insert", params: "k, v",
     input: "Nøkkel k og verdi v. Hashmapet har arrayet A, størrelsen N og antall par n", output: "(k, v) er satt inn",
+    vardoc: {
+      k: "nøkkelen vi setter inn",
+      v: "verdien som hører til k",
+      n: "antall par i hashmapet",
+      N: "antall plasser i A",
+      i: "plassen vi prøver nå, først hjemmeplassen til k",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      A: "arrayet i hashmapet, med N plasser"
+    },
     lines: [
       { code: "if n / N ≥ 0.75 then", indent: 1, eli5: "Er tabellen minst tre fjerdedeler full? Da blir køene lange, og vi må lage mer plass.", normal: "Sjekk Load factor før innsettingen.",
         teknisk: "Kursnotatets kode bruker grensen 0,75. Forelesningen anslår at en god Load factor trolig ligger mellom 1/2 og 3/4, og at den bør avgjøres ved å prøve.",
@@ -324,6 +401,13 @@
   reg(IN.algos, "hsRehash", {
     title: "Rehash", name: "Rehash", params: "",
     input: "Hashmapet (A, N, n)", output: "A er dobbelt så stort, og alle par er satt inn på nytt",
+    vardoc: {
+      B: "det gamle arrayet",
+      A: "arrayet i hashmapet, byttes ut med et nytt og større",
+      N: "antall plasser i A, dobles her",
+      n: "antall par i hashmapet",
+      j: "plassen vi ser på i det gamle arrayet B"
+    },
     lines: [
       { code: "B ← A", indent: 1, eli5: "Ta vare på den gamle tabellen.", normal: "B er det gamle arrayet.", teknisk: "B peker bare på det gamle arrayet. Ingenting kopieres her." },
       { code: "N ← 2 · N", indent: 1, eli5: "Den nye tabellen blir dobbelt så stor, så det blir lenge til neste gang den blir full.", normal: "Doble størrelsen.", teknisk: "Etter doblingen er Load factor omtrent halvert.",
@@ -348,6 +432,15 @@
   reg(IN.algos, "hsPyGet", {
     title: "Ordbok med indices og entries: oppslag", name: "DictGet", params: "k",
     input: "Nøkkel k. indices har N plasser (null eller en indeks i entries), entries er tettpakket", output: "Verdien til k, eller null",
+    vardoc: {
+      k: "nøkkelen vi leter etter",
+      N: "antall plasser i indices",
+      indices: "tabellen med hull: null eller en indeks i entries",
+      i: "plassen vi prøver nå i indices",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      e: "paret i entries som plass i peker på",
+      entries: "tettpakket liste med (nøkkel, verdi)-par i innsettingsrekkefølge"
+    },
     lines: [
       { code: "N ← |indices|", indent: 1, eli5: "N er antall plasser i den store tabellen med hull.", normal: "N er størrelsen på indices, tabellen med hull.", teknisk: "Ikke |entries|: entries har bare n plasser, uten hull." },
       { code: "i ← h(k, N)", indent: 1, eli5: "Finn hjemmeplassen i den store tabellen med hull.", normal: "Hjemmeplass i indices.", teknisk: "Samme hashfunksjon som før, men nå mod N = |indices|." },
@@ -365,6 +458,16 @@
   reg(IN.algos, "hsPyInsert", {
     title: "Ordbok med indices og entries: innsetting", name: "DictInsert", params: "k, v",
     input: "Nøkkel k og verdi v", output: "(k, v) ligger i entries, og indices peker på det",
+    vardoc: {
+      k: "nøkkelen vi setter inn",
+      v: "verdien som hører til k",
+      N: "antall plasser i indices",
+      indices: "tabellen med hull: null eller en indeks i entries",
+      i: "plassen vi prøver nå i indices",
+      h: "hashfunksjonen: gir en plass fra 0 til N − 1",
+      e: "paret i entries som plass i peker på",
+      entries: "tettpakket liste med (nøkkel, verdi)-par i innsettingsrekkefølge"
+    },
     lines: [
       { code: "N ← |indices|", indent: 1, eli5: "N er antall plasser i den store tabellen med hull.", normal: "N er størrelsen på indices. Det er der vi prober.", teknisk: "N er størrelsen på indices, ikke på entries." },
       { code: "i ← h(k, N)", indent: 1, eli5: "Finn hjemmeplassen i den store tabellen med hull.", normal: "Hjemmeplass i indices.", teknisk: "Hjemmeplassen ligger i indices." },
@@ -391,6 +494,12 @@
   reg(IN.algos, "hsMostFrequent", {
     title: "Flest forekomster med hashmap", name: "MostFrequent", params: "A",
     input: "Et array A med n ≥ 1 elementer", output: "Et element som forekommer flest ganger",
+    vardoc: {
+      A: "arrayet vi teller i, med n ≥ 1 elementer",
+      F: "hashmap: element ↦ antall ganger vi har sett det",
+      m: "det hyppigste elementet så langt",
+      x: "elementet i A vi ser på nå"
+    },
     lines: [
       { code: "F ← empty hashmap", indent: 1, eli5: "Vi lager en tom telleliste. Der skriver vi ned hvor mange vi har sett av hvert tall.", normal: "F teller hvor mange ganger hvert element er sett.", teknisk: "Frekvenstabell: element ↦ antall." },
       { code: "m ← A[0]", indent: 1, eli5: "Vi gjetter at det første tallet er vinneren.", normal: "m er det foreløpig hyppigste elementet. Vi starter med A[0].", teknisk: "Første iterasjon teller A[0], så F.get(m) er definert når vi sammenligner." },
@@ -411,6 +520,13 @@
   reg(IN.algos, "hsSubanagram", {
     title: "Subanagram med frekvenstabeller", name: "IsSubanagramOf2", params: "W, S",
     input: "Strenger W og S", output: "true hvis W kan skrives med bokstavene i S (uten gjenbruk)",
+    vardoc: {
+      W: "ordet vi vil skrive",
+      S: "bokstavene vi har å ta av",
+      F: "antall av hver bokstav i W",
+      G: "antall av hver bokstav i S",
+      c: "bokstaven i W vi sjekker nå"
+    },
     lines: [
       { code: "F ← FreqTable(W)", indent: 1, eli5: "Tell bokstavene i ordet.", normal: "Antall av hver bokstav i W.", teknisk: "O(w)." },
       { code: "G ← FreqTable(S)", indent: 1, eli5: "Tell bokstavene du har.", normal: "Antall av hver bokstav i S.", teknisk: "O(s)." },

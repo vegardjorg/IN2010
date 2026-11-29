@@ -27,6 +27,13 @@
     name: "SelectionSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    vardoc: {
+      A: "arrayet vi sorterer",
+      n: "antall elementer i A",
+      i: "plassen vi skal fylle nå",
+      k: "indeksen til det minste elementet vi har sett",
+      j: "indeksen vi sammenligner med"
+    },
     lines: [
       { code: "for i ← 0 to n − 1 do", indent: 1,
         eli5: "Vi skal fylle plassene fra venstre. «i» er plassen vi jobber med akkurat nå – først plass 0, så 1, og så videre.",
@@ -134,6 +141,12 @@
     name: "BubbleSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    vardoc: {
+      A: "arrayet vi sorterer",
+      n: "antall elementer i A",
+      i: "antall runder vi har gjort",
+      j: "indeksen vi står på; vi sammenligner A[j] og A[j + 1]"
+    },
     lines: [
       { code: "for i ← 0 to n − 2 do", indent: 1,
         eli5: "Vi tar runde etter runde gjennom tallene. I hver runde bobler det største tallet som er igjen, helt bakerst.",
@@ -212,6 +225,12 @@
     name: "InsertionSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    vardoc: {
+      A: "arrayet vi sorterer",
+      n: "antall elementer i A",
+      i: "indeksen til elementet vi setter inn nå",
+      j: "der elementet står mens det flyttes mot venstre"
+    },
     lines: [
       { code: "for i ← 1 to n − 1 do", indent: 1,
         eli5: "Tenk på kortene i hånda: venstre del er sortert. Vi tar neste kort og skal få det på rett plass.",
@@ -312,6 +331,11 @@
     name: "GnomeSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    vardoc: {
+      A: "arrayet vi sorterer",
+      i: "indeksen vi står på",
+      n: "antall elementer i A"
+    },
     lines: [
       { code: "i ← 0", indent: 1,
         eli5: "Nissen starter helt til venstre, på plass 0.",
@@ -413,6 +437,14 @@
     name: "BinarySearch", params: "A, x",
     input: "Et sortert array A med n elementer, og et element x",
     output: "Indeksen til x i A, eller −1 hvis x ikke finnes",
+    vardoc: {
+      A: "det sorterte arrayet vi søker i",
+      x: "verdien vi leter etter",
+      low: "laveste indeks der x fortsatt kan stå",
+      n: "antall elementer i A",
+      high: "høyeste indeks der x fortsatt kan stå",
+      mid: "indeksen midt mellom low og high"
+    },
     lines: [
       { code: "low ← 0", indent: 1, eli5: "Vi leter i hele boka. «low» er første side vi fortsatt leter på.", normal: "low er nedre grense for søkeintervallet.", teknisk: "Vi leter bare i A[low..high]. Ligger x i A, ligger den der." },
       { code: "high ← n − 1", indent: 1, eli5: "«high» er siste side vi fortsatt leter på.", normal: "high er øvre grense: siste indeks.", teknisk: "Start: hele arrayet, A[0..n − 1]." },
@@ -481,6 +513,12 @@
     name: "HeapInsert", params: "A, x",
     input: "Et array A som representerer en heap med n elementer, og et element x",
     output: "Et array som representerer en heap, som inneholder x",
+    vardoc: {
+      A: "arrayet som holder heapen",
+      x: "verdien vi setter inn",
+      n: "antall elementer i heapen før innsettingen",
+      i: "indeksen der x står nå"
+    },
     lines: [
       { code: "A[n] ← x", indent: 1,
         eli5: "Vi legger det nye tallet bakerst – på den første ledige plassen nederst i treet.",
@@ -519,6 +557,13 @@
     name: "MergeSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    vardoc: {
+      A: "arrayet vi sorterer",
+      n: "antall elementer i A",
+      i: "midten: der vi deler A i to",
+      A1: "venstre halvdel, sortert",
+      A2: "høyre halvdel, sortert"
+    },
     lines: [
       { code: "if n ≤ 1 then", indent: 1,
         eli5: "Har bunken bare ett kort (eller ingen), er den alt sortert.",
@@ -562,6 +607,14 @@
     name: "Merge", params: "A1, A2, A",
     input: "To sorterte arrayer A1 og A2 og et array A, der |A1| + |A2| = |A| = n",
     output: "Et sortert array A med elementene fra A1 og A2",
+    vardoc: {
+      A1: "den sorterte venstre halvdelen",
+      A2: "den sorterte høyre halvdelen",
+      A: "arrayet vi fletter inn i",
+      i: "indeksen i A1 vi står på",
+      j: "indeksen i A2 vi står på",
+      "i + j": "plassen i A vi skriver til"
+    },
     lines: [
       { code: "i ← 0", indent: 1,
         eli5: "Vi peker på det første kortet i venstre bunke (A1) …",
@@ -778,6 +831,12 @@
     name: "Quicksort", params: "A, low, high",
     input: "Et array A og indeksene low og high (hele arrayet: low = 0, high = n − 1)",
     output: "A[low..high] er sortert",
+    vardoc: {
+      A: "arrayet vi sorterer",
+      low: "første indeks i delen vi sorterer",
+      high: "siste indeks i delen vi sorterer",
+      p: "indeksen der pivoten havnet"
+    },
     lines: [
       { code: "if low ≥ high then", indent: 1,
         eli5: "Er stykket vi skal sortere tomt, eller bare ett tall? Da er det allerede sortert.",
@@ -818,6 +877,15 @@
     name: "Partition", params: "A, low, high",
     input: "Et array A og indeksene low og high",
     output: "Mindre elementer til venstre og større til høyre for en indeks; indeksen returneres",
+    vardoc: {
+      A: "arrayet vi deler opp",
+      low: "første indeks i delen",
+      high: "siste indeks i delen",
+      p: "indeksen til pivoten vi valgte",
+      pivot: "verdien vi deler opp etter",
+      left: "leter fra venstre etter et element større enn pivot",
+      right: "leter fra høyre etter et element mindre enn pivot"
+    },
     lines: [
       { code: "p ← ChoosePivot(A, low, high)", indent: 1,
         eli5: "Vi velger hvilket tall som skal være «målestokken» (pivot).",
@@ -1016,6 +1084,16 @@
     name: "BucketSort", params: "A",
     input: "Et array A med n elementer, der hver nøkkel er et heltall fra 0 til N − 1",
     output: "A er sortert (stabilt)",
+    vardoc: {
+      A: "arrayet vi sorterer",
+      B: "bøttene: én liste per mulig nøkkel",
+      N: "antall bøtter (mulige nøkler)",
+      i: "indeksen i A vi står på",
+      n: "antall elementer i A",
+      k: "nøkkelen, altså nummeret på bøtta",
+      j: "neste ledige plass i A",
+      x: "et element i bøtta B[k]"
+    },
     lines: [
       { code: "B ← array of N empty lists", indent: 1,
         eli5: "Vi setter fram én tom bøtte for hver mulige verdi – bøtte 0, bøtte 1, og så videre.",
@@ -1072,6 +1150,11 @@
     name: "RadixSort", params: "A",
     input: "Et array A med n ikke-negative heltall",
     output: "A er sortert",
+    vardoc: {
+      A: "arrayet med tall vi sorterer",
+      d: "antall sifre i det største tallet",
+      i: "posisjonen til sifferet vi sorterer etter nå"
+    },
     lines: [
       { code: "d ← number of digits in the largest number", indent: 1,
         eli5: "Først teller vi hvor mange siffer det største tallet har. Så mange runder trenger vi.",
@@ -1222,6 +1305,15 @@
     name: "EtymologySort", params: "A",
     input: "Et array A med n ordobjekter, sortert alfabetisk; færre enn 100 kategorier i en fast rekkefølge",
     output: "A sortert etter kategori, alfabetisk innen hver kategori",
+    vardoc: {
+      A: "arrayet vi sorterer",
+      B: "ordnet map: én liste per kategori",
+      i: "indeksen i A vi står på",
+      n: "antall elementer i A",
+      j: "neste ledige plass i A",
+      c: "kategorien vi står på",
+      v: "et element i lista B[c]"
+    },
     lines: [
       { code: "B ← ordered map with an empty list as default value", indent: 1,
         eli5: "Én bøtte per kategori, i den faste rekkefølgen kategoriene har.",
@@ -1262,6 +1354,15 @@
     name: "SortSubanagrams", params: "A",
     input: "Et array A med n ord, sortert alfabetisk",
     output: "A sortert etter lengde, lengst først, alfabetisk innen lik lengde",
+    vardoc: {
+      A: "arrayet med ord vi sorterer",
+      B: "hashmap: ordlengde → liste med ord",
+      i: "indeksen i A vi står på",
+      n: "antall ord i A",
+      k: "lengden til et ord (nøkkel i B)",
+      j: "neste ledige plass i A",
+      w: "et ord i lista B[k]"
+    },
     lines: [
       { code: "B ← empty hashmap", indent: 1,
         eli5: "Bøttene: én per ordlengde vi møter.",

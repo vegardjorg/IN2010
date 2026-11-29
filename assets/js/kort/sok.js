@@ -128,7 +128,8 @@
     key: "H2020-5", year: "H2020", oppgave_nr: "Oppgave 5", title: "Søk", points: 12,
     ark: "Søk", ordrett: true,
     oppgave: (function () {
-      function P(name, body) { return { name: name, params: "A, B", lines: body.map(function (x) { return { code: x[0], indent: x[1] }; }) }; }
+      var ISECT_VD = { A: "arrayet med n heltall vi søker i", B: "arrayet med k heltall vi sjekker", x: "tallet i B vi står på" };
+      function P(name, body) { return { name: name, params: "A, B", vardoc: ISECT_VD, lines: body.map(function (x) { return { code: x[0], indent: x[1] }; }) }; }
       var ISECT = [
         P("Intersection1", [["for x in B do", 1], ["if Search(A, x) then", 2], ["print(x)", 3]]),
         P("Intersection2", [["for x in B do", 1], ["if BinarySearch(A, x) then", 2], ["print(x)", 3]]),

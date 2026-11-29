@@ -2473,6 +2473,12 @@ body[data-page="crash"] .cr-step { scroll-margin-top: 0; }
 .pc-notes p { margin: .3rem 0; }
 .pc-notes-head { display: flex; align-items: center; gap: .5rem; }
 .pc-notes-x { margin-left: auto; }
+/* Variablene i den valgte linja (pseudocode.js varsHTML) */
+.pc-vars { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .6rem; margin: .45rem 0 .3rem; padding-top: .4rem;
+  border-top: 1px dashed var(--color-outline-variant); font-size: var(--text-sm); }
+.pc-vars dt { margin: 0; white-space: nowrap; }
+.pc-vars dt code { font-size: .92em; }
+.pc-vars dd { margin: 0; color: var(--color-on-surface-variant); }
 
 /* ============================================================
    UI/UX-runde (mobil og PC): treffflater, tabeller, faner, stegrad, linjelengde
