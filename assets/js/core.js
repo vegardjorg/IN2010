@@ -227,9 +227,10 @@
       if (v && v.nodeType) bodyEl.appendChild(v);
       else bodyEl.innerHTML = String(v);
       IN.symbolTips(bodyEl);
+      if (IN.oTrappIn) IN.oTrappIn(bodyEl, ".cmp-table td");
     }
-    scope.onChange(paint); paint();
     clear(host); host.appendChild(block);
+    scope.onChange(paint); paint();
     return { el: block, paint: paint, scope: scope };
   };
 
@@ -811,6 +812,7 @@
     document.addEventListener("in:svar-straks", onPref);
     host._qzOff = function () { document.removeEventListener("in:svar-straks", onPref); host._qzOff = null; };
     paint();
+    IN.symbolTips(list);
     return { check: doCheck, reset: doReset, counts: counts, el: wrap };
   }
 
@@ -1095,7 +1097,6 @@
 
     order.forEach(function (k) { body.appendChild(panes[k]); });
     body.insertBefore(bar, body.firstChild);
-    IN.symbolTips(op);
 
     // Bunnlinje: kilde til venstre, «Hvordan gikk det?» til høyre (lik i alle faner)
     var self = selfAssess(card, d, opts);
@@ -1103,6 +1104,19 @@
     body.appendChild(el("div", { class: "et-foot" }, [src.firstChild ? src : null, self]));
     card.appendChild(body);
     host.appendChild(card);
+
+    // Interaktive oppgaver (Sant/Usant eller flervalg) rett i Oppgave-fanen når kortet oppgir d.tf eller d.quiz
+    if (d.tf && d.tf.length && IN.tfTest) {
+      var tfBox = el("div", { class: "et-int" });
+      op.insertBefore(tfBox, op.querySelector(".et-avvik") || null);
+      IN.tfTest(tfBox, d.tf, { id: "et-tf-" + (d.key || base), lead: d.tfLead || "Svar Sant eller Usant på hver påstand og trykk «Sjekk svar»." });
+    }
+    if (d.quiz && d.quiz.length && IN.quiz) {
+      var qzBox = el("div", { class: "et-int" });
+      op.insertBefore(qzBox, op.querySelector(".et-avvik") || null);
+      IN.quiz(qzBox, d.quiz, { id: "et-qz-" + (d.key || base) });
+    }
+    IN.symbolTips(op);
 
     // Statusbrikken i toppen følger den lagrede fremdriften (kort:<side>:<id>)
     function paintStatus() {
@@ -1726,7 +1740,7 @@
      Ett felles tips (#sym-tip) med delegerte lyttere på document, så ingen lyttere per symbol:
      hover (mus), fokus (tastatur: første forekomst av hvert symbol per boks får tabindex), trykk (touch).
      Tipset legges OVER symbolet, så det ikke kolliderer med linjetipset (#pc-tip) under pseudokodelinja. */
-  var SYM_BOX = ".sp-explain, .callout, .explain-body, .et-content, .et-pf-body, .qz-exp, .qz-prompt, .pc-exp-body, .bigo-why";
+  var SYM_BOX = ".sp-explain, .callout, .explain-body, .et-content, .et-pf-body, .qz-exp, .qz-prompt, .pc-exp-body, .bigo-why, .cr-ol";
   var SYM_SKIP = "code, kbd, pre, samp, a, button, input, textarea, select, label, svg, script, style, .sym, .pseudo, .parsons, .kbd, .tagline, [contenteditable]";
   var symSt = { tip: null, cur: null, at: 0, ptr: "mouse", bound: false };
   IN.symbolTips = function (root) {
@@ -1992,7 +2006,7 @@
      mellomlager ved oppstart, når fanen blir synlig igjen og hver halvtime. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
-  IN.VERSION = "20261130b";
+  IN.VERSION = "20261130c";
   function initVersionCheck() {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     var DISMISS = "in2010:ny-versjon-skjult", last = 0, shown = null;

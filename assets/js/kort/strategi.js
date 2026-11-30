@@ -168,14 +168,17 @@
   /* ---------- Kortene ---------- */
     def("H2021-6", { host: "#exam-h2021-6" }, function () { return { key: "H2021-6", year: "H2021", title: "Litt om beregnbarhet og kompleksitet", oppgave_nr: "Oppgave 6", points: 8,
       ark: "Litt om beregnbarhet og kompleksitet", ordrett: true,
-      oppgave: IN.oppg({
-        intro: "<p>For alle spørsmålene nedenfor, svar Sant eller Usant.</p>",
-        parts: tfParts(["Det er bevist at P = NP.", "Det er bevist at P ≠ NP.",
-          "Alle NP-komplette problemer kan polynomtidsreduseres til hverandre.", "Alle problemer i P er også i NP.",
-          "Alle avgjørelsesproblemer er enten i P eller NP.", "Alle problemer hvor JA-instanser kan verifiseres i polynomiell tid, er i NP.",
-          "Hvis noen klarer å løse avgjørelsesproblemet Hamiltonsykel, Knapsack eller Sudoku i polynomiell tid, så har de bevist at P = NP.",
-          "Alle avgjørelsesproblemer kan løses med en rask nok datamaskin."])
-      }),
+      oppgave: "<p>For alle spørsmålene nedenfor, svar Sant eller Usant.</p>",
+      tf: [
+        { s: "Det er bevist at P = NP.", answer: false, explain: "P mot NP er et åpent problem. Ingen har bevist noen av retningene." },
+        { s: "Det er bevist at P ≠ NP.", answer: false, explain: "Heller ikke det er bevist. De fleste tror det, men tro er ikke bevis." },
+        { s: "Alle NP-komplette problemer kan polynomtidsreduseres til hverandre.", answer: true, explain: "Hvert NP-komplett problem er i NP og NP-hardt. Da kan alt i NP, også de andre NP-komplette, reduseres til det i polynomiell tid." },
+        { s: "Alle problemer i P er også i NP.", answer: true, explain: "Kan du løse et problem i polynomiell tid, kan du verifisere et JA-svar ved å løse det selv. P ⊆ NP." },
+        { s: "Alle avgjørelsesproblemer er enten i P eller NP.", answer: false, explain: "Siden P ⊆ NP, sier påstanden at alt er i NP. Men det finnes problemer utenfor NP, for eksempel uløselige problemer som stoppeproblemet (HALT)." },
+        { s: "Alle problemer hvor JA-instanser kan verifiseres i polynomiell tid, er i NP.", answer: true, explain: "Det er selve definisjonen av NP." },
+        { s: "Hvis noen klarer å løse avgjørelsesproblemet Hamiltonsykel, Knapsack eller Sudoku i polynomiell tid, så har de bevist at P = NP.", answer: true, explain: "Alle tre er NP-komplette (Knapsack som avgjørelsesproblem, Sudoku på generelle n × n-brett). En polynomiell algoritme for ett NP-komplett problem gir polynomielle algoritmer for alt i NP, og da er P = NP." },
+        { s: "Alle avgjørelsesproblemer kan løses med en rask nok datamaskin.", answer: false, explain: "Stoppeproblemet (HALT) er uløselig: ingen algoritme løser det, uansett hvor rask maskinen er." }
+      ],
       losning: sol(tfSol([
         [false, "P mot NP er et åpent problem. Ingen har bevist noen av retningene."],
         [false, "Heller ikke det er bevist. De fleste tror det, men tro er ikke bevis."],
@@ -193,7 +196,7 @@
 
     def("H2020-8", { host: "#exam-h2020-8" }, function () { return { key: "H2020-8", deler: ["(a)", "(b)"], year: "H2020", title: "Fire typer grafer: verifikator og NP", oppgave_nr: "Oppgave 8 (a–b)", points: 10,
       ark: "Fire typer grafer", ordrett: true,
-      avvik: "<p>Avvik fra eksamensarket: bare deloppgave (a) og (b) vises her, fordi resten av oppgaven handler om grafer og står på <a href=\"06-grafer.html\">Grafer</a>. Eksempelgrafen er vår egen figur, fordi arket ikke har noen figur til (a) og (b).</p>",
+      avvik: "<p>Bare deloppgave (a) og (b) vises her, fordi resten av oppgaven handler om grafer og står på <a href=\"06-grafer.html\">Grafer</a>. Eksempelgrafen er vår egen figur, fordi arket ikke har noen figur til (a) og (b).</p>",
       oppgave: o8(),
       demo: HAM_DEMO,
       losning: sol(["Gå gjennom C med i fra 0 til N − 1, og sjekk at {C[i], C[(i + 1) mod N]} er en kant i G. Mangler én kant, returner NEI. Finnes alle, returner JA. mod N tar med kanten fra den siste noden tilbake til den første.",
@@ -204,8 +207,12 @@
 
     def("H2020-7", { host: "#exam-h2020-7a" }, function () { return { key: "H2020-7", deler: ["(a)"], year: "H2020", title: "Subanagram: hva er kjøretiden?", oppgave_nr: "Oppgave 7 (a)", points: 4,
       ark: "Subanagram", ordrett: true,
-      avvik: "<p>Avvik fra eksamensarket: bare deloppgave (a) vises her. (b) og (c) står på <a href=\"05-hashing.html\">Hashing</a>, og (d) på <a href=\"01-sortering.html\">Sortering</a>. Svaralternativene var et flervalg i Inspera og står ikke på arket. De er hentet fra sensorveiledningen.</p>",
+      avvik: "<p>Bare deloppgave (a) vises her. (b) og (c) står på <a href=\"05-hashing.html\">Hashing</a>, og (d) på <a href=\"01-sortering.html\">Sortering</a>. Svaralternativene var et flervalg i Inspera og står ikke på arket. De er hentet fra sensorveiledningen.</p>",
       oppgave: o7a(),
+      quiz: [
+        { q: "Hva er kjøretidskompleksiteten til IsSubanagramOf(W, S)?", options: ["O(w + s)", "O(s · w)", "O(w²)", "O(s²)"], answer: 1,
+          explain: "Løkka går s ganger, og hver runde søker i og fjerner fra r som har opptil w tegn: O(w + s · w) = O(s · w)." }
+      ],
       losning: sol(["<b>O(s · w).</b> Løkka går s ganger, én gang per bokstav i S. Hver runde sjekker om c er i r og fjerner kanskje en forekomst. r har opptil w tegn, så hver runde er O(w). Kopien i starten er O(w). Totalt O(w + s · w) = O(s · w)."]),
       kjerne: "<p>Runder × kostnad per runde. Her ligger den lineære kostnaden gjemt i operasjonene på r, ikke i en synlig indre løkke.</p>",
       tips: ["Se etter operasjoner på lister og strenger inni løkker: kopiere, sjekke om noe finnes og fjerne er lineære her.", "Med en frekvenstabell (hashmap fra bokstav til antall) blir det O(w + s). Det var neste deloppgave."]
@@ -213,7 +220,7 @@
 
     def("H2020-7", { host: "#exam-h2020-7c" }, function () { return { key: "H2020-7", deler: ["(c)"], year: "H2020", title: "Subanagram: to strategier", oppgave_nr: "Oppgave 7 (c)", points: 6,
       ark: "Subanagram", ordrett: true,
-      avvik: "<p>Avvik fra eksamensarket: bare deloppgave (c) vises her. IsSubanagramOf2 er prosedyren fra (b), som står på <a href=\"05-hashing.html\">Hashing</a>. På arket står de to strategiene i hver sin kolonne, slik som her.</p>",
+      avvik: "<p>Bare deloppgave (c) vises her. IsSubanagramOf2 er prosedyren fra (b), som står på <a href=\"05-hashing.html\">Hashing</a>. På arket står de to strategiene i hver sin kolonne, slik som her.</p>",
       oppgave: o7c(),
       losning: sol(["Strategi 1 avhenger av d, w og s. Strategi 2 avhenger bare av s, men eksponentielt.",
         "Ordene i en ordbok er korte, mens ordboka er stor. Derfor er det d som dominerer i Strategi 1: hele ordboka må gjennomgås for hver spørring.",
@@ -226,14 +233,20 @@
 
     def("H2022-2", { host: "#exam-h2022-2" }, function () { return { key: "H2022-2", year: "H2022", title: "Litt av hvert", oppgave_nr: "Oppgave 2", points: 10,
       ark: "Litt av hvert", ordrett: true,
-      avvik: "<p>Avvik fra eksamensarket: arket har ingen innledning til påstandene. De var sant/usant-spørsmål i Inspera, og linja «Svar Sant eller Usant» er lagt til her for å si hvordan de besvares. «kan ikke har» i (j) står slik på arket.</p>",
-      oppgave: IN.oppg({
-        intro: "<p class=\"small muted\">Svar Sant eller Usant på hver påstand.</p>",
-        parts: tfParts(["Binære trær består av noder som har opptil to barn.", "Hvis en algoritme bruker O(n) antall steg sier vi den har lineær kjøretidskompleksitet.", "Kjøretidskompleksitet til Mergesort er O(n · log(n)).",
-          "Det er umulig å sjekke om et array er sortert i O(n).", "Binærsøk på arrayer er betydelig raskere enn binærsøk på lenkede lister.",
-          "Kjøretidskompleksitet sier noe om hvor mange steg en algoritme bruker i forhold til størrelsen på input.", "Dersom en algoritme har bedre kjøretidskompleksitet enn en annen algoritme, så vil den alltid bruke færre steg uansett størrelse på input.",
-          "Huffman-koding brukes for å komprimere data.", "Rotnoden av et tre er den eneste noden som ikke har en forelder.", "En graf med n noder kan ikke har mer enn n kanter."])
-      }),
+      avvik: "<p>Arket har ingen innledning til påstandene. De var sant/usant-spørsmål i Inspera, og linja «Svar Sant eller Usant» er lagt til her for å si hvordan de besvares. «kan ikke har» i (j) står slik på arket.</p>",
+      oppgave: "<p class=\"small muted\">Svar Sant eller Usant på hver påstand.</p>",
+      tf: [
+        { s: "Binære trær består av noder som har opptil to barn.", answer: true, explain: "Det er definisjonen av et binærtre." },
+        { s: "Hvis en algoritme bruker O(n) antall steg sier vi den har lineær kjøretidskompleksitet.", answer: true, explain: "O(n) er den lineære klassen. (Strengt tatt er O en øvre grense, men på eksamen leses «O(n) steg» som «lineær».)" },
+        { s: "Kjøretidskompleksitet til Mergesort er O(n · log(n)).", answer: true, explain: "I alle tilfeller: log n nivåer med O(n) fletting per nivå." },
+        { s: "Det er umulig å sjekke om et array er sortert i O(n).", answer: false, explain: "Gå gjennom arrayet én gang og sjekk at A[i] ≤ A[i + 1] for alle naboer. Det er O(n)." },
+        { s: "Binærsøk på arrayer er betydelig raskere enn binærsøk på lenkede lister.", answer: true, explain: "Binærsøk hopper til midten. Det er O(1) i et array, men krever at vi går dit steg for steg i en lenket liste." },
+        { s: "Kjøretidskompleksitet sier noe om hvor mange steg en algoritme bruker i forhold til størrelsen på input.", answer: true, explain: "Det er det kjøretidskompleksitet måler: veksten i antall steg når input vokser." },
+        { s: "Dersom en algoritme har bedre kjøretidskompleksitet enn en annen algoritme, så vil den alltid bruke færre steg uansett størrelse på input.", answer: false, explain: "O sier noe om veksten for store n. For små input kan konstantene gjøre at den «dårligere» algoritmen bruker færre steg." },
+        { s: "Huffman-koding brukes for å komprimere data.", answer: true, explain: "Vanlige symboler får korte koder, så teksten blir kortere." },
+        { s: "Rotnoden av et tre er den eneste noden som ikke har en forelder.", answer: true, explain: "Alle andre noder har nøyaktig én forelder." },
+        { s: "En graf med n noder kan ikke har mer enn n kanter.", answer: false, explain: "En urettet graf kan ha opptil n(n − 1)/2 kanter, langt flere enn n." }
+      ],
       losning: sol(tfSol([
         [true, "Det er definisjonen av et binærtre."],
         [true, "O(n) er den lineære klassen. (Strengt tatt er O en øvre grense, men på eksamen leses «O(n) steg» som «lineær».)"],

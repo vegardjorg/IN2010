@@ -90,8 +90,13 @@
         hvorfor: "Gir ingen poeng i seg selv, men reglene bestemmer hvordan du henter poeng i alt annet. Formatet har vært det samme siden 2021: oppvarming (2 p), en automatisk rettet del 1 og en del 2 med langsvar. Siden 2021 er det ingen hjelpemidler.",
         kjerne: t(
           "Eksamen er som et brettspill med faste regler. Først et lett spørsmål. Så mange små «sant eller usant», der det lønner seg å svare på alt. Til slutt større oppgaver der du forklarer, skriver pseudokode og sier hvor lang tid løsningen tar. Den som kan reglene, taper færre poeng på dumme ting.",
-          "<p>Eksamen er 100 poeng: oppvarming (2 p), del 1 med sant/usant (32, 22 og 26 p i 2023–2025) og del 2 med 6–7 langsvarsoppgaver. I del 1 teller blankt og galt likt, så svar på alle. I del 2 gir lavere kjøretid flere poeng, og du kan bruke pensumalgoritmer uten å skrive dem selv (står i oppgavesettene fra 2023). Gjør rede for antagelsene dine.</p>",
-          "<p>Del 1 (2023–2025): N påstander, n riktige, poeng = 2 · max(n − N/2, 0). Ren gjetting gir i snitt 0. Del 2: sensorveiledningene gir poeng i trinn etter kjøretid (optimal løsning full pott). Hvor mye en tregere, riktig løsning gir, varierer: 4 av 5 for O(n log n) på H2023 Finn duplikat, inntil 5 av 8 for O(n²) på H2023 diameter og 4 av 6 for kvadratisk CheckBST på H2022, men høyst 1 p for verre enn O(n log n) på Finn duplikat. Mangler kjøretiden eller er den feil, mister du poengene for kjøretidsdelen (ofte 1–2 p), eller det trekkes (H2023: 1 p). Hva en riktig idé uten pseudokode gir, varierer: H2021 12 ga opptil 5 av 10 for en setning med riktig idé, og H2024 2c sa at en god beskrivelse på naturlig språk gir like god uttelling. Presis tekst kan gi mer enn uklar pseudokode.</p>"),
+          "<p>Eksamen varer <b>4 timer (240 min)</b> og gir 100 poeng: oppvarming (2 p), del 1 med sant/usant (32, 22 og 26 p i 2023–2025) og del 2 med 6–7 langsvarsoppgaver. I del 1 gis poeng etter formelen <span class=\"mono\">2 · max(n − N/2, 0)</span>, og blankt teller som galt, så svar på alle. I del 2 gir lavere kjøretid flere poeng, og du kan bruke pensumalgoritmer som byggeklosser uten å skrive dem selv (står i oppgavesettene fra 2023). Gjør rede for antagelsene dine.</p>",
+          "<ul>" +
+          "<li><b>Del 1 (2023–2025):</b> <span class=\"mono\">N</span> påstander, <span class=\"mono\">n</span> riktige, poeng = <span class=\"mono\">2 · max(n − N/2, 0)</span>. Ren gjetting gir i snitt 0.</li>" +
+          "<li><b>Kjøretidstrapp i del 2:</b> optimal løsning gir full pott. Tregere, riktige løsninger gir deluttelling (f.eks. 4 av 5 for <span class=\"mono\">O(n log n)</span> på H2023 Finn duplikat, inntil 5 av 8 for <span class=\"mono\">O(n²)</span> på H2023 diameter og 4 av 6 for kvadratisk CheckBST på H2022, men høyst 1 p for verre enn <span class=\"mono\">O(n log n)</span> på Finn duplikat).</li>" +
+          "<li><b>Manglende eller feil kjøretid:</b> du mister poengene for kjøretidsdelen (ofte 1–2 p), eller det trekkes (H2023: 1 p).</li>" +
+          "<li><b>Idé uten pseudokode:</b> gir ofte halv uttelling (H2021 12 ga opptil 5 av 10 for riktig idé; H2024 2c ga full uttelling for presis naturlig tekst). Presis tekst kan gi mer enn uklar pseudokode.</li>" +
+          "</ul>"),
         les: [["strategi", "eksamensteknikk", "tek-typer", "Strategi → Oppgavetypene"], ["strategi", "eksamensteknikk", "tek-bygg", "Pensum som byggeklosser"]],
         oppskrift: [
           "<b>Del 1:</b> svar på alle påstandene. Blankt teller som galt.",
@@ -125,7 +130,7 @@
         hvorfor: "2 poeng, og de samme to spørsmålene alle seks år (2020–2025): hva er en algoritme, og hva er en datastruktur? Maks fire setninger hver. Alle rimelige svar gir full pott.",
         kjerne: t(
           "En algoritme er en oppskrift: en liste med klare steg som alltid blir ferdig og gir et svar. En datastruktur er måten du rydder kjøkkenskapet på, slik at du finner det du trenger raskt.",
-          "<p>En <b>algoritme</b> er en presis, trinnvis fremgangsmåte som tar et input, stopper etter endelig mange steg og gir et output som løser et problem. En <b>datastruktur</b> er en måte å organisere data på, slik at operasjonene vi trenger (for eksempel oppslag eller å finne den minste) blir effektive.</p>",
+          "<p>En <b>algoritme</b> er en presis, trinnvis fremgangsmåte som tar et input, stopper etter endelig mange steg og gir et output som løser et problem. En <b>datastruktur</b> er en måte å organisere data på, slik at operasjonene vi trenger (for eksempel oppslag eller å finne den minste) blir effektive. En <b>ADT</b> (abstrakt datatype) beskriver <i>hvilke</i> operasjoner som skal støttes, mens datastrukturen sier <i>hvordan</i> de implementeres.</p>",
           "<p>Algoritme: endelig, entydig beskrevet prosedyre fra input til output, der hvert steg er presist og kjøringen terminerer. Datastruktur: konkret organisering av data i minnet som støtter bestemte operasjoner med gitt kjøretid. En ADT sier <i>hvilke</i> operasjoner som finnes, datastrukturen sier <i>hvordan</i> de gjøres.</p>"),
         les: [["begreper", "algoritme", null, "Begreper → Algoritme"], ["begreper", "adt", null, "Begreper → ADT"]],
         oppskrift: [
@@ -134,7 +139,7 @@
           "Skriv kort og gå videre. Her er det ingenting å vinne på lange svar."
         ],
         eksempel: [["begreper", "algoritme", "ex-algoritme", "Eksempelet i Begreper"]],
-        oppgaver: [],
+        oppgaver: ["b25alg"],
         sjekk: [{ type: "tf", fra: [["begreper", ["algoritme", "datastruktur", "ADT"]]], maks: 6 }],
         feller: [
           "Mer enn fire setninger. Oppgaven sier maks fire.",
@@ -148,17 +153,18 @@
         hvorfor: "Del 1 har vært 32, 22 og 26 poeng (2023–2025). Påstandene for de årene er ikke offentlige, men 2021–2022 viser at kjøretid for pensumoperasjoner går igjen, og kjøretid er i tillegg et eget poeng i nesten hver langsvarsoppgave.",
         kjerne: t(
           "Stor O sier hvor mye lengre tid noe tar når det blir mer å gjøre. Leter du etter et navn i en telefonkatalog, går det fort å slå opp på midten og kaste halvparten hver gang. Å lese hver eneste side går sakte, og det blir verre jo tykkere katalogen er. På eksamen må du kunne hvor fort de vanlige oppskriftene i pensum er, like sikkert som gangetabellen.",
-          "<p>Kunne disse utenat:</p>" +
+          "<p><b>Vekstrekkefølge:</b> <span class=\"mono\">O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ)</span>. Behold største ledd og dropp konstanter (f.eks. <span class=\"mono\">3n² + 10n = O(n²)</span>). Lær disse utenat:</p>" +
           "<div class=\"table-wrap\"><table class=\"cmp-table\"><thead><tr><th>Operasjon / algoritme</th><th>Kjøretid</th><th>Merk</th></tr></thead><tbody>" +
+          "<tr><td>Stakk (push/pop) og kø (enqueue/dequeue)</td><td class=\"mono\">O(1)</td><td>Med lenket liste eller sirkulært array</td></tr>" +
           "<tr><td>Binærsøk</td><td class=\"mono\">O(log n)</td><td>Krever sortert array</td></tr>" +
           "<tr><td>Heap: insert / removeMin</td><td class=\"mono\">O(log n)</td><td>BuildHeap er <span class=\"mono\">O(n)</span></td></tr>" +
-          "<tr><td>Søk i binært søketre (BST)</td><td class=\"mono\">O(h)</td><td><span class=\"mono\">O(log n)</span> i AVL-tre; <span class=\"mono\">O(n)</span> i verste fall ellers</td></tr>" +
+          "<tr><td>Søk, innsetting og sletting i BST / AVL</td><td class=\"mono\">O(h)</td><td><span class=\"mono\">O(log n)</span> i AVL-tre; <span class=\"mono\">O(n)</span> i verste fall i vanlig BST</td></tr>" +
           "<tr><td>Hashing (oppslag / innsetting)</td><td class=\"mono\">O(1) forventet</td><td><span class=\"mono\">O(n)</span> i verste tilfelle</td></tr>" +
           "<tr><td>Merge sort / Heapsort</td><td class=\"mono\">O(n log n)</td><td>Også i verste tilfelle</td></tr>" +
           "<tr><td>Quicksort</td><td class=\"mono\">O(n log n) snitt</td><td><span class=\"mono\">O(n²)</span> i verste tilfelle</td></tr>" +
-          "<tr><td>Insertion sort</td><td class=\"mono\">O(n²)</td><td><span class=\"mono\">O(n)</span> på sortert input</td></tr>" +
-          "<tr><td>Bucket sort</td><td class=\"mono\">O(N + n)</td><td>Ikke-sammenligningsbasert</td></tr>" +
-          "<tr><td>BFS, DFS og topologisk sortering</td><td class=\"mono\">O(|V| + |E|)</td><td>Lineær i grafstørrelsen</td></tr>" +
+          "<tr><td>Insertion / Bubble / Selection sort</td><td class=\"mono\">O(n²)</td><td>Insertion og Bubble er <span class=\"mono\">O(n)</span> på sortert input</td></tr>" +
+          "<tr><td>Bucket sort / Radix sort</td><td class=\"mono\">O(N + n) / O(d·(N + n))</td><td>Ikke-sammenligningsbasert</td></tr>" +
+          "<tr><td>BFS, DFS, TopSort, SCC og 2-sammenheng</td><td class=\"mono\">O(|V| + |E|)</td><td>Lineær i grafstørrelsen</td></tr>" +
           "<tr><td>Dijkstra</td><td class=\"mono\">O((|V| + |E|) · log(|V|))</td><td>Kun ikke-negative vekter</td></tr>" +
           "<tr><td>Prim / Kruskal (MST)</td><td class=\"mono\">O(|E| · log(|V|))</td><td>Kruskal når sykelsjekken er rask (sorteringen dominerer)</td></tr>" +
           "<tr><td>Bellman-Ford</td><td class=\"mono\">O(|V| · |E|)</td><td>Tåler negative vekter</td></tr>" +
@@ -171,7 +177,7 @@
           "Se etter lure ord: «alltid», «i verste tilfelle», «for alle input».",
           "Er du usikker, gjør et raskt moteksempel: sortert input for Quicksort med første eller siste element som pivot, alle nøkler i samme bøtte for hashing."
         ],
-        eksempel: [["strategi", "kjoretid", "drill", "Kjøretidsdrillen i Strategi"]],
+        eksempel: [["strategi", "kjoretid", "drill", "Kjøretidsdrillen i Strategi"], ["begreper", "bigo", "bo-bars", "Sammenlign O-vekst med glider"]],
         oppgaver: ["p22tf", "g22kj"],
         sjekk: [{ type: "tf", fra: [["begreper", ["kjøretid", "O-notasjon"]], ["strategi", ["kjøretid"]]], maks: 10 }],
         feller: [
@@ -197,7 +203,7 @@
           "Stabil: bytter algoritmen bare naboer, og bare ved strengt større? Da er den stabil.",
           "Lange hopp (Selection sort, Quicksort, Heapsort) kan flytte et element forbi et likt element. Da er den ustabil."
         ],
-        eksempel: [["begreper", "stabil", "ex-stabil", "Stabil mot ustabil, side om side"]],
+        eksempel: [["begreper", "stabil", "st-before", "Stabil mot ustabil, side om side"]],
         oppgaver: ["s21stab"],
         ekstra: ["s21tf"],
         sjekk: [{ type: "tf", fra: [["begreper", ["stabil", "in-place"]], ["sortering", ["stabil", "in-place"]]], maks: 8 }],
@@ -210,7 +216,11 @@
         hvorfor: "Heap og trær var egne korte oppgaver i 2021 (binære heaps 6 p, Huffman 5 p) og 2022 (balanserte søketrær 6 p, prioritetskøer og heaper 10 p). Påstandene i del 1 for 2023–2025 er ikke offentlige, men temaene er sentrale i pensum.",
         kjerne: t(
           "En heap er en pyramide der den minste alltid står øverst, men resten ikke er sortert. Et AVL-tre er et søketre som passer på at ingen gren blir mye lengre enn den andre, så det aldri blir en lang kjede.",
-          "<p><b>Min-heap:</b> komplett binærtre der hver node er større enn eller lik forelderen, så den minste er i roten. Lagres i et array: barna til i er 2i + 1 og 2i + 2, forelderen er ⌊(i − 1)/2⌋. Høyden er ⌊log n⌋, fordi treet er komplett. Et sortert array er en gyldig min-heap, fordi hver forelder står før barna sine. <b>AVL-tre:</b> binært søketre der høydene til venstre og høyre deltre er ulike med høyst 1 i hver node. Da er høyden O(log n), så søk, innsetting og fjerning er O(log n).</p>",
+          "<ul>" +
+          "<li><b>Min-heap:</b> komplett binærtre der hver node er større enn eller lik forelderen, så den minste er i roten. Lagres 0-indeksert i et array (f.eks. <span class=\"mono\">[2, 5, 4, 8, 9]</span>): barna til <span class=\"mono\">i</span> er <span class=\"mono\">2i + 1</span> og <span class=\"mono\">2i + 2</span>, forelderen er <span class=\"mono\">⌊(i − 1)/2⌋</span>. Høyden er <span class=\"mono\">⌊log n⌋</span>. Et sortert array er alltid en gyldig min-heap.</li>" +
+          "<li><b>Binært søketre (BST):</b> for hver node er hele venstre deltre mindre og hele høyre deltre større. Søk tar <span class=\"mono\">O(h)</span>, som kan bli <span class=\"mono\">O(n)</span> for en kjede.</li>" +
+          "<li><b>AVL-tre:</b> et BST der <b>balansefaktoren</b> (<span class=\"mono\">høyde(venstre) − høyde(høyre)</span>) er −1, 0 eller 1 i hver node. Høyde måles i kanter: løvnode = 0, tomt tre = −1. Det gir høyde <span class=\"mono\">O(log n)</span> og <span class=\"mono\">O(log n)</span> for søk, innsetting og sletting.</li>" +
+          "</ul>",
           "<p>Høyde måles i kanter: en løvnode har høyde 0, et tomt tre høyde −1. Balansefaktor = høyde(venstre) − høyde(høyre), og AVL krever at den er −1, 0 eller 1. Inorder i et binært søketre gir verdiene sortert (venstre deltre, noden, høyre deltre). Det er derfor inorder er én av løsningene i CheckBST (H2022). En heap er bare delvis ordnet: søsken kan stå i hvilken som helst rekkefølge.</p>"),
         les: [["heap", "hva", null, "Heap → Hva er en heap"], ["traer", "avl", null, "Trær → AVL"], ["traer", "begreper", null, "Trær → Begreper (høyde og dybde)"]],
         oppskrift: [
@@ -218,7 +228,7 @@
           "Sjekk indeksformlene med 0-indeksering: roten er A[0].",
           "Spør: gjelder påstanden for alle heaper og trær, eller bare for eksempelet?"
         ],
-        eksempel: [["heap", "hva", "ex-stage", "Heap-utforskeren"]],
+        eksempel: [["heap", "hva", "ex-stage", "Heap-utforskeren"], ["traer", "bst", "demo-bstsearch", "Søk i BST steg for steg"]],
         oppgaver: ["h22tf", "t22avl"],
         ekstra: ["t20bst"],
         sjekk: [{ type: "tf", fra: [["heap", ["heap-egenskap", "indekser", "struktur"]], ["traer", ["AVL", "BST"]]], maks: 10 }],
@@ -232,7 +242,13 @@
         hvorfor: "P og NP har vært med som deloppgaver i 2020 (verifikatoren i «Fire typer grafer», (a) 7 p og (b) 3 p) og som egen oppgave i 2021 (oppgave 6, 8 p). Temaet kan ha flyttet til sant/usant, men det vet vi ikke sikkert. Det har uansett en egen forelesning, så vi tar det med.",
         kjerne: t(
           "Noen gåter er lette å løse. Andre er vanskelige å løse, men lette å sjekke når noen viser deg et svar, som en Sudoku. NP er gåtene som er lette å sjekke. Ingen vet om alle slike gåter også er lette å løse.",
-          "<p>Et <b>avgjørelsesproblem</b> har svar JA eller NEI. <b>P</b> er problemene som kan løses i polynomiell tid. <b>NP</b> er problemene der et JA-svar kan <b>verifiseres</b> i polynomiell tid med et <b>sertifikat</b>. P ⊆ NP, men om P = NP er ukjent. <b>NP-hardt:</b> minst like vanskelig som alle problemer i NP. <b>NP-komplett:</b> i NP og NP-hardt.</p>",
+          "<ul>" +
+          "<li><b>Avgjørelsesproblem:</b> et problem med svar JA eller NEI.</li>" +
+          "<li><b>P:</b> avgjørelsesproblemer som kan <b>løses</b> i polynomiell tid.</li>" +
+          "<li><b>NP:</b> avgjørelsesproblemer der et JA-svar kan <b>verifiseres</b> i polynomiell tid gitt et <b>sertifikat</b>. <span class=\"mono\">P ⊆ NP</span>, men om <span class=\"mono\">P = NP</span> er ukjent.</li>" +
+          "<li><b>Polynomtidsreduksjon:</b> oversetter et kjent vanskelig problem (f.eks. SAT) til et nytt problem X i polynomiell tid for å vise at X er minst like vanskelig.</li>" +
+          "<li><b>NP-hardt og NP-komplett:</b> NP-hardt = minst like vanskelig som alle i NP. NP-komplett = både i NP og NP-hardt (f.eks. SAT og Hamiltonsykel). Stoppeproblemet (HALT) er uløselig.</li>" +
+          "</ul>",
           "<p>En <b>reduksjon</b> oversetter instanser av ett problem til et annet i polynomiell tid, slik at JA blir JA og NEI blir NEI. For å vise at X er NP-hardt, reduserer du et kjent NP-hardt problem (for eksempel SAT) til X. Stoppeproblemet (HALT) er uløselig: ingen algoritme løser det for alle input.</p>"),
         les: [["strategi", "pnp", null, "Strategi → P og NP"]],
         oppskrift: [
@@ -286,7 +302,8 @@
         hvorfor: "Første oppgave i del 2 har vært den samme typen fire år på rad (10 p): kjør en pensumoperasjon for hånd. 2022 Linear probing, 2023 innsetting i heap, 2024 Huffman, 2025 Separate chaining. Formen er lik hver gang, så oppskriften gir poeng uansett hvilken operasjon som kommer.",
         kjerne: t(
           "Tenk deg en rekke med barn der den minste skal stå først. Et nytt barn stiller seg bakerst og bytter plass med den foran (forelderen) så lenge den foran er større. Til slutt står alle riktig igjen.",
-          "<p><b>HeapInsert:</b> legg x bakerst, på indeks n. Så lenge i > 0 og forelderen A[⌊(i − 1)/2⌋] er større enn A[i], bytter du dem og går til forelderen. Kjøretid O(log n), fordi x høyst kan boble opp gjennom høyden, og høyden til et komplett binærtre er O(log n).</p>",
+          "<p><b>HeapInsert:</b> legg x bakerst på indeks n. Så lenge i &gt; 0 og forelderen A[⌊(i − 1)/2⌋] er større enn A[i], bytter du dem og går til forelderen (f.eks. sette inn 2 i [4, 6, 9]: 2 på indeks 3 → bytt med 6 → bytt med 4 → [2, 4, 9, 6]). Kjøretid <span class=\"mono\">O(log n)</span>, fordi høyden til et komplett binærtre er <span class=\"mono\">O(log n)</span>.</p>" +
+          "<p><b>RemoveMin:</b> lagre roten A[0], flytt siste element A[n − 1] opp i roten, og la det boble ned ved å bytte med det <i>minste</i> barnet så lenge et barn er mindre. Også <span class=\"mono\">O(log n)</span>.</p>",
           "<p>Innsettingen bevarer formen (komplett binærtre) ved å bruke første ledige plass, og reparerer heap-egenskapen langs én sti fra løvnoden mot roten. Antall bytter er høyst høyden etter innsettingen, ⌊log(n + 1)⌋, med O(1) arbeid per bytte: O(log n) i verste tilfelle.</p>"),
         les: [["heap", "innsetting", null, "Heap → Innsetting"]],
         oppskrift: [
@@ -295,7 +312,7 @@
           "<b>(c) Kjøretid:</b> til slutt, med begrunnelse. For hashing: både forventet og verste tilfelle.",
           "Skriv hvilken regel du bruker (bobler opp mot forelder ⌊(i − 1)/2⌋, overskriver lik nøkkel, slår sammen de to minste)."
         ],
-        eksempel: [["heap", "innsetting", "tracer-ins", "HeapInsert steg for steg"]],
+        eksempel: [["heap", "innsetting", "tracer-ins", "HeapInsert steg for steg"], ["heap", "removemin", "tracer-rm", "RemoveMin steg for steg"], ["heap", "buildheap", "tracer-build", "BuildHeap steg for steg"]],
         oppgaver: ["h23ins"],
         ekstra: ["h21bin"],
         mangler: "Eget øvingskort for RemoveMin og BuildHeap for hånd finnes ikke ennå. Bruk RemoveMin- og BuildHeap-fanene i Heap.",
@@ -318,7 +335,7 @@
         hvorfor: "Standardoppgaven i 2022 (10 p) og en kort oppgave i 2020 (2 p).",
         kjerne: t(
           "Som en kinorad: du går til setet på billetten. Er det tatt, tar du neste ledige sete til høyre, og fra enden fortsetter du fra starten.",
-          "<p>Hjemmeplassen er i = h(k, N), for eksempel k mod N. Er plassen opptatt av en annen nøkkel, prøver du i + 1, i + 2 og så videre, alltid mod N. Finnes nøkkelen fra før, overskriver du verdien. Oppslag stopper når det treffer en ledig plass. Forventet O(1), O(n) i verste tilfelle.</p>",
+          "<p>Hjemmeplassen er <span class=\"mono\">i = h(k, N)</span>, f.eks. <span class=\"mono\">k mod N</span>. Er plassen opptatt av en annen nøkkel, prøver du <span class=\"mono\">i + 1, i + 2, …</span> alltid <span class=\"mono\">mod N</span> (f.eks. med N = 5: sett inn 7 → indeks 2, 12 → indeks 2 opptatt → indeks 3, 2 → indeks 4). Finnes nøkkelen fra før, overskriver du verdien. Oppslag stopper ved en ledig plass; ved <b>sletting</b> kan du derfor ikke bare skrive <span class=\"mono\">null</span>, men må tette hullet eller merke plassen som slettet. Forventet <span class=\"mono\">O(1)</span>, <span class=\"mono\">O(n)</span> i verste tilfelle.</p>",
           "<p>Sletting er det subtile: setter du bare plassen til null, kan oppslag stoppe for tidlig. Kurset tetter hullet (flytter nøkler som har gått forbi hullet) eller merker plassen som slettet. Lav Load factor (n/N) holder segmentene korte.</p>"),
         les: [["hashing", "probing", null, "Hashing → Linear probing"]],
         oppskrift: [
@@ -327,7 +344,7 @@
           "Pseudokode: while A[i] ≠ null: hvis samme nøkkel, overskriv og returner; ellers i ← (i + 1) mod N. Sett så inn.",
           "Kjøretid: forventet O(1), O(n) i verste tilfelle."
         ],
-        eksempel: [["hashing", "probing", "demo-probing", "Linear probing steg for steg"]],
+        eksempel: [["hashing", "probing", "demo-probing", "Linear probing steg for steg"], ["hashing", "probing", "demo-marks", "Sletting med merker steg for steg"]],
         oppgaver: ["x22lp"],
         ekstra: ["x20lp"],
         sjekk: [{ type: "tf", fra: [["hashing", ["Linear probing"]]], maks: 6 }],
@@ -342,7 +359,7 @@
         kjerne: t(
           "Hver knagg i garderoben har en pose. Får flere jakker samme knaggnummer, havner de i samme pose.",
           "<p>Hver plass A[i] er null eller en <b>bøtte</b> (en liste med nøkkel-verdi-par). Innsetting: i ← h(k, N). Er A[i] null, lag en ny bøtte med (k, v). Ellers let gjennom bøtta: finnes k, overskriv verdien, ellers legg paret bakerst. Forventet O(1), O(n) i verste tilfelle.</p>",
-          "<p>Under antakelsen om uniform hashing er forventet bøttelengde Load factor n/N (vår egen utregning; lysarkene sier bare at det gir forventet O(1)). Holdes den under en fast grense med rehash, er operasjonene forventet O(1). Hasher alle nøklene til samme bøtte, blir det O(n).</p>"),
+          "<p>Under antakelsen om uniform hashing er forventet bøttelengde Load factor n/N. Holdes den under en fast grense med rehash, er operasjonene forventet O(1). Hasher alle nøklene til samme bøtte, blir det O(n).</p>"),
         les: [["hashing", "chaining", null, "Hashing → Separate chaining"]],
         oppskrift: [
           "Skriv svaret som i: (k, v), (k, v) for hver ikke-tom plass.",
@@ -370,13 +387,13 @@
         hvorfor: "Standardoppgaven i 2024 (10 p), og egen kort oppgave i 2021 (oppgave 5, 5 p).",
         kjerne: t(
           "Lag et tre av bokstavene, der de vanligste får korte koder. Ta alltid de to sjeldneste, bind dem sammen til en ny «bokstav», og fortsett til du har ett tre.",
-          "<p>Legg hvert symbol som en løvnode med frekvensen sin i en prioritetskø (min-heap). Så lenge køen har mer enn ett tre: ta ut de to med lavest frekvens, lag en forelder med summen, og sett den inn igjen. Kodelengden til et symbol er dybden til løvnoden. Med n symboler blir det n − 1 sammenslåinger med O(log n) arbeid hver, altså O(n log n).</p>",
+          "<p>Legg hvert symbol som en løvnode med frekvensen sin i en prioritetskø (min-heap). Så lenge køen har mer enn ett tre: ta ut de to med lavest frekvens, lag en forelder med summen, og sett den inn igjen. Eksempel (A:5, B:1, C:1, D:2): slå sammen B+C=2, så D+BC=4, så 4+A=9. Kode leses fra roten (venstre = 0, høyre = 1), så kodelengden til et symbol er dybden til løvnoden (her A:1, D:2, B:3, C:3). Med n symboler blir det n − 1 sammenslåinger med O(log n) arbeid hver, altså <span class=\"mono\">O(n log n)</span>.</p>",
           "<p>Løvnodene inneholder symbolene (med frekvens), de indre nodene bare summen. Koden er prefiksfri fordi bare løvnoder har symboler. Ved like frekvenser kan flere trær være riktige: kodelengdene kan bli ulike, men den totale kodelengden blir den samme.</p>"),
         les: [["traer", "huffman", null, "Trær → Huffman"]],
         oppskrift: [
           "Skriv køen etter hver sammenslåing: hvilke to som tas ut, og hvilken sum som settes inn.",
           "Tegn det ferdige treet og les av kodelengdene som dybder.",
-          "Byggealgoritmen: prioritetskø på frekvens, ta ut to, sett inn summen, til ett tre er igjen. Kjøretid O(n log n), der n er antall ulike symboler: n − 1 runder med to removeMin og én insert. (Kjøretiden står ikke i kildene; det er vår egen analyse med heap.)"
+          "Byggealgoritmen: prioritetskø på frekvens, ta ut to, sett inn summen, til ett tre er igjen. Kjøretid O(n log n), der n er antall ulike symboler: n − 1 runder med to removeMin og én insert."
         ],
         eksempel: [["traer", "huffman", "demo-huffman", "Huffman steg for steg"]],
         oppgaver: ["t24huf"],
@@ -416,7 +433,14 @@
         hvorfor: "Balansering kom som AVL-innsetting i 2020 (9 p) og 2022 (6 p), og som den oppgitte varianten Anti-AVL i 2025 (12 p).",
         kjerne: t(
           "Et AVL-tre er et søketre som ikke liker å henge skjevt. Blir én side mer enn ett nivå høyere enn den andre, «vipper» vi en del av treet (en rotasjon), så det blir jevnt igjen. Rekkefølgen fra venstre til høyre er den samme etterpå.",
-          "<p>Sett inn som i et vanlig søketre, og gå så tilbake opp mot roten. Er balansefaktoren (høyde venstre − høyde høyre) større enn 1 eller mindre enn −1 i en node: venstre-venstre gir høyrerotasjon, venstre-høyre gir venstrerotasjon på barnet og så høyrerotasjon. Høyre-siden er speilvendt. Høyden holdes O(log n), så alle operasjoner er O(log n).</p>",
+          "<p>Sett inn som i et vanlig BST, og gå tilbake opp mot roten. Er balansefaktoren (<span class=\"mono\">høyde(venstre) − høyde(høyre)</span>) utenfor [−1, 1], roter i <span class=\"mono\">O(1)</span> for å bevare både BST-egenskapen (inorder) og høyde <span class=\"mono\">O(log n)</span>:</p>" +
+          "<div class=\"table-wrap\"><table class=\"cmp-table\"><thead><tr><th>Tilfelle</th><th>Form</th><th>Rotasjon</th></tr></thead><tbody>" +
+          "<tr><td>Venstre-venstre (LL)</td><td>Rett linje til venstre</td><td>Høyrerotasjon på noden</td></tr>" +
+          "<tr><td>Høyre-høyre (RR)</td><td>Rett linje til høyre</td><td>Venstrerotasjon på noden</td></tr>" +
+          "<tr><td>Venstre-høyre (LR)</td><td>Sikksakk</td><td>Venstrerotasjon på venstre barn, så høyrerotasjon på noden</td></tr>" +
+          "<tr><td>Høyre-venstre (RL)</td><td>Sikksakk</td><td>Høyrerotasjon på høyre barn, så venstrerotasjon på noden</td></tr>" +
+          "</tbody></table></div>" +
+          "<p>Ved høyrerotasjon rundt <span class=\"mono\">z</span> løftes venstre barn <span class=\"mono\">y</span> opp som ny rot, <span class=\"mono\">z</span> blir høyre barn av <span class=\"mono\">y</span>, og <span class=\"mono\">y</span>s gamle høyre deltre blir <span class=\"mono\">z</span>s nye venstre deltre (venstrerotasjon er speilvendt). Merk: en oppgitt variant som <b>Anti-AVL</b> (2025) kan rotere annerledes og lage en kjede med <span class=\"mono\">O(n)</span> oppslag — følg alltid oppgitt pseudokode.</p>",
           "<p>En rotasjon er O(1) og bevarer BST-egenskapen (inorder er uendret). AVL roterer bare ved ubalanse. Anti-AVL i 2025 roterte til høyre hver gang en node fikk venstrebarn, og endte derfor som en høyregående kjede med O(n) oppslag. Les alltid oppgitt pseudokode og kjør den nøyaktig.</p>"),
         les: [["traer", "avl", null, "Trær → AVL"], ["traer", "antiavl", null, "Trær → Anti-AVL"]],
         oppskrift: [
@@ -425,7 +449,7 @@
           "Sjekk etter hver rotasjon at inorder fortsatt er sortert.",
           "For en oppgitt variant (Anti-AVL): følg pseudokoden linje for linje, ikke det du vet om AVL."
         ],
-        eksempel: [["traer", "avl", "demo-avl", "AVL-innsetting steg for steg"], ["traer", "avl", "rot-tre", "Prøv rotasjonene"]],
+        eksempel: [["traer", "avl", "demo-avl", "AVL-innsetting steg for steg"], ["traer", "avl", "rot-tre", "Prøv rotasjonene"], ["traer", "antiavl", "demo-antiavl", "Anti-AVL steg for steg"]],
         oppgaver: ["t20avl", "t25anti"],
         ekstra: ["t22avl"],
         sjekk: [{ type: "tf", fra: [["traer", ["AVL", "rotasjon"]]], maks: 9 }],
@@ -439,13 +463,14 @@
         hvorfor: "En rekursiv treoppgave har kommet hvert år siden 2021 (10–12 p): intervall i søketre (2021), CheckBST (2022), diameter (2023), laveste felles forfeder (2024), level-order (2025). Poengene trappes etter kjøretid.",
         kjerne: t(
           "En treoppgave løses som en kjede av beskjeder: hver node spør barna sine, får svar tilbake, og setter sammen sitt eget svar. Tomme plasser svarer med en gang.",
-          "<p>Mønsteret: <b>basistilfelle</b> for null, <b>rekursjon</b> på venstre og høyre barn, og så <b>kombiner</b> svarene. Hver node besøkes én gang: O(n). Følger du bare én sti fra roten (søk i BST, LCA i BST), er det O(h), som er O(log n) i et balansert tre og O(n) i verste fall.</p>",
+          "<p>Mønsteret: <b>basistilfelle</b> for <span class=\"mono\">null</span>, <b>rekursjon</b> på venstre og høyre barn, og så <b>kombiner</b> svarene. Besøker du alle noder én gang, er tiden <span class=\"mono\">O(n)</span>; følger du bare én sti fra roten, er den <span class=\"mono\">O(h)</span> (<span class=\"mono\">O(log n)</span> balansert, <span class=\"mono\">O(n)</span> i verste fall):</p>" +
           "<div class=\"table-wrap\"><table class=\"cmp-table\"><thead><tr><th>Oppgave</th><th>Kjerneidé</th><th>Tid</th></tr></thead><tbody>" +
-          "<tr><td>CheckBST</td><td>Send med tillatt intervall (min, max) nedover, eller sjekk at inorder er sortert.</td><td class=\"mono\">O(n)</td></tr>" +
+          "<tr><td>CheckBST</td><td>Send med tillatt intervall (min, max) nedover, eller sjekk at inorder er sortert. Å bare sjekke naboene holder ikke.</td><td class=\"mono\">O(n)</td></tr>" +
           "<tr><td>InRange</td><td>Beskjær: gå til venstre bare hvis verdier ≥ a kan finnes der, og til høyre bare hvis verdier ≤ b kan finnes der.</td><td class=\"mono\">O(k + h)</td></tr>" +
-          "<tr><td>Diameter</td><td>Returner høyde og diameter samtidig: max(venstre diam, høyre diam, h<sub>V</sub> + h<sub>H</sub> + 2), med høyde −1 for null.</td><td class=\"mono\">O(n)</td></tr>" +
+          "<tr><td>Diameter</td><td>Returner høyde og diameter samtidig: <span class=\"mono\">max(diam<sub>V</sub>, diam<sub>H</sub>, h<sub>V</sub> + h<sub>H</sub> + 2)</span> (med høyde −1 for null; +2 er de to kantene ned til barna).</td><td class=\"mono\">O(n)</td></tr>" +
           "<tr><td>LCA i BST</td><td>Begge mindre enn v → venstre; begge større → høyre; ellers er v svaret.</td><td class=\"mono\">O(h)</td></tr>" +
-          "</tbody></table></div>"),
+          "</tbody></table></div>",
+          "<p>Fallgruven som koster flest poeng er skjult <span class=\"mono\">O(n²)</span>: kaller du <span class=\"mono\">Height</span> i hver node for diameter, eller <span class=\"mono\">FindMin/FindMax</span> i hver node for CheckBST, gjør du <span class=\"mono\">O(n)</span> arbeid per node på en kjede. Løsningen er å returnere hjelpeverdien sammen med svaret i én postorder-gjennomgang, eller sende grenser nedover.</p>"),
         les: [["traer", "bst", null, "Trær → BST"], ["traer", "diameter", null, "Trær → Diameter"], ["traer", "lca", null, "Trær → LCA"], ["begreper", "rekursjon", null, "Begreper → Rekursjon"]],
         oppskrift: [
           "Idé i én setning: «Jeg går gjennom treet i postorder og returnerer høyde og diameter samtidig.»",
@@ -453,7 +478,7 @@
           "Kjøretid for både verste tilfelle og balansert tre: O(n) eller O(h).",
           "Kjøretidstrappen: diameter O(n) 8/8, men O(n²) med Height-kall i hver node maks 5. InOrder + filtrering i stedet for beskjæring maks 8/10. CheckBST O(n²) med FindMin/FindMax i hver node 4/6. LCA O(h) 5/5, men O(n) 3."
         ],
-        eksempel: [["traer", "diameter", "demo-diameter", "Diameteren steg for steg"], ["traer", "bst", "pc-check", "CheckBST med intervall"]],
+        eksempel: [["traer", "diameter", "demo-diameter", "Diameteren steg for steg"], ["traer", "bst", "pc-check", "CheckBST med intervall"], ["traer", "lca", "demo-lcabst", "LCA i BST steg for steg"], ["begreper", "rekursjon", "rk-player", "Kallstakk og rekursjon"]],
         oppgaver: ["t23dia", "t24lca", "t22chk"],
         ekstra: ["t21rng", "t20bst"],
         sjekk: [{ type: "quiz", items: [
@@ -477,7 +502,12 @@
         hvorfor: "Level-order var egen oppgave i 2025 (12 p, både heap-array og søketre), og traverseringene er verktøyet i alle rekursive treoppgaver.",
         kjerne: t(
           "Det finnes fire måter å gå gjennom et tre på: hils på noden før barna, mellom barna, etter barna, eller gå nivå for nivå ovenfra som når du leser en side.",
-          "<p><b>Preorder:</b> noden før barna. <b>Inorder:</b> venstre, noden, høyre, som gir sortert rekkefølge i et søketre. <b>Postorder:</b> barna før noden, nyttig når noden trenger svar fra barna (høyde). <b>Level-order:</b> nivå for nivå med en kø, som BFS. Alle er O(n).</p>",
+          "<ul>" +
+          "<li><b>Preorder:</b> noden før barna.</li>" +
+          "<li><b>Inorder:</b> venstre, noden, høyre — gir verdiene i sortert rekkefølge i et BST.</li>" +
+          "<li><b>Postorder:</b> barna før noden — nyttig når noden trenger svar fra barna først (f.eks. høyde og diameter).</li>" +
+          "<li><b>Level-order:</b> nivå for nivå med en kø (som BFS). For en heap er arrayet selv allerede i level-order (indeks 0 til n − 1).</li>" +
+          "</ul><p>Alle fire besøker hver node én gang: <span class=\"mono\">O(n)</span>.</p>",
           "<p>Rekursivt bruker preorder, inorder og postorder kallstakken. Iterativt bytter du den mot en eksplisitt stakk. Level-order bruker en kø. For en heap er arrayet selv level-order (indeks 0 til n − 1).</p>"),
         les: [["traer", "trav", null, "Trær → Traversering"], ["traer", "iterativ", "trav-iterativ", "Trær → Iterativ traversering (med stakk)"]],
         oppskrift: [
@@ -486,7 +516,7 @@
           "Iterativ inorder: en eksplisitt stakk gjør jobben til kallstakken. Gå til venstre og push, pop og besøk, gå til høyre.",
           "Kjøretid: hver node én gang, O(n)."
         ],
-        eksempel: [["traer", "trav", "demo-level", "Level-order steg for steg"], ["traer", "iterativ", "iter-kallstakk", "Kallstakken bak rekursjonen"], ["traer", "iterativ", "iter-demo", "Iterativ traversering steg for steg"]],
+        eksempel: [["traer", "trav", "demo-level", "Level-order steg for steg"], ["traer", "trav", "demo-in", "Inorder steg for steg"], ["heap", "levelorder", "tracer-lo", "Level-order på heap-array"], ["traer", "iterativ", "iter-kallstakk", "Kallstakken bak rekursjonen"], ["traer", "iterativ", "iter-demo", "Iterativ traversering steg for steg"]],
         oppgaver: ["t25lvl"],
         ekstra: ["h25lvl"],
         sjekk: [
@@ -517,7 +547,7 @@
         hvorfor: "Egen oppgave i 2024 (12 p). Mønsteret «bygg en ny ADT oppå heaper» går igjen.",
         kjerne: t(
           "Del tallene i to bunker: de små og de store. De små holder den største på toppen, de store holder den minste på toppen. Medianen står da alltid på toppen av en av dem.",
-          "<p>Bruk en <b>max-heap</b> for nedre halvdel og en <b>min-heap</b> for øvre halvdel. Hold størrelsene like, eller la nedre ha én mer. Da er medianen (den minste av de to midterste ved partall) toppen av max-heapen. insert og removeMedian er O(log n).</p>",
+          "<p>Bruk en <b>max-heap</b> for nedre halvdel og en <b>min-heap</b> for øvre halvdel, med invarianten <span class=\"mono\">|min| ≤ |max| ≤ |min| + 1</span>. Da er medianen (den minste av de to midterste ved partall) alltid toppen av max-heapen. Ved <span class=\"mono\">insert(x)</span>: legg x i riktig heap sammenlignet med toppen av max-heapen, og flytt én topp over hvis størrelsene bryter invarianten. Ved <span class=\"mono\">removeMedian()</span>: ta ut toppen av max-heapen og rebalanser. Begge tar <span class=\"mono\">O(log n)</span>.</p>",
           "<p>insert: legg x i riktig heap ut fra toppen av max-heapen, og flytt toppen over hvis størrelsene blir skjeve. removeMedian: ta ut toppen av max-heapen og rebalanser. Hver operasjon er et konstant antall heap-operasjoner à O(log n).</p>"),
         les: [["heap", "median", null, "Heap → Mediankø"]],
         oppskrift: [
@@ -553,7 +583,7 @@
           "Skriv insert og removeMin hver for seg, med kjøretid.",
           "Bruker du en heap, si hvilken (min eller max) og hvorfor."
         ],
-        eksempel: [["heap", "pk", "tracer-pg", "Prioritetskø-lekeplassen"]],
+        eksempel: [["heap", "pk", "tracer-pg", "Prioritetskø-lekeplassen"], ["heap", "removemin", "tracer-rm", "RemoveMin i binær heap"], ["heap", "buildheap", "tracer-build", "BuildHeap steg for steg"]],
         oppgaver: ["h22bq"],
         ekstra: ["h21bin"],
         sjekk: [{ type: "tf", fra: [["heap", ["prioritetskø", "removeMin", "kjøretid"]]], maks: 8 }],
@@ -569,8 +599,14 @@
         hvorfor: "Arrayoppgaver med kjøretidstrapp har kommet 5 av 6 år: Intersection (2020), par med sum (2021), finn duplikat (2023), søk i etymologi (2024), k minste (2025). Poengene følger trinnene i trappa.",
         kjerne: t(
           "Har du en huskeliste du kan sjekke på et blunk (et hashset), trenger du bare gå gjennom arrayet én gang. Uten den må du sortere først, eller sammenligne alle med alle, og det tar lengre tid.",
-          "<p><b>Usortert:</b> hashset, «har jeg sett denne før?», forventet O(n). Sorter og sammenlign naboer: O(n log n). Alle par: O(n²). <b>Sortert:</b> naboskann O(n), binærsøk O(log n). <b>Mange søk:</b> sorter én gang (O(n log n)) og binærsøk hvert søk (O(log n)).</p>",
-          "<p>Finn duplikat (2023), usortert (c): forventet O(n) med hashset 5/5, O(n log n) med sortering 4/5, O(n²) 1. Sortert (a): binærsøk og sjekk naboene, O(log n). Bruker du BinarySearch og trenger indeksen, si at du antar at den returnerer indeksen.</p>"),
+          "<p><b>Array-trappa</b> viser hvordan kjøretiden faller når du utnytter riktig verktøy:</p>" +
+          "<div class=\"table-wrap\"><table class=\"cmp-table\"><thead><tr><th>Situasjon</th><th>Løsning</th><th>Kjøretid</th></tr></thead><tbody>" +
+          "<tr><td>Usortert: finn duplikat</td><td>Hashset («sett før?»), evt. sorter + naboskann / alle par</td><td class=\"mono\">O(n) forv. / O(n log n) / O(n²)</td></tr>" +
+          "<tr><td>Sortert: duplikat av <i>gitt</i> verdi x</td><td>Binærsøk (modifisert til å returnere indeks) + sjekk naboene</td><td class=\"mono\">O(log n)</td></tr>" +
+          "<tr><td>Sortert: finnes det <i>noen</i> duplikat?</td><td>Én naboskann gjennom arrayet</td><td class=\"mono\">O(n)</td></tr>" +
+          "<tr><td>Mange søk i usortert array</td><td>Sorter én gang (<span class=\"mono\">O(n log n)</span>) + binærsøk per søk (<span class=\"mono\">O(log n)</span>)</td><td class=\"mono\">O((n + q) log n)</td></tr>" +
+          "</tbody></table></div>",
+          "<p>Finn duplikat (2023), usortert (c): forventet O(n) med hashset 5/5, O(n log n) med sortering 4/5, O(n²) 1. Sortert (a) spør etter duplikat av en <i>gitt</i> verdi x: standard BinarySearch returnerer bare true/false, så si tydelig at du modifiserer den til å returnere indeksen og sjekker naboene (O(log n)).</p>"),
         les: [["sok", "duplikat", null, "Søk → Finn duplikat"], ["sok", "sortersok", null, "Søk → Sorter én gang"], ["sok", "binaersok", null, "Søk → Binærsøk"]],
         oppskrift: [
           "Les nøye: er arrayet sortert? Er tallene unike? Skal du returnere indeks eller verdi?",
@@ -578,7 +614,7 @@
           "Si fra hvis binærsøket må modifiseres eller returnerer indeks.",
           "Kjøretid til slutt, og forventet for hashing."
         ],
-        eksempel: [["sok", "duplikat", "tracer-dupc", "Finn duplikat med hashset, steg for steg"]],
+        eksempel: [["sok", "duplikat", "tracer-dupc", "Finn duplikat med hashset, steg for steg"], ["sok", "duplikat", "tracer-dupa", "Finn duplikat (a) med binærsøk"], ["sok", "binaersok", "tracer-binaersok", "Binærsøk steg for steg"]],
         oppgaver: ["k23dup", "k20int"],
         sjekk: [{ type: "tf", fra: [["sok", ["finn duplikat", "sortere først?"]]], maks: 10 }],
         feller: [
@@ -591,7 +627,11 @@
         hvorfor: "Finn k minste (2025, 12 p) spurte etter samme problem i tre kjøretidsklasser. Par med sum x (2021, 10 p) er hashset-mønsteret.",
         kjerne: t(
           "Skal du finne de k minste, kan du ha en liten kurv med plass til k. Er et nytt tall mindre enn det største i kurven, bytter du. Da trenger du aldri sortere alt.",
-          "<p><b>k minste:</b> (a) k runder «finn og fjern minste», O(k · n). (b) Merge sort og ta de k første, O(n log n). (c) Max-heap med plass til k, O(n log k), eller BuildMinHeap og k removeMin, O(n + k log n). <b>Par med sum x:</b> gå gjennom og sjekk om x − y er sett før (hashset): forventet O(n). Sortert array: to pekere fra hver ende, O(n).</p>",
+          "<ul>" +
+          "<li><b>k minste:</b> (a) k runder «finn og fjern minste», <span class=\"mono\">O(k · n)</span>. (b) Merge sort og ta de k første, <span class=\"mono\">O(n log n)</span>. (c) Hold en <b>max-heap</b> med de k minste sett så langt (nytt tall &lt; roten → removeMax + insert), <span class=\"mono\">O(n log k)</span>, eller BuildMinHeap + k removeMin, <span class=\"mono\">O(n + k log n)</span>.</li>" +
+          "<li><b>Par med sum x (usortert):</b> gå gjennom og sjekk om <span class=\"mono\">x − y</span> er i et hashset: forventet <span class=\"mono\">O(n)</span>, <span class=\"mono\">O(n²)</span> i verste tilfelle.</li>" +
+          "<li><b>Par med sum x (sortert):</b> to pekere fra hver ende (for liten sum → flytt venstre mot høyre; for stor sum → flytt høyre mot venstre): <span class=\"mono\">O(n)</span>.</li>" +
+          "</ul>",
           "<p>Quicksort er O(n²) i verste tilfelle, og ga maks 3 av 4 der O(n log n) var kravet (2025). En riktig løsning på (c) gir full uttelling også på (a) og (b) hvis du skriver at den gjelder.</p>"),
         les: [["sok", "kminste", null, "Søk → Finn k minste"], ["sok", "triks", null, "Søk → Array-triks"]],
         oppskrift: [
@@ -614,7 +654,7 @@
         hvorfor: "Flest forekomster (2021, 8 p) og Subanagram (2020, 17 p for a–c) bygger på hashmap som teller.",
         kjerne: t(
           "Et hashmap kan være en telleliste: hver gang du ser et tall, setter du en ny strek ved det. Til slutt ser du hvem som har flest streker.",
-          "<p>Hashmap element ↦ antall, med 0 som startverdi. Én gjennomgang gir forventet O(n). En <b>frekvenstabell</b> for en streng teller bokstavene. W kan skrives med bokstavene i S når W ikke trenger flere av noen bokstav enn S har.</p>",
+          "<p>Hashmap <span class=\"mono\">element ↦ antall</span>, med 0 som startverdi: én gjennomgang gir forventet <span class=\"mono\">O(n)</span> (<span class=\"mono\">O(n²)</span> i verste tilfelle). Er verdiene små heltall <span class=\"mono\">0 … k</span>, gir et vanlig <b>telle-array</b> garantert <span class=\"mono\">O(n + k)</span> uten kollisjoner. En <b>frekvenstabell</b> for en streng teller bokstavene: W kan skrives med bokstavene i S når W ikke trenger flere av noen bokstav enn S har.</p>",
           "<p>Hashmap-operasjonene er forventet O(1), så n operasjoner er forventet O(n), men O(n²) i verste tilfelle. Er verdiene små heltall 0 … k, gir et vanlig telle-array garantert O(n + k).</p>"),
         les: [["hashing", "triks", null, "Hashing → Hashing som verktøy"]],
         oppskrift: [
@@ -637,10 +677,11 @@
         ] },
 
       { id: "7b", tittel: "Rehash, amortisering og Python-ordbøker", vekt: 1, min: "S", tid: 10, tidG: 15,
-        hvorfor: "Python 3.6-ordbøker (2024, 10 p) handlet om oppslag, rehash og fordelene med ny struktur. Rehash og amortisert tid passer også godt som sant/usant-påstander (vår vurdering, siden del 1-påstandene 2023–2025 ikke er offentlige).",
+        hvorfor: "Python 3.6-ordbøker (2024, 10 p) handlet om oppslag, rehash og fordelene med ny struktur. Rehash og amortisert tid er også sentrale temaer i del 1.",
         kjerne: t(
           "Blir garderoben for full, flytter du til en dobbelt så stor og henger opp alle jakkene på nytt. Det tar tid, men skjer så sjelden at det i snitt nesten ikke merkes.",
-          "<p><b>Load factor</b> er n/N. Kursnotatet om hashing rehasher når n/N når 0,75 (H2024 sier bare «for høy»): lag et array med dobbel størrelse og sett inn alle parene på nytt med ny N, O(n). Fordi N dobles, blir innsetting <b>amortisert</b> O(1) (forventet). Python fra 3.6: et tett <b>entries</b>-array i innsettingsrekkefølge og et glissent <b>indices</b>-array med indekser inn i entries.</p>",
+          "<p><b>Rehash og amortisering:</b> <b>Load factor</b> er n/N. Når den når grensen (0,75 i kursnotatet), lages et dobbelt så stort array og alle parene settes inn på nytt med ny N (<span class=\"mono\">O(n)</span>). Fordi N dobles hver gang, blir innsetting <b>amortisert</b> forventet <span class=\"mono\">O(1)</span>.</p>" +
+          "<p><b>Python 3.6-ordbøker:</b> skiller data i et tett <b>entries</b>-array (i innsettingsrekkefølge, f.eks. <span class=\"mono\">[(k1,v1), (k2,v2)]</span>) og et glissent <b>indices</b>-array med små heltallsindekser inn i entries. Det sparer minne (tomme plasser er små tall, ikke store poster), bevarer innsettingsrekkefølge, gir rask iterasjon, og ved rehash må bare <i>indices</i> bygges på nytt.</p>",
           "<p>Doblingen gjør at rehashene skjer ved n ≈ 0,75 · 1, 2, 4, 8 …, og summen av arbeidet er en geometrisk rekke, O(n) totalt. I Python 3.6-strukturen er det bare indices som må bygges på nytt ved rehash. Entries beholdes.</p>"),
         les: [["hashing", "kjoretid", null, "Hashing → Rehash og kjøretid"], ["hashing", "python", null, "Hashing → Python-ordbøker"]],
         oppskrift: [
@@ -648,7 +689,7 @@
           "Python 3.6: probing i indices, sammenligning av nøkkel i entries, ny innsetting bakerst i entries.",
           "Fordeler: innsettingsrekkefølge, rask iterasjon, billigere rehash, mindre minne."
         ],
-        eksempel: [["hashing", "kjoretid", "demo-rehash", "Rehash steg for steg"]],
+        eksempel: [["hashing", "kjoretid", "demo-rehash", "Rehash steg for steg"], ["hashing", "python", "demo-python", "Python 3.6-ordbøker steg for steg"]],
         oppgaver: ["x24py"],
         sjekk: [{ type: "tf", fra: [["hashing", ["rehash", "Load factor"]]], maks: 6 }],
         feller: [
@@ -663,7 +704,7 @@
         hvorfor: "Etymologisk ordliste (2024, 6 av 10 p) og SortSubanagrams (2020, 6 p): sorter på få kjente nøkler, stabilt, uten å kalle en ferdig sorteringsalgoritme.",
         kjerne: t(
           "Har du bare noen få kategorier, lager du én kurv per kategori. Gå gjennom tingene i rekkefølge og legg hver i sin kurv. Tøm kurvene etter hverandre. Ting i samme kurv står i samme rekkefølge som før.",
-          "<p><b>Bucket sort:</b> nøklene er 0 … N − 1. Lag N tomme lister, gå gjennom A i rekkefølge og legg hvert element <b>bakerst</b> i bøtte[nøkkel], og tøm bøttene i rekkefølge. Stabil og O(N + n).</p>",
+          "<p><b>Bucket sort:</b> nøklene er 0 … N − 1. Lag N tomme lister, gå gjennom A i rekkefølge, legg hvert element <b>bakerst</b> i bøtte[nøkkel], og tøm bøttene i rekkefølge. Stabil og <span class=\"mono\">O(N + n)</span>. Skal du sortere på to nøkler: sorter først på den minst viktige, så stabilt på den viktigste. <b>Radix sort</b> gjentar stabil bøttesortering fra minst til mest signifikante siffer/tegn i <span class=\"mono\">O(d · (N + n))</span>.</p>",
           "<p>Stabil fordi rekkefølgen fra A bevares innen hver bøtte. Skal du sortere på to nøkler: sorter først på den minst viktige, så stabilt på den viktigste. Etymologisk ordliste (H2024) ga 6 p for en tilpasset Bucket sort og opptil 2 p for en O(n²)-sortering, og ustabile løsninger ble trukket.</p>"),
         les: [["sortering", "bucket", null, "Sortering → Bucket sort"], ["sortering", "radix", null, "Sortering → Radix sort"]],
         oppskrift: [
@@ -671,7 +712,7 @@
           "Si hvorfor løsningen er stabil (bakerst i bøtta, bøttene i rekkefølge).",
           "Kjøretid O(N + n), med N og n definert."
         ],
-        eksempel: [["sortering", "bucket", "tracer-bucket", "Bucket sort steg for steg"]],
+        eksempel: [["sortering", "bucket", "tracer-bucket", "Bucket sort steg for steg"], ["sortering", "radix", "tracer-radix", "Radix sort steg for steg"]],
         oppgaver: ["s24ety"],
         ekstra: ["s20sub"],
         sjekk: [{ type: "tf", fra: [["sortering", ["bøttesortering", "stabil", "Radix sort"]]], maks: 9 }],
@@ -684,7 +725,13 @@
         hvorfor: "Gnome sort (2023, 10 p): en ukjent algoritme skulle drøftes mot pensum. Stabilitet (2021, 3 p): tolk et resultat.",
         kjerne: t(
           "Gnome sort er en nisse som går bortover en rad med blomsterpotter. Står to feil, bytter han dem og går ett steg tilbake. Står de riktig, går han videre. Det er nesten det samme som Insertion sort.",
-          "<p>Drøft en ukjent algoritme i fire deler: hvordan den virker, kjøretid (verste, beste) med begrunnelse, hvilken pensumalgoritme den ligner, og om den er stabil og in-place. Gnome sort: O(n²) i verste tilfelle, O(n) på sortert input, stabil (bytter bare ved strengt større) og in-place, i slekt med Insertion sort.</p>",
+          "<p>Drøft en ukjent algoritme i fire deler:</p>" +
+          "<ul>" +
+          "<li><b>Virkemåte:</b> kjør den på et lite eksempel og beskriv hva den gjør.</li>" +
+          "<li><b>Kjøretid:</b> både verste og beste tilfelle med begrunnelse (Gnome sort: <span class=\"mono\">O(n²)</span> verste, <span class=\"mono\">O(n)</span> på sortert input).</li>" +
+          "<li><b>Slektskap med pensum:</b> hvilken kjent algoritme ligner den? (Gnome sort er i slekt med Insertion sort.)</li>" +
+          "<li><b>Stabil og in-place:</b> kan like elementer bytte rekkefølge, og brukes ekstra minne? (Gnome sort er stabil — bytter bare ved strengt større — og in-place.)</li>" +
+          "</ul>",
           "<p>2023 ga 3 p for forklaringen, 2 for kjøretid, 2 for plasseringen blant pensumalgoritmene og 2 for stabil og in-place. Full pott krevde at man så slektskapet med Insertion sort. Stabilitet avgjøres av om like elementer kan bytte innbyrdes rekkefølge.</p>"),
         les: [["sortering", "gnome", null, "Sortering → Gnome sort"], ["sortering", "insertion", null, "Sortering → Insertion sort"]],
         oppskrift: [
@@ -692,7 +739,7 @@
           "Strukturer svaret: virkemåte, kjøretid, slektskap, stabil og in-place.",
           "Begrunn kjøretiden med verste og beste input."
         ],
-        eksempel: [["sortering", "gnome", "tracer-gnome", "Gnome sort steg for steg"]],
+        eksempel: [["sortering", "gnome", "tracer-gnome", "Gnome sort steg for steg"], ["sortering", "insertion", "tracer-insertion", "Insertion sort steg for steg"]],
         oppgaver: ["s23gno", "s21stab"],
         ekstra: ["s21tf"],
         sjekk: [{ type: "tf", fra: [["sortering", ["Gnome sort", "Insertion sort", "Selection sort", "Quicksort", "Heapsort", "in-place"]]], maks: 9 }],
@@ -738,7 +785,17 @@
         hvorfor: "Hver grafoppgave spør i praksis: hvilken pensumalgoritme løser dette, og hvor rask er den? Riktig valg med kjøretid O(|V| + |E|) gir full pott der det er mulig. Feil valg gir lite selv med perfekt pseudokode.",
         kjerne: t(
           "Det er som å velge riktig verktøy fra verktøykassa: skal du skru, tar du skrutrekker, ikke hammer. Lær hvilket spørsmål hver grafalgoritme svarer på.",
-          "<ul><li><b>Nås? Sammenhengende? Komponenter?</b> BFS eller DFS, O(|V| + |E|).</li><li><b>Korteste vei uten vekter, eller innen k ledd?</b> BFS (stopp på dybde k).</li><li><b>Korteste vei med ikke-negative vekter?</b> Dijkstra, O((|V| + |E|) · log(|V|)).</li><li><b>Negative vekter eller negativ sykel?</b> Bellman-Ford, O(|V| · |E|).</li><li><b>Billigst å koble alt sammen?</b> Minimalt spenntre med Prim eller Kruskal.</li><li><b>Rekkefølge med avhengigheter, eller sykel i rettet graf?</b> Topologisk sortering.</li><li><b>Rundturer, alle når alle?</b> Sterkt sammenhengende komponenter.</li><li><b>Tåler at én node faller ut?</b> 2-sammenheng og separasjonsnoder, O(|V| + |E|).</li></ul>",
+          "<ul>" +
+          "<li><b>Nås? Sammenhengende? Komponenter?</b> BFS eller DFS, <span class=\"mono\">O(|V| + |E|)</span>.</li>" +
+          "<li><b>Korteste vei uten vekter, eller innen k ledd?</b> BFS (stopp på dybde k), <span class=\"mono\">O(|V| + |E|)</span>.</li>" +
+          "<li><b>Korteste vei i et tre?</b> BFS eller DFS, <span class=\"mono\">O(|V| + |E|)</span> (stien mellom to noder er unik).</li>" +
+          "<li><b>Korteste vei med ikke-negative vekter?</b> Dijkstra, <span class=\"mono\">O((|V| + |E|) · log(|V|))</span>.</li>" +
+          "<li><b>Negative vekter eller negativ sykel?</b> Bellman-Ford, <span class=\"mono\">O(|V| · |E|)</span>.</li>" +
+          "<li><b>Billigst å koble alt sammen?</b> Minimalt spenntre med Prim eller Kruskal, <span class=\"mono\">O(|E| · log(|V|))</span>.</li>" +
+          "<li><b>Rekkefølge med avhengigheter, eller sykel i rettet graf?</b> Topologisk sortering, <span class=\"mono\">O(|V| + |E|)</span>.</li>" +
+          "<li><b>Rundturer, alle når alle?</b> Sterkt sammenhengende komponenter (Kosaraju), <span class=\"mono\">O(|V| + |E|)</span>.</li>" +
+          "<li><b>Tåler at én node faller ut?</b> 2-sammenheng og separasjonsnoder, <span class=\"mono\">O(|V| + |E|)</span>.</li>" +
+          "</ul><p><b>Triks for én kjøring:</b> mange startnoder → legg til en <b>superkilde</b>; mange starter til ett mål t → kjør fra t i den <b>omvendte grafen</b>.</p>",
           "<p>Triks som sparer en faktor |V|: mange startnoder gir en <b>superkilde</b> (ny node med kant til alle startnodene) og én traversering. «Hvem kan nå t?» gir én DFS fra t i den <b>omvendte grafen</b>. Nærmeste av mange starter til ett mål gir én Dijkstra fra t i den omvendte grafen. I et tre er stien unik, så BFS eller DFS holder.</p>"),
         les: [["strategi", "eksamensteknikk", "tek-bygg", "Pensum som byggeklosser"], ["grafer", "begreper", null, "Grafer → Begreper"]],
         oppskrift: [
@@ -747,7 +804,7 @@
           "Si hva kallet returnerer, og oppgi kjøretiden i |V| og |E|.",
           "Begrunn forutsetningene: «Dijkstra kan brukes fordi ingen kanter har negativ vekt.»"
         ],
-        eksempel: [["grafer", "dijkstra", null, "Grafer → Dijkstra (valg av korteste vei-algoritme)"]],
+        eksempel: [["grafer", "dijkstra", "demo-dijkstra", "Grafer → Dijkstra (valg av korteste vei-algoritme)"]],
         oppgaver: ["g21dij"],
         ekstra: ["g22kj"],
         sjekk: [{ type: "quiz", items: [
@@ -775,8 +832,8 @@
           "<ul>" +
           "<li><b>BFS:</b> bruker kø og gir avstand i antall kanter, <span class=\"mono\">O(|V| + |E|)</span>.</li>" +
           "<li><b>DFS:</b> bruker stakk eller rekursjon, <span class=\"mono\">O(|V| + |E|)</span>.</li>" +
-          "<li><b>Sykel i urettet graf:</b> DFS som møter en besøkt nabo som ikke er forelderen, eller <span class=\"mono\">|E| ≠ |V| − c</span>.</li>" +
-          "<li><b>Sykel i rettet graf:</b> topologisk sortering får med færre enn <span class=\"mono\">|V|</span> noder.</li>" +
+          "<li><b>Sykel i urettet graf:</b> DFS som møter en besøkt nabo som ikke er forelderen, eller <span class=\"mono\">|E| &gt; |V| − c</span> (der <span class=\"mono\">c</span> er antall sammenhengende komponenter). Merk: denne metoden virker <i>ikke</i> på rettede grafer.</li>" +
+          "<li><b>Sykel i rettet graf og topologisk sortering:</b> fjern gjentatte ganger noder med inngrad 0 (eller legg på stakk i postorder-DFS). Får TopSort med færre enn <span class=\"mono\">|V|</span> noder, har grafen en sykel.</li>" +
           "<li><b>To-fargelegging:</b> DFS (som i sensors løsning) eller BFS som gir hver ny nabo motsatt farge og sjekker at ingen kant går mellom like farger.</li>" +
           "</ul>",
           "<p>Topologisk sortering med DFS: legg en node på en stakk når alle naboene er ferdige. Stakken er da en topologisk sortering (bare for asykliske grafer). Kursets andre variant tar hele tiden ut en node med inngrad 0. Trenger du en bestemt rekkefølge blant noder som er klare samtidig, legger du nodene med inngrad 0 i en prioritetskø i stedet for en stakk (Whops-logger 2021). Mange startnoder: superkilde, eller DFSVisit fra hver startnode med ett felles besøkt-sett, ikke et nytt søk med nytt besøkt-sett per startnode.</p>"),
@@ -786,7 +843,7 @@
           "Hver node og kant håndteres én gang: O(|V| + |E|). Si det.",
           "Bruker du TopSort som byggekloss, redegjør kort: den får med alle nodene hvis og bare hvis grafen er asyklisk."
         ],
-        eksempel: [["grafer", "dfs", "demo-dfs", "DFS steg for steg"], ["grafer", "topologisk", "demo-topsort", "Topologisk sortering steg for steg"]],
+        eksempel: [["grafer", "bfs", "demo-bfs", "BFS steg for steg"], ["grafer", "dfs", "demo-dfs", "DFS steg for steg"], ["grafer", "sykler", "demo-cyc-d", "Sykeldeteksjon i rettet graf"], ["grafer", "topologisk", "demo-topsort", "Topologisk sortering steg for steg"]],
         oppgaver: ["g25syk", "g23dep", "g21to"],
         ekstra: ["g22gc", "g21log", "g21opp", "g24jz"],
         sjekk: [{ type: "tf", fra: [["grafer", ["traversering", "sykler", "topologisk sortering"]]], maks: 10 }],
@@ -801,7 +858,13 @@
         hvorfor: "Dijkstra for hånd var 8 p i 2020, og Dijkstra er svaret på korteste vei med vekter i flere oppgaver (2021, 2024). Én Dijkstra på den omvendte grafen ga 7 p i 2024.",
         kjerne: t(
           "Tenk deg at du sender ut løpere fra start. Den løperen som er nærmest, er alltid først framme. Hver gang en løper kommer fram til en node, sjekker hun om veien videre gjør noen andre noder raskere å nå.",
-          "<p>Sett avstanden til start til 0 og til alle andre til ∞. Ta hele tiden ut noden med minst avstand fra prioritetskøen. For hver kant (u, v): er d[u] + w(u, v) < d[v], oppdater d[v] og forrige[v], og legg v i køen (edge relaxation). En node som er tatt ut, er ferdig. Krever at ingen kanter har negativ vekt. O((|V| + |E|) · log(|V|)).</p>",
+          "<p>Sett avstanden til start til 0 og alle andre til ∞. Ta hele tiden ut noden med minst avstand fra prioritetskøen. For hver kant (u, v): er <span class=\"mono\">d[u] + w(u, v) &lt; d[v]</span>, oppdater <span class=\"mono\">d[v]</span> og <span class=\"mono\">forrige[v]</span> (edge relaxation). En node som er tatt ut, er ferdig. Krever ikke-negative vekter; <span class=\"mono\">O((|V| + |E|) · log(|V|))</span>. Skal du finne nærmeste av mange starter til ett mål t i en rettet graf, kjør <i>én</i> Dijkstra fra t i den <b>omvendte grafen</b>.</p>" +
+          "<div class=\"table-wrap\"><table class=\"cmp-table\"><thead><tr><th>Uttak</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>" +
+          "<tr><td>Start</td><td class=\"mono\">0 (–)</td><td class=\"mono\">∞</td><td class=\"mono\">∞</td><td class=\"mono\">∞</td></tr>" +
+          "<tr><td>A (0)</td><td class=\"mono\"><b>0</b></td><td class=\"mono\">4 (A)</td><td class=\"mono\">1 (A)</td><td class=\"mono\">∞</td></tr>" +
+          "<tr><td>C (1)</td><td class=\"mono\"><b>0</b></td><td class=\"mono\">3 (C)</td><td class=\"mono\"><b>1</b></td><td class=\"mono\">6 (C)</td></tr>" +
+          "<tr><td>B (3)</td><td class=\"mono\"><b>0</b></td><td class=\"mono\"><b>3</b></td><td class=\"mono\"><b>1</b></td><td class=\"mono\">4 (B)</td></tr>" +
+          "</tbody></table></div>",
           "<p>Tabellen: én rad per uttak, én kolonne per node med (avstand, forrige). Kurset viser også en versjon uten DecreasePriority: legg noden inn på nytt med ny prioritet og hopp over noder som allerede er ferdige. Køen kan da ha opptil |E| elementer, men i en enkel graf (uten parallelle kanter) er |E| ≤ |V|², så log(|E|) ≤ 2 · log(|V|), og derfor er kjøretiden fortsatt O((|V| + |E|) · log(|V|)).</p>"),
         les: [["grafer", "dijkstra", null, "Grafer → Dijkstra"]],
         oppskrift: [
@@ -834,7 +897,12 @@
         hvorfor: "Blindern-problemet (2023, 10 p), Kruskal i 2020, og flaskehals-spørsmålet i Kollektivtilbudet i Oslo (2025).",
         kjerne: t(
           "Alle husene skal få strøm, og hver kabel har en pris. Prim starter i ett hus og kobler alltid på den billigste kabelen til et nytt hus. Kruskal kjøper de billigste kablene først, men aldri en som bare lager en ring.",
-          "<p>Et <b>minimalt spenntre</b> binder sammen alle nodene i en urettet, vektet, sammenhengende graf med lavest mulig sum av vekter, og har |V| − 1 kanter. <b>Prim</b> lar ett tre vokse og tar alltid den letteste kanten ut av treet (prioritetskø). <b>Kruskal</b> tar kantene sortert på vekt og hopper over dem som lager en sykel. Begge er grådige. Prim er O(|E| · log(|V|)). Kruskal blir like rask når sjekken «lager kanten en sykel?» er rask, fordi sorteringen av kantene da koster mest.</p>",
+          "<ul>" +
+          "<li><b>Minimalt spenntre (MST):</b> binder sammen alle nodene i en urettet, vektet, sammenhengende graf med lavest mulig sum av kantvekter (<span class=\"mono\">|V| − 1</span> kanter).</li>" +
+          "<li><b>Prim:</b> lar ett tre vokse fra en startnode og tar alltid letteste kant ut av treet (prioritetskø), <span class=\"mono\">O(|E| · log(|V|))</span>.</li>" +
+          "<li><b>Kruskal:</b> sorterer kantene på vekt og legger til neste kant som ikke lager en sykel. Like rask (<span class=\"mono\">O(|E| · log(|V|))</span>) når sykelsjekken er rask, fordi sorteringen dominerer.</li>" +
+          "<li><b>Minste terskel (flaskehals):</b> minste grense k slik at grafen fortsatt er sammenhengende når kanter &gt; k fjernes, er alltid den <b>største kantvekten i et MST</b>.</li>" +
+          "</ul>",
           "<p>Minste terskel k slik at grafen fortsatt er sammenhengende når alle kanter med vekt større enn k fjernes, er den største kantvekten i et minimalt spenntre (H2025 (c)). Et minimalt spenntre er ikke det samme som korteste vei: stien mellom to noder i spenntreet trenger ikke være den korteste i grafen.</p>"),
         les: [["grafer", "mst", null, "Grafer → Minimalt spenntre"]],
         oppskrift: [
@@ -855,7 +923,12 @@
         hvorfor: "Minimal forside (2022, 10 p) og Rundtur med DNT (2024, 12 p) handlet om sterkt sammenhengende komponenter. Superkilde og omvendt graf er triksene som gjør én traversering nok.",
         kjerne: t(
           "En sterk komponent er en gjeng der alle kan gå til alle, selv om veiene er enveiskjørte. Finner du gjengene, ser du hvor rundturene er.",
-          "<p>En <b>sterkt sammenhengende komponent</b> er en største mulig mengde noder i en rettet graf der alle når alle. Kurset finner dem med <b>Kosaraju</b>: DFS som legger nodene på en stakk når de er ferdige, så den omvendte grafen, så DFS i rekkefølgen fra stakken. O(|V| + |E|). Rundturer finnes i komponenter med mer enn én node.</p>",
+          "<ul>" +
+          "<li><b>Sterkt sammenhengende komponent (SCC):</b> største mengde noder i en rettet graf der alle når alle. Rundturer finnes i komponenter med mer enn én node.</li>" +
+          "<li><b>Kosaraju (<span class=\"mono\">O(|V| + |E|)</span>):</b> (1) DFS som legger nodene på en stakk når de er ferdige, (2) snu alle kanter (omvendt graf), (3) kjør DFS i rekkefølgen fra stakken — hvert søk gir én SCC.</li>" +
+          "<li><b>Komponentgrafen:</b> slå hver SCC sammen til én node. Den er alltid asyklisk; noder i komponenter med inngrad 0 må med for å nå hele grafen.</li>" +
+          "<li><b>Superkilde og omvendt graf:</b> mange startnoder → ny superkilde med kant til alle starter; «hvem kan nå t?» → én DFS fra t i den omvendte grafen.</li>" +
+          "</ul>",
           "<p>Komponentgrafen (hver komponent slått sammen til én node) er alltid asyklisk. Sterke komponenter i G og i den omvendte grafen er de samme. <b>Superkilde:</b> legg til en ny node med kant til alle startnodene, og traverser én gang. <b>Omvendt graf:</b> «hvem kan nå t?» er DFS fra t når alle kantene er snudd.</p>"),
         les: [["grafer", "scc", null, "Grafer → Sterke komponenter"]],
         oppskrift: [
@@ -877,8 +950,11 @@
         hvorfor: "Kollektivtilbudet i Oslo (2025, 15 p) spurte både etter en garanti når én holdeplass stenges (2-sammenheng) og om negative billettpriser (Bellman-Ford). 2-sammenheng var også med i 2020.",
         kjerne: t(
           "En separasjonsnode er en by som alle veiene mellom to deler av landet går gjennom. Stenger du den, blir landet delt i to. Et nett uten slike byer tåler at hvilken som helst by stenges.",
-          "<p>En <b>separasjonsnode</b> gjør grafen usammenhengende hvis den fjernes. En sammenhengende graf er <b>2-sammenhengende</b> hvis den ikke har noen. Brute force (fjern hver node og kjør DFS) er O(|V| · (|V| + |E|)). Med én DFS og tallene depth og low finner du alle separasjonsnodene i O(|V| + |E|). <b>Bellman-Ford</b> finner korteste vei med negative kanter og oppdager negative sykler, O(|V| · |E|).</p>",
-          "<p>low[u] er den laveste dybden vi kan nå fra subtreet til u med maksimalt én kant tilbake. Kursets Visit sjekker ikke om naboen er forelderen, så også kanten opp til forelderen teller. Roten er separasjonsnode hvis den har mer enn ett barn i DFS-treet. En annen node u er det hvis et barn v har low[v] ≥ depth[u]. Bellman-Ford: si hvilken node du starter fra, eller bruk en superkilde (ellers −1 p i 2025).</p>"),
+          "<ul>" +
+          "<li><b>2-sammenheng og separasjonsnoder:</b> en <b>separasjonsnode</b> gjør grafen usammenhengende hvis den fjernes; en sammenhengende graf uten slike er <b>2-sammenhengende</b>. Brute force (fjern hver node + DFS) er <span class=\"mono\">O(|V| · (|V| + |E|))</span>. Med én DFS og tallene <span class=\"mono\">depth</span> og <span class=\"mono\">low</span> finner du alle i <span class=\"mono\">O(|V| + |E|)</span>: roten hvis den har &gt; 1 barn i DFS-treet, ellers u hvis et barn v har <span class=\"mono\">low[v] ≥ depth[u]</span>.</li>" +
+          "<li><b>Bellman-Ford (<span class=\"mono\">O(|V| · |E|)</span>):</b> finner korteste vei med negative kanter ved å relaksere alle kanter <span class=\"mono\">|V| − 1</span> runder. Kan noen kant fortsatt relakseres i runde <span class=\"mono\">|V|</span>, finnes en <b>negativ sykel</b>. Husk å oppgi startnode (eller superkilde).</li>" +
+          "</ul>",
+          "<p><span class=\"mono\">low[u]</span> er den laveste dybden som kan nås fra subtreet til u med maksimalt én tilbakekant. Kursets <span class=\"mono\">Visit</span> sjekker ikke om naboen er forelderen, men kanten opp til forelderen gir bare <span class=\"mono\">depth[u]</span> (aldri <span class=\"mono\">&lt; depth[u]</span>), så testen <span class=\"mono\">low[v] ≥ depth[u]</span> påvirkes ikke. Bellman-Ford: si alltid hvilken node du starter fra, eller bruk en superkilde (ellers −1 p i 2025).</p>"),
         les: [["grafer", "sammenheng", null, "Grafer → Sammenheng"], ["grafer", "dijkstra", "pc-bellman", "Bellman-Ford (i Dijkstra-fanen)"]],
         oppskrift: [
           "Oversett «tåler at én holdeplass stenges» til «2-sammenhengende» og «ingen separasjonsnoder».",
@@ -909,7 +985,7 @@
           "Husk begge feiltilfellene: feil tagg på toppen, og tagger igjen på stakken til slutt.",
           "Kjøretid O(n)."
         ],
-        eksempel: [["lister", "stakk", "parsons-tags", "Pusle sammen tagg-sjekken"]],
+        eksempel: [["lister", "stakk", "demo-tags", "Velformaterte tagger steg for steg"], ["lister", "stakk", "parsons-tags", "Pusle sammen tagg-sjekken"], ["lister", "lru", "demo-lru", "Nylige søk (LRU) steg for steg"]],
         oppgaver: ["l20tag"],
         sjekk: [{ type: "quiz", items: [
           { q: "Taggene er &lt;a&gt; &lt;b&gt; &lt;/a&gt; &lt;/b&gt;. Hva skjer i stakkalgoritmen?", options: ["Alt er i orden", "Ved &lt;/a&gt; ligger b øverst, så stakkalgoritmen svarer false", "Stakken er tom til slutt, så algoritmen svarer true", "Algoritmen stopper ved &lt;b&gt;"], answer: 1,
@@ -948,12 +1024,12 @@
 
     /* ===================== 11 · GENERALPRØVE ===================== */
     { nr: 11, navn: "Generalprøve", hvor: "En hel eksamen i rekkefølge", steg: [
-      { id: "11", tittel: "Generalprøve: hele H2024 i eksamensrekkefølge", vekt: 0, min: "S", tid: 220, spesial: "generalprove",
+      { id: "11", tittel: "Generalprøve: hele H2024 i eksamensrekkefølge", vekt: 0, min: "S", tid: 200, spesial: "generalprove",
         hvorfor: "Alt på én gang, i samme rekkefølge som på eksamen. H2024 er valgt fordi alle oppgavene finnes som kort i guiden. Generalprøven gir ingen egne poeng i løypa, men viser hvor du står.",
         kjerne: t(
           "Lat som det er eksamensdagen. Start klokka, gjør oppgavene i rekkefølge, og sjekk løsningen først når du er ferdig med hver.",
-          "<p>Løs oppgavene på papir i rekkefølge. Den anbefalte tiden er fordelt etter poeng. Åpne løsningen i kortet etterpå og merk med «Fikk det til» eller «Må øve mer».</p>",
-          "<p>Tallene under fordeler tiden etter poengene (forslag: 2 minutter per poeng).</p>"),
+          "<p>Eksamen varer <b>4 timer (240 min)</b>. Løs oppgavene på papir i rekkefølge med 2 min per poeng (200 min totalt — det gir 40 min buffer til gjennomlesing og kontroll). Åpne løsningen i kortet etterpå og merk med «Fikk det til» eller «Må øve mer».</p>",
+          "<p>Tallene under fordeler tiden etter poengene (2 minutter per poeng = 200 min, med 40 min buffer innenfor eksamenstiden på 4 timer).</p>"),
         les: [],
         oppskrift: [
           "Les gjennom hele settet først (2–3 minutter).",

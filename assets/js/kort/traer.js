@@ -257,6 +257,11 @@
           { t: "Hvis vi legger til 6 i alle AVL-trærne ovenfor, i hvilke trær vil det forekomme rotasjoner? Oppgi svaret som summen av alle trærne det gjelder. Altså, hvis det kun forekommer rotasjoner i det første treet, er svaret 1, og hvis det forekommer rotasjoner i alle trærne, er svaret 21 (fordi 1 + 2 + 3 + 4 + 5 + 6 = 21)." }]
       }),
       avvik: ["Arket fordeler ikke de 6 poengene på deloppgavene, og det gjør heller ikke sensorveiledningen. Derfor står det ingen poeng ved deloppgavene.", "Trærne er tegnet på nytt med guidens tretegning, fordi arket bare har dem som bilde."],
+      quiz: [
+        { q: "(a) Hvilket av AVL-trærne (1–6) får man av innsetting 2, 4, 3, 1, 5?", options: ["1", "2", "3", "4", "5", "6"], answer: 4, explain: "2, 4, 3 gir knekk i 2 og dobbelrotasjon (3 blir rot). Deretter 1 under 2 og 5 under 4 → tre (5)." },
+        { q: "(b) Hvor mange av de 6 AVL-trærne kan fargelegges som et rød-svart tre?", options: ["0", "2", "4", "Alle 6"], answer: 3, explain: "Ethvert AVL-tre kan fargelegges som et gyldig rød-svart tre." },
+        { q: "(c) Summen av numrene på trærne som roterer når vi legger til 6:", options: ["7", "11", "15", "21"], answer: 1, explain: "Tre (2), (4) og (5) får balansefaktor −2 når 6 legges under 5: 2 + 4 + 5 = 11." }
+      ],
       demo: { engine: "tree", gen: "avlInsert", input: [2, 4, 3, 1, 5], inputNavn: "2, 4, 3, 1, 5",
         presets: { "1–5 sortert": [1, 2, 3, 4, 5], "Tre (2) + 6": [2, 1, 4, 3, 5, 6] },
         pseudo: ["avlInsert", "avlBalance"], legend: LEG_AVL, label: "Kjør AVL-innsetting av 2, 4, 3, 1, 5", del: "(a)",

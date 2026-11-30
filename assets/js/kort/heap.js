@@ -277,21 +277,19 @@
     return exam({
       key: "H2022-5", year: "H2022", oppgave_nr: "Oppgave 5", title: "Prioritetskøer og binære heaps (sant/usant)", points: 10,
       ark: "Litt om prioritetskøer og binære heaps", ordrett: true,
-      oppgave: IN.oppg({
-        intro: "<p>Med heap mener vi arrayer som representerer binære min-heaps.</p>",
-        parts: [
-          "En array med n elementer kan gjøres om til en heap i O(n).",
-          "En min-heap blir en max-heap ved å reversere arrayet.",
-          "Alle elementer på dybde d i en heap er mindre enn alle elementer på dybde d + 1.",
-          "Innsetting i en heap med n elementer er O(log(n)) i verste tilfelle.",
-          "Et AVL-tre kan brukes som en prioritetskø med samme kjøretidskompleksitet som en heap.",
-          "Nodene langs en sti fra rotnoden til en løvnode i en heap er ordnet fra minst til størst.",
-          "Dersom vi bytter plass på to søskennoder i en heap, er det fremdeles en heap.",
-          "En prioritetskø med konstant tid på alle operasjoner ville gjort at Dijkstra hadde kjøretidskompleksitet O(|V| + |E|).",
-          "Man kan finne det største elementet i en min-heap i O(log(n)).",
-          "I en heap ligger over halvparten av elementene på de to dypeste nivåene."
-        ]
-      }),
+      oppgave: "<p>Med heap mener vi arrayer som representerer binære min-heaps.</p>",
+      tf: [
+        { s: "En array med n elementer kan gjøres om til en heap i O(n).", answer: true, explain: "BuildMinHeap (nedenfra og opp) tar O(n), ikke O(n log n)." },
+        { s: "En min-heap blir en max-heap ved å reversere arrayet.", answer: false, explain: "Moteksempel: [1, 2, 3, 4] reversert er [4, 3, 2, 1], men [1, 3, 2, 4, 5] reversert er [5, 4, 2, 3, 1] der 2 < 3 (ikke max-heap)." },
+        { s: "Alle elementer på dybde d i en heap er mindre enn alle elementer på dybde d + 1.", answer: false, explain: "Heap-egenskapen gjelder bare forelder mot egne barn, ikke på tvers av hele nivåer." },
+        { s: "Innsetting i en heap med n elementer er O(log(n)) i verste tilfelle.", answer: true, explain: "Elementet bobler opp langs én sti til roten; høyden er ⌊log₂ n⌋." },
+        { s: "Et AVL-tre kan brukes som en prioritetskø med samme kjøretidskompleksitet som en heap.", answer: true, explain: "Både innsetting og fjerning av minste element er O(log n) i et AVL-tre." },
+        { s: "Nodene langs en sti fra rotnoden til en løvnode i en heap er ordnet fra minst til størst.", answer: true, explain: "Hvert steg ned går fra forelder til barn, og forelder ≤ barn gjelder overalt." },
+        { s: "Dersom vi bytter plass på to søskennoder i en heap, er det fremdeles en heap.", answer: false, explain: "Hvis bare verdiene byttes, kan en node få barn som er mindre enn den nye verdien. (Sensor kalte den litt tvetydig, men fasiten er Usant.)" },
+        { s: "En prioritetskø med konstant tid på alle operasjoner ville gjort at Dijkstra hadde kjøretidskompleksitet O(|V| + |E|).", answer: true, explain: "Hver node tas ut én gang og hver kant relakseres én gang, alt i O(1) per operasjon." },
+        { s: "Man kan finne det største elementet i en min-heap i O(log(n)).", answer: false, explain: "Det største elementet ligger i en av løvnodene (≈ n/2 kandidater), så det tar O(n)." },
+        { s: "I en heap ligger over halvparten av elementene på de to dypeste nivåene.", answer: true, explain: "Et komplett binærtre har omtrent halvparten av nodene som løvnoder, alle på de to nederste nivåene." }
+      ],
       avvik: "Arket sier ikke hvordan de 10 poengene fordeles på påstandene, og det gjør heller ikke sensorveiledningen. Derfor står det ingen poeng ved hver påstand her.",
       losning: [
         "(a) Sant · (b) Usant · (c) Usant · (d) Sant · (e) Sant",

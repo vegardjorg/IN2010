@@ -211,12 +211,16 @@
       kilde: "Oppgavetekst: UiO, IN2010, H2022 6", ark: "Kjøretid på grafalgoritmer", ordrett: true, poengkilde: "sv",
       oppgave: IN.oppg({
         intro: "<p>For hver grafalgoritme, kryss av på den (laveste) korrekte kjøretidskompleksiteten.</p>" +
-          tab(["", "O(1)", "O(|V| + |E|)", "O((|V| + |E|) · log(|V|))", "O(|V| · |E|)"],
-            [["DFSFull", "", "", "", ""], ["Prim", "", "", "", ""], ["TopSort", "", "", "", ""], ["BellmanFord", "", "", "", ""]]) +
           "<p>Korte beskrivelser av algoritmene:</p><ul><li>DFSFull: Besøker alle noder i en graf nøyaktig én gang (dybde-først)</li><li>Prim: Finner et minimalt spenntre av en gitt graf</li>" +
           "<li>TopSort: Gir en topologisk ordning av nodene i en gitt graf</li><li>BellmanFord: Finner korteste stier fra én til alle andre noder</li></ul>",
         parts: [{ note: "2p per riktig rad*." }]
       }),
+      quiz: [
+        { q: "DFSFull", options: ["O(1)", "O(|V| + |E|)", "O((|V| + |E|) · log(|V|))", "O(|V| · |E|)"], answer: 1, explain: "DFSFull besøker hver node og går langs hver kant én gang: O(|V| + |E|)." },
+        { q: "Prim", options: ["O(1)", "O(|V| + |E|)", "O((|V| + |E|) · log(|V|))", "O(|V| · |E|)"], answer: 2, explain: "Prim bruker en prioritetskø (heap): O((|V| + |E|) · log(|V|)) (også skrevet O(|E| · log(|V|)) for sammenhengende grafer)." },
+        { q: "TopSort", options: ["O(1)", "O(|V| + |E|)", "O((|V| + |E|) · log(|V|))", "O(|V| · |E|)"], answer: 1, explain: "Topologisk sortering håndterer hver node og kant én gang: O(|V| + |E|)." },
+        { q: "BellmanFord", options: ["O(1)", "O(|V| + |E|)", "O((|V| + |E|) · log(|V|))", "O(|V| · |E|)"], answer: 3, explain: "Bellman-Ford relakserer alle |E| kanter i |V| − 1 runder: O(|V| · |E|)." }
+      ],
       avvik: "Poengene står ikke på arket. «2 poeng per riktig svar» er hentet fra sensorveiledningen.",
       losning: sol(["DFSFull: <b>O(|V| + |E|)</b>.", "Prim: <b>O((|V| + |E|) · log(|V|))</b> (kurset skriver også O(|E| · log(|V|))).",
         "TopSort: <b>O(|V| + |E|)</b>.", "BellmanFord: <b>O(|V| · |E|)</b>."], null, { plain: true }),
