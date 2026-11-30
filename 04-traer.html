@@ -7,9 +7,9 @@
   <title>Blokk 4 · Trær · IN2010</title>
   <meta name="description" content="Trær i IN2010: begreper, traverseringer, binære søketrær, diameter, laveste felles forfeder, AVL og rotasjoner, Anti-AVL og Huffman – med stegvise demoer, pseudokode og eksamensoppgaver.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261129c">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261129c">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130a">
   <style>
     /* Sidelokalt: stakk-kolonner ved siden av treet (fanen «Uten rekursjon»). Bare designtokens fra styles.css. */
     .itv { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
@@ -588,7 +588,7 @@
           Balansefaktoren er høyden til venstre subtre minus høyden til høyre subtre. Etter innsetting eller fjerning repareres brudd med <b>rotasjoner</b> på veien opp.</p>
       </div>
       <div id="intro-avl"></div>
-      <p class="small">En rotasjon løfter et barn opp og senker forelderen. Subtreet i midten (B) bytter forelder. Inorder-rekkefølgen er den samme etterpå: A &lt; z &lt; B &lt; y &lt; C.</p>
+      <p class="small">En rotasjon løfter et barn opp og senker forelderen. Subtreet i midten (B — kalt T1 i LeftRotate og T2 i RightRotate under) bytter forelder. Inorder-rekkefølgen er den samme etterpå: A &lt; z &lt; B &lt; y &lt; C.</p>
       <div class="btn-row" id="rot-btns"></div>
       <div class="tv-mini" id="rot-tre" style="max-width:420px"></div>
       <p class="small" id="rot-txt"></p>
@@ -768,24 +768,24 @@
     <p class="muted small">IN2010 · Blokk 4 · Trær. Egne forklaringer og demoer basert på pensum. Eksamensoppgavene er gjengitt ordrett fra eksamensarkene (UiO, IN2010), med kildelinje og eventuelle avvik på hvert kort.</p>
   </footer>
 
-  <script src="assets/js/core.js?v=20261129c"></script>
-<script src="assets/js/eksamensvekt.js?v=20261129c"></script>
-  <script src="assets/js/varline.js?v=20261129c"></script>
-  <script src="assets/js/symboler.js?v=20261129c"></script>
-  <script src="assets/js/begreper-data.js?v=20261129c"></script>
-  <script src="assets/js/begrep-tips.js?v=20261129c"></script>
-  <script src="assets/js/data-tf.js?v=20261129c"></script>
-  <script src="assets/js/pseudocode.js?v=20261129c"></script>
-  <script src="assets/js/stepplayer.js?v=20261129c"></script>
-  <script src="assets/js/viz-bars.js?v=20261129c"></script>
-  <script src="assets/js/viz-tree.js?v=20261129c"></script>
-  <script src="assets/js/data-algos.js?v=20261129c"></script>
-  <script src="assets/js/data-traer.js?v=20261129c"></script>
-  <script src="assets/js/perfekt/traer.js?v=20261129c"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261129c"></script>
-  <script src="assets/js/kort/traer.js?v=20261129c"></script>
-  <script src="assets/js/dra.js?v=20261129c"></script>
-  <script src="assets/js/data-dra.js?v=20261129c"></script>
+  <script src="assets/js/core.js?v=20261130a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261130a"></script>
+  <script src="assets/js/varline.js?v=20261130a"></script>
+  <script src="assets/js/symboler.js?v=20261130a"></script>
+  <script src="assets/js/begreper-data.js?v=20261130a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261130a"></script>
+  <script src="assets/js/data-tf.js?v=20261130a"></script>
+  <script src="assets/js/pseudocode.js?v=20261130a"></script>
+  <script src="assets/js/stepplayer.js?v=20261130a"></script>
+  <script src="assets/js/viz-bars.js?v=20261130a"></script>
+  <script src="assets/js/viz-tree.js?v=20261130a"></script>
+  <script src="assets/js/data-algos.js?v=20261130a"></script>
+  <script src="assets/js/data-traer.js?v=20261130a"></script>
+  <script src="assets/js/perfekt/traer.js?v=20261130a"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261130a"></script>
+  <script src="assets/js/kort/traer.js?v=20261130a"></script>
+  <script src="assets/js/dra.js?v=20261130a"></script>
+  <script src="assets/js/data-dra.js?v=20261130a"></script>
   <script>
   (function () {
     "use strict";
@@ -798,7 +798,10 @@
     /* ---------- Fellesoppsett for demoer ---------- */
     var KF = IN.kortData.felles("traer"), PATHC = KF.PATHC, ALTC = KF.ALTC, LEG_LCA = KF.LEG_LCA, LEG_LCABST = KF.LEG_LCABST, LEG_AVL = KF.LEG_AVL, LEG_DIAM = KF.LEG_DIAM, BST7 = KF.BST7;
     var DELC = "color-mix(in srgb, var(--c-swap) 25%, transparent);border:3px dashed var(--c-swap)";
+    var RINGC = "color-mix(in srgb, var(--c-compare) 18%, transparent);border:3px dashed var(--c-compare)";
     var LEG_TRAV = [{ cls: "compare", label: "Kallet som jobber nå (v)" }, { color: PATHC, label: "Har en ramme på kallstakken" }, { cls: "sorted", label: "Besøkt" }];
+    var LEG_LEVEL = [{ cls: "compare", label: "Tatt ut av køen (u)" }, { color: RINGC, label: "Står i køen Q" }, { cls: "sorted", label: "Besøkt" }];
+    var LEG_ANTIAVL = [{ cls: "compare", label: "Gjeldende node" }, { cls: "min", label: "Ny node" }, { cls: "swap", label: "Har venstre barn / roteres" }, { cls: "sorted", label: "Ferdig" }];
     var LEG_SOK = [{ cls: "compare", label: "Gjeldende node" }, { color: PATHC, label: "Sti fra roten" }, { cls: "target", label: "Funnet" }, { cls: "min", label: "Ny node" }];
     var LEG_REM = [{ cls: "compare", label: "Gjeldende node" }, { color: PATHC, label: "Sti / kall i gang" }, { color: DELC, label: "Fjernes" }, { cls: "target", label: "Etterfølger / erstatter" }];
     var LEGEND = [
@@ -945,7 +948,7 @@
     mountDemo("#demo-pre", { algo: "preorder", presets: TRAV_P, legend: LEG_TRAV, inputLabel: "tall → BST, f.eks. 5,3,8,1" });
     mountDemo("#demo-in", { algo: "inorder", presets: TRAV_P, legend: LEG_TRAV, inputLabel: "tall → BST, f.eks. 5,3,8,1" });
     mountDemo("#demo-post", { algo: "postorder", presets: TRAV_P, legend: LEG_TRAV, inputLabel: "tall → BST, f.eks. 5,3,8,1" });
-    mountDemo("#demo-level", { algo: "levelOrder", presets: TRAV_P, inputLabel: "tall → BST, f.eks. 5,3,8,1" });
+    mountDemo("#demo-level", { algo: "levelOrder", presets: TRAV_P, legend: LEG_LEVEL, inputLabel: "tall → BST, f.eks. 5,3,8,1" });
     IN.pseudo.parsons("#parsons-level", A.levelOrder);
 
     /* ===================== UTEN REKURSJON ===================== */
@@ -1198,7 +1201,7 @@
       "InsertAntiAVL er vanlig BST-innsetting, men på veien tilbake opp sjekker vi om noden har fått et venstre barn. Har den det, gjør vi en høyrerotasjon. Resultatet er alltid en sortert høyrekjede.",
       "Rotasjonen bevarer søketre-egenskapen, og invarianten «ingen venstre barn» gir høyst én rotasjon per innsetting. Høyden er n − 1, så innsetting er O(n) i verste fall."
     ), { label: "Nivå:" });
-    mountDemo("#demo-antiavl", { algo: "insertAntiAVL", legend: LEG_AVL, inputLabel: "f.eks. 3,1,4,2,5",
+    mountDemo("#demo-antiavl", { algo: "insertAntiAVL", legend: LEG_ANTIAVL, inputLabel: "f.eks. 3,1,4,2,5",
       presets: { "H2025: 3,1,4,2,5": [3, 1, 4, 2, 5], "Stigende 1–5": [1, 2, 3, 4, 5], "Synkende 5–1": [5, 4, 3, 2, 1] } });
 
     /* ===================== HUFFMAN ===================== */

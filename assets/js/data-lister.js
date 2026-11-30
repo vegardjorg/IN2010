@@ -535,7 +535,8 @@
         A[n - 1] = null;
         snap(303, main({ hole: n - 1 }), t("Plassen er tom nå.", "D.A[" + (n - 1) + "] ← null.", "Tøm plassen."), "Tøm");
         n--;
-        snap(305, main(), t("Vi fikk " + val + ". Ingen andre ting måtte flyttes.", "D.n ← " + n + ", returner " + val + ". O(1).", "O(1). Arrayet krymper ikke."), "Returner " + val);
+        snap(304, main(), t("Nå er det " + n + " ting igjen på hylla.", "D.n ← " + n + ".", "Oppdater antall elementer D.n."), "D.n − 1");
+        snap(305, main(), t("Vi fikk " + val + ". Ingen andre ting måtte flyttes.", "Returner " + val + ". O(1).", "O(1). Arrayet krymper ikke."), "Returner " + val);
       }
     });
     snap(null, main(), t("Ferdig! Hylla ble større bare noen få ganger.",
@@ -685,7 +686,7 @@
         snap(202, { ptrs: pu }, t("Lag en ny vogn med " + o.v + " i. Den er ikke koblet på ennå.", "u ← new Node(" + o.v + "). u.next er null.", "Ny node, ikke i lista ennå."), "Ny node");
         nodes[u].next = nodes[vv].next;
         var hl = {}; hl[u] = "next";
-        snap(203, { ptrs: pu, hl: hl }, t(nodes[u].next ? "Fest den nye vogna til " + nodes[nodes[u].next].v + ", som står etter vogna vår." : "Vogna vår var sist, så den nye vogna har ingen etter seg.", "u.next ← v.next (" + (nodes[u].next ? nodes[nodes[u].next].v : "null") + ").",
+        snap(203, { ptrs: pu, hl: hl }, t(nodes[u].next ? "Fest den nye vogna til " + nodes[nodes[u].next].v + ", som står etter vogna vår." : "Vogna vår var sist, så den nye vogna har ingen etter seg.", "u.next ← v.next (" + (nodes[u].next ? nodes[nodes[u].next].v : "null") + ") — før vi endrer v.next, så vi ikke mister resten av lista.",
           nodes[u].next ? "Nå peker både v.next og u.next på samme node (" + nodes[nodes[u].next].v + ")." : "v var siste node, så v.next er null, og u.next blir også null. Ingen node å dele ennå."), "u.next");
         nodes[vv].next = u; extra = null;
         var hl2 = {}; hl2[vv] = "next";
@@ -782,7 +783,7 @@
         nodes[u].next = nodes[v].next; var h2 = {}; h2[u] = "next";
         snap(104, { ptrs: pv, hl: h2, fresh: u }, t("… og at " + nm(nodes[u].next) + " står bak.", "u.next ← v.next (" + nm(nodes[u].next) + ").", "2 av 4. Pekerne i u er ferdige, men ingen node i lista peker på u ennå."), "u.next");
         var w = nodes[v].next; nodes[w].prev = u; var h3 = {}; h3[w] = "prev";
-        snap(105, { ptrs: pv, hl: h3, fresh: u }, t(nm(w) + " vet nå at den nye vogna står foran.", "v.next.prev ← u: " + nm(w) + ".prev peker på u.", "3 av 4. Bruker v.next før den endres."), "v.next.prev");
+        snap(105, { ptrs: pv, hl: h3, fresh: u }, t(nm(w) + " vet nå at den nye vogna står foran.", "v.next.prev ← u: " + nm(w) + ".prev peker på u (må skje før v.next ← u, mens v.next fortsatt peker på " + nm(w) + ").", "3 av 4. Bruker v.next før den endres."), "v.next.prev");
         nodes[v].next = u; var h4 = {}; h4[v] = "next";
         snap(106, { ptrs: pv, hl: h4, fresh: u }, t("Og " + nm(v) + " har den nye vogna bak seg. Ferdig!", "v.next ← u. Alle fire pekerne stemmer.", "4 pekerendringer, O(1)."), "v.next");
       } else if (o.op === "del") {

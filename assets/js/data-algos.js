@@ -760,9 +760,9 @@
         A[off + k] = v;
         if (fromL) i++; else j++;
         snap(M(fromL ? 7 : 10), aMarks({ target: off + k, stale: range(off + k + 1, off + n - 1) }),
-          t(v + " legges på neste ledige plass. Så går vi videre i " + (fromL ? "A1." : "A2."),
-            "A[" + k + "] ← " + (fromL ? "A1[" + (i - 1) + "]" : "A2[" + (j - 1) + "]") + " = " + v + "; så " + (fromL ? "i ← " + i + " (linje 8)." : "j ← " + j + " (linje 11)."),
-            "A[i + j] = A[" + k + "] ← " + v + ", og " + (fromL ? "i" : "j") + " øker med 1. Nå er A[0.." + k + "] de " + (k + 1) + " minste av A1 og A2, i sortert rekkefølge."),
+          t(v + " legges på neste ledige plass" + (off ? " (plass " + (off + k) + ")" : "") + ". Så øker vi " + (fromL ? "i" : "j") + " for å gå videre i " + (fromL ? "A1." : "A2."),
+            "A[" + k + "]" + (off ? " (plass " + (off + k) + " i tegningen)" : "") + " ← " + (fromL ? "A1[" + (i - 1) + "]" : "A2[" + (j - 1) + "]") + " = " + v + "; så " + (fromL ? "i ← " + i + " (linje 8)." : "j ← " + j + " (linje 11)."),
+            "A[i + j] = A[" + k + "]" + (off ? " (plass " + (off + k) + ")" : "") + " ← " + v + ", og " + (fromL ? "i ← " + i + " (linje 8)" : "j ← " + j + " (linje 11)") + ". Nå er A[0.." + k + "] de " + (k + 1) + " minste av A1 og A2, i sortert rekkefølge."),
           "Skriv minste", ex(false, took));
       }
       var lEmpty = i >= A1.length;
@@ -775,9 +775,9 @@
         var restL = i < A1.length, k2 = i + j, val = restL ? A1[i] : A2[j], tk = restL ? { side: "A1", idx: i } : { side: "A2", idx: j };
         A[off + k2] = val; if (restL) i++; else j++;
         snap(M(restL ? 14 : 18), aMarks({ target: off + k2, stale: range(off + k2 + 1, off + n - 1) }),
-          t("Resten av " + (restL ? "A1" : "A2") + ": " + val + " legges på neste ledige plass.",
-            "A[" + k2 + "] ← " + (restL ? "A1[" + (i - 1) + "]" : "A2[" + (j - 1) + "]") + " = " + val + " (rest).",
-            "Rest-kopiering: A[i + j] = A[" + k2 + "] ← " + val + "."), "Kopier rest", ex(false, tk));
+          t("Resten av " + (restL ? "A1" : "A2") + ": " + val + " legges på neste ledige plass" + (off ? " (plass " + (off + k2) + ")" : "") + ", og " + (restL ? "i" : "j") + " øker med 1.",
+            "A[" + k2 + "]" + (off ? " (plass " + (off + k2) + " i tegningen)" : "") + " ← " + (restL ? "A1[" + (i - 1) + "]" : "A2[" + (j - 1) + "]") + " = " + val + "; så " + (restL ? "i ← " + i + " (linje 15)." : "j ← " + j + " (linje 19)."),
+            "Rest-kopiering: A[i + j] = A[" + k2 + "]" + (off ? " (plass " + (off + k2) + ")" : "") + " ← " + val + ", og " + (restL ? "i ← " + i + " (linje 15)." : "j ← " + j + " (linje 19).")), "Kopier rest", ex(false, tk));
       }
       runs = runs.filter(function (r) { return r[1] < off || r[0] > off + n - 1; });
       runs.push([off, off + n - 1]);
@@ -1061,7 +1061,7 @@
       done.push(left);
       pf();
       snap(14, { swap: [left, high] }, { left: left },
-        t("Pivoten " + pivot + " flyttes inn på plass " + left + " – nå står den helt riktig (grønn). Partition forteller at pivoten havnet på plass " + left + ".",
+        t("Pivoten " + pivot + " flyttes inn på plass " + left + " – nå står den på sin endelige plass (grønn fra neste steg). Partition forteller at pivoten havnet på plass " + left + ".",
           "Pivot til plass " + left + "; den er ferdig. Partition returnerer " + left + " (linje 15), så p = " + left + ".",
           "swap A[" + left + "], A[" + high + "]; return left gir p = " + left + ". Så Quicksort(A, " + low + ", " + (left - 1) + ") og Quicksort(A, " + (left + 1) + ", " + high + ")."), "Pivot plassert");
       qs(low, left - 1); qs(left + 1, high);

@@ -148,7 +148,21 @@
         hvorfor: "Del 1 har vært 32, 22 og 26 poeng (2023–2025). Påstandene for de årene er ikke offentlige, men 2021–2022 viser at kjøretid for pensumoperasjoner går igjen, og kjøretid er i tillegg et eget poeng i nesten hver langsvarsoppgave.",
         kjerne: t(
           "Stor O sier hvor mye lengre tid noe tar når det blir mer å gjøre. Leter du etter et navn i en telefonkatalog, går det fort å slå opp på midten og kaste halvparten hver gang. Å lese hver eneste side går sakte, og det blir verre jo tykkere katalogen er. På eksamen må du kunne hvor fort de vanlige oppskriftene i pensum er, like sikkert som gangetabellen.",
-          "<p>Kunne disse utenat: binærsøk O(log n) · heap insert og removeMin O(log n), BuildHeap O(n) · søk i binært søketre O(h), som er O(log n) i et AVL-tre og O(n) i verste fall ellers · hashing forventet O(1), O(n) i verste tilfelle · Merge sort og Heapsort O(n log n) · Quicksort O(n²) i verste fall · Insertion sort O(n²), men O(n) på sortert input · Bucket sort O(N + n) · BFS, DFS og topologisk sortering O(|V| + |E|) · Dijkstra O((|V| + |E|) · log(|V|)) · Prim O(|E| · log(|V|)), og Kruskal like raskt når sjekken «lager kanten en sykel?» er rask, fordi sorteringen av kantene da koster mest · Bellman-Ford O(|V| · |E|).</p>",
+          "<p>Kunne disse utenat:</p>" +
+          "<div class=\"table-wrap\"><table class=\"cmp-table\"><thead><tr><th>Operasjon / algoritme</th><th>Kjøretid</th><th>Merk</th></tr></thead><tbody>" +
+          "<tr><td>Binærsøk</td><td class=\"mono\">O(log n)</td><td>Krever sortert array</td></tr>" +
+          "<tr><td>Heap: insert / removeMin</td><td class=\"mono\">O(log n)</td><td>BuildHeap er <span class=\"mono\">O(n)</span></td></tr>" +
+          "<tr><td>Søk i binært søketre (BST)</td><td class=\"mono\">O(h)</td><td><span class=\"mono\">O(log n)</span> i AVL-tre; <span class=\"mono\">O(n)</span> i verste fall ellers</td></tr>" +
+          "<tr><td>Hashing (oppslag / innsetting)</td><td class=\"mono\">O(1) forventet</td><td><span class=\"mono\">O(n)</span> i verste tilfelle</td></tr>" +
+          "<tr><td>Merge sort / Heapsort</td><td class=\"mono\">O(n log n)</td><td>Også i verste tilfelle</td></tr>" +
+          "<tr><td>Quicksort</td><td class=\"mono\">O(n log n) snitt</td><td><span class=\"mono\">O(n²)</span> i verste tilfelle</td></tr>" +
+          "<tr><td>Insertion sort</td><td class=\"mono\">O(n²)</td><td><span class=\"mono\">O(n)</span> på sortert input</td></tr>" +
+          "<tr><td>Bucket sort</td><td class=\"mono\">O(N + n)</td><td>Ikke-sammenligningsbasert</td></tr>" +
+          "<tr><td>BFS, DFS og topologisk sortering</td><td class=\"mono\">O(|V| + |E|)</td><td>Lineær i grafstørrelsen</td></tr>" +
+          "<tr><td>Dijkstra</td><td class=\"mono\">O((|V| + |E|) · log(|V|))</td><td>Kun ikke-negative vekter</td></tr>" +
+          "<tr><td>Prim / Kruskal (MST)</td><td class=\"mono\">O(|E| · log(|V|))</td><td>Kruskal når sykelsjekken er rask (sorteringen dominerer)</td></tr>" +
+          "<tr><td>Bellman-Ford</td><td class=\"mono\">O(|V| · |E|)</td><td>Tåler negative vekter</td></tr>" +
+          "</tbody></table></div>",
           "<p>Regnereglene: behold det største leddet og dropp konstanter. Løkker etter hverandre adderes, løkker inni hverandre multipliseres. Les alltid hvilket tilfelle påstanden gjelder (verste, forventet, amortisert) og hvilken struktur (BST eller AVL). Tabellen i Strategi → Pensum som byggeklosser samler kjøretidene.</p>"),
         les: [["begreper", "bigo", null, "Begreper → Kjøretid & stor O"], ["strategi", "kjoretid", null, "Strategi → Kjøretidsanalyse"], ["strategi", "eksamensteknikk", "tek-bygg", "Kjøretidstabellen (byggeklosser)"]],
         oppskrift: [
@@ -170,7 +184,12 @@
         hvorfor: "Stabilitet var egen oppgave i 2021 (oppgave 2, 3 p), og stabil og in-place passer godt som sant/usant-påstander. Om de har vært med i del 1 2023–2025, vet vi ikke, for de påstandene er ikke offentlige. Det er også nøkkelen til bøttesorteringsoppgavene (2020, 2024).",
         kjerne: t(
           "Stabil betyr at like elementer står i samme innbyrdes rekkefølge etter sorteringen som før, som to like gamle barn som ikke bytter plass i køen. In-place betyr at du sorterer i selve arrayet uten å trenge en ekstra hylle.",
-          "<p><b>Stabil:</b> like nøkler beholder rekkefølgen fra input. Stabile i kurset: Bubble, Insertion, Gnome, Merge, Bucket og Radix sort. Ustabile: Selection sort, Quicksort og Heapsort. <b>In-place:</b> sorterer i selve arrayet uten en ekstra datastruktur. In-place: Selection, Bubble, Insertion, Gnome, Quicksort og Heapsort. Ikke in-place: Merge, Bucket og Radix sort.</p>",
+          "<p><b>Stabil:</b> like nøkler beholder rekkefølgen fra input. <b>In-place:</b> sorterer i selve arrayet uten en ekstra datastruktur.</p>" +
+          "<div class=\"table-wrap\"><table class=\"cmp-table\"><thead><tr><th>Algoritme</th><th>Stabil?</th><th>In-place?</th></tr></thead><tbody>" +
+          "<tr><td>Bubble, Insertion, Gnome</td><td>Ja</td><td>Ja</td></tr>" +
+          "<tr><td>Selection, Quicksort, Heapsort</td><td>Nei</td><td>Ja</td></tr>" +
+          "<tr><td>Merge, Bucket, Radix</td><td>Ja</td><td>Nei</td></tr>" +
+          "</tbody></table></div>",
           "<p>Stabilitet er det som gjør det mulig å sortere på to nøkler: sorter først på den minst viktige, så stabilt på den viktigste. Radix sort virker bare fordi hver runde er en stabil bøttesortering. Bucket sort er stabil så lenge elementene legges bakerst i bøtta og bøttene tømmes i rekkefølge.</p>"),
         les: [["begreper", "stabil", null, "Begreper → Stabil/in-place"], ["sortering", "oversikt", null, "Sortering → Oversikt (tabellen)"]],
         oppskrift: [
@@ -421,7 +440,12 @@
         kjerne: t(
           "En treoppgave løses som en kjede av beskjeder: hver node spør barna sine, får svar tilbake, og setter sammen sitt eget svar. Tomme plasser svarer med en gang.",
           "<p>Mønsteret: <b>basistilfelle</b> for null, <b>rekursjon</b> på venstre og høyre barn, og så <b>kombiner</b> svarene. Hver node besøkes én gang: O(n). Følger du bare én sti fra roten (søk i BST, LCA i BST), er det O(h), som er O(log n) i et balansert tre og O(n) i verste fall.</p>",
-          "<p>CheckBST: send med et tillatt intervall (min, max) nedover, eller sjekk at inorder er sortert, O(n). InRange: beskjær, gå bare til venstre hvis det kan finnes verdier ≥ a der, og til høyre bare hvis det kan finnes verdier ≤ b. Diameter: returner høyde og diameter samtidig, diameter = max(venstre diameter, høyre diameter, høyde venstre + høyde høyre + 2), med høyde −1 for null. LCA i BST: begge mindre enn v gir venstre, begge større gir høyre, ellers er v svaret.</p>"),
+          "<div class=\"table-wrap\"><table class=\"cmp-table\"><thead><tr><th>Oppgave</th><th>Kjerneidé</th><th>Tid</th></tr></thead><tbody>" +
+          "<tr><td>CheckBST</td><td>Send med tillatt intervall (min, max) nedover, eller sjekk at inorder er sortert.</td><td class=\"mono\">O(n)</td></tr>" +
+          "<tr><td>InRange</td><td>Beskjær: gå til venstre bare hvis verdier ≥ a kan finnes der, og til høyre bare hvis verdier ≤ b kan finnes der.</td><td class=\"mono\">O(k + h)</td></tr>" +
+          "<tr><td>Diameter</td><td>Returner høyde og diameter samtidig: max(venstre diam, høyre diam, h<sub>V</sub> + h<sub>H</sub> + 2), med høyde −1 for null.</td><td class=\"mono\">O(n)</td></tr>" +
+          "<tr><td>LCA i BST</td><td>Begge mindre enn v → venstre; begge større → høyre; ellers er v svaret.</td><td class=\"mono\">O(h)</td></tr>" +
+          "</tbody></table></div>"),
         les: [["traer", "bst", null, "Trær → BST"], ["traer", "diameter", null, "Trær → Diameter"], ["traer", "lca", null, "Trær → LCA"], ["begreper", "rekursjon", null, "Begreper → Rekursjon"]],
         oppskrift: [
           "Idé i én setning: «Jeg går gjennom treet i postorder og returnerer høyde og diameter samtidig.»",
@@ -748,7 +772,13 @@
         hvorfor: "En liten variant av BFS eller DFS kommer nesten hvert år: to-fargelegging (2021), garbage collection (2022), dependency hell (2023), jazz eller klassisk (2024), sykler i grafer (2025).",
         kjerne: t(
           "BFS er som ringer i vann: først de nærmeste, så de neste. DFS er som å gå i en labyrint: gå så langt du kan, og snu når det stopper. Begge husker hvor de har vært, så de ikke går i ring.",
-          "<p><b>BFS</b> bruker en kø og gir avstand i antall kanter. <b>DFS</b> bruker en stakk eller rekursjon. Begge er O(|V| + |E|). <b>Sykel i urettet graf:</b> DFS som møter en besøkt nabo som ikke er forelderen, eller |E| ≠ |V| − antall komponenter. <b>Sykel i rettet graf:</b> topologisk sortering får med færre enn |V| noder. <b>To-fargelegging:</b> DFS (som i sensors løsning) eller BFS som gir hver ny nabo motsatt farge av noden den kom fra, og sjekker at ingen kant går mellom like farger.</p>",
+          "<ul>" +
+          "<li><b>BFS:</b> bruker kø og gir avstand i antall kanter, <span class=\"mono\">O(|V| + |E|)</span>.</li>" +
+          "<li><b>DFS:</b> bruker stakk eller rekursjon, <span class=\"mono\">O(|V| + |E|)</span>.</li>" +
+          "<li><b>Sykel i urettet graf:</b> DFS som møter en besøkt nabo som ikke er forelderen, eller <span class=\"mono\">|E| ≠ |V| − c</span>.</li>" +
+          "<li><b>Sykel i rettet graf:</b> topologisk sortering får med færre enn <span class=\"mono\">|V|</span> noder.</li>" +
+          "<li><b>To-fargelegging:</b> DFS (som i sensors løsning) eller BFS som gir hver ny nabo motsatt farge og sjekker at ingen kant går mellom like farger.</li>" +
+          "</ul>",
           "<p>Topologisk sortering med DFS: legg en node på en stakk når alle naboene er ferdige. Stakken er da en topologisk sortering (bare for asykliske grafer). Kursets andre variant tar hele tiden ut en node med inngrad 0. Trenger du en bestemt rekkefølge blant noder som er klare samtidig, legger du nodene med inngrad 0 i en prioritetskø i stedet for en stakk (Whops-logger 2021). Mange startnoder: superkilde, eller DFSVisit fra hver startnode med ett felles besøkt-sett, ikke et nytt søk med nytt besøkt-sett per startnode.</p>"),
         les: [["grafer", "bfs", null, "Grafer → BFS"], ["grafer", "dfs", null, "Grafer → DFS"], ["grafer", "sykler", null, "Grafer → Sykler"], ["grafer", "topologisk", null, "Grafer → Topologisk sortering"]],
         oppskrift: [

@@ -7,9 +7,9 @@
   <title>Blokk 6 · Grafer · IN2010</title>
   <meta name="description" content="Grafer i IN2010: begreper, bredde-først og dybde-først søk, topologisk sortering, Dijkstra og Bellman-Ford, minimale spenntrær (Prim og Kruskal), sterkt sammenhengende komponenter, sykler og 2-sammenheng – med stegvise demoer, pseudokode og eksamensoppgaver.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261129c">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261129c">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130a">
 </head>
 <body data-page="grafer">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -443,7 +443,7 @@
       <div class="grid cols-2">
         <div>
           <div class="gv-mini" id="fig-neg"></div>
-          <p class="muted small">Kursets variant med visited: Dijkstra fra S gjør A ferdig med dist 2 før den ser kanten B → A med vekt −4. Senere oppdateres dist[A] til 1, men da er C allerede ferdig med 3. Riktig svar er 2 (S → B → A → C).</p>
+          <p class="muted small">Kursets variant med visited: (1) Dijkstra fra S tar ut A (dist 2) og legger A i visited, og gjør så C ferdig med dist 3. (2) Senere tas B ut (dist 5) og relakserer B → A (−4): relakseringsløkka sjekker ikke visited, så dist[A] oppdateres til 1 og (A, 1) legges i køen. (3) Når (A, 1) tas ut av køen, hoppes den over fordi A allerede er i visited — så A → C relakseres aldri på nytt. C blir stående med 3 (feil); riktig svar er 2 (S → B → A → C). Prøv gjerne preset-en «Negativ kant (feil svar)» i demoen over!</p>
         </div>
         <div class="callout felle"><span class="lbl">Felle: Dijkstra og negative vekter</span>
           <p>Dijkstra forutsetter at ingen vekter er negative. Med negative vekter kan en node som alt er «ferdig», få en kortere vei senere, og svaret kan bli feil.
@@ -715,7 +715,7 @@
 
       <h4 class="del">2. Separasjonsnoder i lineær tid <span class="tag merke eksbas">eksamensbasert</span></h4>
       <p class="muted small">Ett dybde-først søk holder. <b>depth[u]</b> er dybden til u i DFS-treet (roten har dybde 0).
-        <b>low[u]</b> svarer på spørsmålet: hvor høyt opp i DFS-treet kan vi komme hvis vi starter i u, går nedover i subtreet til u og så tar maksimalt én tilbakekant? «Høyt» betyr lav dybde, så low[u] er den laveste dybden vi kan nå slik. Kursets Visit sjekker ikke om naboen er forelderen, så også kanten opp til forelderen teller. En løvnode får derfor low lik dybden til forelderen, eller lavere hvis den har en tilbakekant høyere opp.</p>
+        <b>low[u]</b> svarer på spørsmålet: hvor høyt opp i DFS-treet kan vi komme hvis vi starter i u, går nedover i subtreet til u og så tar maksimalt én tilbakekant? «Høyt» betyr lav dybde, så low[u] er den laveste dybden vi kan nå slik. Kursets Visit sjekker ikke om naboen er forelderen, så også kanten opp til forelderen teller. En løvnode får derfor low lik dybden til forelderen, eller lavere hvis den har en tilbakekant høyere opp. Dette ødelegger likevel ikke testen <code>depth[u] ≤ low[v]</code>: kanten fra et barn v tilbake til forelderen u kan bare gi <code>low[v] = depth[u]</code>, aldri strengt mindre enn <code>depth[u]</code>, så separasjonsnodene blir de samme.</p>
       <div class="grid cols-2">
         <div><h4 style="margin:.2rem 0 .4rem">SeparationVertices</h4><div id="pc-sep"></div></div>
         <div><h4 style="margin:.2rem 0 .4rem">Visit</h4><div id="pc-sepvisit"></div></div>
@@ -780,23 +780,23 @@
     <p class="muted small">IN2010 · Blokk 6 · Grafer. Egne forklaringer og demoer basert på pensum. Eksamensoppgavene er gjengitt ordrett med kildelinje.</p>
   </footer>
 
-  <script src="assets/js/core.js?v=20261129c"></script>
-<script src="assets/js/eksamensvekt.js?v=20261129c"></script>
-  <script src="assets/js/symboler.js?v=20261129c"></script>
-  <script src="assets/js/begreper-data.js?v=20261129c"></script>
-  <script src="assets/js/begrep-tips.js?v=20261129c"></script>
-  <script src="assets/js/data-tf.js?v=20261129c"></script>
-  <script src="assets/js/pseudocode.js?v=20261129c"></script>
-  <script src="assets/js/stepplayer.js?v=20261129c"></script>
-  <script src="assets/js/varline.js?v=20261129c"></script>
-  <script src="assets/js/viz-graph.js?v=20261129c"></script>
-  <script src="assets/js/data-algos.js?v=20261129c"></script>
-  <script src="assets/js/data-grafer.js?v=20261129c"></script>
-  <script src="assets/js/perfekt/grafer.js?v=20261129c"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261129c"></script>
-  <script src="assets/js/kort/grafer.js?v=20261129c"></script>
-  <script src="assets/js/dra.js?v=20261129c"></script>
-  <script src="assets/js/data-dra.js?v=20261129c"></script>
+  <script src="assets/js/core.js?v=20261130a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261130a"></script>
+  <script src="assets/js/symboler.js?v=20261130a"></script>
+  <script src="assets/js/begreper-data.js?v=20261130a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261130a"></script>
+  <script src="assets/js/data-tf.js?v=20261130a"></script>
+  <script src="assets/js/pseudocode.js?v=20261130a"></script>
+  <script src="assets/js/stepplayer.js?v=20261130a"></script>
+  <script src="assets/js/varline.js?v=20261130a"></script>
+  <script src="assets/js/viz-graph.js?v=20261130a"></script>
+  <script src="assets/js/data-algos.js?v=20261130a"></script>
+  <script src="assets/js/data-grafer.js?v=20261130a"></script>
+  <script src="assets/js/perfekt/grafer.js?v=20261130a"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261130a"></script>
+  <script src="assets/js/kort/grafer.js?v=20261130a"></script>
+  <script src="assets/js/dra.js?v=20261130a"></script>
+  <script src="assets/js/data-dra.js?v=20261130a"></script>
   <script>
   (function () {
     "use strict";
@@ -884,10 +884,10 @@
       "Dijkstra bruker en prioritetskø ordnet på foreløpig avstand. Den nærmeste noden tas ut, og avstanden dens er da endelig. Så relakserer vi kantene ut fra den: gir en kant kortere vei til en nabo, oppdaterer vi avstanden til naboen. Virker bare når ingen vekter er negative. O((|V| + |E|) · log(|V|)).",
       "Dijkstra er grådig: når u tas ut av køen, er dist[u] riktig, fordi alle andre stier til u må gå via en node med minst like stor dist og deretter kanter med vekt ≥ 0. Kurset viser to varianter: én som senker prioriteten (DecreasePriority), og én som legger inn noden på nytt og hopper over gamle oppføringer med en visited-sjekk. Vi bruker den siste."
     ), { label: "Nivå:" });
-    mountDemo("#demo-dijkstra", { algo: "dijkstra", gen: "grDijkstra", legend: LEG_DIJ,
-      presets: { "Urettet fra A": [GR.w6, "A"], "Rettet fra A": [GR.w6dir, "A"], "Urettet fra F": [GR.w6, "F"] } });
     var NEG = { directed: true, nodes: [N("S", 30, 80), N("A", 150, 20), N("B", 150, 140), N("C", 270, 20)],
       edges: [["S", "A", 2], ["S", "B", 5], ["B", "A", -4], ["A", "C", 1]] };
+    mountDemo("#demo-dijkstra", { algo: "dijkstra", gen: "grDijkstra", legend: LEG_DIJ,
+      presets: { "Urettet fra A": [GR.w6, "A"], "Rettet fra A": [GR.w6dir, "A"], "Urettet fra F": [GR.w6, "F"], "Negativ kant (feil svar)": [NEG, "S"] } });
     mini("#fig-neg", NEG, { lab: { S: "0", A: "2 → 1", B: "5", C: "3 (feil)" }, nodes: { C: "warn" }, edges: { "B>A": "hot" } }, 0.9);
     pcBlock("#pc-bellman", "bellmanFord");
 

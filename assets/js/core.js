@@ -1897,9 +1897,12 @@
   // ellers sklir den én egen høyde nedover for hver ny utregning).
   IN.stickyH = function (skip) {
     var h = 0;
-    // Faste linjer: toppmenyen, nivålinja og sidelokale linjer merket med data-sticky (f.eks. crash-sidens fremdriftslinje)
+    // Faste linjer: toppmenyen, nivålinja og sidelokale linjer merket med data-sticky (f.eks. crash-ret og .tabs).
+    // Når skip er oppgitt, teller vi bare linjer som står FØR skip i DOM-en — ellers vil to faste linjer
+    // (f.eks. .crash-ret og .tabs) måle hverandre gjensidig og skli lenger og lenger nedover skjermen.
     [qs("#topnav"), qs("#levelbar")].concat(qsa("[data-sticky]")).forEach(function (n) {
       if (!n || n === skip) return;
+      if (skip && (skip.compareDocumentPosition(n) & 4)) return;
       var cs = getComputedStyle(n);
       if (cs.position === "sticky" || cs.position === "fixed") h = Math.max(h, (parseFloat(cs.top) || 0) + n.offsetHeight);
     });
@@ -1961,13 +1964,23 @@
     });
     inner.appendChild(a);
     inner.appendChild(el("button", { class: "crash-ret-x", type: "button", "aria-label": "Skjul tilbake-linja", text: "×",
-      onclick: function () { try { sessionStorage.removeItem(KEY); } catch (e) {} bar.remove(); document.body.classList.remove("has-crash-ret"); } }));
+      onclick: function () {
+        try { sessionStorage.removeItem(KEY); } catch (e) {}
+        bar.remove(); document.body.classList.remove("has-crash-ret");
+        window.dispatchEvent(new Event("resize"));
+      } }));
     bar.appendChild(inner);
     var after = qs("#levelbar") || qs("#topnav");
     if (after && after.parentNode) after.parentNode.insertBefore(bar, after.nextSibling);
     else document.body.insertBefore(bar, document.body.firstChild);
     document.body.classList.add("has-crash-ret");
-    function place() { if (bar.isConnected) bar.style.top = Math.max(0, IN.stickyH(bar) - 8) + "px"; }
+    var lastTop = null;
+    function place() {
+      if (!bar.isConnected) return;
+      var t = Math.max(0, IN.stickyH(bar) - 8);
+      bar.style.top = t + "px";
+      if (lastTop !== t) { lastTop = t; window.dispatchEvent(new Event("resize")); }
+    }
     place();
     window.addEventListener("resize", place);
     setTimeout(place, 300);   // nivålinja kan få endelig høyde litt etter oppstart
@@ -1979,7 +1992,7 @@
      mellomlager ved oppstart, når fanen blir synlig igjen og hver halvtime. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
-  IN.VERSION = "20261129c";
+  IN.VERSION = "20261130a";
   function initVersionCheck() {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     var DISMISS = "in2010:ny-versjon-skjult", last = 0, shown = null;
@@ -2112,9 +2125,9 @@
     IN.oVisning(document);
     buildNav();
     buildLevelBar();
+    initCrashReturn();
     IN.tabs(document);
     initBadges();
-    initCrashReturn();
     initVersionCheck();
     // Genererte sant/usant-påstander (data-tf.js): <div data-tf-gen="sortering"></div>
     qsa("[data-tf-gen]").forEach(function (host) {

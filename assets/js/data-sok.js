@@ -150,7 +150,7 @@
           "A[mid] &lt; x, og arrayet er sortert, så alt i A[low..mid] er også mindre enn x. Hele venstre del kan kastes."), "Sammenlign");
         low = mid + 1;
         snap(9, {}, t("Vi glemmer hele venstre del, også midten. Nå leter vi bare fra plass " + low + " og utover.",
-          "low ← mid + 1 = " + low + ". Nytt søkeområde [" + low + ", " + high + "].",
+          "low ← mid + 1 = " + low + ". Nytt søkeområde [" + low + ", " + high + "]" + (low > high ? " (tomt)." : "."),
           "low ← mid + 1 = " + low + ". Intervallet er omtrent halvert: " + nn(Math.max(0, high - low + 1), "element", "elementer") + " igjen."), "Gå høyre");
       } else {
         snap(8, { compare: [mid] }, t(A[mid] + " er større enn " + x + ". Da kan " + x + " bare ligge til venstre.",
@@ -158,7 +158,7 @@
           "A[mid] &gt; x, så alt i A[mid..high] er større enn x. Vi går til else-grenen og kaster høyre del."), "Sammenlign");
         high = mid - 1;
         snap(11, {}, t("Vi glemmer hele høyre del, også midten. Nå leter vi bare til og med plass " + high + ".",
-          "high ← mid − 1 = " + high + ". Nytt søkeområde [" + low + ", " + high + "].",
+          "high ← mid − 1 = " + high + ". Nytt søkeområde [" + low + ", " + high + "]" + (low > high ? " (tomt)." : "."),
           "high ← mid − 1 = " + high + ". Intervallet er omtrent halvert: " + nn(Math.max(0, high - low + 1), "element", "elementer") + " igjen."), "Gå venstre");
       }
     }
@@ -473,9 +473,9 @@
     for (var i = 0; i <= n - 2; i++) {
       cmp++;
       var eq = A[i] === A[i + 1];
-      snap(3, { compare: [i, i + 1] }, { i: i, j: i + 1 }, t("Er " + A[i] + " og " + A[i + 1] + " like?" + (eq ? " Ja!" : " Nei."), "A[" + i + "] = A[" + (i + 1) + "]? " + (eq ? "Ja." : "Nei."), "Nabopar nr. " + cmp + ": (" + i + ", " + (i + 1) + ")."), "Naboer");
+      snap(3, { compare: [i, i + 1] }, { i: i }, t("Er " + A[i] + " og " + A[i + 1] + " like?" + (eq ? " Ja!" : " Nei."), "A[" + i + "] = A[" + (i + 1) + "]? " + (eq ? "Ja." : "Nei."), "Nabopar nr. " + cmp + ": (" + i + ", " + (i + 1) + ")."), "Naboer");
       if (eq) {
-        snap(4, { target: [i, i + 1] }, { i: i, j: i + 1 }, t("Duplikatet står på plass " + i + " og " + (i + 1) + ".", "print(" + i + ", " + (i + 1) + ").", "Funnet etter " + cmp + " av maks " + (n - 1) + " sammenligninger."), "Funnet");
+        snap(4, { target: [i, i + 1] }, { i: i }, t("Duplikatet står på plass " + i + " og " + (i + 1) + ".", "print(" + i + ", " + (i + 1) + ").", "Funnet etter " + cmp + " av maks " + (n - 1) + " sammenligninger."), "Funnet");
         return steps;
       }
     }

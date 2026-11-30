@@ -7,8 +7,8 @@
   <title>Pseudokode-skolen · IN2010</title>
   <meta name="description" content="Lær eksamensformatet for pseudokode: notasjon, linjeleser, tracer og øving.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261129c">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130a">
 </head>
 <body data-page="pseudokode">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -78,7 +78,6 @@
     <!-- ===================== ØV ===================== -->
     <section data-panel="ov">
       <h3>Sorter linjene (Parsons)</h3>
-      <p class="muted small">Dra linjene i riktig rekkefølge. Innrykket kan du justere selv, men det er bare rekkefølgen som sjekkes.</p>
       <div class="btn-row" id="pa-picker" role="group" aria-label="Velg algoritme for Parsons"></div>
       <div id="pa-host"></div>
 
@@ -129,15 +128,15 @@
 
   <footer class="footer">IN2010-guide · Pseudokode-skolen</footer>
 
-  <script src="assets/js/core.js?v=20261129c"></script>
-  <script src="assets/js/symboler.js?v=20261129c"></script>
-  <script src="assets/js/begreper-data.js?v=20261129c"></script>
-  <script src="assets/js/begrep-tips.js?v=20261129c"></script>
-  <script src="assets/js/pseudocode.js?v=20261129c"></script>
-  <script src="assets/js/stepplayer.js?v=20261129c"></script>
-  <script src="assets/js/varline.js?v=20261129c"></script>
-  <script src="assets/js/viz-bars.js?v=20261129c"></script>
-  <script src="assets/js/data-algos.js?v=20261129c"></script>
+  <script src="assets/js/core.js?v=20261130a"></script>
+  <script src="assets/js/symboler.js?v=20261130a"></script>
+  <script src="assets/js/begreper-data.js?v=20261130a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261130a"></script>
+  <script src="assets/js/pseudocode.js?v=20261130a"></script>
+  <script src="assets/js/stepplayer.js?v=20261130a"></script>
+  <script src="assets/js/varline.js?v=20261130a"></script>
+  <script src="assets/js/viz-bars.js?v=20261130a"></script>
+  <script src="assets/js/data-algos.js?v=20261130a"></script>
   <script>
   (function () {
     var IN = window.IN, el = IN.el, qs = IN.qs;
@@ -183,7 +182,7 @@
     function showLL(id) {
       var algo = IN.algos[id];
       llTitle.textContent = algo.title;
-      IN.pseudo.explainer(llExp, algo);
+      IN.pseudo.explainer(llExp, algo, { levelSwitch: true });
       IN.clear(llBig);
       var b = IN.pseudo.bigO(algo); if (b) llBig.appendChild(b);
       IN.qsa("button", llPicker).forEach(function (btn) {
@@ -205,9 +204,9 @@
       pseudo: trHandle,
       legend: [
         { cls: "default", label: "Usortert" }, { cls: "target", label: "Målplass i" },
-        { cls: "min", label: "Minste k" }, { cls: "compare", label: "Skanner j" },
+        { cls: "min", label: "k: minste så langt" }, { cls: "compare", label: "Skanner j" },
         { cls: "swap", label: "Byttet" }, { cls: "sorted", label: "Sortert" }
-      ],
+      ].concat(IN.varLine ? IN.varLine.legend(["for"]) : []),
       initial: [5, 1, 4, 2, 8]
     });
 

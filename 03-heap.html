@@ -7,9 +7,9 @@
   <title>Blokk 3 · Heap · IN2010</title>
   <meta name="description" content="Binære heaper i IN2010: array-representasjon, insert (boble opp), removeMin (boble ned), BuildMinHeap på O(n), level-order, mediankø, Heapsort og prioritetskøer – med stegvise demoer og eksamensoppgaver.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261129c">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261129c">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130a">
 </head>
 <body data-page="heap">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -105,6 +105,7 @@
           <button class="btn sm" type="button" id="ex-go">Vis og sjekk</button>
         </div>
         <div id="ex-stage"></div>
+        <div class="legend" style="margin:.35rem 0"><span class="leg"><i class="sw" style="background:var(--c-target)"></i>valgt node</span><span class="leg"><i class="sw" style="background:var(--c-sorted)"></i>forelder og barn</span><span class="leg"><i class="sw" style="background:var(--c-compare)"></i>brudd på heap-egenskap</span></div>
         <div class="hv-msg small" id="ex-msg" aria-live="polite"></div>
         <div class="hv-info small" id="ex-info" aria-live="polite"></div>
       </div>
@@ -646,24 +647,24 @@
 
   <footer class="footer">IN2010-guide · Blokk 3 · Heap</footer>
 
-  <script src="assets/js/core.js?v=20261129c"></script>
-<script src="assets/js/eksamensvekt.js?v=20261129c"></script>
-  <script src="assets/js/varline.js?v=20261129c"></script>
-  <script src="assets/js/viz-tree.js?v=20261129c"></script>
-  <script src="assets/js/symboler.js?v=20261129c"></script>
-  <script src="assets/js/begreper-data.js?v=20261129c"></script>
-  <script src="assets/js/begrep-tips.js?v=20261129c"></script>
-  <script src="assets/js/data-tf.js?v=20261129c"></script>
-  <script src="assets/js/pseudocode.js?v=20261129c"></script>
-  <script src="assets/js/stepplayer.js?v=20261129c"></script>
-  <script src="assets/js/viz-bars.js?v=20261129c"></script>
-  <script src="assets/js/data-algos.js?v=20261129c"></script>
-  <script src="assets/js/data-heap.js?v=20261129c"></script>
-  <script src="assets/js/perfekt/heap.js?v=20261129c"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261129c"></script>
-  <script src="assets/js/kort/heap.js?v=20261129c"></script>
-  <script src="assets/js/dra.js?v=20261129c"></script>
-  <script src="assets/js/data-dra.js?v=20261129c"></script>
+  <script src="assets/js/core.js?v=20261130a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261130a"></script>
+  <script src="assets/js/varline.js?v=20261130a"></script>
+  <script src="assets/js/viz-tree.js?v=20261130a"></script>
+  <script src="assets/js/symboler.js?v=20261130a"></script>
+  <script src="assets/js/begreper-data.js?v=20261130a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261130a"></script>
+  <script src="assets/js/data-tf.js?v=20261130a"></script>
+  <script src="assets/js/pseudocode.js?v=20261130a"></script>
+  <script src="assets/js/stepplayer.js?v=20261130a"></script>
+  <script src="assets/js/viz-bars.js?v=20261130a"></script>
+  <script src="assets/js/data-algos.js?v=20261130a"></script>
+  <script src="assets/js/data-heap.js?v=20261130a"></script>
+  <script src="assets/js/perfekt/heap.js?v=20261130a"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261130a"></script>
+  <script src="assets/js/kort/heap.js?v=20261130a"></script>
+  <script src="assets/js/dra.js?v=20261130a"></script>
+  <script src="assets/js/data-dra.js?v=20261130a"></script>
   <script>
   (function () {
     var IN = window.IN, qs = IN.qs, el = IN.el;
@@ -857,6 +858,7 @@
       presets: { "H2024 (a)": [4, 1, 8, 3, 2], "Eksempelet": [8, 3, 1, 5, 7], "Stigende": [1, 2, 3, 4, 5, 6] },
       render: function (s, ctx) { IN.vizMedian(ctx.stage, s); },
       pseudo: IN.pseudoGroup([hMi, hMb, hMr]),
+      legend: [{ cls: "target", label: "sammenlignes / satt inn / median" }],
       countControl: { min: 3, max: 9 }, inputLabel: "f.eks. 4,1,8,3,2"
     });
     bigO("#pc-med-ins", "medianInsert");
@@ -905,11 +907,16 @@
       else if (op === "rm") st = IN.heapGen.removeMin(inp, 1).map(function (s) { var c = {}; for (var k in s) c[k] = s[k]; if (c.line != null) c.line += 100; return c; });
       else st = IN.heapGen.insert([op.x], inp);
       PG.H = st[st.length - 1].array.slice();
-      pgPeek.textContent = PG.H.length ? "Peek: minste er " + PG.H[0] + " · n = " + PG.H.length : "Heapen er tom";
       return st;
     }
     var pg = IN.stepPlayer("#tracer-pg", {
-      generate: pgGen, initial: PG.H, render: heapRender, pseudo: IN.pseudoGroup([hPgI, hPgR]), legend: LEG_PK
+      generate: pgGen, initial: PG.H,
+      render: function (s, ctx) {
+        heapRender(s, ctx);
+        var arr = s.array || [], sz = s.size != null ? s.size : arr.length;
+        pgPeek.textContent = sz ? "Peek nå: minste er " + arr[0] + " · n = " + sz : "Heapen er tom";
+      },
+      pseudo: IN.pseudoGroup([hPgI, hPgR]), legend: LEG_PK
     });
     function pgRun(op) { PG.op = op; pg.setInput(PG.H); }
     qs("#pg-ins").addEventListener("click", function () {

@@ -170,7 +170,7 @@
       else if (it.cls === "sorted") w = /i bruk|kanten finnes|kan nås/i.test(l) ? null : "Ferdig";
       else if (it.cls === "target") w = /svar/i.test(l) ? null : /funnet|duplikat|etterfølger/i.test(l) ? "Funnet" : null;
       else if (it.cls === "min") w = /^(ny|satt inn|skrevet|legges inn)/i.test(l) ? "Ny" : /så langt/i.test(l) ? "Kandidat" : null;
-      else if (it.cls === "swap") w = /bytt/i.test(l) ? "Bytt" : /frigjort|fjern|roter|merke/i.test(l) ? null : "Feil";
+      else if (it.cls === "swap") w = /bytt/i.test(l) ? "Bytt" : /frigjort|fjern|roter|merke|tømt/i.test(l) ? null : "Feil";
       if (!w) return null;
       // Står ordet allerede først, trengs det ikke to ganger.
       if (l.toLowerCase().indexOf(w.toLowerCase()) === 0) return null;

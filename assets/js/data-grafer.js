@@ -526,10 +526,10 @@
     if (left.length) {
       snap(LN.check, t("Stakken er tom, men " + left.join(", ") + " ble aldri klare. De venter på hverandre i ring!",
         "Bare " + out.length + " av " + V.length + " noder kom med. Resten ligger på en sykel eller kan nås fra en" + (mode === "count" ? ": svaret er true." : ": feil."),
-        "|output| = " + out.length + " < |V| = " + V.length + ". Nodene " + left.join(", ") + " fikk aldri inngrad 0" + (mode === "count" ? " ⇒ return true." : " ⇒ error.")), "Sykel!", { warn: left });
+        (mode === "count" ? "processed" : "|output|") + " = " + out.length + " < |V| = " + V.length + ". Nodene " + left.join(", ") + " fikk aldri inngrad 0" + (mode === "count" ? " ⇒ return true." : " ⇒ error.")), "Sykel!", { warn: left });
     } else {
       snap(LN.check, t("Alle kom med. Det finnes ingen ring.", "Alle " + V.length + " nodene kom med, så grafen er en DAG" + (mode === "count" ? ": svaret er false." : "."),
-        "|output| = |V| = " + V.length + (mode === "count" ? " ⇒ return false." : ", ingen feil.")), "Ingen sykel");
+        (mode === "count" ? "processed" : "|output|") + " = |V| = " + V.length + (mode === "count" ? " ⇒ return false." : ", ingen feil.")), "Ingen sykel");
       if (mode !== "count") snap(LN.ret, t("Rekkefølgen er: " + out.join(", ") + ".", "Topologisk ordning: " + out.join(", ") + ".",
         "For hver kant (u, v) står u før v i " + out.join(", ") + "."), "Ferdig");
     }
@@ -977,12 +977,14 @@
 
   reg(IN.gen, "grSCC", function (inp) {
     var g = inp[0], V = ids(g), A = adj(g), steps = [], gr = reverse(g), Ar = adj(gr);
-    var vis = {}, stack = [], done = {}, cur = null, comps = [], cmap = {}, call = [], tour = [];
+    var vis = {}, stack = [], done = {}, cur = null, comps = [], cmap = {}, call = [], tour = [], treeE = {}, hotE = null;
     function snapA(text, tag) {
-      var nodes = {};
+      var nodes = {}, edges = {};
       keys(vis).forEach(function (v) { nodes[v] = done[v] ? "done" : "seen"; });
       if (cur) nodes[cur] = "cur";
-      steps.push({ line: 2, g: g, nodes: nodes, text: text, tag: tag, vars: [nv("u", null)], frame: "StronglyConnectedComponents",
+      keys(treeE).forEach(function (k) { edges[k] = "tree"; });
+      if (hotE) edges[hotE] = "hot";
+      steps.push({ line: 2, g: g, nodes: nodes, edges: edges, text: text, tag: tag, vars: [nv("u", null)], frame: "StronglyConnectedComponents",
         panel: [{ label: "Kallstakk (bunn → topp):", items: call.slice(), kind: "stack" },
                 { label: "stack, ferdige noder (bunn → topp):", items: stack.slice(), kind: "stack" },
                 { label: "Besøksrekkefølge:", items: tour.slice() }],
@@ -994,9 +996,11 @@
     // Fase 1: DFSTopSort – ett steg når en node besøkes, og ett når den blir ferdig og pushes
     function dfs(u, from) {
       vis[u] = 1; cur = u; call.push(u); tour.push(u);
+      if (from) { hotE = ek(from, u); treeE[hotE] = 1; } else hotE = null;
       snapA(t(from ? "Fra " + from + " går vi videre til " + u + "." : "Vi starter i " + u + ".",
         (from ? "DFS går fra " + from + " til " + u : "DFSTopSort starter et søk i " + u) + ". " + u + " er besøkt og ligger på kallstakken.",
         "DFSVisit(G, " + u + ") kalles" + (from ? " fra " + from : " fra den ytre løkka") + ". Kallstakken: " + call.join(" → ") + "."), "Besøk " + u);
+      hotE = null;
       A[u].forEach(function (nb) { if (!vis[nb.v]) dfs(nb.v, u); });
       done[u] = 1; call.pop(); stack.push(u); cur = u;
       snapA(t(u + " er ferdig: alle den kan gå videre til, er besøkt. " + u + " legges på bunken med ferdige noder.",
@@ -1004,7 +1008,7 @@
         "Kallet DFSVisit(G, " + u + ") returnerer, og " + u + " pushes i postorder. stack = " + stack.join(", ") + "."), "Push " + u);
     }
     V.forEach(function (v) { if (!vis[v]) dfs(v, null); });
-    cur = null;
+    cur = null; hotE = null;
     var order = stack.slice();
     function snapB(line, text, tag, hiComp) {
       var nodes = {};
@@ -1014,7 +1018,7 @@
         vars: line == null ? [] : [nv("u", cur)], frame: line == null ? null : "StronglyConnectedComponents",
         panel: [{ label: "stack (bunn → topp):", items: stack.slice(), kind: "stack" },
                 { label: "Komponenter:", items: comps.map(function (c) { return "{" + c.join(", ") + "}"; }) }],
-        note: "Pilene er snudd (Gr). Hver farge er én sterkt sammenhengende komponent." });
+        note: comps.length ? "Pilene er snudd (Gr). Hver farge er én sterkt sammenhengende komponent." : "Pilene er snudd (Gr). Vi skal nå ta noder av stack og finne én komponent per søk." });
     }
     snapB(3, t("Nå snur vi alle pilene.", "Gr: alle kanter er snudd. Stakken fra første fase: " + order.join(", ") + " (toppen til høyre).",
       "Gr ← ReverseGraph(G). Stakken (bunn → topp): " + order.join(", ") + "."), "Snu kantene");
@@ -1025,14 +1029,18 @@
         snapB(8, t(u + " er alt i en gruppe.", u + " er alt besøkt. Hopp over.", u + " ∈ visited."), "Hopp over " + u);
         continue;
       }
-      var comp = [];
+      var comp = [], blocked = [];
       (function d2(x) { vis[x] = 1; comp.push(x); Ar[x].forEach(function (nb) { if (!vis[nb.v]) d2(nb.v); }); })(u);
+      var inComp = {}; comp.forEach(function (x) { inComp[x] = 1; });
+      comp.forEach(function (x) { Ar[x].forEach(function (nb) { if (!inComp[nb.v] && blocked.indexOf(x + " → " + nb.v) < 0) blocked.push(x + " → " + nb.v); }); });
       comp.sort();
       comp.forEach(function (x) { cmap[x] = comps.length; });
       comps.push(comp);
-      snapB(10, t("Fra " + u + " med snudde piler når vi " + comp.join(", ") + ". De er én gruppe!",
-        "DFS i Gr fra " + u + " finner {" + comp.join(", ") + "}. Det er komponenten til " + u + ".",
-        "DFSVisit(Gr, " + u + ") når {" + comp.join(", ") + "} blant de ubesøkte. Komponent nr. " + comps.length + "."), "Komponent");
+      var whyStopE = blocked.length ? " Pilene ut av gruppa (" + blocked.join(", ") + ") går bare til noder vi alt har lagt i en annen gruppe." : " Ingen piler i den snudde grafen går ut av gruppa.";
+      var whyStopN = blocked.length ? " Søket stoppet fordi utgående piler i Gr (" + blocked.join(", ") + ") bare peker til allerede besøkte noder." : " Søket stoppet fordi ingen piler i Gr går ut av gruppa.";
+      snapB(10, t("Fra " + u + " med snudde piler når vi " + comp.join(", ") + ". De er én gruppe!" + whyStopE,
+        "DFS i Gr fra " + u + " finner {" + comp.join(", ") + "}. Det er komponenten til " + u + "." + whyStopN,
+        "DFSVisit(Gr, " + u + ") når {" + comp.join(", ") + "} blant de ubesøkte. Komponent nr. " + comps.length + "." + whyStopN), "Komponent");
     }
     cur = null;
     snapB(null, t("Ferdig! Vi fant " + comps.length + " grupper.", comps.length + " sterkt sammenhengende komponenter: " + comps.map(function (c) { return "{" + c.join(", ") + "}"; }).join(", ") + ".",
@@ -1612,13 +1620,14 @@
     var ts = {}; g.nodes.forEach(function (n) { ts[n.id] = n.ts != null ? n.ts : parseInt(String(n.id).replace(/\D/g, ""), 10); });
     function name(v) { return v + " (ts " + ts[v] + ")"; }
     function snap(line, text, tag) {
-      var nodes = {}, edges = {};
+      var nodes = {}, edges = {}, lab = {};
+      V.forEach(function (v) { if (!done[v]) lab[v] = "inn:" + deg[v]; });
       out.forEach(function (v) { nodes[v] = "done"; });
       H.forEach(function (v) { nodes[v] = "queued"; });
       if (cur) nodes[cur] = "cur";
       g.edges.forEach(function (e) { if (done[e[0]]) edges[ek(e[0], e[1])] = "dim"; });
       if (hot) edges[hot] = "hot";
-      var st = { line: line, g: g, nodes: nodes, edges: edges, text: text, tag: tag,
+      var st = { line: line, g: g, nodes: nodes, edges: edges, lab: lab, text: text, tag: tag,
         panel: [{ label: "H (minst ts først):", items: H.slice().sort(function (a, b) { return ts[a] - ts[b]; }).map(name), kind: "queue" }, { label: "Utskrift:", items: out.slice() }],
         vars: line == null ? [] : [nv("u", U)], frame: "PrintLog" };
       steps.push(st);

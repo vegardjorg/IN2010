@@ -1659,7 +1659,7 @@
           if (!c) {
             fr.wait = call(null);
             frames.push({ v: null });
-            snap(2, v, t(v.k + " har ikke noe barn til " + SIDE[a] + ". Der er det tomt, så vi snur med en gang.",
+            snap(2, null, t(v.k + " har ikke noe barn til " + SIDE[a] + ". Der er det tomt, så vi snur med en gang.",
               call(FIELD[a]) + " kalles med null. Linje 2: v = null, så kallet returnerer med en gang.",
               "Null-kall: rammen " + call(null) + " treffer basistilfellet og forsvinner straks. Et tre med n noder gir n + 1 slike kall."), "null-kall (" + SIDE[a] + ")");
             frames.pop();
@@ -1674,9 +1674,11 @@
           fr.wait = null;
         });
         fr.ret = true;
-        snap(LAST, v, t("Alt under " + v.k + " er ferdig. " + (par ? "Vi går tilbake opp til " + par.k + "." : "Det var det første kallet, så nå er vi helt ferdige."),
-          call(v.k) + " er ferdig og returnerer" + (par ? " til " + call(par.k) + "." : ". Det var det første kallet."),
-          "Rammen " + call(v.k) + " fjernes fra kallstakken." + (par ? " " + call(par.k) + " fortsetter etter kallet sitt." : " Kallstakken er tom etterpå.")), "Retur " + v.k);
+        if (kind !== "post") {
+          snap(LAST, v, t("Alt under " + v.k + " er ferdig. " + (par ? "Vi går tilbake opp til " + par.k + "." : "Det var det første kallet, så nå er vi helt ferdige."),
+            call(v.k) + " er ferdig og returnerer" + (par ? " til " + call(par.k) + "." : ". Det var det første kallet."),
+            "Rammen " + call(v.k) + " fjernes fra kallstakken." + (par ? " " + call(par.k) + " fortsetter etter kallet sitt." : " Kallstakken er tom etterpå.")), "Retur " + v.k);
+        }
         frames.pop();
       }
       if (root) rec(root, null);
@@ -1727,12 +1729,18 @@
         "Besøk " + u.k + "." + (leaf ? " Ingen barn å legge i køen." : ""),
         "Visit(" + u.k + ")." + (leaf ? " Begge null-sjekkene feiler." : "")), "Besøk " + u.k);
       if (!leaf) {
-        var add = [];
-        if (u.l) { Q.push(u.l); add.push(u.l.k); }
-        if (u.r) { Q.push(u.r); add.push(u.r.k); }
-        snap((u.r ? 8 : 7) + O, u, t("Barna til " + u.k + " (" + add.join(" og ") + ") stiller seg bakerst i køen.",
-          "Legg " + add.join(" og ") + " bakerst i køen.",
-          "Enqueue " + add.join(", ") + ". De besøkes etter alt som allerede står i køen."), "I køen");
+        if (u.l) {
+          Q.push(u.l);
+          snap(7 + O, u, t("Venstre barn " + u.l.k + " stiller seg bakerst i køen.",
+            "u.left ≠ null: legg " + u.l.k + " bakerst i køen.",
+            "Enqueue(" + u.l.k + ")."), "Venstre i kø");
+        }
+        if (u.r) {
+          Q.push(u.r);
+          snap(8 + O, u, t("Høyre barn " + u.r.k + " stiller seg bakerst i køen.",
+            "u.right ≠ null: legg " + u.r.k + " bakerst i køen.",
+            "Enqueue(" + u.r.k + ")."), "Høyre i kø");
+        }
       }
     }
     var seq = visited.map(function (v) { return v.k; }).join(", ");
@@ -2062,7 +2070,7 @@
       }
       // x = v.element
       del = [v.id];
-      snap(6, { cur: v.id }, t((inner ? "Der er den gamle " + x + "-en." : "Der er " + x + "!") + " Den skal bort.",
+      snap(6, { cur: v.id }, t((inner ? "Der er den gamle " + x + "-en." : "Der er " + x + "!") + " Ingen av de to if-testene slo til, så vi har funnet noden som skal bort.",
         x + " < " + v.k + "? Nei. " + x + " > " + v.k + "? Nei. Altså x = v.element: " + (inner ? "den gamle kopien er funnet." : "noden er funnet."),
         "Begge sammenligningene er usanne, så x = v.element. Vi er i noden som skal fjernes."), "Funnet");
       if (!v.l) {
@@ -2092,7 +2100,7 @@
       RS[RS.length - 1].u = u;
       snap(11, { found: u.id, path: p2.slice() }, t(u.k + " har ingen til venstre. Det er det minste tallet til høyre.", "Etterfølger u = " + u.k + " (har ikke venstre barn).", "u = FindMin(v.right) = " + u.k + ". u.left = null."), "Etterfølger");
       var old = v.k; v.k = u.k; keep = v.id; del = [u.id];
-      snap(12, { cur: u.id }, t("Vi skriver " + u.k + " inn der " + old + " stod. Nå står " + u.k + " to steder en liten stund. Den nederste skal bort.",
+      snap(12, { cur: v.id }, t("Vi skriver " + u.k + " inn der " + old + " stod. Nå står " + u.k + " to steder en liten stund. Den nederste skal bort.",
         "v.element ← " + u.k + ". Det står midlertidig to " + u.k + "-er.", "Verdikopi. Strukturen er uendret, og søketre-egenskapen holder rundt v."), "Kopier");
       snap(13, { cur: v.id }, t("Nå fjerner vi den gamle " + u.k + "-en til høyre. Vi leter etter den på samme måte som før.",
         "Kall Remove(v.right, " + u.k + ") = Remove(" + v.r.k + ", " + u.k + "). Den gamle kopien har ikke venstre barn.",
@@ -2210,19 +2218,22 @@
       var guard = 0;
       while (u !== v && guard++ < 40) {
         if (depth[u.id] < depth[v.id]) {
-          trail.push(v.id); var nv = parent[v.id];
-          snap(4, { cur: u.id, alt: nv.id }, t(v.k + " står lengst nede (dybde " + depth[v.id] + "), så " + v.k + " klatrer opp til " + nv.k + ".",
-            "u = " + u.k + " (d=" + depth[u.id] + "), v = " + v.k + " (d=" + depth[v.id] + "): ulike, v er dypest. Nytt kall med v.parent = " + nv.k + ".",
-            "depth(u) < depth(v): return " + NAME + "(u, v.parent) med v.parent = " + nv.k + "."), "Løft v");
+          var oldV = v, nv = parent[v.id];
+          trail.push(oldV.id);
           v = nv;
+          frames.push({ name: fr(u, v) });
+          snap(4, { cur: u.id, alt: v.id }, t(oldV.k + " sto lengst nede (dybde " + depth[oldV.id] + "), så den klatret opp til " + v.k + ".",
+            "u = " + u.k + " (d=" + depth[u.id] + "), forrige v = " + oldV.k + " (d=" + depth[oldV.id] + "): v var dypest → nytt kall med v = " + v.k + " (d=" + depth[v.id] + ").",
+            "depth(u) < depth(v): return " + NAME + "(u, v.parent) med ny v = " + v.k + "."), "Løft v");
         } else {
-          trail.push(u.id); var nu = parent[u.id];
-          snap(5, { cur: nu.id, alt: v.id }, t(u.k + " står minst like langt nede (dybde " + depth[u.id] + "), så " + u.k + " klatrer opp til " + nu.k + ".",
-            "u = " + u.k + " (d=" + depth[u.id] + "), v = " + v.k + " (d=" + depth[v.id] + "): ulike, u er minst like dyp. Nytt kall med u.parent = " + nu.k + ".",
-            "depth(u) ≥ depth(v): return " + NAME + "(u.parent, v) med u.parent = " + nu.k + "."), "Løft u");
+          var oldU = u, nu = parent[u.id];
+          trail.push(oldU.id);
           u = nu;
+          frames.push({ name: fr(u, v) });
+          snap(5, { cur: u.id, alt: v.id }, t(oldU.k + " sto minst like langt nede (dybde " + depth[oldU.id] + "), så den klatret opp til " + u.k + ".",
+            "forrige u = " + oldU.k + " (d=" + depth[oldU.id] + "), v = " + v.k + " (d=" + depth[v.id] + "): u var minst like dyp → nytt kall med u = " + u.k + " (d=" + depth[u.id] + ").",
+            "depth(u) ≥ depth(v): return " + NAME + "(u.parent, v) med ny u = " + u.k + "."), "Løft u");
         }
-        frames.push({ name: fr(u, v) });
       }
       frames.forEach(function (f) { f.ret = true; f.note = "returnerer " + u.k + " ↩"; });
       snap(2, { found: u.id }, t("Klatrerne møttes i " + u.k + "! Det er den laveste felles forfederen.",
@@ -2371,7 +2382,7 @@
       if (Math.abs(b) <= 1) {
         fr.ret = true; fr.note = "returnerer " + v.k + " ↩";
         snap(8, { cur: v.id, path: path.slice() }, t("Tilbake i " + v.k + ": høyden er " + v.h + ", og b = " + neg(b) + ". Det er innenfor, så vi lar den stå.",
-          "SetHeight(" + v.k + "): h = " + v.h + (oldH !== v.h ? " (var " + oldH + ")" : "") + ". b = " + neg(b) + " ∈ [−1, 1]: Balance gjør ingenting.",
+          "Linje 8–9: SetHeight(" + v.k + ") → h = " + v.h + (oldH !== v.h ? " (var " + oldH + ")" : "") + ". b = " + neg(b) + " ∈ [−1, 1]: Balance gjør ingenting.",
           "h(" + v.k + ") = " + v.h + ", b = " + neg(b) + ". Invarianten holder her."), "Sjekk " + v.k);
         return v;
       }
@@ -2675,6 +2686,7 @@
     var round = 0;
     while (Q.length > 1) {
       round++;
+      v2 = undefined; nv = undefined;
       v1 = Q.shift();
       snap(6, [v1].concat(Q), { cur: v1.id }, t("Vi tar ut den minste: " + name(v1) + " (" + v1.f + ").",
         "v1 ← RemoveMin(Q) = " + item(v1) + ".",

@@ -1103,7 +1103,7 @@
     while (true) {
       var s = i, l = 2 * i + 1, r = 2 * i + 2;
       snap(code(2), M({ target: i }, V(s, l, r)),
-        t("Vi ser på " + A[i] + " (plass " + i + ") og barna under det.", key + " ← " + i + ", left = " + l + ", right = " + r + ".", key + " ← " + i + "; barna har indeks 2i + 1 = " + l + " og 2i + 2 = " + r + "."), null);
+        t("Vi ser på " + A[i] + " (plass " + i + ") og barna under det.", "Linje 2–4: " + key + " ← " + i + ", left = " + l + ", right = " + r + ".", "Linje 2–4: " + key + " ← " + i + "; barna har indeks 2i + 1 = " + l + " og 2i + 2 = " + r + "."), null);
       if (l < n) {
         var bl = better(A[l], A[s]);
         snap(code(5), M({ target: i, compare: [l] }, V(s, l, r, ["left < n og A[left] " + (isMax ? ">" : "<") + " A[" + key + "]?", A[l] + (isMax ? " > " : " < ") + A[s] + ": " + (bl ? "ja" : "nei")])),
@@ -1369,12 +1369,13 @@
     IN.vizHeap(a, { array: step.small, marks: { target: (mk.s || [])[0] } }, { label: "<b>Q.small</b> · nedre halvdel · max-heap (største øverst)", arrName: "Q.small" });
     IN.vizHeap(b, { array: step.large, marks: { target: (mk.l || [])[0] } }, { label: "<b>Q.large</b> · øvre halvdel · heap (minste øverst)", arrName: "Q.large" });
     var all = step.small.concat(step.large).sort(function (x, y) { return x - y; });
-    var med = step.small.length ? step.small[0] : null, medShown = false;
+    var balanced = step.small.length === step.large.length || step.small.length === step.large.length + 1;
+    var med = (balanced && step.small.length) ? step.small[0] : null, medShown = false;
     var info = IN.el("div", { class: "hv-out small" });
     var chk = null;
     if (mk.check) chk = IN.el("div", { class: "hv-vars" }, [IN.el("span", { class: "hv-var" }, [IN.el("span", { class: "lbl", text: "Sjekk" }), IN.el("span", { class: "val", text: mk.check })])]);
     info.innerHTML = '<span class="muted">Alle, sortert:</span> ' +
-      (all.length ? all.map(function (v) { if (v === med && !medShown) { medShown = true; return '<b class="hv-outv hv-med" title="median">' + esc(v) + "</b>"; } return '<span class="hv-plain">' + esc(v) + "</span>"; }).join(" ") : '<span class="muted">tom</span>') +
+      (all.length ? all.map(function (v) { if (v === med && !medShown) { medShown = true; return '<b class="hv-outv hv-med" title="median">' + esc(v) + "</b>"; } return '<span class="hv-plain">' + esc(v) + "</span>"; }).join(" ") + (!balanced ? ' <span class="muted">(balanserer…)</span>' : "") : '<span class="muted">tom</span>') +
       ' <span class="hv-sep">·</span> <span class="muted">removeMedian ga:</span> ' +
       (step.out.length ? step.out.map(function (v) { return '<b class="hv-outv">' + esc(v) + "</b>"; }).join(" ") : '<span class="muted">ingen ennå</span>');
     var wrap = IN.el("div", { class: "hv" });

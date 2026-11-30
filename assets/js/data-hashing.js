@@ -648,7 +648,7 @@
               else snap(L + 6, { home: home, cur: i, occ: seen, keep: p }, t("Enda en «slettet»-lapp. Vi husker allerede den første, så vi bryr oss ikke om denne.", "A[" + i + "] = DELETED, men p = " + p + " er allerede satt.", "p ≠ null, så p beholdes."), "Merke", withP(hx, p));
             } else if (A[i].k === k) {
               A[i] = { k: k, v: o.v };
-              snap(L + 8, { home: home, found: i, occ: seen }, t("Her ligger " + show(k) + " allerede. Vi bytter verdien.", "A[" + i + "].key = k: overskriv.", "Overskrevet: n er uendret, og vi får ingen duplikat."), "Overskrevet", withP(hx, p));
+              snap(L + 8, { home: home, found: i, occ: seen }, t("Her ligger " + show(k) + " allerede. Vi bytter verdien." + (p !== null ? " Hadde vi stoppet ved merket på plass " + p + ", ville vi lagt inn " + show(k) + " to ganger (duplikat)." : ""), "A[" + i + "].key = k: overskriv." + (p !== null ? " Fordi vi fortsatte forbi merket på p = " + p + ", unngikk vi duplikat." : ""), "Overskrevet: n er uendret, og vi får ingen duplikat."), "Overskrevet", withP(hx, p));
               done = true; break;
             } else snap(L + 7, { home: home, cur: i, occ: seen, keep: p }, t("Plass " + i + " er opptatt av " + show(A[i].k) + ".", "A[" + i + "] har " + show(A[i].k) + " ≠ " + show(k) + ".", "Kollisjon: en annen nøkkel. Vi leter videre etter k."), "Kollisjon", withP(hx, p));
             seen.push(i); var nj = (i + 1) % N;
@@ -658,7 +658,7 @@
           if (!done) {
             if (p !== null) { snap(L + 11, { home: home, cur: p, miss: i, occ: seen }, t("Vi traff en tom plass (plass " + i + "), så " + show(k) + " finnes ikke. Vi bruker merket vi husket.", "A[" + i + "] = null: k finnes ikke. i ← p = " + p + ".", "Gjenbruk merket på " + p + "."), "Gjenbruk merke", withP(hx, p)); i = p; }
             A[i] = { k: k, v: o.v };
-            snap(L + 12, { home: home, fresh: i, occ: seen }, t(show(k) + " legges på plass " + i + ".", (p !== null ? "Det husket merket på plass " + i + " gjenbrukes: " : "A[" + i + "] er ledig: ") + "sett inn " + show(k) + " på plass " + i + ".", "Én skriving på plass " + i + "."), "Satt inn", withP(hx, p));
+            snap(L + 12, { home: home, fresh: i, occ: seen }, t(show(k) + " legges på plass " + i + ".", (p !== null ? "Merket vi husket på plass " + i + " gjenbrukes: " : "A[" + i + "] er ledig: ") + "sett inn " + show(k) + " på plass " + i + ".", "Én skriving på plass " + i + "."), "Satt inn", withP(hx, p));
           }
         }
       } else if (o.op === "get") {
@@ -729,10 +729,11 @@
         while (A[j] != null && gg++ < N) {
           var hk = h(A[j].k), stays = inCyc(hk, i, j, N), iv = cycList(i, j, N).join(", ");
           var hj = { label: "h", html: hText(A[j].k, N, fixed) };
+          var hiv = [hj, { label: "(i, j]", html: "(" + i + ", " + j + "] = {" + iv + "}" }];
           if (!stays) {
-            snap(Ld + 10, { hole: i, cur: j, home: hk }, t(show(A[j].k) + " hører hjemme på plass " + hk + ". " + (hk === i ? "Det er akkurat der hullet er, så den må flyttes inn i hullet." : "For å komme hit gikk den forbi hullet, så den må flyttes inn i hullet."),
-              "h(" + show(A[j].k) + ") = " + hk + " ligger ikke i (" + i + ", " + j + "] = {" + iv + "}. " + (hk === i ? "Proben for nøkkelen starter i hullet " + i : "Proben fra " + hk + " passerer hullet " + i) + ", så nøkkelen må flyttes.",
-              hk + " ∉ (" + i + ", " + j + "] = {" + iv + "}: flytt."), "Må flyttes", hj);
+            snap(Ld + 10, { hole: i, cur: j, home: hk }, t(show(A[j].k) + " hører hjemme på plass " + hk + ". " + (hk === i ? "Det er akkurat der hullet er, så den må flyttes inn i hullet — ellers stopper et senere oppslag i hullet." : "For å komme hit gikk den forbi hullet, så den må flyttes inn i hullet — ellers stopper et senere oppslag i hullet."),
+              "h(" + show(A[j].k) + ") = " + hk + " ligger ikke i (" + i + ", " + j + "] = {" + iv + "}. " + (hk === i ? "Proben for nøkkelen starter i hullet " + i : "Proben fra " + hk + " passerer hullet " + i) + ", så nøkkelen må flyttes — ellers ville et senere oppslag stoppet i hullet.",
+              hk + " ∉ (" + i + ", " + j + "] = {" + iv + "}: flytt (ellers brytes søkeveien)."), "Må flyttes", hiv);
             A[i] = A[j]; A[j] = null;
             snap(Ld + 13, { moved: [i], hole: j }, t("Flyttet til plass " + i + ". Nå er hullet på plass " + j + ".",
               "A[" + i + "] ← A[" + j + "], A[" + j + "] ← null, i ← " + j + ". Det nye hullet må også tettes.", "Flyttet. Nytt hull i = " + j + "."), "Flyttet", hj);
@@ -740,7 +741,7 @@
           } else {
             snap(Ld + 10, { hole: i, cur: j, home: hk }, t(show(A[j].k) + " hører hjemme på plass " + hk + ". Den har ikke gått forbi hullet, så den kan bli stående.",
               "h(" + show(A[j].k) + ") = " + hk + " ligger i (" + i + ", " + j + "] = {" + iv + "}. Den nås uten å passere hullet, så den blir stående.",
-              hk + " ∈ (" + i + ", " + j + "]: bli."), "Blir stående", hj);
+              hk + " ∈ (" + i + ", " + j + "] = {" + iv + "}: bli."), "Blir stående", hiv);
           }
           var nj2 = (j + 1) % N;
           snap(Ld + 14, { hole: i, cur: nj2 }, t("Neste plass.", "j ← " + nj2 + ".", "j ← (" + j + " + 1) mod " + N + " = " + nj2 + "."), "Neste");
@@ -870,8 +871,8 @@
           "N ← 2 · " + oldN + " = " + N + ", A ← nytt array med bare null, og n ← 0 (linje 3–5 samlet i ett steg).", "N ← " + N + ", nytt array, n ← 0 (linje 3–5 samlet)."), "Dobling", bPart());
         for (var j = 0; j < B.length; j++) {
           if (!B[j]) continue;
-          var nk = B[j].k, to = place(A, nk), probed = mod(to - hash(nk, N), N); n++; total++; moves++;
-          snap(208, { fresh: to }, t(show(nk) + " flyttes over. Den havner på plass " + to + ".",
+          var nk = B[j].k, nh = hash(nk, N), to = place(A, nk), probed = mod(to - nh, N); n++; total++; moves++;
+          snap(208, probed ? { fresh: to, home: nh } : { fresh: to }, t(show(nk) + " flyttes over. Den havner på plass " + to + ".",
             "B[" + j + "] = " + show(nk) + ": Insert på nytt. " + hText(nk, N) + (probed ? ". Insert måtte prøve " + (probed + 1) + " plasser og endte på plass " + to + " (probene vises ikke her)" : "") + ". Med ny N kan plassen bli en annen enn før.",
             hText(nk, N) + " → plass " + to + (probed ? " etter " + probed + (probed === 1 ? " kollisjon" : " kollisjoner") + " (samlet i ett steg)" : "") + ". Ingen ny rehash: n/N ≤ 1/2."), "Flytt " + show(nk), bPart({ cur: j }));
         }
@@ -937,11 +938,14 @@
       "indices har N = " + N + " plasser og brukes til Linear probing. entries er tettpakket.", "indices: N plasser med null eller en indeks. entries: n par."), "Start");
     (cfg.ops || []).forEach(function (o) {
       if (o.op === "rehash") {
-        var oldN = N; N = 2 * N; idx = emptyArr(N);
+        var oldN = N, oldPos0 = ent.length ? idx.indexOf(0) : -1;
+        N = 2 * N; idx = emptyArr(N);
         ent.forEach(function (e, j) { var i = hash(e.k, N, fixed); while (idx[i] != null) i = (i + 1) % N; idx[i] = j; });
-        snap(null, {}, {}, t("Rehash: bare den store lista med hull blir større. Parene i entries flyttes ikke.",
-          "indices dobles fra " + oldN + " til " + N + ", og hver indeks j i entries settes inn på nytt med h(entries[j].key, " + N + "). entries er uendret.",
-          "Rehash i den nye strukturen: entries uendret (rekkefølgen beholdes), bare indices bygges på nytt. Vi går gjennom n par, ikke N plasser."), "Rehash");
+        var newPos0 = ent.length ? idx.indexOf(0) : -1;
+        var ex0 = ent.length ? " F.eks. ligger entries[0] (" + show(ent[0].k) + ") fortsatt først i entries, mens pekeren i indices flyttet fra plass " + oldPos0 + " til " + newPos0 + " (med N = " + N + ")." : "";
+        snap(null, {}, {}, t("Rehash: bare den store lista med hull blir større. Parene i entries flyttes ikke." + ex0,
+          "indices dobles fra " + oldN + " til " + N + ", og hver indeks j i entries settes inn på nytt med h(entries[j].key, " + N + "). entries er uendret." + ex0,
+          "Rehash i den nye strukturen: entries uendret (rekkefølgen beholdes), bare indices bygges på nytt. Vi går gjennom n par, ikke N plasser." + ex0), "Rehash");
         return;
       }
       var k = o.k, i = hash(k, N, fixed), home = i, seen = [], hx = { label: "h", html: hText(k, N, fixed) };
@@ -1056,13 +1060,13 @@
         snap(5, i, t("Ordet trenger " + f + " «" + c + "», men S har bare " + g + ".", "F.get(c) = " + f + " > G.get(c) = " + g + ": sann.", f + " > " + g + ": sann."), "For få", cmp, true, true);
         res = "false";
         snap(6, i, t("Da går det ikke. Svaret er false.", "return false: W er ikke et subanagram av S.", "Tidlig retur. Totalt høyst O(w + s)."), "false", null, true, true);
-        return steps;
+        return linkVars(steps);
       }
       snap(5, i, t("Ordet trenger " + f + " «" + c + "», og S har " + g + ". Det holder.", "F.get(c) = " + f + " > G.get(c) = " + g + "? Nei.", f + " > " + g + ": usann."), "Nok", cmp, true, true);
       doneW.push(i);
     }
     res = "true";
     snap(7, null, t("Alle bokstavene holdt. Svaret er true.", "Løkka er ferdig uten at noen bokstav manglet: return true.", "w runder med O(1)-oppslag. Totalt O(w + s)."), "true", null, true, true);
-    return steps;
+    return linkVars(steps);
   });
 })();

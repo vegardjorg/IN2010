@@ -7,9 +7,9 @@
   <title>Blokk 5 · Hashing · IN2010</title>
   <meta name="description" content="Hashing i IN2010: hashfunksjoner, Separate chaining, Linear probing med sletting, Load factor og rehash, Python 3.6-ordbøker og hashing som verktøy – med stegvise demoer, pseudokode og eksamensoppgaver.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261129c">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261129c">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130a">
 </head>
 <body data-page="hashing">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -540,23 +540,23 @@
     <p class="muted small">IN2010 · Blokk 5 · Hashing. Egne forklaringer og demoer basert på pensum. Eksamensoppgavene og sensorveiledningene er gjengitt ordrett med kildelinje, og avvik fra eksamensarket står i hvert kort.</p>
   </footer>
 
-  <script src="assets/js/core.js?v=20261129c"></script>
-<script src="assets/js/eksamensvekt.js?v=20261129c"></script>
-  <script src="assets/js/symboler.js?v=20261129c"></script>
-  <script src="assets/js/begreper-data.js?v=20261129c"></script>
-  <script src="assets/js/begrep-tips.js?v=20261129c"></script>
-  <script src="assets/js/data-tf.js?v=20261129c"></script>
-  <script src="assets/js/pseudocode.js?v=20261129c"></script>
-  <script src="assets/js/stepplayer.js?v=20261129c"></script>
-  <script src="assets/js/varline.js?v=20261129c"></script>
-  <script src="assets/js/viz-hash.js?v=20261129c"></script>
-  <script src="assets/js/data-algos.js?v=20261129c"></script>
-  <script src="assets/js/data-hashing.js?v=20261129c"></script>
-  <script src="assets/js/perfekt/hashing.js?v=20261129c"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261129c"></script>
-  <script src="assets/js/kort/hashing.js?v=20261129c"></script>
-  <script src="assets/js/dra.js?v=20261129c"></script>
-  <script src="assets/js/data-dra.js?v=20261129c"></script>
+  <script src="assets/js/core.js?v=20261130a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261130a"></script>
+  <script src="assets/js/symboler.js?v=20261130a"></script>
+  <script src="assets/js/begreper-data.js?v=20261130a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261130a"></script>
+  <script src="assets/js/data-tf.js?v=20261130a"></script>
+  <script src="assets/js/pseudocode.js?v=20261130a"></script>
+  <script src="assets/js/stepplayer.js?v=20261130a"></script>
+  <script src="assets/js/varline.js?v=20261130a"></script>
+  <script src="assets/js/viz-hash.js?v=20261130a"></script>
+  <script src="assets/js/data-algos.js?v=20261130a"></script>
+  <script src="assets/js/data-hashing.js?v=20261130a"></script>
+  <script src="assets/js/perfekt/hashing.js?v=20261130a"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261130a"></script>
+  <script src="assets/js/kort/hashing.js?v=20261130a"></script>
+  <script src="assets/js/dra.js?v=20261130a"></script>
+  <script src="assets/js/data-dra.js?v=20261130a"></script>
   <script>
   (function () {
     "use strict";
@@ -647,7 +647,7 @@
           if (y && !y.int) html += row("Sum av tegnkoder, «" + esc(b) + "»", esc(y.sumTxt) + cmp(x.sum, y.sum));
           html += row("31-hash, «" + esc(a) + "»", esc(x.gTxt));
           if (y && !y.int) html += row("31-hash, «" + esc(b) + "»", esc(y.gTxt) + cmp(x.g, y.g));
-          if (y && y.int) html += row("h(" + esc(b) + ")", esc(y.txt));
+          if (y && y.int) html += row("h(" + esc(b) + ")", esc(y.txt) + cmp(x.g, y.v));
         }
         out.innerHTML = html;
       }
@@ -710,7 +710,7 @@
         "H2020": [{ N: 10, ops: ins([93, 48, 74, 99, 29, 13, 45]) }],
         "H2022": [{ N: 10, ops: ins([21, 54, 82, 10, 20, 44]).concat([{ op: "get", k: 20 }]) }],
         "Sletting (tett hullet)": [{ N: 10, ops: ins([21, 54, 82, 10, 20, 44]).concat([{ op: "del", k: 10 }, { op: "get", k: 20 }]) }],
-        "Rundt enden": [{ N: 10, ops: ins([9, 19, 29, 8]).concat([{ op: "del", k: 9 }, { op: "get", k: 29 }]) }]
+        "Rundt enden": [{ N: 10, ops: ins([9, 10, 19, 8]).concat([{ op: "del", k: 9 }, { op: "get", k: 19 }]) }]
       },
       parseInput: function (s) { return HS.parseOps(s, { numbers: true, del: true }); }, inputLabel: "f.eks. 21, 31, 41, -21, ?41"
     });

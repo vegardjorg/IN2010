@@ -7,8 +7,8 @@
   <title>Blokk 0 · Begreper · IN2010</title>
   <meta name="description" content="Grunnbegreper i IN2010: algoritme, datastruktur, stor O, stabil/in-place, ADT, rekursjon.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261129c">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261129c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130a">
 </head>
 <body data-page="begreper">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -114,7 +114,7 @@
           <label class="fld"><input type="checkbox" id="bo-log"> logaritmisk skala</label>
         </div>
         <div id="bo-bars" class="bars" style="min-height:170px"></div>
-        <div class="legend"><span class="muted small">Antall operasjoner (anslag) for hver kompleksitetsklasse ved valgt n.</span></div>
+        <div class="legend"><span id="bo-legend" class="muted small">Antall operasjoner (anslag) for hver kompleksitetsklasse ved valgt n.</span></div>
       </div>
 
       <div class="callout uni"><span class="lbl">Universitetsnivå</span>
@@ -177,7 +177,7 @@
         Elevene står i kø sortert etter fornavn. Nå sorterer læreren dem etter klasse. En stabil sortering passer på
         at to elever i samme klasse står i samme rekkefølge som før. Ingen sniker forbi en klassekamerat.</div>
 
-      <h3>Stabil vs. ustabil – samme nøkkel, ulik farge</h3>
+      <h3>Stabil vs. ustabil – samme nøkkel, ulik bokstav</h3>
       <p class="muted small">Vi sorterer på <b>tallet</b>. Bokstaven viser opprinnelig rekkefølge blant like tall.
         En stabil sortering holder C før D når begge er «2».</p>
       <div class="grid cols-2">
@@ -347,18 +347,18 @@
 
   <footer class="footer">IN2010-guide · Blokk 0 · Begreper</footer>
 
-  <script src="assets/js/core.js?v=20261129c"></script>
-<script src="assets/js/eksamensvekt.js?v=20261129c"></script>
-  <script src="assets/js/symboler.js?v=20261129c"></script>
-  <script src="assets/js/begreper-data.js?v=20261129c"></script>
-  <script src="assets/js/begrep-tips.js?v=20261129c"></script>
-  <script src="assets/js/data-tf.js?v=20261129c"></script>
-  <script src="assets/js/pseudocode.js?v=20261129c"></script>
-  <script src="assets/js/stepplayer.js?v=20261129c"></script>
-  <script src="assets/js/varline.js?v=20261129c"></script>
-  <script src="assets/js/viz-bars.js?v=20261129c"></script>
-  <script src="assets/js/perfekt/begreper.js?v=20261129c"></script>
-  <script src="assets/js/kort/begreper.js?v=20261129c"></script>
+  <script src="assets/js/core.js?v=20261130a"></script>
+<script src="assets/js/eksamensvekt.js?v=20261130a"></script>
+  <script src="assets/js/symboler.js?v=20261130a"></script>
+  <script src="assets/js/begreper-data.js?v=20261130a"></script>
+  <script src="assets/js/begrep-tips.js?v=20261130a"></script>
+  <script src="assets/js/data-tf.js?v=20261130a"></script>
+  <script src="assets/js/pseudocode.js?v=20261130a"></script>
+  <script src="assets/js/stepplayer.js?v=20261130a"></script>
+  <script src="assets/js/varline.js?v=20261130a"></script>
+  <script src="assets/js/viz-bars.js?v=20261130a"></script>
+  <script src="assets/js/perfekt/begreper.js?v=20261130a"></script>
+  <script src="assets/js/kort/begreper.js?v=20261130a"></script>
   <script>
   (function () {
     var IN = window.IN, el = IN.el, qs = IN.qs;
@@ -431,6 +431,12 @@
       var n = +slider.value; nval.textContent = n;
       var vals = CLASSES.map(function (c) { return c.f(n); });
       var useLog = logc.checked;
+      var boLeg = qs("#bo-legend");
+      if (boLeg) {
+        boLeg.textContent = useLog
+          ? "Logaritmisk skala: hvert hakk opp er ×10 operasjoner – les tallene på søylene for å se den virkelige forskjellen."
+          : "Antall operasjoner (anslag) for hver kompleksitetsklasse ved valgt n.";
+      }
       var disp = vals.map(function (v) { return useLog ? Math.log10(v + 1) : v; });
       var max = Math.max.apply(null, disp.concat([1]));
       IN.clear(host);
@@ -484,7 +490,7 @@
     }
     function showUnstable() {
       chips(qs("#st-after"), unstableSort());
-      qs("#st-note").innerHTML = "Se «1»-ene: nå kommer E før B – rekkefølgen mellom like elementer er ødelagt. Det er ustabilt.";
+      qs("#st-note").innerHTML = "Alle like par byttet plass (E før B for «1», D før C for «2», F før A for «3»). Det holder at ett par snus for at sorteringen er ustabil.";
       qs("#st-unstable").classList.add("primary"); qs("#st-stable").classList.remove("primary");
     }
     qs("#st-stable").addEventListener("click", showStable);

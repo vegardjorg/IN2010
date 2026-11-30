@@ -23,15 +23,26 @@
     var W = o.w || 320, H = o.h || 220, R = 15, mid = "st-arr-" + (++MID), es = o.edge || {}, ord = o.order || {};
     var s = '<svg class="st-graph" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.label || "Graf") + '">';
     if (G.directed) s += '<defs><marker id="' + mid + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="st-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>';
+    var drawn = {};
     G.edges.forEach(function (e) {
       var p = G.nodes[e[0]], q = G.nodes[e[1]], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.sqrt(dx * dx + dy * dy) || 1;
       var x1 = p[0] + dx / L * R, y1 = p[1] + dy / L * R, x2 = q[0] - dx / L * (R + (G.directed ? 2 : 0)), y2 = q[1] - dy / L * (R + (G.directed ? 2 : 0));
-      var st = es[ekey(e[0], e[1], G.directed)];
+      var ek = ekey(e[0], e[1], G.directed), st = es[ek];
+      drawn[ek] = 1;
       s += '<line class="st-gedge' + (st ? " is-" + st : "") + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"' + (G.directed ? ' marker-end="url(#' + mid + ')"' : "") + "/>";
       if (e[2] != null) {
         var mx = (p[0] + q[0]) / 2 - dy / L * 11, my = (p[1] + q[1]) / 2 + dx / L * 11 + 4;
         s += '<text class="st-gw' + (e[2] < 0 ? " neg" : "") + '" x="' + mx + '" y="' + my + '" text-anchor="middle">' + String(e[2]).replace("-", "−") + "</text>";
       }
+    });
+    // Manglende kanter som er merket "bad" (f.eks. i Hamilton-verifikatoren) tegnes som stiplede røde linjer
+    Object.keys(es).forEach(function (ek) {
+      if (drawn[ek] || es[ek] !== "bad") return;
+      var parts = ek.split("|"), p = G.nodes[parts[0]], q = G.nodes[parts[1]];
+      if (!p || !q) return;
+      var dx = q[0] - p[0], dy = q[1] - p[1], L = Math.sqrt(dx * dx + dy * dy) || 1;
+      var x1 = p[0] + dx / L * R, y1 = p[1] + dy / L * R, x2 = q[0] - dx / L * R, y2 = q[1] - dy / L * R;
+      s += '<line class="st-gedge is-bad" stroke-dasharray="5 4" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>';
     });
     Object.keys(G.nodes).forEach(function (id) {
       var p = G.nodes[id], on = ord[id] != null;
