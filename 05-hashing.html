@@ -7,9 +7,9 @@
   <title>Blokk 5 · Hashing · IN2010</title>
   <meta name="description" content="Hashing i IN2010: hashfunksjoner, Separate chaining, Linear probing med sletting, Load factor og rehash, Python 3.6-ordbøker og hashing som verktøy – med stegvise demoer, pseudokode og eksamensoppgaver.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261130a">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261130a">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261130b">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261130b">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261130b">
 </head>
 <body data-page="hashing">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -540,23 +540,23 @@
     <p class="muted small">IN2010 · Blokk 5 · Hashing. Egne forklaringer og demoer basert på pensum. Eksamensoppgavene og sensorveiledningene er gjengitt ordrett med kildelinje, og avvik fra eksamensarket står i hvert kort.</p>
   </footer>
 
-  <script src="assets/js/core.js?v=20261130a"></script>
-<script src="assets/js/eksamensvekt.js?v=20261130a"></script>
-  <script src="assets/js/symboler.js?v=20261130a"></script>
-  <script src="assets/js/begreper-data.js?v=20261130a"></script>
-  <script src="assets/js/begrep-tips.js?v=20261130a"></script>
-  <script src="assets/js/data-tf.js?v=20261130a"></script>
-  <script src="assets/js/pseudocode.js?v=20261130a"></script>
-  <script src="assets/js/stepplayer.js?v=20261130a"></script>
-  <script src="assets/js/varline.js?v=20261130a"></script>
-  <script src="assets/js/viz-hash.js?v=20261130a"></script>
-  <script src="assets/js/data-algos.js?v=20261130a"></script>
-  <script src="assets/js/data-hashing.js?v=20261130a"></script>
-  <script src="assets/js/perfekt/hashing.js?v=20261130a"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261130a"></script>
-  <script src="assets/js/kort/hashing.js?v=20261130a"></script>
-  <script src="assets/js/dra.js?v=20261130a"></script>
-  <script src="assets/js/data-dra.js?v=20261130a"></script>
+  <script src="assets/js/core.js?v=20261130b"></script>
+<script src="assets/js/eksamensvekt.js?v=20261130b"></script>
+  <script src="assets/js/symboler.js?v=20261130b"></script>
+  <script src="assets/js/begreper-data.js?v=20261130b"></script>
+  <script src="assets/js/begrep-tips.js?v=20261130b"></script>
+  <script src="assets/js/data-tf.js?v=20261130b"></script>
+  <script src="assets/js/pseudocode.js?v=20261130b"></script>
+  <script src="assets/js/stepplayer.js?v=20261130b"></script>
+  <script src="assets/js/varline.js?v=20261130b"></script>
+  <script src="assets/js/viz-hash.js?v=20261130b"></script>
+  <script src="assets/js/data-algos.js?v=20261130b"></script>
+  <script src="assets/js/data-hashing.js?v=20261130b"></script>
+  <script src="assets/js/perfekt/hashing.js?v=20261130b"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261130b"></script>
+  <script src="assets/js/kort/hashing.js?v=20261130b"></script>
+  <script src="assets/js/dra.js?v=20261130b"></script>
+  <script src="assets/js/data-dra.js?v=20261130b"></script>
   <script>
   (function () {
     "use strict";
@@ -569,6 +569,14 @@
     /* Demo med én eller flere pseudokoder. Steg med linje 100·a + l lyser opp linje l i pseudokode nr. a. */
     function mountOps(host, cfg) {
       if (typeof host === "string") host = qs(host);
+      var probeLayout = "row", layoutSlider = null;
+      if (cfg.probeLayout) {
+        layoutSlider = el("input", { type: "range", min: "0", max: "1", step: "1", value: "0",
+          "aria-label": "Visning av hashtabellen", "aria-valuetext": "Vannrett array" });
+        host.appendChild(el("label", { class: "hs-layout" }, [
+          el("b", { text: "Visning:" }), el("span", { text: "Array" }), layoutSlider, el("span", { text: "Hjul" })
+        ]));
+      }
       var player = el("div", { class: "hs-host" });
       var right = el("div", { class: "hs-pcs" }, [el("h4", { style: "margin:.2rem 0 .4rem", text: "Pseudokode (følger demoen)" })]);
       var det = el("details", { class: "card" }, [el("summary", { html: "<b>Koden, linje for linje</b> (" + cfg.algos.map(function (k) { return esc(A[k].name); }).join(", ") + ")" })]);
@@ -599,12 +607,19 @@
         },
         clear: function () { right.classList.remove("has-on"); hs.forEach(function (h) { h.hd.clear(); h.box.classList.remove("on"); }); }
       };
-      return IN.stepPlayer(player, {
+      var controller = IN.stepPlayer(player, {
         generate: G[cfg.gen], presets: cfg.presets,
-        render: function (s, ctx) { IN.vizHash(ctx.stage, s); },
+        render: function (s, ctx) { IN.vizHash(ctx.stage, s, { probeLayout: probeLayout }); },
         pseudo: handle, legend: cfg.legend || LEGEND,
         parseInput: cfg.parseInput, inputLabel: cfg.inputLabel
       });
+      if (layoutSlider) layoutSlider.addEventListener("input", function () {
+        probeLayout = layoutSlider.value === "1" ? "wheel" : "row";
+        layoutSlider.setAttribute("aria-valuetext", probeLayout === "wheel" ? "Hjul" : "Vannrett array");
+        controller.goto(controller.index);
+        controller.stabilize();
+      });
+      return controller;
     }
     function pcBlock(pcSel, expSel, key) {
       IN.pseudo.render(pcSel, A[key], {});
@@ -705,6 +720,7 @@
       "Invariant: for hver nøkkel er alle plassene fra hjemmeplassen fram til nøkkelen opptatt. Oppslag stopper derfor trygt ved null. Sletting må gjenopprette invarianten, enten ved å tette hullet eller ved å la et merke stå igjen."
     ), { label: "Nivå:" });
     mountOps("#demo-probing", {
+      probeLayout: true,
       algos: ["hsProbeInsert", "hsProbeGet", "hsProbeRemove"], gen: "hsProbeOps",
       presets: {
         "H2020": [{ N: 10, ops: ins([93, 48, 74, 99, 29, 13, 45]) }],
@@ -723,6 +739,7 @@
     })();
 
     mountOps("#demo-marks", {
+      probeLayout: true,
       algos: ["hsMarkInsert", "hsMarkGet", "hsMarkRemove"], gen: "hsProbeOps",
       presets: {
         "Slett, søk, sett inn": [{ N: 10, mode: "mark", ops: ins([21, 54, 82, 10, 20, 44]).concat([{ op: "del", k: 10 }, { op: "get", k: 20 }, { op: "ins", k: 30 }]) }],

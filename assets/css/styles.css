@@ -1271,6 +1271,26 @@ a.a4-block:hover { border-color: var(--color-primary); color: var(--color-primar
   font-family: var(--font-mono);
 }
 .hs-row.dense .hs-cell { min-width: 2rem; }
+/* Samme probing-steg, med plassene i en ring. DOM-rekkefølgen er fortsatt 0..N-1. */
+.hs-layout { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: .4rem 0 .7rem; font-size: var(--text-sm); }
+.hs-layout input[type="range"] { width: 5rem; min-height: 44px; margin: 0; cursor: pointer; accent-color: var(--color-primary); }
+.hs-wheel-scroll { max-width: 100%; overflow-x: auto; padding: .4rem; }
+.hs-row.hs-wheel {
+  display: block; position: relative; width: 100%; max-width: 28rem; min-width: var(--wheel-min);
+  aspect-ratio: 1; margin: 0 auto; padding: 0; overflow: visible;
+}
+.hs-wheel::before { content: ""; position: absolute; inset: 13%; border: 2px dashed var(--color-outline-variant); border-radius: 50%; }
+.hs-row.hs-wheel .hs-cell {
+  position: absolute; transform: translate(-50%, -50%); box-sizing: border-box;
+  width: 2.7rem; min-width: 0; height: 3.3rem; padding: .1rem .15rem .8rem;
+}
+.hs-wheel .hs-cell .hs-k, .hs-wheel .hs-cell .hs-v { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-wheel .hs-cell .hs-i { bottom: .12rem; font-size: 10px; }
+.hs-wheel .hs-cell.is-cur .hs-i, .hs-wheel .hs-cell.is-fresh .hs-i,
+.hs-wheel .hs-cell.is-moved .hs-i, .hs-wheel .hs-cell.is-found .hs-i { color: var(--hs-on); }
+.hs-wheel .hs-homemark, .hs-wheel .hs-keepmark { z-index: 1; }
+.hs-wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; gap: .3rem; text-align: center; font-size: var(--text-xs); color: var(--color-on-surface-variant); }
+.hs-wheel-center span { font-family: var(--font-mono); }
 .hs-cell .hs-k { font-weight: 700; font-size: 14px; line-height: 1.1; }
 .hs-cell .hs-k.sm { font-size: 11px; }
 .hs-cell .hs-v { font-size: 10px; color: var(--color-on-surface-variant); line-height: 1.1; }

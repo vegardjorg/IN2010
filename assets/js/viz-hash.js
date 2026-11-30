@@ -39,12 +39,18 @@
     return out;
   }
 
-  function probePart(p) {
+  function probePart(p, opts) {
+    var wheel = opts && opts.probeLayout === "wheel";
     var m = p.marks || {}, N = p.N || p.cells.length;
     var wrap = el("div", { class: "hs-part" + (p.dim ? " dim" : "") });
     if (p.label) wrap.appendChild(el("div", { class: "hs-cap", html: p.label }));
     var row = el("div", { class: "hs-row" + (N > 12 ? " dense" : ""), role: "list", "aria-label": (p.label ? p.label.replace(/<[^>]+>/g, "") + ": " : "") + "array med " + N + " plasser" });
     row.style.setProperty("--n", N);
+    if (wheel) {
+      row.classList.add("hs-wheel");
+      row.setAttribute("aria-label", "Hashtabell som hjul med " + N + " plasser. Indeksene øker med klokka; etter " + (N - 1) + " kommer 0.");
+      row.style.setProperty("--wheel-min", Math.max(250, N * 30) + "px");
+    }
     var rr = p.clusters ? runs(p.cells) : {};
     for (var i = 0; i < N; i++) {
       var c = p.cells[i], cls = "hs-cell";
@@ -64,6 +70,11 @@
       if (m.keep === i) { cls += " is-keep"; aria += " (husket merke p)"; }
       if (rr[i]) cls += " run-" + rr[i];
       var cell = el("div", { class: cls, role: "listitem", "aria-label": aria });
+      if (wheel) {
+        var angle = 2 * Math.PI * i / N - Math.PI / 2;
+        cell.style.left = (50 + 37 * Math.cos(angle)) + "%";
+        cell.style.top = (50 + 37 * Math.sin(angle)) + "%";
+      }
       if (m.home === i) cell.appendChild(el("span", { class: "hs-homemark", "aria-hidden": "true", text: "h" }));
       if (m.keep === i) cell.appendChild(el("span", { class: "hs-keepmark", "aria-hidden": "true", text: "p" }));
       cell.appendChild(el("span", { class: "hs-k" + (main.length > 3 ? " sm" : ""), text: main }));
@@ -71,7 +82,14 @@
       cell.appendChild(el("span", { class: "hs-i", text: String(i) }));
       row.appendChild(cell);
     }
-    wrap.appendChild(row);
+    if (wheel) {
+      row.appendChild(el("div", { class: "hs-wheel-center", "aria-hidden": "true" }, [
+        el("b", { text: "↻ Med klokka" }),
+        el("span", { text: "(i + 1) mod " + N }),
+        el("span", { text: (N - 1) + " → 0" })
+      ]));
+      wrap.appendChild(el("div", { class: "hs-wheel-scroll" }, [row]));
+    } else wrap.appendChild(row);
     return wrap;
   }
 
@@ -189,7 +207,7 @@
     var partEls = [];
     (step.parts || []).forEach(function (p) {
       if (p.type === "note") { var nt = el("div", { class: "hs-note small", html: p.html }); v.appendChild(nt); partEls.push(nt); return; }
-      var f = PARTS[p.type]; var pe = f ? f(p) : null; partEls.push(pe); if (pe) v.appendChild(pe);
+      var f = PARTS[p.type]; var pe = f ? f(p, opts) : null; partEls.push(pe); if (pe) v.appendChild(pe);
     });
     if (step.info && step.info.length) {
       var inf = el("div", { class: "hs-info" });
