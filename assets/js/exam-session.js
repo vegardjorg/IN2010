@@ -92,6 +92,8 @@
         var list = IN.qsa(".et-parts > li:not(.et-note)", node);
         list.forEach(function (li, i) { if (i !== index) li.remove(); });
         IN.qsa("ol.et-parts", node).forEach(function (ol) { ol.style.counterReset = "etp " + index; });
+      } else if (del && parts.length === 1) {
+        IN.qsa("ol.et-parts", node).forEach(function (ol) { ol.style.counterReset = "etp " + (letter.charCodeAt(0) - 97); });
       }
       prefixIds(node, p.key); p.oppgave = node;
       p.theme = variants[0].side; p.parent = group.key;
@@ -114,7 +116,7 @@
   IN.EXAM_SESSION = { splitSource: splitSource, source: source, items: items, cards: cards, ex: ex };
   IN.qs("#exam-title").textContent = ex.title || "Eksamen " + year;
   document.title = (ex.title || year) + " – IN2010";
-  IN.qs("#exam-meta").textContent = [ex.date, (ex.minutes || 240) + " minutter", "100 poeng", ex.aids || "Ingen hjelpemidler"].join(" · ");
+  IN.qs("#exam-meta").textContent = [ex.date, (ex.minutes || 240) + " minutter", (ex.total || 100) + " poeng", ex.aids || "Ingen hjelpemidler"].join(" · ");
   var years = IN.qs("#exam-years");
   Object.keys(sets).sort().reverse().forEach(function (y) { years.appendChild(el("a", { class: "btn sm" + (y === year ? " primary" : ""), href: sets[y].href, "aria-current": y === year ? "page" : null, text: y })); });
   if (ex.missing) host.appendChild(el("aside", { class: "callout exam-missing", html: "<b>Originalmaterialet er ufullstendig</b><p>" + ex.missing + "</p><p>Manglende oppgaver er ikke erstattet av konstruerte originaloppgaver, og gir ingen øvingspoeng her.</p>" }));
@@ -132,7 +134,7 @@
       var link = IN.qs('[data-jump="' + o.key + '"]', jumps);
       if (link) { link.classList.toggle("is-started", has); link.classList.toggle("is-reviewed", !!(status && status.score != null)); }
     });
-    summary.textContent = answered + "/" + items.length + " besvart · " + reviewed + " vurdert · Auto " + fmt(auto) + " p · Egenvurdert " + fmt(manualScore) + " p · Tilgjengelig " + fmt(max) + "/100 p";
+    summary.textContent = answered + "/" + items.length + " besvart · " + reviewed + " vurdert · Auto " + fmt(auto) + " p · Egenvurdert " + fmt(manualScore) + " p · Tilgjengelig " + fmt(max) + "/" + (ex.total || 100) + " p";
   }
   ex.groups.forEach(function (group) {
     var groupItems = splitSource(group), sec = el("section", { class: "exam-group" });
