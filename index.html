@@ -7,8 +7,8 @@
   <title>IN2010 · interaktiv eksamensguide</title>
   <meta name="description" content="Interaktiv eksamensguide for IN2010 – Algoritmer og datastrukturer. Slik ser eksamen ut, og alle eksamensoppgavene fra H2020 til H2025.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201c">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201d">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201d">
 </head>
 <body data-page="index">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -41,6 +41,7 @@
       </header>
 
       <section class="crash-box" id="crash-box" aria-label="Crash course"></section>
+      <section class="callout"><h2>Øv på et helt eksamenssett</h2><p>Løs deloppgavene i eksamensrekkefølge med lagrede svar, stikkordhjelp, egenvurdering, løsningsforslag og sensorveiledning.</p><a class="btn" href="eksamen.html">Åpne eksamenssett</a></section>
 
       <section class="a4-exam" aria-labelledby="eo-h">
         <h2 id="eo-h">Slik ser eksamen ut</h2>
@@ -108,12 +109,12 @@
     IN2010-guide · laget for eksamensøving · fungerer frakoblet (file://) og på GitHub Pages.
   </footer>
 
-  <script src="assets/js/core.js?v=20261201c"></script>
-  <script src="assets/js/symboler.js?v=20261201c"></script>
-  <script src="assets/js/begreper-data.js?v=20261201c"></script>
-  <script src="assets/js/begrep-tips.js?v=20261201c"></script>
-  <script src="assets/js/data-mock.js?v=20261201c"></script>
-  <script src="assets/js/data-crash.js?v=20261201c"></script>
+  <script src="assets/js/core.js?v=20261201d"></script>
+  <script src="assets/js/symboler.js?v=20261201d"></script>
+  <script src="assets/js/begreper-data.js?v=20261201d"></script>
+  <script src="assets/js/begrep-tips.js?v=20261201d"></script>
+  <script src="assets/js/data-mock.js?v=20261201d"></script>
+  <script src="assets/js/data-crash.js?v=20261201d"></script>
   <script>
   /* Crash course-boksen øverst: samme utregning som løypesiden (IN.crashProgress) */
   (function () {
@@ -206,7 +207,8 @@
         text: "Kjør en pensumoperasjon for hånd – innsetting i heap, hashing eller Huffman – forklar den, skriv pseudokode og oppgi kjøretid.",
         links: [["heap", "innsetting", "Heap-innsetting"], ["traer", "huffman", "Huffman", ["t24huf"]], ["hashing", "probing", "Linear probing"], ["hashing", "chaining", "Chaining"], ["hashing", "python", "Python-dict"]] },
       { key: "mid", part: "Del 2, midten", name: "4–5 oppgaver", pts: "10–12 p hver", w: 48,
-        text: "Ett problem per oppgave, ofte med en liten historie: trær, heap, søk i array, sortering, hashing. Lavere kjøretid gir flere poeng.",
+        text: "Ett problem per oppgave, ofte med en liten historie: trær, heap, søk i array, sortering, hashing – og hver eksamen har minst én oppgave med en ukjent algoritme, ny datastruktur eller drøfting. Lavere kjøretid gir flere poeng.",
+        links: [["strategi", "ukjent", "Strategi → Ukjent & drøfting (alle 8 oppgaver + drill)", []]],
         anchor: "eo-temaer" },
       { key: "graf", part: "Del 2, sist", name: "Grafhistorien", pts: "12–15 p", w: 14,
         text: "Gjør en historie om til en graf: hva er nodene og kantene? Velg en pensumalgoritme (bredde-først eller dybde-først søk, Dijkstra, minimalt spenntre (MST), topologisk sortering) og oppgi kjøretiden.",
@@ -268,10 +270,10 @@
         items: "Stabil bøttesortering når nøklene er få. Stabilitet. Drøft en ukjent algoritme mot pensum (gnome sort).",
         tip: "Stabil og lineær gir full pott; stabil O(n log n) gir mindre.",
         links: [["sortering", "bucket", "Bøtte"], ["sortering", "gnome", "Gnome"], ["sortering", "oversikt", "Oversikt"]] },
-      { name: "Drøfting", n: 4, pts: "6–10 p", often: "Ofte, men ingen siden 2023",
-        items: "Sammenlign to oppgitte løsninger, med kjøretid i variabler du definerer selv. Når bør hver av dem velges?",
-        tip: "Definer variablene dine (n, k, L …) før du bruker dem i O-uttrykk.",
-        links: [["pseudokode", "skriveguide", "Skriveguide"], ["sortering", "gnome", "Gnome sort"], ["traer", "huffman", "Prefikstre mot hashmap", ["t22auto"]]] }
+      { name: "Drøfting og ukjent", n: 6, pts: "6–12 p", often: "Alltid",
+        items: "Analyser en ukjent algoritme eller ny datastruktur mot pensum (Gnome sort, Anti-AVL, Python 3.6-dict, bøttekø, mediankø), eller sammenlign to strategier på kjøretid og minne.",
+        tip: "Kjør koden på 3–5 elementer, definer variablene (n, k, N …), koble til nærmeste pensumalgoritme og si når hver strategi vinner.",
+        links: [["strategi", "ukjent", "Strategi → Ukjent & drøfting (alle 8 + drill)", []], ["pseudokode", "skriveguide", "Skriveguide"], ["sortering", "gnome", "Gnome sort"], ["traer", "antiavl", "Anti-AVL"], ["traer", "huffman", "Prefikstre mot hashmap", ["t22auto"]]] }
     ];
     var topicHost = IN.qs("#exam-topics");
     TOPICS.forEach(function (tp) {

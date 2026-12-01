@@ -1,0 +1,12 @@
+.exam-toolbar, .exam-years, .exam-jumps { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; margin:.8rem 0; }
+.exam-summary { position:sticky; top:var(--stick-h,52px); z-index:4; padding:.65rem .8rem; border:1px solid var(--color-outline-variant); border-radius:var(--radius); background:var(--color-surface-container-lowest); font-size:var(--text-sm); }
+.exam-jumps { max-height:10rem; overflow:auto; padding:.25rem; }
+.exam-jump.is-started { border-style:dashed; }
+.exam-jump.is-reviewed { border-color:var(--color-primary); background:var(--color-primary-container); }
+.exam-group { margin:2rem 0; }
+.exam-group > h2 { border-bottom:1px solid var(--color-outline-variant); padding-bottom:.4rem; }
+.exam-missing { margin:1rem 0; }
+.insp textarea { width:100%; min-height:12rem; box-sizing:border-box; font-family:var(--font-mono); }
+.et-content .exam-frame-note { font-size:var(--text-sm); color:var(--color-on-surface-variant); }
+.exam-toolbar output { font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+@media(max-width:600px) { .exam-summary { top:52px; } .exam-toolbar .btn { flex:1 1 auto; } }

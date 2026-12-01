@@ -1,0 +1,234 @@
+/* ============================================================
+   IN2010 guide · viz.css
+   Fagets egne klasser: eksamensbank, del 1-øving og visualiseringer.
+   (Bank/del 1-reglene er hentet fra IN2090-guiden.) Lastes etter styles.css.
+   ============================================================ */
+
+
+
+/* ---------- Del 1 (automatisk rettet) ---------- */
+.del1 { margin: .6rem 0; padding: .6rem .8rem; border: 1px dashed var(--color-outline); border-radius: 10px; background: var(--color-surface-container-low); }
+.del1-regel { margin: 0 0 .5rem; }
+.del1-sum { margin: .4rem 0 0; padding: .45rem .7rem; border-radius: 8px; background: var(--color-tone-info); color: var(--color-on-tone-info); }
+.qz-extra .et-sql { margin: .3rem 0 .2rem; }
+
+/* ---------- Eksamensbank ---------- */
+.bank-sum { margin: .2rem 0 .5rem; }
+.bank-years { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .8rem; }
+.bank-years .btn[aria-pressed="true"] { background: var(--color-tone-ok); color: var(--color-on-tone-ok); border-color: var(--color-on-tone-ok); font-weight: 600; } /* grønn valgt-farge som sidefanene */
+.bank-year { margin-bottom: 1.4rem; }
+.bank-year[hidden] { display: none; }
+.bank-yh { margin: .4rem 0 .5rem; }
+.bank-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+.bank-cards > * { min-width: 0; }
+.bank-cards code { overflow-wrap: anywhere; }  /* lange Snort- og iptables-regler skal ikke gjøre siden bred */
+.bank-oppg .exam-fig { margin: .6rem 0; }
+.et-formel { white-space: pre-wrap; }
+.et-pf-pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* ---------- Inspera-øving (inspera.js) ---------- */
+/* Flatt (2010 design-eksamenskort: ingen boks i boks i kortet). Bare en tynn skillelinje over øvingen. */
+.insp { margin: var(--d-md) 0 var(--d-sm); padding-top: var(--d-sm); border-top: 1px solid var(--color-outline-variant); }
+/* Utenfor eksamenskort: tittelen (h5.insp-tittel) bærer skillelinja, så øvingen selv får ingen ekstra strek */
+.insp.insp-har-tittel { margin-top: .35rem; padding-top: 0; border-top: 0; }
+.insp-tittel {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem;
+  margin: 2rem 0 .4rem; padding-top: .85rem; border-top: 1px solid var(--color-outline-variant);
+  font-size: 15px; font-weight: 600; line-height: 1.3;   /* A1: under øvingens h4 (16–17 px) */
+}
+.insp-tittel-p { font-size: var(--text-xs); font-weight: 600; color: var(--color-on-surface-variant); white-space: nowrap; }
+/* Rett under en overskrift (h4 «Inspera-øving» o.l.) har overskriften allerede streken */
+:is(h2, h3, h4, h5) + .insp-tittel,
+:is(h2, h3, h4, h5) + * > .insp-tittel:first-child { margin-top: .5rem; padding-top: 0; border-top: 0; }
+/* Samme tittel som øvingsoverskriften rett over (inspera.js dupOverskrift): bare poenglinja vises, uten egen strek */
+.insp-tittel.insp-tittel-dup { margin-top: .3rem; padding-top: 0; border-top: 0; }
+.insp-regel { margin-bottom: var(--d-sm); }
+.insp-regel p { margin: .2em 0; }
+.insp-regel > summary { cursor: pointer; list-style-position: inside; }
+.insp-regel-mer { margin-left: .3em; font-size: var(--text-xs); color: var(--color-on-surface-variant); text-decoration: underline dotted; text-underline-offset: 2px; white-space: nowrap; }
+.insp-regel[open] .insp-regel-mer { display: none; }
+.insp-regel-vi, .insp-regel > .insp-regel-mk { padding-left: 1em; }
+.insp-m { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
+.insp-m th, .insp-m td { border-bottom: 1px solid var(--color-outline-variant); padding: 6px 8px; vertical-align: middle; }
+.insp-m thead th { text-align: center; font-weight: 600; z-index: 1; }
+.insp-m td { text-align: center; }
+/* Hele cella er trykkflate: labelen fyller den (kolonnenavnet er skjult på brei skjerm) */
+.insp-m td:not(.insp-m-st) { padding: 0; }
+.insp-m-o { display: flex; align-items: center; justify-content: center; min-height: 40px; min-width: 44px; padding: 6px 8px; box-sizing: border-box; cursor: pointer; }
+.insp-m-o:hover { background: var(--state-hover); }
+.insp-m-k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Brei skjerm: tabellen scroller ikke inni seg, så kolonneoverskriftene kan stå fast under toppmenyen */
+@media (min-width: 761px) {
+  .insp-mwrap { overflow: visible; }
+  .insp-m thead th { top: var(--insp-stick-top, 115px); }
+  .insp-m thead th:first-child { border-top-left-radius: var(--radius-lg); }
+  .insp-m thead th:last-child { border-top-right-radius: var(--radius-lg); }
+}
+/* Smal skjerm: matrisen stables som IN.matrise. Én blokk per rad, radteksten øverst, valgene som knapperad. */
+@media (max-width: 560px) {
+  .insp-mwrap { overflow: visible; border: 0; border-radius: 0; margin: .4rem 0; }
+  .insp-m, .insp-m tbody { display: block; width: auto; }
+  .insp-m thead { display: none; }
+  .insp-m tr { display: flex; flex-wrap: wrap; gap: 4px; padding: .55rem 0 .6rem .55rem; border-bottom: 1px solid var(--color-outline-variant); }
+  .insp-m tbody tr:hover { background: none; }
+  .insp-m th, .insp-m td { border-bottom: 0; }
+  .insp-m th.insp-m-s { flex: 1 1 100%; padding: 0 0 .3rem; font-weight: 600; }
+  .insp-m td:not(.insp-m-st) { flex: 1 1 4.5rem; min-width: min-content; display: flex; }   /* lange ord bryter raden, ikke ordet */
+  .insp-m-o { position: relative; flex: 1 1 auto; flex-direction: column; align-items: stretch; gap: 2px; min-height: 44px; min-width: 0; padding: 0; }
+  .insp-m .insp-m-o input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  /* A5: valgene ser ut som knapper (tynn kant, 6 px radius). Valgt: full primærkant og 18 % tone. */
+  .insp-m-k {
+    position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal;
+    display: flex; align-items: center; justify-content: center; flex: 1 1 auto; align-self: stretch;
+    min-height: 44px; padding: .3rem .4rem; box-sizing: border-box; text-align: center; overflow-wrap: break-word; hyphens: auto;
+    border: 1px solid var(--color-outline-variant); border-radius: 6px; background: var(--color-surface-container-lowest);
+    color: var(--color-on-surface); font-weight: 600; font-size: var(--text-xs); line-height: 1.25;
+  }
+  .insp-m-o:hover { background: none; }
+  .insp-m-o:hover .insp-m-k { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
+  .insp-m-o input:checked + .insp-m-k { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); background: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface-container-lowest)); }
+  .insp-m-o input:focus-visible + .insp-m-k { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+  .insp-m td.insp-m-st { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; min-width: 2em; padding: 0 .3rem; }
+  .insp-m td.insp-m-st:empty { display: none; }
+  /* B2 stablet: riktig valg i en feil/ubesvart rad får grønn ramme, gal avkrysning rød. Forklaringen er en egen linje nederst. */
+  .insp-m td.is-fasit, .insp-m td.is-feilvalg { box-shadow: none; background: none; }
+  .insp-m td.is-fasit .insp-m-k { border-color: var(--color-on-tone-ok); box-shadow: inset 0 0 0 1px var(--color-on-tone-ok); background: var(--color-tone-ok); color: var(--color-on-tone-ok); }
+  .insp-m td.is-feilvalg .insp-m-k { border-color: var(--color-on-tone-danger); box-shadow: inset 0 0 0 1px var(--color-on-tone-danger); background: var(--color-tone-danger); color: var(--color-on-tone-danger); }
+  .insp-m-ex-w { display: none !important; }
+  .insp-m td.insp-m-ex:not([hidden]) { display: block; flex: 1 1 100%; padding: .1rem .3rem 0 0; text-align: left; }
+}
+/* B2: «✓ riktig» på riktig valg, og forklaringen som én linje under raden (brei skjerm: under radteksten) */
+.insp-m-rt { font-size: var(--text-xs); font-weight: 700; line-height: 1.2; color: var(--color-on-tone-ok); white-space: nowrap; text-align: center; }
+.insp-m-rt[hidden] { display: none; }
+@media (min-width: 561px) {
+  .insp-m-o { flex-wrap: wrap; gap: 2px 6px; }
+  .insp-m td.is-fasit { box-shadow: inset 0 0 0 2px var(--color-on-tone-ok); background: var(--color-tone-ok); }
+  .insp-m td.is-feilvalg { box-shadow: inset 0 0 0 2px var(--color-on-tone-danger); }
+}
+.insp-m-ex { color: var(--color-on-surface-variant); font-weight: 400; line-height: 1.45; overflow-wrap: anywhere; }
+.insp-m-ex-w { margin-top: .2rem; }
+.insp-m-ex[hidden], .insp-m td.insp-m-ex-n { display: none; }
+@media (pointer: coarse) { .insp-sel { min-height: 44px; } }   /* A4 */
+.insp-m th.insp-m-s { text-align: left; font-weight: 400; }
+.insp-m .insp-m-st { width: 2em; font-weight: 700; }
+.insp-m tr.is-right { box-shadow: inset 3px 0 0 var(--color-on-tone-ok); }
+.insp-m tr.is-right .insp-m-st { color: var(--color-on-tone-ok); background: var(--color-tone-ok); }
+.insp-m tr.is-wrong { box-shadow: inset 3px 0 0 var(--color-on-tone-danger); }
+.insp-m tr.is-wrong .insp-m-st { color: var(--color-on-tone-danger); background: var(--color-tone-danger); }
+.insp-m tr.is-blank .insp-m-st { color: var(--muted); }
+.insp-m input { width: 18px; height: 18px; cursor: pointer; }
+.insp-alts { display: grid; gap: 6px; }
+/* Svaralternativ = trykkbart svarmål (samme uttrykk som .qz-choice), med radio/avkryssing inni */
+.insp-opt {
+  display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 8px 10px; box-sizing: border-box; cursor: pointer; line-height: 1.4;
+  background: var(--color-surface-container-lowest); border: 1px solid var(--color-outline); border-radius: var(--radius-md); color: var(--color-on-surface);
+}
+.insp-opt:hover:not(:has(input:disabled)) { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
+.insp-opt:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.insp-opt:has(input:checked) { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.insp-opt:has(input:disabled) { cursor: default; }
+.insp-opt input { margin-top: 3px; flex: 0 0 auto; }
+.insp-opt.is-right { border-color: var(--color-on-tone-ok); box-shadow: inset 0 0 0 1px var(--color-on-tone-ok); background: var(--color-tone-ok); color: var(--color-on-tone-ok); }
+.insp-opt.is-wrong { border-color: var(--color-on-tone-danger); box-shadow: inset 0 0 0 1px var(--color-on-tone-danger); background: var(--color-tone-danger); color: var(--color-on-tone-danger); }
+.insp-opt.is-missed { border: 1px dashed var(--color-on-tone-ok); box-shadow: none; }
+.insp-tekst { line-height: 2.1; }
+.insp-sel, .insp-t { font: inherit; font-size: var(--text-sm); padding: 3px 6px; border: 1px solid var(--color-outline); border-radius: var(--radius); background: var(--color-surface-container-lowest); color: var(--color-on-surface); max-width: 100%; }
+.insp-t { min-width: 9em; font-family: var(--font-mono); }
+.insp-sel.is-right, .insp-t.is-right { border-color: var(--color-on-tone-ok); background: var(--color-tone-ok); color: var(--color-on-tone-ok); }
+.insp-sel.is-wrong, .insp-t.is-wrong { border-color: var(--color-on-tone-danger); background: var(--color-tone-danger); color: var(--color-on-tone-danger); }
+.insp-sel.is-blank, .insp-t.is-blank { border-style: dashed; }
+.insp-felt { margin: .35em 0; }
+.insp-et { margin-right: .4em; }
+.insp-chip { display: inline-block; padding: 1px 8px; margin: 2px; border: 1px solid var(--color-outline-variant); border-radius: 999px; background: var(--color-surface-container-high); font-size: var(--text-xs); }
+.insp-del { margin: var(--d-sm) 0; }
+.insp-del-h { margin: .2em 0; }
+.insp-ta { width: 100%; font: inherit; font-size: var(--text-sm); padding: 8px; border: 1px solid var(--color-outline); border-radius: var(--radius-md); background: var(--color-surface-container-lowest); color: var(--color-on-surface); resize: vertical; }
+.insp-bar { display: flex; gap: var(--d-sm); flex-wrap: wrap; margin-top: var(--d-sm); }
+.insp-res:empty, .insp-fasit:empty { display: none; }
+.insp-sum { margin: var(--d-sm) 0 .3em; }
+.insp-fasit-l { margin: .3em 0; padding-left: 1.2em; }
+.insp-fasit-l li { margin: .45em 0; }
+.insp-ex { color: var(--muted); }
+.insp-figtxt { padding: 2px 0 2px var(--d-card); border-left: 2px solid var(--color-outline-variant); }
+.insp-fig { margin: var(--d-sm) 0; }
+.insp-sq { margin: var(--d-sm) 0 var(--d-md); }
+.insp-sq-t { margin-bottom: 4px; }
+.insp-grp { margin-top: var(--d-sm); }
+
+/* ---------- Fritekst-trener: egenvurdering med sjekkliste (inspera.js, K/E) ---------- */
+/* Flatt: tynne linjer og fargede venstrekanter, ingen boks i boks. */
+.insp-vurd { margin-top: var(--d-sm); padding: var(--d-xs) 0 var(--d-xs) var(--d-card); border-left: 3px solid var(--color-primary); }
+.insp-vurd[hidden] { display: none; }
+.insp-vurd:focus { outline: none; }
+.insp-vurd:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.insp-sj { margin: 0; padding: 0; border: 0; min-width: 0; }
+.insp-sj legend { padding: 0; font-weight: 600; }
+.insp-sj-intro, .insp-sj-tom { margin: .2em 0 .5em; }
+.insp-sj-tom { color: var(--color-on-tone-warn); }
+.insp-sj-grp { margin: var(--d-sm) 0; }
+.insp-sj-grp + .insp-sj-grp { padding-top: var(--d-sm); border-top: 1px solid var(--color-outline-variant); }
+.insp-sj-h { margin: 0 0 .25em; }
+.insp-sj-niv { margin: 0 0 .3em; }
+.insp-sj-opt { display: flex; gap: 10px; align-items: flex-start; padding: 5px 8px; border-left: 3px solid transparent; border-radius: var(--radius); cursor: pointer; }
+.insp-sj-opt:hover { background: var(--state-hover); }
+.insp-sj-opt input { margin-top: 4px; flex: 0 0 auto; width: 16px; height: 16px; cursor: pointer; }
+.insp-sj-opt:has(input:checked) { border-left-color: var(--color-on-tone-ok); }
+.insp-sj-grp.is-nivaa .insp-sj-opt { border-left-style: dotted; }
+.insp-sj-grp.is-nivaa .insp-sj-opt:has(input:checked) { border-left-style: solid; }
+.insp-sj-txt .et-p { color: var(--muted); white-space: nowrap; }
+.insp-hint { display: block; margin-top: 2px; color: var(--muted); font-style: italic; }
+.insp-hint[hidden] { display: none; }
+.insp-egen { margin: var(--d-sm) 0; padding: 4px 0 4px 10px; border-left: 3px solid var(--color-on-tone-info); }
+.insp-pf { margin-top: var(--d-sm); padding-top: var(--d-sm); border-top: 1px solid var(--color-outline-variant); }
+.insp-pf > summary { cursor: pointer; font-weight: 600; }
+.insp-pf-h { margin: var(--d-sm) 0 .2em; }
+.insp-pf-src { margin: 0 0 .3em; }
+.insp-pf-del { margin: .4em 0; }
+.insp-pf-dl { font-weight: 600; }
+.insp-pf-ours { padding-left: 10px; border-left: 2px solid var(--color-on-tone-ok); }
+.insp-pf-sensor { margin-top: var(--d-sm); }
+.insp-pf-sensor blockquote.sensor { margin: .3em 0; padding: 2px 0 2px 10px; border-left: 2px solid var(--color-outline); }
+/* I eksamenskortet (iKort): knapper som åpner fanene «Løsning» og «Sensorveiledning» i stedet for å gjenta dem */
+.insp-kort-lenker { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: var(--d-sm); padding-top: var(--d-sm); border-top: 1px solid var(--color-outline-variant); }
+.insp-kort-lenker[hidden] { display: none; }
+.insp-kort-txt { margin: 0; }
+.insp-gaa::before { content: ""; display: inline-block; width: .55em; height: .55em; border-radius: 50%; margin-right: .4em; vertical-align: .05em; background: var(--color-outline); }
+.insp-gaa.t-losning::before { background: var(--color-on-tone-ok); }
+.insp-gaa.t-sensor::before { background: var(--color-on-tone-warn); }
+.insp-fasit-d > .et-h { margin: var(--d-sm) 0 .3rem; }
+
+/* ---------- Stegspiller: «Gjett før neste» (stepplayer.js, steg med spor) ---------- */
+.sp-gjett-tog { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 var(--d-xs); cursor: pointer; color: var(--muted); }
+.sp-gjett-tog[hidden] { display: none; }
+.sp-gjett-tog input { width: 16px; height: 16px; margin: 0; cursor: pointer; }
+.sp-gjett { margin: var(--d-sm) 0; padding: 6px 0 6px var(--d-card); border-left: 3px solid var(--color-on-tone-info); }
+.sp-gjett[hidden] { display: none; }
+.sp-gjett.is-locked { border-left-color: var(--color-primary); }
+.sp-gjett.is-right { border-left-color: var(--color-on-tone-ok); }
+.sp-gjett.is-wrong { border-left-color: var(--color-on-tone-danger); }
+.sp-gjett .tagline { display: block; margin-bottom: 2px; }
+.sp-gjett-q { margin: 0 0 6px; }
+.sp-gjett-q > :first-child { margin-top: 0; }
+.sp-gjett-q > :last-child { margin-bottom: 0; }
+.sp-gjett-valg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sp-gjett-btn.is-right, .sp-gjett-opt.is-right { border-color: var(--color-on-tone-ok); background: var(--color-tone-ok); color: var(--color-on-tone-ok); }
+.sp-gjett-btn.is-wrong, .sp-gjett-opt.is-wrong { border-color: var(--color-on-tone-danger); background: var(--color-tone-danger); color: var(--color-on-tone-danger); }
+.sp-gjett-btn:disabled { opacity: 1; cursor: default; }
+.sp-gjett-opt { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); cursor: pointer; }
+.sp-gjett-tall { font: inherit; font-size: var(--text-sm); font-family: var(--font-mono); width: 8em; padding: 3px 6px; border: 1px solid var(--color-outline); border-radius: var(--radius); background: var(--color-surface-container-lowest); color: var(--color-on-surface); }
+.sp-gjett-bar { display: flex; flex-wrap: wrap; gap: var(--d-sm); align-items: center; margin-top: 6px; }
+.sp-gjett-fb:empty { display: none; }
+.sp-gjett-fb { margin-top: 6px; font-size: var(--text-sm); }
+.bank-otekst pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }  /* lange regler i oppgaveteksten brytes i stedet for å gjøre siden bred */
+
+/* «Svar med en gang» (inspera.js): ✓/✗ ved feltet og liste over fasit for det som er besvart */
+.insp-sm { display: inline-block; margin-left: 4px; font-weight: 700; line-height: 1; }
+.insp-sm.is-right { color: var(--color-on-tone-ok); }
+.insp-sm.is-wrong { color: var(--color-on-tone-danger); }
+.insp-sm.is-blank { color: var(--muted); }
+.insp-opt > .insp-sm { margin-left: auto; padding-left: 6px; }
+.insp-straks-h { margin: var(--d-sm) 0 .2rem; }
+.insp-straks .insp-fasit-l { list-style: none; padding-left: 0; }
+
+/* Hint for nesten-riktige tekstsvar (inspera.js naer): står rett under fasiten */
+.insp-naer { margin: .15rem 0 .2rem; padding: .2rem .5rem; border-left: 3px solid var(--color-on-tone-warn); background: var(--color-tone-warn); color: var(--color-on-tone-warn); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
