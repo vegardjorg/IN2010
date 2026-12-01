@@ -8,7 +8,7 @@
   var latest = Object.keys(sets).filter(function (y) { return /^H\d{4}$/.test(y); }).sort().reverse()[0];
   var year = sets[requested] ? requested : latest || Object.keys(sets)[0];
   var ex = sets[year], host = IN.qs("#exam-set"), cards = [], items = [], scores = {};
-  var summary = IN.qs("#exam-summary"), jumps = IN.qs("#exam-jumps");
+  var summary = IN.qs("#exam-summary"), jumps = IN.qs("#exam-jumps"), choices = {};
   if (!ex) { host.textContent = "Ingen eksamenssett er lastet."; return; }
   function text(s) { var d = el("div", { html: s || "" }); return d.textContent; }
   function fmt(n) { return String(Math.round(n * 100) / 100).replace(".", ","); }
@@ -119,7 +119,9 @@
     });
     return result;
   }
-  IN.EXAM_SESSION = { splitSource: splitSource, source: source, items: items, cards: cards, ex: ex };
+  function active(o) { return !o.selection || choices[o.selection.slot].value === o.selection.id; }
+  IN.EXAM_SESSION = { splitSource: splitSource, source: source, items: items, cards: cards, ex: ex,
+    activeItems: function () { return items.filter(active); } };
   IN.qs("#exam-title").textContent = ex.title || "Eksamen " + year;
   document.title = (ex.title || year) + " – IN2010";
   IN.qs("#exam-meta").textContent = [ex.date, "Øvingsklokke: " + (ex.minutes || 240) + " minutter", (ex.total || 100) + " poeng", ex.aids || "Ingen hjelpemidler"].join(" · ");
@@ -130,8 +132,10 @@
   if (ex.note) host.appendChild(el("aside", { class: "callout", html: "<b>Om dette settet</b><p>" + ex.note + "</p>" }));
   host.appendChild(el("p", { class: "small muted", text: (ex.mock ? "Egenlaget øvingssett. Ingen offisiell eksamen eller sensorveiledning for 2026. Sensorfanene viser relevante kriterier fra tidligere eksamener, ikke en offisiell vurdering av disse oppgavene. " : "Oppgavetekst og sensorveiledning: UiO, IN2010, " + year + ". Figurer er tegnet på nytt i guiden. ") + "Automatiske stikkordforslag er øvingshjelp; de avgjør ikke om en algoritme er korrekt. Egenvurderte poeng er ditt anslag." }));
   function update() {
-    var auto = 0, manualScore = 0, answered = 0, reviewed = 0, max = 0;
+    var auto = 0, manualScore = 0, answered = 0, reviewed = 0, max = 0, count = 0;
     items.forEach(function (o, i) {
+      if (!active(o)) return;
+      count++;
       max += o.points;
       var api = cards[i]._inspApi, status = api.status();
       var vals = api.answers();
@@ -141,22 +145,73 @@
       var link = IN.qs('[data-jump="' + o.key + '"]', jumps);
       if (link) { link.classList.toggle("is-started", has); link.classList.toggle("is-reviewed", !!(status && status.score != null)); }
     });
-    summary.textContent = answered + "/" + items.length + " besvart · " + reviewed + " vurdert · Auto " + fmt(auto) + " p · Egenvurdert " + fmt(manualScore) + " p · Tilgjengelig " + fmt(max) + "/" + (ex.total || 100) + " p";
+    summary.textContent = answered + "/" + count + " besvart · " + reviewed + " vurdert · Auto " + fmt(auto) + " p · Egenvurdert " + fmt(manualScore) + " p · Tilgjengelig " + fmt(max) + "/" + (ex.total || 100) + " p";
   }
-  ex.groups.forEach(function (group) {
-    var groupItems = splitSource(group), sec = el("section", { class: "exam-group" });
-    sec.appendChild(el("h2", { text: group.title || groupItems[0].title })); host.appendChild(sec);
+  function renderGroup(group, sec, selection) {
+    var groupItems = splitSource(group);
     groupItems.forEach(function (o) {
+      if (selection) o.selection = selection;
       items.push(o);
       var node = el("div"), api;
       node.appendChild(o.oppgave); var input = el("div"); node.appendChild(input); o.oppgave = node;
       var card = IN.examTask(sec, o, { side: "eksamen", progressKey: "sett:" + year + ":" + o.key });
       cards.push(card);
       api = IN.inspera(input, o, { iKort: true, straks: false, utenOpphav: true }); card._inspApi = api;
-      if (ex.mock) IN.qsa('.et-fane.t-sensor .et-fane-l', card).forEach(function(n){n.textContent="Tidligere sensor";});
-      var b = el("a", { class: "btn sm exam-jump", href: "#" + card.id, "data-jump": o.key, text: o.oppgave_nr.replace("Oppgave ", "") });
+      if (ex.mock) IN.qsa('.et-fane.t-sensor .et-fane-l', card).forEach(function(n){n.textContent="Sensor / vurdering";});
+      var b = el("a", { class: "btn sm exam-jump", href: "#" + card.id, "data-jump": o.key, text: o.oppgave_nr.replace("Oppgave ", "") + (selection ? " · alt. " + selection.number : "") });
       b.addEventListener("click", function () { card.open = true; card._show("oppgave", false); }); jumps.appendChild(b);
     });
+  }
+  function selectVariant(state, id, focus) {
+    state.value = id;
+    state.views.forEach(function (view) {
+      var selected = view.id === id;
+      view.panel.hidden = !selected;
+      view.button.setAttribute("aria-selected", String(selected));
+      view.button.tabIndex = selected ? 0 : -1;
+      if (focus && selected) view.button.focus();
+    });
+    items.forEach(function (o) {
+      if (!o.selection || o.selection.slot !== state.slot) return;
+      var link = IN.qs('[data-jump="' + o.key + '"]', jumps);
+      if (link) link.hidden = !active(o);
+    });
+    IN.store.set(state.key, id);
+    update();
+  }
+  ex.groups.forEach(function (group) {
+    var sec = el("section", { class: "exam-group" });
+    sec.appendChild(el("h2", { text: group.title })); host.appendChild(sec);
+    if (!group.alternatives) { renderGroup(group, sec); return; }
+    var state = { slot: group.slot, key: "in2010:sett:" + year + ":valg:" + group.slot, views: [] };
+    state.value = IN.store.get(state.key, group.alternatives[0].variantId);
+    if (!group.alternatives.some(function (v) { return v.variantId === state.value; })) state.value = group.alternatives[0].variantId;
+    choices[group.slot] = state;
+    sec.classList.add("exam-choice");
+    sec.appendChild(el("p", { class: "small", text: "Velg ett alternativ til simuleringen. Alle alternativene på denne plassen gir samme makspoeng. Svar lagres separat og beholdes når du bytter." }));
+    var tabs = el("div", { class: "exam-alt-tabs", role: "tablist", "aria-label": group.title + ": alternativer" }); sec.appendChild(tabs);
+    group.alternatives.forEach(function (variant, i) {
+      var prefix = "exam-alt-" + group.slot + "-" + variant.variantId;
+      var button = el("button", { type: "button", class: "exam-alt-tab exam-alt-color-" + i, id: prefix + "-tab", role: "tab", "aria-controls": prefix,
+        "aria-selected": "false", tabindex: "-1" }, [el("strong", { text: "Alternativ " + (i + 1) + (i === 0 ? " · grunnsett" : "") }), el("span", { text: variant.variantTitle })]);
+      tabs.appendChild(button);
+      var panel = el("div", { class: "exam-alt-panel exam-alt-color-" + i, id: prefix, role: "tabpanel", "aria-labelledby": button.id, tabindex: "0" }); sec.appendChild(panel);
+      panel.appendChild(el("h3", { text: variant.variantTitle }));
+      var why = el("details", { class: "exam-alt-reason" }, [el("summary", { text: "Hvorfor er dette en kandidat? Vis mønster og begrunnelse" }), el("p", { text: variant.rationale })]); panel.appendChild(why);
+      renderGroup(variant, panel, { slot: group.slot, id: variant.variantId, number: i + 1, title: variant.variantTitle });
+      state.views.push({ id: variant.variantId, button: button, panel: panel });
+      button.addEventListener("click", function () { selectVariant(state, variant.variantId, false); });
+      button.addEventListener("keydown", function (e) {
+        var j;
+        if (e.key === "ArrowRight") j = (i + 1) % state.views.length;
+        else if (e.key === "ArrowLeft") j = (i + state.views.length - 1) % state.views.length;
+        else if (e.key === "Home") j = 0;
+        else if (e.key === "End") j = state.views.length - 1;
+        else return;
+        e.preventDefault(); selectVariant(state, state.views[j].id, true);
+      });
+    });
+    selectVariant(state, state.value, false);
   });
   document.addEventListener("in:insp", update); host.addEventListener("input", update); host.addEventListener("change", update);
   update();
@@ -175,10 +230,10 @@
   }
   timerBtn.addEventListener("click", function () { timer = { elapsed: elapsed(), started: timer.started ? 0 : Date.now() }; IN.store.set(timerKey, JSON.stringify(timer)); tick(); });
   setInterval(tick, 1000); tick();
-  IN.qs("#exam-auto").addEventListener("click", function () { cards.forEach(function (c) { if (!c._inspApi.manual) c._inspApi.check(true); }); update(); });
+  IN.qs("#exam-auto").addEventListener("click", function () { cards.forEach(function (c, i) { if (active(items[i]) && !c._inspApi.manual) c._inspApi.check(true); }); update(); });
   IN.qs("#exam-export").addEventListener("click", function () {
-    var lines = ["IN2010 " + year + " – egne svar", new Date().toLocaleString("nb-NO"), "Fritekstpoeng er egenvurdert.", ""];
-    items.forEach(function (o, i) { var api = cards[i]._inspApi, status = api.status(); lines.push(o.oppgave_nr + ": " + o.title + " (" + o.points + " p)"); api.answers().forEach(function (a, j) {
+    var lines = ["IN2010 " + year + " - egne svar", new Date().toLocaleString("nb-NO"), "Fritekstpoeng er egenvurdert. Bare valgte alternativer teller i settets poengsum. Eksporten inkluderer også svar fra ekstraøving.", ""];
+    items.forEach(function (o, i) { var api = cards[i]._inspApi, status = api.status(); lines.push(o.oppgave_nr + ": " + o.title + " (" + o.points + " p)" + (o.selection ? " — Alternativ " + o.selection.number + ": " + o.selection.title + (active(o) ? " [VALGT]" : " [EKSTRAØVING]") : "")); api.answers().forEach(function (a, j) {
       if (o.inspera.type === "M") lines.push(text(o.inspera.rader[j].s) + ": " + (a == null ? "[ubesvart]" : o.inspera.kolonner[a]));
       else if (o.inspera.type === "F1") lines.push(a == null ? "[ubesvart]" : text(o.inspera.alternativer[a]));
       else lines.push(a == null || a === "" ? "[ubesvart]" : String(a));
@@ -188,5 +243,6 @@
   });
   IN.qs("#exam-reset").addEventListener("click", function () { if (!window.confirm("Slette alle svar, vurderinger og tidtakeren bare for " + year + "? Last ned svarene først hvis du vil beholde dem.")) return; cards.forEach(function (c) { c._inspApi.reset(); }); timer = { elapsed: 0, started: 0 }; IN.store.set(timerKey, JSON.stringify(timer)); tick(); update(); });
   var target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) items.forEach(function (o, i) { if (cards[i] === target && o.selection) selectVariant(choices[o.selection.slot], o.selection.id, false); });
   if (target && target.matches("details.examtask")) { target.open = true; setTimeout(function () { target.scrollIntoView({ block: "start" }); }, 0); }
 })();

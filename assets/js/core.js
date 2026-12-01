@@ -1309,6 +1309,12 @@
   function buildSensor(host, d, pf, type) {
     var sv = pf && pf.sensor, deler = d.deler || pf.deler || null;
     if (!sv) return;
+    if (sv.ownCriteria) {
+      host.appendChild(el("h3", { text: "Vurderingsmomenter for denne prøveoppgaven" }));
+      host.appendChild(el("p", { text: "Guidens egne kriterier. Bruk disse sammen med løsningen og egenvurderingen; de er ikke en offisiell sensorveiledning." }));
+      var own = listOrText(sv.ownCriteria, "et-sv-krit"); if (own) host.appendChild(own);
+      host.appendChild(el("h3", { text: "Historisk sensorveiledning til sammenligning" }));
+    }
     var y = examYear(d), nr = oppgNr(d);
     var src = eksRef(sv.kilde || ("Kilde: sensorveiledning IN2010" + (y ? " " + y : "") + (nr ? " " + nr : "")));
     host.appendChild(el("p", { class: "et-pf-src", text: src }));
@@ -2007,7 +2013,7 @@
      mellomlager ved oppstart, når fanen blir synlig igjen og hver halvtime. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
-  IN.VERSION = "20261201f";
+  IN.VERSION = "20261201g";
   function initVersionCheck() {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     var DISMISS = "in2010:ny-versjon-skjult", last = 0, shown = null;

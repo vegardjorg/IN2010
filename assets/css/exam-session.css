@@ -9,4 +9,21 @@
 .insp textarea { width:100%; min-height:12rem; box-sizing:border-box; font-family:var(--font-mono); }
 .et-content .exam-frame-note { font-size:var(--text-sm); color:var(--color-on-surface-variant); }
 .exam-toolbar output { font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+.exam-alt-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; margin:1rem 0 0; }
+.exam-alt-color-0 { --alt-color:#245bba; --alt-bg:#eaf1ff; }
+.exam-alt-color-1 { --alt-color:#7b3f9b; --alt-bg:#f7edfc; }
+.exam-alt-color-2 { --alt-color:#216f53; --alt-bg:#e8f5ed; }
+.exam-alt-tab { display:flex; flex-direction:column; gap:.4rem; text-align:left; font:inherit; cursor:pointer; min-height:6rem; padding:1rem; border:2px solid var(--alt-color); border-radius:var(--radius) var(--radius) 0 0; background:var(--alt-bg); color:var(--alt-color); overflow-wrap:anywhere; }
+.exam-alt-tab[aria-selected="true"] { background:var(--alt-color); color:#fff; box-shadow:inset 0 -4px 0 currentColor; }
+.exam-alt-tab:focus-visible, .exam-alt-panel:focus-visible { outline:3px solid var(--color-primary); outline-offset:3px; }
+.exam-alt-panel { border:2px solid var(--alt-color); border-radius:0 0 var(--radius) var(--radius); padding:1rem; background:var(--color-surface-container-lowest); min-width:0; }
+.exam-alt-panel[hidden], .exam-jump[hidden] { display:none !important; }
+.exam-alt-panel > h3 { color:var(--alt-color); margin-top:0; }
+.exam-alt-reason { margin:.7rem 0 1rem; padding:.8rem; border-radius:var(--radius); background:var(--alt-bg); color:var(--color-on-surface); }
+.exam-alt-reason summary { cursor:pointer; font-weight:600; }
+[data-theme="dark"] .exam-alt-color-0 { --alt-color:#9fbeff; --alt-bg:#182b47; }
+[data-theme="dark"] .exam-alt-color-1 { --alt-color:#d8a8f1; --alt-bg:#362341; }
+[data-theme="dark"] .exam-alt-color-2 { --alt-color:#8bd5b1; --alt-bg:#17392c; }
+[data-theme="dark"] .exam-alt-tab[aria-selected="true"] { color:#14202b; }
 @media(max-width:600px) { .exam-summary { top:52px; } .exam-toolbar .btn { flex:1 1 auto; } }
+@media(max-width:600px) { .exam-alt-tabs { gap:.3rem; } .exam-alt-tab { padding:.65rem .4rem; font-size:.85rem; min-height:7rem; } .exam-alt-panel { padding:.65rem; } }

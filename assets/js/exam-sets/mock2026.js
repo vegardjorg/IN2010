@@ -2,7 +2,7 @@
    Historiske sensorkriterier hentes eksplisitt fra de kanoniske svarfilene. */
 (function () {
   "use strict";
-  var IN=window.IN, el=IN.el, groups=[];
+  var IN=window.IN, el=IN.el, groups=[], wordRules={};
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   function code(s){return '<pre>'+esc(s)+'</pre>';}
   function historical(key,del){
@@ -13,9 +13,10 @@
     out.merknad='Kriteriene over gjelder '+key+' i det historiske settet. Bokstavene i sitatet viser de historiske deloppgavene. Prøveoppgaven og dens poengfordeling er egenlaget; ingen offisiell 2026-sensorveiledning finnes her.';
     return out;
   }
-  function task(n,title,context,parts,theme){
+  function task(n,title,context,parts,theme,variant){
     groups.push({title:n+'. '+title+' · '+parts.reduce(function(s,p){return s+p.p;},0)+' poeng',custom:function(){return parts.map(function(p,i){
-      var del='('+String.fromCharCode(97+i)+')',key='MOCK2026-'+n+'-'+String.fromCharCode(97+i),pf={type:'eksamen',svar:[{del:del,tekst:p.answer,poeng:p.criteria}],sensor:historical(p.ref,p.refDel)};
+      var del='('+String.fromCharCode(97+i)+')',key='MOCK2026-'+n+(variant?'-'+variant:'')+'-'+String.fromCharCode(97+i),pf={type:'eksamen',svar:[{del:del,tekst:p.answer,poeng:p.criteria}],sensor:historical(p.ref,p.refDel)};
+      pf.sensor.ownCriteria=p.criteria||['En korrekt og presis løsning med begrunnelse.'];
       var caption=p.q.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
       if(caption.length>105)caption=caption.slice(0,102).replace(/\s+\S*$/,'')+'…';
       var o={key:key,id:'o-'+key,year:'Prøve2026',mock:true,parent:'MOCK2026-'+n,theme:theme,oppgave_nr:'Oppgave '+n+' '+del,title:caption,points:p.p,kilde:'Egenlaget prøveeksamen IN2010 2026. Ikke en offisiell eksamensoppgave.',ordrett:false,
@@ -24,7 +25,7 @@
       var criteria=p.criteria||['En korrekt og presis løsning med begrunnelse.'];
       var allocated=0;
       o.inspera={type:'E',deler:[{del:del,poeng:p.p,ramme:'Idé og fremgangsmåte:\n\nPseudokode:\n\nKorrekthet og kjøretid:\n'}],regel:{maks:p.p},sjekkliste:criteria.map(function(c,j){var w=j===criteria.length-1?Math.round((p.p-allocated)*100)/100:Math.round(p.p/criteria.length*100)/100;allocated+=w;return {del:del,punkt:c,poeng:w};})};
-      o.inspera.stikkord=p.words||criteria.map(function(c){return [[IN.textRubric.normal(c).split(' ').filter(function(w){return w.length>4;})[0]||'korrekt']];});
+      o.inspera.stikkord=p.words||(wordRules[variant]&&wordRules[variant][i])||criteria.map(function(c){return [[IN.textRubric.normal(c).split(' ').filter(function(w){return w.length>4;})[0]||'korrekt']];});
       return o;
     });}});
   }
@@ -39,12 +40,12 @@
     ['Arrayet som representerer en min-heap, er alltid sortert.',false,'Heap-egenskapen sammenligner foreldre med egne barn, ikke alle arrayposisjoner.'],
     ['En største verdi i en min-heap kan finnes blant løvnodene.',true,'Følg en sti nedover fra en største verdi: verdiene kan ikke bli mindre.'],
     ['Å bygge en binær heap fra et array krever alltid O(n log n) som stram kjøretidsgrense.',false,'Bottom-up heapbygging er O(n).'],
-    ['Binærsøk gir garantert O(log n) oppslag i en vanlig lenket liste.',false,'Tilgang til midtposisjoner er ikke konstant som i et array.'],
+    ['Sekvensielt oppslag i en vanlig lenket liste bruker O(n) tid i verste tilfelle.',true,'Man kan måtte følge lenkene gjennom hele listen.'],
     ['Mergesort kan implementeres stabilt.',true,'Ved likhet velges elementet fra venstre del først.'],
     ['Quicksort kan ha kvadratisk kjøretid i verste tilfelle.',true,'Gjentatte svært skjeve partisjoner gir O(n²).'],
     ['Bøttesortering bruker O(n) tid uavhengig av antallet bøtter.',false,'Kjøretiden for Bucket sort avhenger også av antallet bøtter N: O(n + N).'],
     ['To ulike nøkler kan aldri få samme hashverdi.',false,'Kollisjoner må forventes og håndteres.'],
-    ['Oppslag med slettemerker i linear probing skal stoppe ved første slettemerke.',false,'Det må fortsette forbi slettemerker, ellers kan en nøkkel skjules.'],
+    ['Oppslag med linear probing må fortsette forbi et slettemerke når nøkkelen ikke er funnet.',true,'Nøkkelen kan ligge lenger ute i probe-sekvensen. En virkelig tom plass eller en full runde avslutter søket.'],
     ['Load factor kan aldri overstige 1 når separate chaining brukes.',false,'Flere par kan ligge i samme bøtte.'],
     ['En god hashfunksjon garanterer at ethvert oppslag bruker O(1) i verste tilfelle.',false,'Det er forventet tid under passende forutsetninger, ingen slik verste-fallsgaranti.'],
     ['I en rettet graf beviser enhver kant til en besøkt node at grafen har en sykel.',false,'En kant til en ferdigbehandlet node er ikke tilstrekkelig; en kant til aktiv DFS-stakk er.'],
@@ -56,11 +57,11 @@
     ['En usammenhengende graf har et spenntre som dekker alle nodene.',false,'Det finnes ingen kantsti som forbinder komponentene.'],
     ['En node tilhører nøyaktig én sterkt sammenhengende komponent.',true,'Gjensidig nåbarhet deler nodene inn i disjunkte klasser.'],
     ['En komplett enkel urettet graf med minst tre noder inneholder en sykel.',true,'Tre av nodene danner en trekant.'],
-    ['At et problem er i NP betyr at det er kjent en polynomisk algoritme som løser problemet.',false,'Det betyr at JA-løsninger kan verifiseres i polynomisk tid.'],
+    ['For et beslutningsproblem i NP kan et ja-sertifikat verifiseres i polynomisk tid.',true,'NP defineres gjennom polynomisk verifikasjon av et sertifikat med polynomisk lengde. Det betyr ikke at vi kjenner en polynomisk løsningsalgoritme.'],
     ['En O(1)-algoritme er også i O(n).',true,'O gir en øvre grense; en konstant er også begrenset lineært.'],
     ['O(1) amortisert innsetting betyr at hver enkelt innsetting må bruke konstant tid.',false,'Enkelte innsettinger kan være dyre, for eksempel ved rehash.']
   ];
-  groups.push({title:'Del 1 · Sant/usant · 26 poeng',custom:function(){return [{key:'MOCK2026-TF',id:'o-MOCK2026-TF',year:'Prøve2026',mock:true,parent:'MOCK2026-TF',theme:'del1',oppgave_nr:'Del 1',title:'Sant/usant',points:26,kilde:'Egenlagde påstander. Skåringsmønster fra H2025.',oppgave:el('p',{text:'Svar Sant eller Usant på alle 26 påstander. De er laget for denne prøveeksamenen.'}),
+  groups.push({title:'Del 1 · Sant/usant · 26 poeng',custom:function(){return [{key:'MOCK2026-TF-v2',id:'o-MOCK2026-TF-v2',year:'Prøve2026',mock:true,parent:'MOCK2026-TF',theme:'del1',oppgave_nr:'Del 1',title:'Sant/usant',points:26,kilde:'Egenlagde påstander. Skåringsmønster fra H2025.',oppgave:el('p',{text:'Svar Sant eller Usant på alle 26 påstander. De er laget for denne prøveeksamenen.'}),
     perfekt:{type:'eksamen',svar:tf.map(function(r,i){return {del:String(i+1),tekst:'<p><b>'+(r[1]?'Sant.':'Usant.')+'</b> '+r[2]+'</p>'};}),sensor:historical('SET-H2025-TF')},
     inspera:{type:'M',kolonner:['Sant','Usant'],rader:tf.map(function(r,i){return {s:(i+1)+'. '+r[0],svar:r[1]?0:1,explain:r[2]};}),regel:{riktig:1,feil:-1,blankt:-1,min:0,maks:26},regelTekst:'Egen prøveeksamen etter H2025-mønster: 2 · max(n − 13, 0), maks 26 poeng. Ubesvart teller som feil.'}}];}});
   task(2,'Linear probing','Tom hashtabell med N = 10 og h(k) = k mod 10. Sett inn 18, 28, 9, 38, 19 i denne rekkefølgen. Bruk _ for tom plass.',[
@@ -94,6 +95,98 @@
     {p:3,q:'Hvordan kontrollerer du at nettet tåler bortfall av én vilkårlig sentral?',answer:'<p>Sjekk om grafen har en separasjonsnode med DFS/lowlink. Hvis den er sammenhengende og ikke har separasjonsnoder, er den 2-sammenhengende (med vanlig forutsetning om minst tre noder). Tid O(|V|+|E|).</p>',criteria:['Separasjonsnoder / 2-sammenheng.','Lineær DFS-basert kontroll og riktig konklusjon.'],words:[[['separasjonsnode','artikulasjon','2 sammenheng']],[['dfs','low','lineaer']]],ref:'H2025-7',refDel:'(d)'},
     {p:4,q:'Veiene får nå rettede kostnader som kan være negative. Hvordan oppdager du en negativ sykel hvor som helst, også uten at den er nåbar fra en valgt sentral?',answer:'<p>Legg til en superkilde med nullvektkant til hver node og kjør Bellman–Ford. Alternativt initialiser alle avstander til 0. Hvis en kant fortsatt kan relakseres etter |V|−1 runder i originalgrafen, finnes en negativ sykel. Tid O(|V||E|) med initialisering til 0.</p>',criteria:['Bellman–Ford eller tilsvarende korrekt negativ-sykel-test.','Sikrer at alle komponenter nås (superkilde / alle avstander 0).','Ekstra relaksasjonsrunde og korrekt kjøretid.'],words:[[['bellman']],[['superkilde','alle','null','0']],[['relaks','runde','v e']]],ref:'H2025-7',refDel:'(e)'}
   ],'grafer');
+  // Et alternativ erstatter hele oppgaveplassen. Gamle oppgavenøkler beholdes
+  // bare for uendrede oppgaver; nye oppgaver får egne nøkler og egne svar.
+  function make(n,title,context,parts,theme,id){task(n,title,context,parts,theme,id);return groups.pop();}
+  function candidate(group,id,title,why){group.variantId=id;group.variantTitle=title;group.rationale=why;return group;}
+  function choice(n,points,variants){return {title:'Oppgave '+n+' · '+points+' poeng',slot:'oppgave-'+n,alternatives:variants};}
+  var avl=make(2,'AVL-innsetting','Bruk unike nøkler. Høyden til et tomt tre er −1 og til et blad 0. Vis trær med en skisse eller notasjonen verdi(venstre,høyre), med _ for tomt subtre.',[
+    {p:3,q:'Start med et tomt AVL-tre og sett inn 30, 10 og 20. Vis treet før rebalansering og hvilke rotasjoner som trengs.',answer:'<p>Før rebalansering: <b>30(10(_,20),_)</b>. Dette er et venstre–høyre-tilfelle ved 30. Roter først til venstre ved 10, deretter til høyre ved 30. Resultat: <b>20(10,30)</b>.</p>',criteria:['Riktig ubalansert søketre.','Venstrerotasjon ved 10 og høyrerotasjon ved 30.','Riktig sluttstruktur med rot 20.'],ref:'H2020-6'},
+    {p:4,q:'Fortsett fra det balanserte treet og sett inn 40, så 50. Vis hvor den neste ubalansen oppstår, og sluttstrukturen.',answer:'<p>Etter 40: 20(10,30(_,40)). Etter 50 er node 30 ubalansert mot høyre, med en høyre–høyre-kjede. Én venstrerotasjon ved 30 gir <b>20(10,40(30,50))</b>. Roten 20 trenger ingen rotasjon.</p>',criteria:['Setter 40 og 50 inn som i et søketre.','Finner ubalansen ved 30.','Riktig venstrerotasjon og sluttstruktur.'],ref:'H2020-6'},
+    {p:3,q:'Hvorfor bevarer en rotasjon søketreegenskapen? Oppgi kjøretiden for én rotasjon og for en hel AVL-innsetting, når høyder lagres i nodene.',answer:'<p>En rotasjon bevarer inorder-rekkefølgen, inkludert mellomsubtreet som flyttes mellom de roterte nodene. Et konstant antall pekere og høyder oppdateres: O(1). Innsetting følger en sti med O(log n) noder og oppdaterer høydene på vei tilbake: O(log n) totalt.</p>',criteria:['Inorder eller korrekt forklaring av mellomsubtreet.','O(1) for rotasjon med lagrede høyder.','O(log n) for hele innsettingen.'],ref:'H2025-4'}
+  ],'traer','avl-v2');
+  var heap=make(2,'Bygg og tøm en heap','Bruk en min-heap i et array med indeks fra 0. Barn til i er 2i+1 og 2i+2. Ved bottom-up bygging behandles indre noder fra høyeste indeks ned til 0.',[
+    {p:3,q:'Bygg en min-heap fra [9,4,7,1,3,6] med bottom-up-metoden. Vis arrayet etter hver ferdig sift-down fra en indre node.',answer:'<p>Etter i=2: <b>[9,4,6,1,3,7]</b>. Etter i=1: <b>[9,1,6,4,3,7]</b>. Etter i=0: <b>[1,3,6,4,9,7]</b>.</p>',criteria:['Riktig behandling av node 2 og 1.','Sift-down velger minste barn.','Riktig ferdig heap.'],ref:'H2023-2'},
+    {p:4,q:'Fjern minste verdi fra den ferdige heapen. Vis mellomsteg, sluttarray og pseudokode for RemoveMin.',answer:'<p>Returner 1. Flytt siste element til roten og forkort arrayet: [7,3,6,4,9]. Bytt med 3: [3,7,6,4,9]. Bytt med 4: <b>[3,4,6,7,9]</b>.</p>'+code('RemoveMin(H)\n  if H is empty: return empty\n  result ← H[0]\n  last ← H.removeLast()\n  if H is not empty\n    H[0] ← last\n    SiftDown(H,0)  // bytt med minste barn mens heapkravet brytes\n  return result'),criteria:['Returnerer gammel rot og fjerner siste plass.','Gjenoppretter heapkravet ved å velge minste barn.','Riktig sluttarray.','Håndterer tom heap og heap med ett element.'],ref:'H2025-6'},
+    {p:3,q:'Begrunn O(n) for bottom-up BuildHeap og O(log n) for RemoveMin. Hvorfor gir n innsettinger bare en O(n log n)-garanti?',answer:'<p>De fleste nodene ligger nær bladene og synker kort: summen er begrenset av n·Σ(h/2^(h+1)) = O(n). RemoveMin følger høyst én sti med høyde O(log n). Ved gjentatt innsetting kan hvert nytt element flyttes opp O(log n) nivåer, som gir O(n log n) totalt i verste tilfelle.</p>',criteria:['Summerer etter høyde eller forklarer mange billige noder.','RemoveMin følger én rot–blad-sti.','Skiller bottom-up fra gjentatt innsetting.'],ref:'H2023-2'}
+  ],'heap','heap-v2');
+  var unknown=make(5,'En sortering med flytting','A inneholder poster med heltallsnøkkel key. Sammenlign bare nøklene. Studer algoritmen før du svarer.'+code('FlyttMin(A)\n  for i ← 0 to length(A)-2\n    m ← i\n    for j ← i+1 to length(A)-1\n      if A[j].key < A[m].key: m ← j\n    x ← A[m]\n    while m > i\n      A[m] ← A[m-1]\n      m ← m-1\n    A[i] ← x'),[
+    {p:3,q:'Spor de to første ytre iterasjonene på [2a,1a,2b,1b]. Bokstaven identifiserer posten og er ikke del av nøkkelen.',answer:'<p>Etter i=0: <b>[1a,2a,2b,1b]</b>. Etter i=1: <b>[1a,1b,2a,2b]</b>. Første minimum i den usorterte delen flyttes fram, mens mellomliggende poster skyves én plass mot høyre.</p>',criteria:['Riktig første iterasjon.','Riktig andre iterasjon.','Skiller nøkkel fra postidentitet.'],ref:'H2023-4'},
+    {p:3,q:'Begrunn at algoritmen sorterer. Er den stabil? Hva skjer med stabiliteten hvis < i minimumstesten endres til ≤?',answer:'<p>Før iterasjon i er prefikset A[0..i−1] sortert og inneholder de i minste postene. Algoritmen velger et minimum i resten og forlenger prefikset. Streng &lt; velger det første minimumet, og forskyvning bevarer innbyrdes rekkefølge: algoritmen er stabil. Med ≤ velges siste minimum; på [1a,1b] flyttes 1b foran 1a, så varianten er ustabil.</p>',criteria:['En invariant som begrunner sortering.','Forklarer stabilitet med første minimum og forskyvning.','Korrekt moteksempel for ≤.'],ref:'H2023-4'},
+    {p:3,q:'Analyser antall nøkkelsammenligninger i beste og verste tilfelle, antall forskyvninger i verste tilfelle og ekstra minne. Bruk stramme grenser.',answer:'<p>Minimumssøket utfører (n−1)+(n−2)+…+1 = n(n−1)/2 sammenligninger uansett input: Θ(n²) både best og verst. Synkende nøkler gir Θ(n²) forskyvninger. Én midlertidig post og et konstant antall indekser gir Θ(1) ekstra plass.</p>',criteria:['Θ(n²) sammenligninger både best og verst.','Θ(n²) forskyvninger i verste tilfelle.','Θ(1) ekstra minne.'],ref:'H2023-4'},
+    {p:3,q:'Anta nå at alle nøklene ligger i 0..k−1. Beskriv en stabil bøtteløsning, og drøft når den er å foretrekke fremfor algoritmen over.',answer:'<p>Opprett k FIFO-bøtter. Les postene fra venstre mot høyre og legg hver post bakerst i bøtten for nøkkelen. Tøm bøttene i nøkkelrekkefølge. FIFO bevarer rekkefølgen til like nøkler. Tid og ekstra plass er O(n+k). Dette er lineært når k=O(n), men et svært stort nøkkelområde kan gjøre bøttene upraktiske. FlyttMin trenger bare konstant ekstra plass.</p>',criteria:['FIFO-bøtter og tømming i nøkkelrekkefølge.','O(n+k) tid og plass.','Avveier nøkkelområde og minnebruk.'],ref:'H2024-3'}
+  ],'sortering','flyttmin-v2');
+  var queue=make(5,'En kø av to stabler','Begge stablene starter tomme. Push, Pop og IsEmpty tar O(1). Topp vises til høyre når du skriver en stabel.'+code('Add(x)\n  In.Push(x)\n\nTake()\n  if Out.IsEmpty()\n    while not In.IsEmpty()\n      Out.Push(In.Pop())\n  if Out.IsEmpty(): return empty\n  return Out.Pop()'),[
+    {p:3,q:'Spor Add(4), Add(7), Take(), Add(2), Take(), Take(). Oppgi returverdier og innholdet i begge stabler etter hver Take.',answer:'<p>Første Take returnerer <b>4</b>: In=[], Out=[7]. Andre returnerer <b>7</b>: In=[2], Out=[]. Tredje returnerer <b>2</b>: begge er tomme.</p>',criteria:['Riktig første uttak og stabelinnhold.','Lar 2 bli i In mens 7 tas fra Out.','Riktig siste uttak.'],ref:'H2022-10'},
+    {p:3,q:'Hvilken abstrakt datastruktur implementeres? Begrunn at elementene kommer ut i riktig rekkefølge, også når Add og Take blandes.',answer:'<p>En FIFO-kø. Out inneholder de eldste elementene, med det eldste øverst; In inneholder nyere elementer, med det nyeste øverst. In reverseres bare når Out er tom. Nye elementer kan derfor ikke passere elementer som allerede ligger i Out.</p>',criteria:['Identifiserer FIFO-kø.','Riktig rekkefølge i hver stabel.','Forklarer hvorfor overføring bare skjer til tom Out.'],ref:'H2022-10'},
+    {p:3,q:'Oppgi verste kjøretid for én Add og én Take med n lagrede elementer. Analyser deretter samlet tid for m operasjoner fra tom struktur.',answer:'<p>Add er O(1). Én Take kan flytte n elementer og bruke Θ(n). Over m operasjoner skyves hvert element til In én gang, flyttes til Out høyst én gang og tas ut høyst én gang. Samlet tid er O(m), altså O(1) amortisert per operasjon.</p>',criteria:['O(1) Add og O(n) Take i verste tilfelle.','Hvert element flyttes høyst én gang mellom stablene.','O(m) samlet og O(1) amortisert.'],ref:'H2022-10'},
+    {p:3,q:'En student vil flytte alle elementer fra In til Out før hver Take, også når Out ikke er tom. Er det korrekt? Gi et kort moteksempel og oppgi strukturens minnebruk.',answer:'<p>Nei. Etter Add(4), Add(7), Take(), Add(2) ligger 7 i Out og 2 i In. Flyttes 2 til Out nå, returneres 2 før 7. To stabler lagrer til sammen n elementer: O(n) plass; overføring trenger O(1) ekstra plass utover stablene.</p>',criteria:['Korrekt moteksempel med blandede operasjoner.','Forklarer at nyere element passerer eldre.','O(n) lagringsplass og O(1) ekstra overføringsplass.'],ref:'H2022-10'}
+  ],'lister','tostabler-v2');
+  var route=make(7,'Tur-retur fra depotet','Et veinett er en rettet graf med ikke-negative kantvekter og nabolister. Et depot s skal sende en bil til en stasjon v og få bilen tilbake. Ut- og hjemveien kan være forskjellige. Bruk ∞ når det ikke finnes en vei.',[
+    {p:4,q:'La kantene være s→a:2, s→b:7, a→b:1, b→s:4, a→s:8. Finn korteste avstand fra s til hver node og fra hver node tilbake til s. Oppgi billigste tur-retur til a og b.',answer:'<p>Ut: d(s)=0, d(a)=2, d(b)=3 via a. Hjem: r(s)=0, r(a)=5 via b, r(b)=4. Tur-retur: <b>a:7, b:7</b>. Kantene er rettede: utavstanden til a kan ikke gjenbrukes som hjemavstand.</p>',criteria:['Riktige utavstander, inkludert forbedring av b via a.','Riktige hjemavstander.','Begge tur-retur-kostnader er 7.'],ref:'H2021-7'},
+    {p:5,q:'Gi en effektiv algoritme for billigste tur-retur-kostnad til alle noder. Begrunn hvorfor en omvendt graf kan brukes.',answer:'<p>Kjør Dijkstra fra s i G og i grafen Gᴿ der alle kanter snus med samme vekt. En vei v→s i G svarer til en like lang vei s→v i Gᴿ. Sett C[v]=dG[v]+dR[v] hvis begge er endelige, ellers ∞. De to veivalgene har ingen felles begrensninger og kan minimeres hver for seg.</p>'+code('RoundTrips(G,s)\n  d ← Dijkstra(G,s)\n  r ← Dijkstra(Reverse(G),s)\n  for v in V\n    if d[v] = ∞ or r[v] = ∞: C[v] ← ∞\n    else: C[v] ← d[v] + r[v]\n  return C'),criteria:['To Dijkstra-kjøringer fra samme depot.','Snur alle kanter og bevarer vektene.','Begrunner samsvaret mellom hjemveier og veier i omvendt graf.','Summerer bare endelige avstander.'],ref:'H2021-7'},
+    {p:3,q:'Karakteriser hvilke stasjoner som har endelig tur-retur-kostnad ved hjelp av sterkt sammenhengende komponenter. Hvordan finner du bare denne mengden på lineær tid?',answer:'<p>Det er akkurat nodene i depotets SCC: både s→v og v→s må finnes. Finn ReachG(s) og ReachGᴿ(s) med BFS eller DFS og ta snittet. Tid O(|V|+|E|). Full SCC-dekomposisjon er også korrekt, men ikke nødvendig.</p>',criteria:['Akkurat depotets sterkt sammenhengende komponent.','Snitt av nåbare mengder i begge retninger.','O(|V|+|E|).'],ref:'H2024-8'},
+    {p:3,q:'Analyser hele avstandsalgoritmen når Dijkstra bruker binær heap med decrease-key. Hvorfor følger ikke korrektheten med over til negative kantvekter?',answer:'<p>Omvending koster O(|V|+|E|), og to Dijkstra-kjøringer gir samlet O((|V|+|E|) log |V|), for |V|≥2. Avstander og heap trenger O(|V|) plass; lagring av omvendt graf O(|V|+|E|). Med negative vekter gjelder ikke argumentet for at en ferdigbehandlet node har endelig minste avstand. Bellman–Ford kan brukes når relevante negative sykler er utelukket.</p>',criteria:['Riktig tid for to kjøringer med binær heap.','Tar med lagring av omvendt graf.','Forklarer hvilken Dijkstra-forutsetning negative vekter bryter.'],ref:'H2021-7'}
+  ],'grafer','turretur-v2');
+  var scc=make(7,'Startstasjoner i et rettet nett','En rettet graf beskriver hvilke stasjoner man kan kjøre mellom. Vi kan plassere startbiler på utvalgte stasjoner. Hver stasjon skal kunne nås fra minst én startbil. Kantvekter er irrelevante.',[
+    {p:4,q:'Grafen har kantene a→b, b→a, b→c, c→d, d→c, e→d. Finn alle sterkt sammenhengende komponenter og tegn komponentgrafen.',answer:'<p>Komponentene er <b>{a,b}, {c,d}, {e}</b>. Komponentgrafen har {a,b}→{c,d} og {e}→{c,d}. Den har to kildekomponenter: {a,b} og {e}.</p>',criteria:['Alle tre SCC-er er riktige.','Riktige kanter mellom komponentene.','Identifiserer begge kildene.'],ref:'H2024-8'},
+    {p:5,q:'Utform en algoritme som finner et minste antall startbiler, og hvor de kan plasseres. Beskriv også hvordan SCC-ene kan finnes.',answer:'<p>Finn SCC-er med Kosaraju: DFS i G og registrer ferdigrekkefølge; DFS i Gᴿ i synkende ferdigrekkefølge. Merk hver nodes komponent. Gå gjennom alle kanter u→v; hvis komponentene er ulike, marker inngrad til komponenten til v. Velg én vilkårlig stasjon i hver komponent med inngrad 0.</p>'+code('Starts(G)\n  comp ← Kosaraju(G)\n  hasIncoming[c] ← false for each component c\n  for each edge u → v\n    if comp[u] ≠ comp[v]: hasIncoming[comp[v]] ← true\n  return one representative of each c with not hasIncoming[c]'),criteria:['Korrekt SCC-algoritme, eksempelvis de to DFS-passene.','Ser bare på kanter mellom ulike komponenter.','Velger én representant fra hver kildekomponent.','Håndterer også isolerte komponenter.'],ref:'H2022-12'},
+    {p:3,q:'Begrunn både at antallet er nødvendig og at plasseringen er tilstrekkelig. Hvor mange biler kreves i eksempelet?',answer:'<p>Ingen annen komponent kan nå en kildekomponent, så hver kilde må ha en startbil. Komponentgrafen er en endelig DAG; følg innkanter bakover fra en hvilken som helst komponent til en kilde. Dermed er hver komponent nåbar fra en kilde. Én representant når hele sin SCC og alle etterfølgende komponenter. Eksempelet krever <b>2</b> biler, for eksempel på a og e.</p>',criteria:['Nedre grense: hver kilde krever egen bil.','Øvre grense: alle komponenter nås fra en kilde i DAG-en.','To biler og gyldig plassering i eksempelet.'],ref:'H2022-12'},
+    {p:3,q:'Analyser tid og plass. Hvorfor er det feil å telle noder med inngrad 0 direkte i originalgrafen?',answer:'<p>Tid og total hjelpeplass med omvendt graf er O(|V|+|E|). En kilde-SCC kan være en sykel uten en eneste node med inngrad 0. I eksempelet har a og b innkanter fra hverandre, men komponenten trenger likevel en startbil.</p>',criteria:['O(|V|+|E|) tid.','O(|V|+|E|) plass med omvendt graf.','Moteksempel med kilde-SCC som inneholder en sykel.'],ref:'H2024-8'}
+  ],'grafer','startsteder-v2');
+  groups[2]=choice(2,10,[
+    candidate(avl,'avl','AVL-innsetting','H2020 oppgave 6 og H2022 oppgave 4 prøver AVL; H2025 Anti-AVL krever forståelse av rotasjoner. Mønster: utfør operasjoner → forklar strukturkravet → analyser tid. Valgt som grunnvariant for bredere tretrening; historikken viser ikke at AVL er «på tur».'),
+    candidate(heap,'heap','BuildHeap og RemoveMin','H2021 oppgave 4 og H2023 oppgave 2 prøver heapoperasjoner; H2025 oppgave 6 bruker heap for å finne små verdier. Mønster: array og tre → vedlikehold invariant → begrunn kjøretid. Bygging og fjerning varierer ferdighetene fra HeapInsert i 2023.'),
+    candidate(groups[2],'probing','Linear probing','Linear probing forekommer i H2020 oppgave 4 og H2022 oppgave 7; H2024 oppgave 5 bygger videre på representasjonen. Mønster: spor innsetting → forklar oppslag og sletting → angi forutsetninger for forventet tid. Beholdt som ekstraøving, uten antakelse om en fast rotasjon mellom temaer.')
+  ]);
+  groups[5]=choice(5,12,[
+    candidate(unknown,'flyttmin','Ukjent sorteringskode','H2023 oppgave 4 gir Gnome sort som ukjent pseudokode; H2024 oppgave 3 bruker stabil bøttesortering. Mønster: les kode → spor → begrunn korrekthet/stabilitet → analyser og sammenlign. Koden her er egenlaget. Den trener overføring av kunnskap, ikke gjenkjenning av fasiten fra et gammelt sett.'),
+    candidate(queue,'tostabler','En sammensatt datastruktur','H2022 oppgave 10 introduserer en bøttekø, og H2024 oppgave 5 en endret ordbokrepresentasjon. Mønster: forstå representasjon → forklar invariant → skill kostnaden til ett kall fra samlet kostnad. To-stabel-køen er en øvingskandidat, ikke et observert eksamensspørsmål i disse seks settene.'),
+    candidate(groups[5],'median','Median med to heaps','H2024 oppgave 7 er direkte historisk grunnlag. Mønster: kombiner kjente strukturer → formuler invarianter → oppgi operasjoner og kjøretid. Dette alternativet er bevisst mer repetisjonspreget enn de to andre, og prøver ikke lesing av ukjent pseudokode.')
+  ]);
+  groups[7]=choice(7,15,[
+    candidate(route,'turretur','Tur-retur i et veinett','H2021 oppgave 7 prøver valg av korteste-vei-algoritmer; H2024 oppgave 8 prøver sterk sammenheng. Mønster: modeller et scenario → omform grafen → kombiner algoritmer → begrunn. Dijkstra i original og omvendt graf er en egnet løsning her. Tur-retur-problemet er nytt i øvingssettet; det er ingen statistisk prognose om at akkurat denne kombinasjonen kommer.'),
+    candidate(scc,'startsteder','SCC og startstasjoner','H2022 oppgave 12 og H2024 oppgave 8 bruker sterk sammenheng. Mønster: komprimer SCC-er til en DAG → finn en strukturell egenskap → bevis nødvendig og tilstrekkelig antall. Scenarioet varierer det historiske stoffet, selv om SCC-metoden går igjen.'),
+    candidate(groups[7],'robusthet','MST og robusthet','Denne oppgaven bygger tett på H2025 oppgave 7(b–e): terskel → MST → separasjonsnoder → negative sykler. Den beholdes som tydelig merket repetisjon. At mønsteret finnes i historikken begrunner øvingsverdien, men gir ikke en tallfestet sannsynlighet for gjentakelse.')
+  ]);
+  // Lokale stikkordforslag er bare støtte til egenvurderingen. De verifiserer
+  // verken tegninger, pseudokode eller bevis; sjekk alltid mot hele løsningen.
+  wordRules={
+    'avl-v2':[
+      [[['30'],['10'],['20']],[['venstre','left'],['hoyre','right']],[['20'],['10'],['30']]],
+      [[['40'],['50']],[['30'],['ubalan','hoyre hoyre','rr']],[['venstre','left'],['20'],['40']]],
+      [[['inorder','mellomsubtre','rekkefolge']],[['o 1','konstant']],[['log','logaritmisk']]]
+    ],
+    'heap-v2':[
+      [[['9 4 6 1 3 7'],['9 1 6 4 3 7']],[['minste','min','sift']],[['1 3 6 4 9 7']]],
+      [[['rot','result','h 0'],['siste','last','removelast']],[['minste','min','siftdown']],[['3 4 6 7 9']],[['tom','empty'],['ett','eneste','not empty','ikke tom']]],
+      [[['hoyde','blad','sum','mange']],[['sti','log','hoyde']],[['innsetting','insert'],['n log n','nlogn']]]
+    ],
+    'flyttmin-v2':[
+      [[['1a 2a 2b 1b']],[['1a 1b 2a 2b']],[['nokkel','post','bokstav','1a']]],
+      [[['invariant','prefiks','minste','sortert']],[['forste'],['forskyv','rekkefolge','stabil']],[['1b 1a','siste minimum','ustabil']]],
+      [[['n 2','n2','kvadrat'],['best','alltid','uansett']],[['n 2','n2','kvadrat'],['forskyv','flytt']],[['o 1','konstant','1 ekstra']]],
+      [[['fifo','bakerst','ko'],['nokkel','botte']],[['n k','k n']],[['stor','minne','plass'],['k','nokkelomrade']]]
+    ],
+    'tostabler-v2':[
+      [[['4'],['7']],[['7'],['2']],[['2'],['tom','empty','in out']]],
+      [[['fifo','ko']],[['eldst','eldre'],['nyest','nyere']],[['tom','empty'],['out']]],
+      [[['o 1','konstant'],['o n','lineaer']],[['en gang','hoyest en','hoyst en']],[['o m','lineaer'],['amortis']]],
+      [[['4'],['7'],['2']],[['nyere','ny','2 for 7','2 foran 7']],[['o n','lineaer'],['o 1','konstant']]]
+    ],
+    'turretur-v2':[
+      [[['2'],['3']],[['5'],['4']],[['7']]],
+      [[['dijkstra'],['to','2','dijkstra g s']],[['snu','omvend','reverse']],[['vei','sti'],['tilbake','hjem','samme','like']],[['uendelig','endelig','infinity','ellers','else']]],
+      [[['scc','sterkt sammenheng']],[['snitt','begge retninger','begge graf']],[['v e','lineaer']]],
+      [[['log'],['v','e']],[['omvend','reverse'],['plass','minne']],[['negativ'],['ferdig','greedy','last','minste']]]
+    ],
+    'startsteder-v2':[
+      [[['a b','b a'],['c d','d c'],['e']],[['a b','b a'],['c d','d c']],[['kilde','inngrad','to','2']]],
+      [[['kosaraju','tarjan','dfs']],[['ulik','forskjellig','comp u comp v']],[['representant','en','1'],['kilde','inngrad','hasincoming']],[['isolert','hver','alle','each']]],
+      [[['kilde'],['hver','egen','nodvendig']],[['dag','asyklisk'],['na','sti','vei']],[['2','to'],['a','b'],['e']]],
+      [[['v e','lineaer']],[['v e','lineaer'],['plass','minne']],[['sykel','sykl','a b','b a'],['inngrad','innkant']]]
+    ]
+  };
   IN.EXAM_SETS.MOCK2026={href:'mock2026.html',title:'Prøveeksamen 2026',date:'Egenlaget øvingssett · 2026',minutes:240,mock:true,total:100,
-    note:'Egenlaget 100-poengssett for fire timer. Strukturen følger særlig 2023–2025, med oppvarming (2), T/F (26) og seks lengre oppgaver (72). Oppgavene varierer mønstre som går igjen i 2020–2025. Frekvensene er ikke en prognose for den ekte eksamenen; se analysen. Poengvektene og løsningsforslagene er guidens egne.',groups:groups};
+    note:'Egenlaget 100-poengssett for fire timer: oppvarming (2), T/F (26) og seks større oppgaver (72). Grunnsettet bruker alternativ 1 på oppgave 2, 5 og 7. Velg ett alternativ på hver plass under simulering; de andre er ekstraøving med separate lagrede svar. Bare valgte alternativer teller i poengsummen. Kandidatbegrunnelser kan åpnes ved behov og er ikke sannsynlighetsanslag. Poeng og vurderingskriterier er guidens egne.',groups:groups};
 })();
