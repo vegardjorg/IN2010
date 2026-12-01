@@ -267,7 +267,16 @@
           [7, "tom", "", "6", "stopp"]
         ]) +
         states([["etter slett 31", [29, 11, 42, 23, 51, 70, _, _, _, 19], [1, 3, 4, 5]]]),
-      "<b>(c) Slett 19.</b> Hull på 9. Plass 0: 29 har hjem 9, som ikke ligger i (9, 0], så 29 flyttes til 9 og hullet går til 0. Fra hull 0: 11 (hjem 1), 42 (hjem 2), 23 (hjem 3) og 51 (hjem 1) har alle hjemmeplass i (0, j], så de blir stående. 70 på plass 5 har hjem 0, som ikke ligger i (0, 5], så 70 flyttes til 0. Plass 6 er tom: stopp." +
+      "<b>(c) Slett 19.</b> Plass 9 blir et hull:" +
+        tab(["plass", "nøkkel", "hjem", "hull i", "flytt?"], [
+          [0, 29, 9, "9", { v: "ja → plass 9, hull på 0", hl: true }],
+          [1, 11, 1, "0", "nei, hjem 1 ligger i (0, 1]"],
+          [2, 42, 2, "0", "nei, hjem 2 ligger i (0, 2]"],
+          [3, 23, 3, "0", "nei, hjem 3 ligger i (0, 3]"],
+          [4, 51, 1, "0", "nei, hjem 1 ligger i (0, 4]"],
+          [5, 70, 0, "0", { v: "ja → plass 0, hull på 5", hl: true }],
+          [6, "tom", "", "5", "stopp"]
+        ]) +
         states([["etter slett 19", [70, 11, 42, 23, 51, _, _, _, _, 29], [0, 5, 9]]]) +
         "<p>Kontroll: søk etter 70 starter på 0 og finner den med én sammenligning. Søk etter 51 sjekker 1, 2, 3, 4 og finner den på plass 4.</p>",
       "<b>(d)</b> Setter vi bare plass 1 til null etter (a), stopper søket etter 11 med en gang: det starter på hjemmeplassen 1, ser en tom plass og svarer «finnes ikke», selv om 11 ligger på plass 3. Det samme skjer med 51. Søk stopper på første tomme plass, så et hull midt i en klynge gjør nøklene bak hullet usynlige.",
@@ -294,6 +303,7 @@
           "    return",
           "  s ← s + 1"
         ]) +
+        "<p><i>Forklaring på testen:</i> <span class=\"mono\">(h − i) mod N</span> er avstanden med klokka fra hullet i til hjemmeplassen h. Ligger den i <span class=\"mono\">1 … s</span>, ligger hjemmet mellom hullet og plass j, så nøkkelen ble aldri flyttet over hullet og må bli stående. Ellers må den flyttes inn i hullet.</p>" +
         "<p>Kjøretid: forventet O(1) når Load factor n/N holdes lav, fordi klyngene da er korte. I verste fall er hele tabellen én klynge, og da blir det O(n).</p>"
     ],
     kjerne:
@@ -351,6 +361,7 @@
         fig(tree([9, [5, [3, null, [4]], [6]], [14]], [9]), "etter kopiering: bf(9) = +2") +
         fig(tree([5, [3, null, [4]], [9, [6], [14]]], [5]), "etter RightRotate(9)") + "</div>" +
         "<p>Nå er alle balansefaktorer 0, bortsett fra 3 med −1, og høyden er 2.</p>" +
+        "<p class=\"small muted\">Til referanse (oppgaven ba ikke om pseudokode):</p>" +
         pc("Balance(v)", "En node v der subtrærne er AVL-trær og høyden er oppdatert", "Roten i det balanserte subtreet", [
           "if BalanceFactor(v) < −1 then",
           "  if BalanceFactor(v.right) > 0 then",
@@ -669,7 +680,10 @@
           "return dist, parents"
         ]),
       "<b>(d)</b> O((|V| + |E|) · log(|V|)). Hver node tas ut og behandles én gang, og hver kant kan gi én innsetting i køen. Køen har derfor høyst O(|E|) innslag, og hver Insert og RemoveMin koster O(log(|E|)) = O(log(|V|)).",
-      "<b>(e)</b> Ta den rettede grafen med kantene (A, B) vekt 2, (A, C) vekt 4, (C, B) vekt −3 og (B, D) vekt 1. Dijkstra tar ut B med avstand 2 og D med avstand 3 før C. Når C tas ut, blir dist[B] = 1, men B er allerede besøkt og behandles ikke på nytt, så D blir stående med 3. Den korteste veien A → C → B → D har lengde 2. Dijkstra antar at en node som er tatt ut ikke kan få kortere vei senere, og det holder bare uten negative vekter. Med negative vekter bruker vi Bellman-Ford."
+      "<b>(e)</b> Moteksempel med negative vekter:<ul>" +
+        "<li><b>Kanter:</b> (A, B) vekt 2 · (A, C) vekt 4 · (C, B) vekt −3 · (B, D) vekt 1.</li>" +
+        "<li><b>Hva Dijkstra gjør:</b> tar ut B (avstand 2) og D (avstand 3) før C (avstand 4). Når C senere slapper av (C, B) til 4 − 3 = 1, er B allerede ferdig og behandles ikke på nytt — D blir stående med 3.</li>" +
+        "<li><b>Fasit:</b> korteste vei A → C → B → D har lengde <b>2</b>. Dijkstra antar at en uttatt node ikke kan få kortere vei senere, som bare holder uten negative vekter. Med negative vekter brukes Bellman-Ford.</li></ul>"
     ],
     kjerne:
       "<p><b>Kjernen:</b> ta alltid ut noden med minst kjent avstand. Den er da ferdig, og du oppdaterer naboene med dist[u] + w(u, v) hvis det er bedre. Gamle køinnslag hoppes over.</p>" +
@@ -1012,7 +1026,7 @@
         ["Oppgi kjøretiden, og sammenlign med å fjerne hver node og sjekke om grafen henger sammen.", 2]
       ]),
     losning: [
-      "<b>(a)</b> DFS-treet blir en sti, fordi hver node finner en ubesøkt nabo: A → B → C → D → E → F → G. depth er avstanden i DFS-treet. low[u] er den minste depth u kan nå via subtreet sitt og én kant tilbake." +
+      "<b>(a)</b> DFS-treet blir en sti, fordi hver node finner en ubesøkt nabo: A → B → C → D → E → F → G. <span class=\"mono\">depth</span> er avstanden i DFS-treet. Merk: kursets <span class=\"mono\">Visit</span> hopper <i>ikke</i> over kanten tilbake til forelderen (ulik standard Tarjan), slik at <span class=\"mono\">low[u]</span> kan bli lik <span class=\"mono\">depth[forelder]</span> (f.eks. <span class=\"mono\">low[G] = 5</span>). Det påvirker ikke testen <span class=\"mono\">depth[u] ≤ low[v]</span>, fordi foreldrekanten bare gir <span class=\"mono\">depth[u]</span>, aldri mindre." +
         tab(["node", "depth", "low", "hvorfor low"], [
           ["A", 0, 0, "roten"],
           ["B", 1, 0, "kant til A"],

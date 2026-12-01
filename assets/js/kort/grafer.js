@@ -197,10 +197,14 @@
       }),
       avvik: [AVVIK_PLASS, AVVIK_TEGNET, "Påstandene og svaralternativene var en tabell i Inspera og står ikke på arket. De er hentet fra sensorveiledningen.",
         "Sensorveiledningen sier at påstanden som var uthevet i rødt, var uklar og ble tatt ut av vurderingen. Det er «Grafen blir ett tre hvis vi fjerner én kant»."],
-      losning: sol(["<b>Begge.</b>", "<b>Ingen.</b> Begge har separasjonsnoder (for eksempel B i G1 og C i G2).", "<b>G1.</b> 6 noder, 5 kanter og sammenhengende.",
-        "<b>G1.</b> G1 har B, C og F. G2 har bare C og E.",
+      losning: sol(["<b>Begge.</b> Det finnes en sti mellom alle par av noder i både G1 og G2.",
+        "<b>Ingen.</b> Begge har separasjonsnoder (for eksempel B i G1 og C i G2).",
+        "<b>G1.</b> 6 noder, 5 kanter og sammenhengende.",
+        "<b>G1.</b> G1 har 3 separasjonsnoder (B, C, F — alle indre noder i et tre). G2 har bare 2 (C og E; F er ikke separasjonsnode fordi C–E–F danner en sykel).",
         "<b>G2.</b> B – C – F og B – C – E – F. (I et tre som G1 finnes det bare én sti.)",
-        "<b>Ingen.</b> Begge er sammenhengende, altså én komponent.", "<b>Ingen.</b>", "<b>G2.</b> C – E – F – C.",
+        "<b>Ingen.</b> Begge er sammenhengende, altså én komponent.",
+        "<b>Ingen.</b> Ingen av grafene har kanter med retning (begge er urettede).",
+        "<b>G2.</b> C – E – F – C.",
         "<b>G2.</b> Fjern en kant på sykelen C – E – F. (Tatt ut av vurderingen fordi formuleringen var uklar. Vår tolkning: G1 er alt et tre, så det er uklart om den skal telle med.)",
         "<b>Begge.</b> Ingen løkker og ingen parallelle kanter."]),
       kjerne: "<p>I et tre med minst tre noder er alle nodene som ikke er løvnoder, separasjonsnoder. En sykel gir alternative stier, og nodene på sykelen skiller ikke lenger resten av sykelen fra hverandre.</p>",
@@ -222,8 +226,10 @@
         { q: "BellmanFord", options: ["O(1)", "O(|V| + |E|)", "O((|V| + |E|) · log(|V|))", "O(|V| · |E|)"], answer: 3, explain: "Bellman-Ford relakserer alle |E| kanter i |V| − 1 runder: O(|V| · |E|)." }
       ],
       avvik: "Poengene står ikke på arket. «2 poeng per riktig svar» er hentet fra sensorveiledningen.",
-      losning: sol(["DFSFull: <b>O(|V| + |E|)</b>.", "Prim: <b>O((|V| + |E|) · log(|V|))</b> (kurset skriver også O(|E| · log(|V|))).",
-        "TopSort: <b>O(|V| + |E|)</b>.", "BellmanFord: <b>O(|V| · |E|)</b>."], null, { plain: true }),
+      losning: sol(["DFSFull: <b>O(|V| + |E|)</b> — besøker hver node og går langs hver kant én gang.",
+        "Prim: <b>O((|V| + |E|) · log(|V|))</b> — bruker prioritetskø (også skrevet O(|E| · log(|V|)) for sammenhengende grafer).",
+        "TopSort: <b>O(|V| + |E|)</b> — håndterer hver node og kant én gang.",
+        "BellmanFord: <b>O(|V| · |E|)</b> — relakserer alle |E| kanter i |V| − 1 runder."], null, { plain: true }),
       kjerne: "<p>Søk og topologisk sortering er lineære. Prioritetskø gir en log-faktor. Bellman-Ford relakserer alle kantene |V| − 1 ganger.</p>",
       tips: ["Se tabellen «Kjøretider på ett sted» over. Lær begrunnelsen, ikke bare tallet."]
     }; });
@@ -315,7 +321,7 @@
       }),
       avvik: "Poengene står ikke på arket. «2 poeng per riktig svar» er hentet fra sensorveiledningen.",
       losning: sol(["Ingen negative kanter: <b>Dijkstra</b>, O((|V| + |E|) · log(|V|)).",
-        "Vektet DAG: <b>topologisk sortering</b>, og relakser kantene i den rekkefølgen: O(|V| + |E|). Virker også med negative vekter.",
+        "Vektet DAG: <b>topologisk sortering</b>, og relakser kantene i den rekkefølgen: O(|V| + |E|). Virker også med negative vekter fordi grafen er asyklisk — alle innkommende kanter til en node er ferdig relaksert før noden selv behandles.",
         "Uvektet: <b>bredde-først søk</b>, O(|V| + |E|).", "Ingen negative sykler: <b>Bellman-Ford</b>, O(|V| · |E|)."], null, { plain: true }),
       kjerne: "<p>Jo mer du vet om grafen, desto raskere algoritme kan du bruke. Bellman-Ford er reserveløsningen.</p>",
       tips: ["Dijkstra virker også på en uvektet graf og en DAG med positive vekter, men er ikke raskest der."]
@@ -354,7 +360,7 @@
       avvik: "Poengene står ikke på arket. De er de øvre grensene fra sensorveiledningen.",
       losning: sol(["Sammenhengende: du kan reise mellom hvilke som helst to holdeplasser. Urettet: kan du reise fra u til v, kan du også reise tilbake.",
         "Et dybde-først (eller bredde-først) søk fra en vilkårlig holdeplass som <b>ignorerer kanter med w(u, v) &gt; k</b>. Svaret er true hvis søket når alle nodene. O(|V| + |E|), som er O(|E|) fordi grafen er sammenhengende.",
-        "Den minste k er den <b>tyngste kanten i et minimalt spenntre</b>. Spenntreet bruker bare kanter med vekt ≤ den tyngste, og ingen spenntre kan klare seg med en lettere tyngste kant. Med Prim: O(|E| · log(|V|)). (Et alternativ er å binærsøke over de sorterte vektene med (b).)",
+        "Den minste k er den <b>tyngste kanten m i et minimalt spenntre</b>. Hvorfor: spenntreet bruker bare kanter med vekt ≤ m, så grafen henger sammen for k = m. Fantes det et spenntre som bare brukte kanter &lt; m, ville Kruskal koblet hele grafen med bare kanter &lt; m og aldri valgt kanten m. Med Prim: O(|E| · log(|V|)). (Et alternativ er å binærsøke over de sorterte vektene med (b).)",
         "Garantien betyr at grafen er <b>2-sammenhengende</b>: ingen separasjonsnoder. Bruk SeparationVertices og sjekk at mengden er tom. O(|V| + |E|).",
         "Lag en rettet graf der hver strekning {u, v} blir to kanter, (u, v) med vekt c(u, v) og (v, u) med vekt c(v, u). Kjør <b>Bellman-Ford</b> fra en vilkårlig holdeplass. Finner den en negativ sykel, kan man tjene vilkårlig mye. Grafen er sammenhengende, så alle sykler kan nås fra hvilken som helst start. O(|V| · |E|)."],
         pfKoder([["H2025-7", 1], ["H2025-7", 2]]),
@@ -429,9 +435,9 @@
         "Et problem er i NP hvis et JA-svar kan verifiseres i polynomisk tid med et sertifikat. Type2Verifier gjør nøyaktig det, så Type2 er i NP.",
         "Den hamiltonske sykelen går innom alle nodene. Fjerner vi én node, blir sykelen til en sti som fortsatt er innom alle de andre nodene, så grafen henger sammen. Ingen node er en separasjonsnode.",
         "Finn s i C. Gå framover i C (med mod N) og skriv ut nodene til du kommer til t; gå så bakover fra s til t. De to stiene går hver sin vei rundt sykelen og deler bare s og t.",
-        "S (se figuren): A–B 8, C–D 8, A–C 3, B–D 3, A–D 1, B–C 1.",
-        "(1) <b>Nei</b>, ikke nødvendigvis: mange kanter har samme vekt, så det kan finnes flere like billige spenntrær. (2) <b>Nei</b>: G4 er ikke sammenhengende, så den kan ikke inneholde et spenntre. (3) <b>Ja</b>: G3 er et spenntre med vekt 3 på alle kantene, og alle andre kanter er tyngre (8 eller 10). (4) <b>3</b>: G4 alene henger ikke sammen, så minst én tyngre kant trengs, og G3 gir alltid en kant med vekt 3 som kobler sammen.",
-        "Type 1: alle par er naboer, så svaret er bare 10 (O(1)). Type 2: alle vektene er like, så <b>bredde-først søk</b> gir antall kanter, og lengden er 8 ganger det.",
+        "S (ta laveste vekt for hvert kantpar, f.eks. A–D: min(10, 3, 1) = 1): A–B 8, C–D 8, A–C 3, B–D 3, A–D 1, B–C 1.",
+        "<b>(1) Nei</b>, ikke nødvendigvis: mange kanter har samme vekt, så det kan finnes flere like billige spenntrær.<br><b>(2) Nei:</b> G4 er ikke sammenhengende, så den kan ikke inneholde et spenntre.<br><b>(3) Ja:</b> G3 er et spenntre med vekt 3 på alle kantene, og alle andre kanter er tyngre (8 eller 10).<br><b>(4) 3:</b> G4 alene henger ikke sammen, så minst én tyngre kant trengs, og G3 gir alltid en kant med vekt 3 som kobler sammen.",
+        "Type 1: alle par er naboer, så svaret er 10 for s ≠ t (0 hvis s = t) i O(1). Type 2: alle vektene er like, så <b>bredde-først søk</b> gir antall kanter, og lengden er 8 ganger det.",
         "<p><b>1. Slå sammen kantene.</b> Behold den letteste vekten for hvert par. Alle par har minst vekt 10 (E1). Lettere enn 10 blir: " +
           "A–D 1, B–D 1, C–D 1, F–G 1 · A–C 3, B–C 3, D–E 3, E–F 3, G–H 3 · A–B 8, A–F 8, E–H 8, F–H 8. Alle andre par har vekt 10.</p>" +
           "<p><b>2. Kjør Dijkstra fra A.</b> Start: dist[A] = 0, alle andre ∞. Naboene relakseres i alfabetisk rekkefølge, og ved lik avstand tas den eldste oppføringen ut først. Fet = endret i runden.</p>" +
@@ -467,8 +473,8 @@
       avvik: ["«makismalt» står slik på arket.", "Poengene står ikke på arket. De er hentet fra sensorveiledningen.", "Arket har ingen graf. Steg-demoen for (a) kjører på vårt eget turområde."],
       demo: { engine: "graph", gen: "grSCC", input: [DNT], inputNavn: "Eget turområde", presets: false,
         pseudo: "scc", legend: LEG_SCC, label: "Kjør Kosaraju og finn rundturene", del: "(a)", svar: SV.runder, fasit: "{A, B, C}, {D, E, F}" },
-      losning: sol(["Finn de <b>sterkt sammenhengende komponentene</b> og returner dem med mer enn én node. Siden hver node ligger på høyst én sykel, er hver slik komponent nøyaktig én rundtur. O(|V| + |E|).",
-        "Snu alle kantene og kjør <b>Dijkstra én gang fra t</b> i den omvendte grafen. Da er dist[s] avstanden fra s til t i G. Velg s ∈ U med minst dist[s]. O((|V| + |E|) · log(|V|))."], pfKoder([["H2024-8", 0], ["H2024-8", 1]])),
+      losning: sol(["Finn de <b>sterkt sammenhengende komponentene</b> og returner dem med mer enn én node. Siden hver node ligger på høyst én sykel, kan ingen SCC inneholde overlappende sykler — hver SCC med &gt; 1 node er derfor nøyaktig én rundtur. O(|V| + |E|).",
+        "Snu alle kantene (omvendt graf G<sup>R</sup>) og kjør <b>Dijkstra én gang fra t</b>. Hver sti <span class=\"mono\">s → … → t</span> i G tilsvarer en sti <span class=\"mono\">t → … → s</span> i G<sup>R</sup> med eksakt samme vekt, så dist[s] blir korteste avstand fra s til t i G. Velg s ∈ U med minst dist[s]. O((|V| + |E|) · log(|V|))."], pfKoder([["H2024-8", 0], ["H2024-8", 1]])),
       kjerne: "<p>(a) Sykler i en rettet graf ↔ sterkt sammenhengende komponenter. (b) Mange startsteder, ett mål: snu grafen.</p>",
       tips: ["(a): sensorveiledningen trekker 1 poeng for å ta med komponenter med bare én node. De er ikke rundturer.",
         "(b): Dijkstra fra hver s ∈ U gir opptil 4 poeng. Et annet godt alternativ: lag en ny node med kanter med vekt 0 til alle i U, og kjør Dijkstra derfra."]

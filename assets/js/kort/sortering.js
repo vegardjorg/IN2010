@@ -22,7 +22,7 @@
   ];
   function losningMedKode(items, algoKey, lead) {
     var box = document.createElement("div");
-    box.innerHTML = "<ol>" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" +
+    box.innerHTML = "<ol class=\"et-parts\">" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" +
       (lead ? '<p class="small muted" style="margin:.6rem 0 .3rem">' + lead + "</p>" : "");
     var pc = document.createElement("div");
     box.appendChild(pc);
@@ -69,9 +69,9 @@
     },
     losning: [
       "<b>Virkemåte:</b> algoritmen vandrer over elementene. Møter den et element som er mindre enn det foran, bytter den dem og går ett steg tilbake, og slik flyttes elementet bakover med nabobytter. Nesten identisk med insertion sort, men den holder styr på bare én indeks.",
-      "<b>Kjøretid:</b> kvadratisk, O(n²) (som bubble og selection). Best O(n) når alt allerede er sortert. Nøyaktig like mange bytter som insertion sort, men omtrent dobbelt så mange sammenligninger.",
+      "<b>Kjøretid:</b> kvadratisk, O(n²) i verste tilfelle (omvendt sortert input krever ~n²/2 nabobytter, og hvert bytte sender i ett steg tilbake). Best O(n) når alt allerede er sortert (ingen tilbakesteg). Nøyaktig like mange bytter som insertion sort, men omtrent dobbelt så mange sammenligninger fordi i må gå steg for steg fram igjen etter hvert tilbakesteg.",
       "<b>Sammenligning:</b> på grunn av den kvadratiske tiden langt dårligere for store arrayer enn de raskeste i pensum (merge, heap, quick). Den er sammenligningsbasert, så den er vanskelig å måle direkte mot bøtte og radix.",
-      "<b>Egenskaper:</b> stabil (bytter bare naboer) og in-place (ingen ekstra datastruktur).",
+      "<b>Egenskaper:</b> stabil (bytter bare naboer, og bare ved strengt større <code>&gt;</code>, ikke <code>≥</code>) og in-place (ingen ekstra datastruktur).",
       "<b>Poenggiving:</b> opptil 3 for god forklaring, 2 for riktig kompleksitet, 2 for riktig plassering mot de andre, 2 for stabilitet og in-place. For full uttelling må du se slektskapet med insertion sort."
     ],
     kjerne: "<p>Oppgaven tester om du kan analysere en ukjent, sammenligningsbasert algoritme: lese kjøretiden ut av løkkestrukturen, kjenne igjen at den i praksis er en insertion-sort-variant, og resonnere om stabilitet og in-place.</p>",

@@ -84,10 +84,11 @@
     losning: [
       "<b>(a)</b> Tell hvor mange div-er som står åpne. Øk telleren ved <code>&lt;div&gt;</code> og senk den ved <code>&lt;/div&gt;</code>. " +
         "Blir telleren negativ underveis, har vi lukket noe som ikke var åpent: returner false. Til slutt er taggene velformaterte bare hvis telleren er 0. " +
-        "Eksempelfila gir false: fire åpnes og bare to lukkes, så telleren ender på 2. Se demoen «(a) GoodDivs» i dette kortet.",
+        "Eksempelfila gir false: fire åpnes og bare to lukkes, så telleren ender på 2." +
+        "<br><span class=\"mono\">count ← 0; for t in tags: if Opening(t) count++ else count--; if count &lt; 0 return false; return count = 0</span>",
       "<b>(b)</b> Med flere typer holder ikke én felles teller: da ville <code>&lt;div&gt;&lt;/p&gt;</code> sluppet gjennom. Vi må huske <i>hvilke</i> tagger som står åpne, og den sist åpnede må lukkes først. " +
-        "Det er en <b>stakk</b>: push hver åpnetagg. Ved en lukketagg må stakken ikke være tom, og toppen må ha samme type (vi popper og sammenligner med TagType). Til slutt må stakken være tom. " +
-        "Se demoen «(b) GoodTags», der <code>&lt;div&gt; &lt;p&gt; &lt;/div&gt; &lt;/p&gt;</code> gir false."
+        "Det er en <b>stakk</b>: push hver åpnetagg. Ved en lukketagg må stakken ikke være tom, og toppen må ha samme type (vi popper og sammenligner med TagType). Til slutt må stakken være tom." +
+        "<br><span class=\"mono\">S ← empty stack; for t in tags: if Opening(t) Push(S, t) else if Empty(S) or TagType(Pop(S)) ≠ TagType(t) return false; return Empty(S)</span>"
     ],
     kjerne: "<p>Den sist åpnede taggen må lukkes først: det er LIFO, altså en stakk. Telleren i (a) er egentlig en stakk der bare høyden betyr noe, fordi alle taggene er av samme type.</p>",
     tips: [

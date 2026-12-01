@@ -31,7 +31,7 @@
   /* Hjelper: løsning med pseudokode (BYGGEGUIDE 5.4) */
   function solution(items, keys) {
     var sol = el("div");
-    var ol = el("ol");
+    var ol = el("ol", { class: "et-parts" });
     items.forEach(function (h) { ol.appendChild(el("li", { html: h })); });
     sol.appendChild(ol);
     var hosts = (keys || []).map(function (k) { var h = el("div", { class: "et-pc" }); sol.appendChild(h); return { h: h, k: k }; });
@@ -75,7 +75,7 @@
         label: "Kjør HeapInsert for 3, 5, 10, 8, 4, 2, 7", del: "(a)"
       },
       losning: [
-        "<b>(a)</b> <span class=\"mono\">2, 4, 3, 8, 5, 10, 7</span>. Bare sluttraden teller. Steg deg gjennom innsettingene i steg-demoen i dette kortet for å se hvert bytte. 2p for riktig svar, 1p for nesten riktig (for eksempel en gyldig heap som ikke er den denne rekkefølgen gir).",
+        "<b>(a)</b> <span class=\"mono\">2, 4, 3, 8, 5, 10, 7</span>. Sporing: <span class=\"mono\">3 → [3]</span> · <span class=\"mono\">5 → [3, 5]</span> · <span class=\"mono\">10 → [3, 5, 10]</span> · <span class=\"mono\">8 → [3, 5, 10, 8]</span> · <span class=\"mono\">4</span> bobler forbi 5 → <span class=\"mono\">[3, 4, 10, 8, 5]</span> · <span class=\"mono\">2</span> bobler forbi 10 og 3 → <span class=\"mono\">[2, 4, 3, 8, 5, 10]</span> · <span class=\"mono\">7</span> blir stående under 3 → <span class=\"mono\">[2, 4, 3, 8, 5, 10, 7]</span>. Bare sluttraden teller (2p for riktig svar, 1p for nesten riktig).",
         "<b>(b)</b> Legg x på første ledige plass, <span class=\"mono\">A[n]</span>, så treet forblir komplett. Så lenge x er mindre enn foreldernoden <span class=\"mono\">⌊(i − 1)/2⌋</span>, bytter vi dem og fortsetter fra forelderens plass. Poeng: 1 for riktig plassering, 2 for bytte med forelder, 3 for en godt skissert algoritme (opptil 6). Pseudokoden under er én god løsning.",
         "<b>(c)</b> <b>O(log n)</b>, ikke O(n log n). Elementet flytter seg høyst ett nivå per runde, og det starter på plass n, på dybde ⌊log(n + 1)⌋ (indeksen halveres for hvert steg opp). Det er høyden til treet, O(log n). 1p for riktig kjøretid, 1p for begrunnelsen."
       ],
@@ -218,11 +218,11 @@
         label: "Sett inn 4, 1, 8, 3, 2 og kall removeMedian tre ganger", del: "(a)"
       },
       losning: [
-        "<b>(a)</b> <span class=\"mono\">3, 2, 4</span> (1p). Steg deg gjennom det i demoen i dette kortet.",
+        "<b>(a)</b> <span class=\"mono\">3, 2, 4</span> (1p). Mellomregning (sortert samling): <span class=\"mono\">[1, 2, 3, 4, 8] → 3</span>, deretter <span class=\"mono\">[1, 2, 4, 8] → 2</span> (minste av de to midterste), deretter <span class=\"mono\">[1, 4, 8] → 4</span>.",
         "<b>(b)</b> To heaper: <span class=\"mono\">Q.small</span> er en max-heap med den nedre halvdelen, og <span class=\"mono\">Q.large</span> er en min-heap med den øvre. De holdes balansert, så toppen av Q.small alltid er medianen (1p).",
-        "<b>(c)</b> Se pseudokoden under (opptil 6p). <b>insert:</b> legg x i Q.small hvis den er tom eller x er mindre enn toppen der, ellers i Q.large. Kall så Balance. <b>Balance:</b> har Q.small mer enn ett element for mye, flytt det største over til Q.large. Har Q.large flere enn Q.small, flytt det minste over til Q.small. <b>removeMedian:</b> ta ut det største fra Q.small, kall Balance, og returner det. En sortert dobbeltlenket liste med midtpeker gir opptil 4p. En usortert struktur som sorteres ved behov gir opptil 2p.",
+        "<b>(c)</b> Se pseudokoden under (opptil 6p):<br>• <b>insert:</b> legg x i Q.small hvis den er tom eller x er mindre enn toppen der, ellers i Q.large. Kall så Balance.<br>• <b>Balance:</b> har Q.small mer enn ett element for mye, flytt det største over til Q.large. Har Q.large flere enn Q.small, flytt det minste over til Q.small.<br>• <b>removeMedian:</b> ta ut det største fra Q.small, kall Balance, og returner det.<br><i>Poeng:</i> sortert dobbeltlenket liste med midtpeker gir opptil 4p; usortert struktur som sorteres ved behov gir opptil 2p.",
         "<b>(d)</b> Begge <b>O(log n)</b>: et konstant antall heap-operasjoner à O(log n) (1p per operasjon).",
-        "<b>(e)</b> Første median blir roten. Hver ny median er mindre eller større enn alt som er satt inn før, så treet blir to kjeder: til venstre for roten har alle noder bare venstre barn, og til høyre bare høyre barn (2p). Se figuren i «Perfekt svar» lenger ned i kortet."
+        "<b>(e)</b> Første median blir roten. Hver ny median er mindre eller større enn alt som er satt inn før, så treet blir to kjeder (en «Λ»-form): til venstre for roten har alle noder bare venstre barn, og til høyre bare høyre barn (2p). Eksempel for 4, 1, 8, 3, 2 (uttak <span class=\"mono\">3, 2, 4, 1, 8</span>): 3 er rot, venstre gren er 2 → 1, høyre gren er 4 → 8."
       ],
       kjerne: "<p>En max-heap og en min-heap kombineres til en mediankø med O(log n) på begge operasjoner. Rekkefølgen fra removeMedian gir et søketre formet som en «Λ».</p>",
       tips: ["Si tydelig hvilken heap som er max-heap og hvilken som er min-heap, og hva som skjer i Balance.", "Knytt O(log n) i (d) til din egen løsning i (c).", "(a) er gratispoeng. Skriv opp de sorterte tallene og ta midten hver gang."]
@@ -292,9 +292,16 @@
       ],
       avvik: "Arket sier ikke hvordan de 10 poengene fordeles på påstandene, og det gjør heller ikke sensorveiledningen. Derfor står det ingen poeng ved hver påstand her.",
       losning: [
-        "(a) Sant · (b) Usant · (c) Usant · (d) Sant · (e) Sant",
-        "(f) Sant · (g) Usant (sensor kalte den litt tvetydig, men begge tolkningene gir Usant) · (h) Sant · (i) Usant · (j) Sant",
-        "Påstandene (a)–(j) er også de ti første i sant/usant-testen under kortet (med litt andre ord). Der får du en begrunnelse ved hver påstand når du trykker «Sjekk»."
+        "<b>(a) Sant:</b> BuildMinHeap (nedenfra og opp) tar O(n).",
+        "<b>(b) Usant:</b> [1, 3, 2, 4, 5] reversert er [5, 4, 2, 3, 1], der 2 &lt; 3.",
+        "<b>(c) Usant:</b> heap-egenskapen gjelder bare forelder mot egne barn, ikke på tvers av hele nivåer.",
+        "<b>(d) Sant:</b> elementet bobler opp langs én sti gjennom høyden ⌊log₂ n⌋.",
+        "<b>(e) Sant:</b> både innsetting og fjerning av minste element er O(log n) i et AVL-tre.",
+        "<b>(f) Sant:</b> langs en sti fra rot til løv gjelder forelder ≤ barn i hvert steg.",
+        "<b>(g) Usant:</b> hvis verdiene byttes uten å flytte deltrærne, kan en node få barn mindre enn den nye verdien.",
+        "<b>(h) Sant:</b> hver node tas ut og hver kant relakseres én gang i O(1) → O(|V| + |E|).",
+        "<b>(i) Usant:</b> det største elementet ligger i en av de ≈ n/2 løvnodene, så det tar O(n).",
+        "<b>(j) Sant:</b> i et komplett binærtre ligger omtrent halvparten av nodene som løvnoder på de to nederste nivåene."
       ],
       kjerne: "<p>Tester heap-egenskapen (bare forelder mot barn), BuildMinHeap i lineær tid, AVL-tre som alternativ prioritetskø, og hvordan køen påvirker Dijkstra.</p>",
       tips: ["Heap-egenskapen gjelder bare forelder mot barn, ikke hele nivåer eller søsken.", "BuildMinHeap er O(n), ikke O(n log n).", "Det største elementet ligger blant løvnodene og tar O(n) å finne."]

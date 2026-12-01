@@ -115,7 +115,7 @@
   function marksSvar(last) { return last && last.marks && last.marks.target ? [].concat(last.marks.target).join(", ") : null; }
 
   function solution(items) {
-    var ol = el("ol");
+    var ol = el("ol", { class: "et-parts" });
     items.forEach(function (it) {
       var li = el("li");
       if (typeof it === "string") li.innerHTML = it;
@@ -150,8 +150,7 @@
       });
     })(),
     losning: [
-      "<b>Regn selv:</b> tabellen over kortet viser alle fire tilfellene for n = 1 000 og n = 1 000 000. Det er ingen steg-demo i dette kortet, fordi oppgaven handler om kjøretider og ikke om en kjøring.",
-      "<b>Først:</b> Intersection2 kan gi feil svar, for A er ikke nødvendigvis sortert. Intersection4 er aldri best, for den gjentar en sortering som bare trengs én gang.",
+      "<b>Generelle kjøretider:</b> <span class=\"mono\">I1: O(k·n)</span> · <span class=\"mono\">I2: ugyldig</span> (binærsøk på usortert A kan gi feil svar) · <span class=\"mono\">I3: O((n + k)·log n)</span> (sorter én gang + k binærsøk) · <span class=\"mono\">I4: O(k·n·log n)</span> (sorterer unødvendig i hver runde, aldri best).",
       "<b>(a) k = 1:</b> Intersection1. Ett rett-frem søk er O(n), mens Intersection3 må betale O(n log n) for sorteringen.",
       "<b>(b) k = log n:</b> Intersection1 og Intersection3 godtas begge. I1 = O(n log n), I3 = O(n log n + log n · log n) = O(n log n).",
       "<b>(c) k = n:</b> Intersection3. O(n log n + n log n) = O(n log n), mot O(n²) for Intersection1.",
@@ -206,7 +205,7 @@
         after: "<b>Poeng:</b> opptil 3p for lineær tid. −1p for feil eller manglende kjøretid. Over lineær tid gir opptil 1p." },
       { html: "<b>(c) Forventet O(n)</b> med et hashmap fra verdi til indeks: for hvert element, sjekk om verdien er sett før. Ved treff skriver vi ut lagret og nåværende indeks.",
         code: ["findDupHash"],
-        after: "Alternativ på O(n log n): sorter med en sammenligningsbasert algoritme (Merge sort eller Heapsort; Quicksort går også, men si at den er O(n²) i verste tilfelle – ikke bøttesortering eller radix sort, for bare sammenlignbarhet er gitt). Sorter en kopi, finn duplikatverdien med løsningen fra (b), og gå så gjennom det opprinnelige arrayet én gang til og skriv ut de to posisjonene der verdien står. <b>Poeng:</b> opptil 5p for lineær, opptil 4p for O(n log n), opptil 1p for dårligere. −1p for feil eller manglende kjøretid." }
+        after: "<i>Alternativ i O(n log n):</i> sorter en kopi med Merge sort eller Heapsort (ikke bøtte/radix, for bare sammenlignbarhet er gitt), finn verdien med (b), og finn de to indeksene i originalen.<br><b>Poeng:</b> opptil 5p for lineær, opptil 4p for O(n log n), opptil 1p for dårligere. −1p for feil eller manglende kjøretid." }
     ]),
     kjerne: "<p>Oppgaven tester om du utnytter antakelsene: sortering gir binærsøk og nabosammenligning, og når sorteringen forsvinner, gir hashing lineær tid. Det sentrale er å velge riktig verktøy for hver antakelse og begrunne kjøretiden.</p>",
     tips: [
@@ -232,11 +231,10 @@
       svar: function (last) { return last && last.marks && last.marks.sorted ? last.marks.sorted.map(function (i) { return last.array[i]; }).join(", ") : null; }
     },
     losning: solution([
-      "<b>Sammenlign selv:</b> operasjonstelleren over kortet kjører løsningene på samme input for ulike k.",
       { html: "<b>(a) O(k·n):</b> gjenta k ganger: finn minste gjenværende element og legg det til svaret. Det er de k første rundene av Selection sort. Byttet sørger for at et element ikke blir plukket på nytt, også når det finnes like verdier.", code: ["findMinKSelect"] },
       { html: "<b>(b) O(n log n):</b> sorter hele A med en sortering som er O(n log n) i verste tilfelle, for eksempel Merge sort, og ta de k første. Quicksort (O(n²) i verste tilfelle) gir inntil 3p i stedet for 4p, og en kvadratisk sortering inntil 1p.", code: ["findMinKSort"] },
       { html: "<b>(c) O(n + k log n):</b> bygg en heap av hele A med BuildMinHeap på lineær tid, og ta ut minste element k ganger.", code: ["findMinKHeap"] },
-      "<b>(c) O(n log k), alternativt:</b> hold de k minste hittil i en heap av størrelse k med det største øverst. Legg inn de k første. For hvert av de resterende: er det mindre enn toppen, bytt ut toppen og reparer heapen. Til slutt inneholder heapen de k minste.",
+      "<b>(c) O(n log k), alternativt:</b> hold de k minste hittil i en <b>max-heap</b> H av størrelse k — det må være en <i>max</i>-heap slik at vi finner og kaster den <i>største</i> av de k kandidatene i O(1)/O(log k). Skisse: legg de k første i H; for hvert gjenværende element x, hvis x &lt; H.peekMax(): H.removeMax() og H.insert(x). Hvert av de n elementene koster maks O(log k).",
       "<b>Merk:</b> et riktig svar på (c) er også et riktig svar på (a) og (b), fordi en raskere algoritme også oppfyller de svakere kravene. Skriver du det, gir det full uttelling for alle tre."
     ]),
     kjerne: "<p>Oppgaven tester sammenhengen mellom utvelgelse, sortering og kjøretid: de k minste kan hentes ut på flere måter med ulik kompleksitet. Hovedpoenget er at du ikke trenger å sortere hele arrayet for å hente ut bare k elementer.</p>",
@@ -271,7 +269,7 @@
     },
     losning: solution([
       { html: "<b>(a) O(n) med to pekere:</b> start i hver ende. Er summen for liten, flytt venstre peker inn; er den for stor, flytt høyre. Ved treff skriver vi ut og flytter videre. Det virker fordi A er sortert.", code: ["findSummandsSorted"] },
-      { html: "<b>(b) Forventet O(n) med hashset:</b> for hvert y, se om komplementet x − y er sett før. Fjern det ved treff, slik løsningsforslaget gjør.", code: ["findSummandsHash"] },
+      { html: "<b>(b) Forventet O(n) med hashset:</b> for hvert y, sjekk om komplementet x − y er i settet <i>før</i> du legger inn y (ellers kunne y blitt paret med seg selv når 2y = x). Fjern x − y ved treff, slik løsningsforslaget gjør.", code: ["findSummandsHash"] },
       "<b>Alternativer:</b> i (b) kan du også sortere først og bruke løsningen fra (a). Tallene er heltall, så Radix sort er lov: det gir O(n) og ble godtatt som fullgod løsning. Med Merge sort blir det O(n log n), som gir opptil 8 av 10 poeng. Begge deloppgaver kan løses med en dobbel løkke på O(n²), men kvadratisk tid på begge gir opptil 3 poeng."
     ]),
     kjerne: "<p>Dette er «to-sum»-problemet: med sortert input gir to pekere O(n) uten ekstra minne. Uten sortering gir et hashset forventet O(n) ved å gjøre parsøket om til et oppslag etter komplementet x − y.</p>",

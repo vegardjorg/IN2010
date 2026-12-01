@@ -138,7 +138,8 @@
         presets: { "InRange(B₁, 10, 20)": [{ tree: [10, [5, [2], [7]], [15, [12], [17]]], a: 10, b: 20 }], "a = b = 12": [{ tree: [10, [5, [2], [7]], [15, [12], [17]]], a: 12, b: 12 }] },
         pseudo: "inRange", legend: LEG_RANGE, label: "Kjør InRange(B₁, 2, 7)", del: "(a)", fasit: "2, 5, 7" },
       losning: sol(["Inorder gir stigende rekkefølge. Legg til <b>beskjæring</b>: gå til venstre bare hvis a &lt; v.element, skriv ut hvis a ≤ v.element ≤ b, og gå til høyre bare hvis v.element &lt; b. Kjøretiden er O(h + k), der k er antall treff, altså O(log n + k) i et balansert tre.",
-        "Alle n verdier skal skrives ut, så O(n).", "Bare én sti fra roten: O(log n) i et balansert tre."], ["inRange"]),
+        "Med [a, b] som dekker hele treet er k = n, så O(h + k) = <b>O(n)</b>.",
+        "Når a = b er k ≤ 1 (beskjæringen følger bare én sti fra roten), så O(h + 1) = <b>O(log n)</b> i et balansert tre."], ["inRange"]),
       kjerne: "<p>InRange = inorder + beskjæring. Uten beskjæring er løsningen O(n) uansett intervall.</p>",
       tips: ["Sensorveiledningen gir full uttelling bare for en løsning som er O(log n) når a = b. En O(n)-løsning kan få opp til 8 poeng, O(n log n) opp til 5 og O(n²) opp til 2.", "Tips: oppgi kjøretiden med k (antall treff). Det viser at du har forstått hvorfor beskjæringen hjelper."]
     }; });
@@ -162,8 +163,8 @@
         { tab: "false-treet", engine: "tree", gen: "checkBSTArk", input: [{ tree: [5, [2, [1], [9]], [7, [6], null]] }], inputNavn: "false-treet",
           presets: { "true-treet": [{ tree: [5, [2, [1], [4]], [7, [6], null]] }] }, pseudo: "checkBSTArk", legend: LEG_CHK, label: "Kjør CheckBST på false-treet", del: "(b)", fasit: "false" }],
       losning: sol(["Hver node er større enn alt i venstre subtre og mindre enn alt i høyre subtre.",
-        "Den naive løsningen sammenligner v.element med FindMax(v.left) og FindMin(v.right) i hver node. Det er riktig, men O(n²). Bedre: send med grensene (low, high) som under. Et like godt alternativ er å gjøre en inorder og sjekke at lista er strengt stigende.",
-        "Grensemetoden og inorder-metoden er begge O(n)."], ["checkBSTArk"]),
+        "Den naive løsningen kaller FindMax(v.left) og FindMin(v.right) i hver node — hvert kall koster O(n), som på en kjede blir O(n²). Bedre: send med tillatt intervall <span class=\"mono\">(low, high)</span> nedover (venstre barn får <span class=\"mono\">(low, v.element)</span>, høyre barn får <span class=\"mono\">(v.element, high)</span>). Et like godt alternativ er å gjøre en inorder og sjekke at lista er strengt stigende.",
+        "Grensemetoden og inorder-metoden besøker hver node én gang: <b>O(n)</b>."], ["checkBSTArk"]),
       kjerne: "<p>Kravet gjelder hele subtrær. Grensene koder kravet fra alle forfedrene, så hver node sjekkes én gang.</p>",
       tips: ["Sensorveiledningen viser inorder + sjekk av sortert rekkefølge som en av tre naturlige løsninger. Den er lineær og kan gi opp til 6 poeng på (b).", "En kvadratisk løsning med FindMin/FindMax i hver node kan gi opp til 4 poeng på (b).", "Å bare sjekke direkte barn er feil. I false-treet er 9 et gyldig høyre barn av 2, men ligger i venstre subtre til 5."]
     }; });
@@ -189,7 +190,7 @@
         pseudo: "diameterArk", legend: LEG_DIAM, label: "Kjør Diameter på T₂ (svaret skal bli 4)", del: "(c)", fasit: "4" },
       losning: sol(["<b>5</b>. Stien f – b – a – e – h – i går fra en løvnode under b, via roten, ned til den dypeste løvnoden under e.",
         "<b>Nei.</b> Sett en ny rot over et gammelt tre. Den lengste stien i det gamle treet er der fortsatt, og den går ikke gjennom den nye roten. Se eksempelet «Ikke gjennom roten» i steg-demoen i dette kortet.",
-        "Én postorder-rekursjon som returnerer (høyde, diameter). Høyde −1 for null. Stien gjennom v er hL + hR + 2.",
+        "Én postorder-rekursjon som returnerer paret <span class=\"mono\">(høyde, diameter)</span>, med basistilfelle <span class=\"mono\">(−1, 0)</span> for null (høyde −1 gjør at en løvnode får høyde <span class=\"mono\">−1 + 1 = 0</span>). Lengste sti gjennom v bruker kanten til venstre barn og kanten til høyre barn: <span class=\"mono\">hL + hR + 2</span>, så diameteren i v blir <span class=\"mono\">max(diamL, diamR, hL + hR + 2)</span>.",
         "O(n): hver node besøkes én gang med O(1) arbeid."], ["diameterArk"]),
       kjerne: "<p>Lineær tid krever at høyden regnes ut <b>samtidig</b> med diameteren. Et nytt Height-kall per node gjør løsningen kvadratisk.</p>",
       tips: ["(c): sensorveiledningen gir opptil 8 poeng for en lineær løsning, opptil 5 for en kvadratisk og opptil 3 for et godt forsøk som ikke virker.", "(d) vurderes ut fra løsningen din i (c).", "(b): 1 poeng for svaret og 1 for begrunnelsen. Et moteksempel er en god begrunnelse."]
@@ -216,9 +217,9 @@
         { tab: "(c) LowestCommonAncestorBST", engine: "tree", gen: "lowestCommonAncestorBST", input: [{ keys: BST7.slice(), x: 20, y: 40 }], inputNavn: "x = 20, y = 40",
           presets: { "x = 60, y = 80": [{ keys: BST7.slice(), x: 60, y: 80 }], "x = 30, y = 40 (forfeder)": [{ keys: BST7.slice(), x: 30, y: 40 }], "x = 20, y = 80": [{ keys: BST7.slice(), x: 20, y: 80 }] },
           pseudo: "lowestCommonAncestorBST", legend: LEG_LCABST, label: "Kjør LowestCommonAncestorBST på vårt eget søketre", del: "(c)", fasit: "30" }],
-      losning: sol(["Roten er forfeder til alle noder.",
-        "Er u = v, er svaret u. Ellers løfter vi den dypeste av de to ett nivå, og prøver igjen. Eksempler fra treet: g og j gir e, og e og j gir e.",
-        "Start i roten. Ligger v.element mellom x og y (med ≤), er v svaret. Er y &lt; v.element, gå til venstre, ellers til høyre.",
+      losning: sol(["Roten er forfeder til alle noder, fordi hvert tre er sammenhengende med en unik sti fra enhver node opp til roten.",
+        "Er u = v, er svaret u. Ellers løfter vi den dypeste av de to ett nivå opp (<span class=\"mono\">parent</span>) og gjentar. Hvorfor det virker: den dypeste kan aldri være forfeder til den grunnere, og når begge er på samme dybde, klatrer de oppover i takt til første felles node. Eksempler: g og j gir e; e og j gir e.",
+        "Start i roten. Ligger <span class=\"mono\">v.element</span> i <span class=\"mono\">[x, y]</span> (inkludert endepunktene), er v svaret — dette er første splittpunkt der x går til venstre og y til høyre (eller én av dem er v selv), så ingen lavere node kan være forfeder til begge. Er <span class=\"mono\">y &lt; v.element</span>, gå til venstre; ellers til høyre.",
         "O(h): O(n) i verste fall og O(log n) når treet er balansert. Løsningen på (b) er også O(h)."], ["lowestCommonAncestor", "lowestCommonAncestorBST"]),
       kjerne: "<p>Bruk strukturen du får: parent og depth i (b), søketre-ordningen i (c). Da holder det å følge én sti.</p>",
       tips: ["Sensorveiledningen sier at en god løsning er O(h), og gir høyst 3 av 5 poeng for en lineær løsning i (b) og (c).", "Tips: husk tilfellet der den ene noden er forfeder til den andre (e og j)."]
@@ -239,7 +240,7 @@
         presets: { "2, 4, 3, 1, 5": [2, 4, 3, 1, 5], "Dobbel (30, 10, 20)": [30, 10, 20] },
         pseudo: ["avlInsert", "avlBalance"], legend: LEG_AVL, label: "Kjør AVL-innsetting av 5 i kjeden 1 → 2 → 3 → 4", fasit: "rot 2, 4 rotasjoner" },
       losning: sol(["<b>Venstrerotasjon på 3.</b> Treet blir 1 → 2 → 4, der 4 har barna 3 og 5.",
-        "<b>4.</b> Videre opp har 2 b = −2, og høyre barn 4 er i balanse (b = 0), så det blir en enkel venstrerotasjon på 2. Da står 4 under 1, med 2 (og 3) til venstre. 1 har nå b = −3, og høyre barn 4 er venstretungt (en knekk). Derfor blir det en <b>dobbel rotasjon</b>: høyrerotasjon på 4, så venstrerotasjon på 1. Totalt tre venstrerotasjoner og én høyrerotasjon.",
+        "<b>4.</b> Etter første rotasjon går vi videre opp:<br>• <b>Rotasjon 2 (på 2):</b> 2 har b = −2, og høyre barn 4 har b = 0 (ingen knekk) → enkel <b>venstrerotasjon på 2</b>. Nå står 4 under 1, med 2 (og 3) til venstre.<br>• <b>Rotasjon 3 og 4 (på 1):</b> 1 har b = −3, og høyre barn 4 er venstretungt (b = +1, altså en RL-knekk) → <b>dobbel rotasjon</b>: høyrerotasjon på 4, så venstrerotasjon på 1.<br>Totalt 3 venstrerotasjoner og 1 høyrerotasjon = <b>4</b>.",
         "<b>Ja.</b> Alle nodene har balansefaktor −1, 0 eller 1.",
         "<b>2</b>, med venstre barn 1 og høyre barn 4, som har barna 3 og 5."], ["avlInsert", "avlBalance"],
         { intro: "5 settes inn som høyre barn av 4. På veien opp har 4 b = −1, som er lov, men 3 har b = −2." }),
@@ -267,8 +268,8 @@
         pseudo: ["avlInsert", "avlBalance"], legend: LEG_AVL, label: "Kjør AVL-innsetting av 2, 4, 3, 1, 5", del: "(a)",
         svar: function (last) { var i = last && last.tree ? AVL6SIG.indexOf(formSig(last.tree)) : -1; return i >= 0 ? String(i + 1) : "(ikke et av de seks trærne)"; } },
       losning: sol(["<b>5.</b> Innsetting av 2, 4, 3 gir en knekk i 2, og en dobbel rotasjon gjør 3 til rot. Så kommer 1 til venstre for 2 og 5 til høyre for 4. Sluttreet er 3 med barna 2 (venstre barn 1) og 4 (høyre barn 5), altså tre (5).",
-        "<b>Alle 6.</b> Ethvert AVL-tre kan fargelegges som et rød-svart tre.",
-        "<b>11.</b> 6 havner under 5. I tre (2) får roten 2 balansefaktor −2, og i tre (4) og (5) får noden 4 balansefaktor −2. I tre (1), (3) og (6) holder alle seg innenfor −1, 0 og 1. 2 + 4 + 5 = 11."]),
+        "<b>Alle 6.</b> Ethvert AVL-tre kan fargelegges som et rød-svart tre (et AVL-tre har høydeforskjell ≤ 1 overalt, som er strengere enn rød-svart-kravet om at lengste sti er ≤ 2× korteste sti).",
+        "<b>11.</b> 6 havner som høyre barn av 5. I tre (2) får roten 2 balansefaktor −2, og i tre (4) og (5) får noden 4 balansefaktor −2 (høyre deltre får høyde 1 mens venstre er tomt = −1). I tre (1), (3) og (6) er balansefaktoren på hele stien opp fra 6 fortsatt i [−1, 1]. 2 + 4 + 5 = 11."]),
       kjerne: "<p>Spor innsettingen steg for steg, med høyder og balansefaktorer, i stedet for å gjette ut fra formen.</p>",
       tips: ["Skriv høyden ved hver node før du setter inn 6. Da ser du raskt hvor balansefaktoren blir 2 eller −2."]
     }; });
@@ -288,7 +289,7 @@
       demo: { engine: "tree", gen: "insertAntiAVL", input: [3, 1, 4, 2, 5], inputNavn: "3, 1, 4, 2, 5",
         presets: { "Stigende 1–5": [1, 2, 3, 4, 5], "Synkende 5–1": [5, 4, 3, 2, 1] },
         pseudo: ["insertAntiAVL", "rightRotateAntiAVL"], legend: LEG_AVL, label: "Kjør InsertAntiAVL for 3, 1, 4, 2, 5", del: "(a)" },
-      losning: sol(["Resultatet er høyrekjeden 1 → 2 → 3 → 4 → 5, etter <b>2 rotasjoner</b> (ved innsetting av 1 og av 2). Se steg-demoen i dette kortet.",
+      losning: sol(["Resultatet er høyrekjeden <span class=\"mono\">1 → 2 → 3 → 4 → 5</span>, etter <b>2 rotasjoner</b>. Sporing: <span class=\"mono\">3</span> → <span class=\"mono\">1</span> blir venstre barn av 3, høyrerotasjon på 3 gir <span class=\"mono\">1 → 3</span> (rotasjon 1) → <span class=\"mono\">4</span> blir høyre barn av 3 → <span class=\"mono\">2</span> blir venstre barn av 3, høyrerotasjon på 3 gir <span class=\"mono\">1 → 2 → 3 → 4</span> (rotasjon 2) → <span class=\"mono\">5</span> blir høyre barn av 4.",
         "Hver node har høyst et høyre barn. Treet er en høyrekjede, altså en sortert lenket liste.",
         "<b>Ja.</b> Innsettingen er vanlig BST-innsetting, og en høyrerotasjon bevarer søketre-egenskapen.",
         "<b>O(n).</b> Høyden er n − 1: for å finne den største verdien må vi følge n − 1 høyrepekere.",
@@ -312,9 +313,10 @@
       demo: { engine: "tree", gen: "levelOrderBST", input: [{ tree: [10, [15, [12], [17]], [5, [7], [2]]] }], inputNavn: "Treet fra oppgaven",
         presets: { "Søketreet 50…80": BST7.slice(), "Ujevnt søketre": [4, 2, 6, 1, 3, 5] },
         pseudo: "levelOrderBST", label: "Kjør LevelOrderBST på treet fra oppgaven", del: "(b)" },
-      losning: sol(["Heap-arrayet er allerede i level-order. Kopier A over i en liste.",
-        "Bredde først med en kø: legg inn roten, ta ut én node om gangen, legg elementet bakerst i lista, og legg inn barna som ikke er null. Et tre har ingen sykler, så vi trenger ingen visited-mengde.",
-        "Begge er O(n). Hver node behandles én gang.", "Nøyaktig samme tre. Hver node settes inn etter forfedrene sine og havner på samme plass. Se demoen «Samme tre fra level-order» under Binært søketre."], ["levelOrderBST"]),
+      losning: sol(["Heap-arrayet er allerede i level-order. Kopier A over i en liste (f.eks. <span class=\"mono\">L ← empty list; for i ← 0 to |A| − 1 do append A[i] to L; return L</span>).",
+        "Bredde først med en kø: legg inn roten (hvis ikke null), ta ut én node om gangen, legg elementet bakerst i lista, og legg inn barna som ikke er null. Et tre har ingen sykler, så vi trenger ingen visited-mengde.",
+        "Begge er O(n). Hver node behandles én gang.",
+        "Nøyaktig samme tre. Alle forfedre til en node har lavere dybde og kommer derfor tidligere i level-order — dermed følger hver node eksakt samme søkesti og havner på samme plass i B."], ["levelOrderBST"]),
       kjerne: "<p>Level-order = kø. Heap-arrayet er level-order «gratis».</p>",
       tips: ["Sensorveiledningen trekker 3 poeng for stakk i stedet for kø (det gir dybde først).", "Den trekker inntil 2 poeng for manglende null-sjekk av barna."]
     }; });
@@ -332,7 +334,7 @@
       demo: { engine: "tree", gen: "huffman", input: [{ pairs: [["A", 1], ["B", 3], ["C", 7], ["D", 2]] }], inputNavn: "A1 B3 C7 D2",
         presets: { "H2021: a2 b1 c12 d1 e4": [{ pairs: [["a", 2], ["b", 1], ["c", 12], ["d", 1], ["e", 4]] }], "Like frekvenser": [{ pairs: [["w", 1], ["x", 1], ["y", 1], ["z", 1]] }] },
         pseudo: "huffman", legend: LEG_HUFF, label: "Bygg Huffman-treet for A1 B3 C7 D2", del: "(a)" },
-      losning: sol(["A og D slås sammen (3), så B og den nye noden (6), så 6 og C (13). Kodelengder: <b>A = 3, B = 2, C = 1, D = 3</b>.",
+      losning: sol(["A (1) og D (2) slås sammen (3), så B (3) og den nye noden (3) → (6), så 6 og C (7) → (13). Kodelengden er dybden (antall kanter fra roten til symbolet): <b>A = 3, B = 2, C = 1, D = 3</b>.",
         "Symbolene og frekvensene deres.",
         "Legg alle symbolene i en prioritetskø ordnet på frekvens. Så lenge køen har mer enn én node: ta ut de to minste, lag en forelder med summen som frekvens, og legg den tilbake. Returner den siste noden, som er roten."], ["huffman"]),
       kjerne: "<p>Grådig: slå alltid sammen de to sjeldneste. Med en prioritetskø blir det O(n log n).</p>",
@@ -354,7 +356,7 @@
       demo: { engine: "tree", gen: "huffman", input: [{ pairs: [["a", 2], ["b", 1], ["c", 12], ["d", 1], ["e", 4]] }], inputNavn: "a2 b1 c12 d1 e4",
         presets: { "H2024: A1 B3 C7 D2": [{ pairs: [["A", 1], ["B", 3], ["C", 7], ["D", 2]] }], "Skjevt: 1, 1, 2, 4, 8": [{ pairs: [["p", 1], ["q", 1], ["r", 2], ["s", 4], ["t", 8]] }] },
         pseudo: "huffman", legend: LEG_HUFF, label: "Bygg Huffman-treet for a2 b1 c12 d1 e4", fasit: "a = 3, b = 4, c = 1, d = 4, e = 2" },
-      losning: sol(["Kodelengdene blir c = 1, e = 2, a = 3, b = 4, d = 4. Den lengste er <b>4</b>.", "<b>2</b>.",
+      losning: sol(["Sammenslåinger: <span class=\"mono\">b(1) + d(1) = 2</span> → <span class=\"mono\">2 + a(2) = 4</span> → <span class=\"mono\">4 + e(4) = 8</span> → <span class=\"mono\">8 + c(12) = 20</span>. Kodelengdene (dybdene) blir c = 1, e = 2, a = 3, b = 4, d = 4. Den lengste er <b>4</b>.", "<b>2</b>.",
         "3 · 3 (a) + 2 · 4 (b) + 1 (c) + 4 (d) + 2 · 2 (e) = <b>26</b>.",
         "<b>15</b>: 8 løvnoder og 7 interne noder (n − 1 sammenslåinger).", "<b>7</b>, når treet er helt skjevt (f.eks. frekvenser 1, 1, 2, 4, 8, …)."]),
       kjerne: "<p>n symboler gir 2n − 1 noder. Den lengste mulige koden er n − 1.</p>",
