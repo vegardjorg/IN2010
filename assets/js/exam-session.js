@@ -97,6 +97,7 @@
           regel: { riktig: 1, feil: -1, blankt: -1, min: 0, maks: p.points }, regelTekst: "2 · max(antall riktige − antall påstander/2, 0). Ubesvart teller som feil." };
       } else {
         var fields = !canSplit && parts.length > 1 ? parts.map(function (li, i) { return { del: "(" + String.fromCharCode(97 + i) + ")" }; }) : null;
+        if (!canSplit && !fields && (p.perfekt.svar || []).length > 1) fields = p.perfekt.svar.map(function (s, i) { return { del: s.del || "Moment " + (i + 1) }; });
         manual(p, del, fields);
       }
       if (ex.types && ex.types[group.key]) ex.types[group.key](p, index);
