@@ -7,8 +7,8 @@
   <title>Blokk 0 · Begreper · IN2010</title>
   <meta name="description" content="Grunnbegreper i IN2010: algoritme, datastruktur, stor O, stabil/in-place, ADT, rekursjon.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201g">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201g">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201h">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201h">
 </head>
 <body data-page="begreper">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -209,6 +209,34 @@
           </tbody>
         </table>
       </div>
+      <div class="grid cols-2">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Stabil (Ja)</th><th>Ikke stabil (Nei)</th></tr></thead>
+            <tbody>
+              <tr><td>Bubble sort</td><td>Selection sort</td></tr>
+              <tr><td>Insertion sort</td><td>Quicksort</td></tr>
+              <tr><td>Gnome sort <span class="muted small">(eksamen H2023)</span></td><td>Heapsort</td></tr>
+              <tr><td>Merge sort</td><td></td></tr>
+              <tr><td>Bøttesortering</td><td></td></tr>
+              <tr><td>Radix sort</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>In-place (Ja)</th><th>Ikke in-place (Nei)</th></tr></thead>
+            <tbody>
+              <tr><td>Selection sort</td><td>Merge sort <span class="muted small">(hjelpearray)</span></td></tr>
+              <tr><td>Bubble sort</td><td>Bøttesortering <span class="muted small">(bøttene)</span></td></tr>
+              <tr><td>Insertion sort</td><td>Radix sort <span class="muted small">(bøttene)</span></td></tr>
+              <tr><td>Gnome sort <span class="muted small">(eksamen H2023)</span></td><td></td></tr>
+              <tr><td>Quicksort</td><td></td></tr>
+              <tr><td>Heapsort</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
       <p class="muted small">In-place betyr at algoritmen ikke mellomlagrer elementene i en ekstra datastruktur.
         Derfor er quicksort in-place, mens merge sort (hjelpearray) og bøtte/radix (bøttene) ikke er det.</p>
       <p class="muted small">Om en sortering er stabil, kan avhenge av hvordan den er skrevet. Tabellen gjelder variantene i kurset. At quicksort og heapsort er ustabile og radix sort stabil, er vår egen utledning: quicksort og heapsort bytter elementer som ikke står ved siden av hverandre, og radix sort er stabil fordi hvert pass er en stabil bøttesortering.</p>
@@ -249,6 +277,24 @@
           <ul class="muted"><li>Liste</li><li>Stakk (LIFO)</li><li>Kø (FIFO)</li><li>Prioritetskø</li><li>Mengde</li><li>Ordbok / map</li></ul></div>
         <div class="card"><h4 style="margin-top:.2rem">Datastruktur (hvordan)</h4>
           <ul class="muted"><li>Array / dynamisk array</li><li>Lenket liste</li><li>Heap (binær)</li><li>Hashtabell</li><li>Binært søketre / AVL</li></ul></div>
+      </div>
+
+      <h4>Vanlige par (ADT ↔ datastruktur)</h4>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead><tr><th>ADT (hva)</th><th>Vanlig datastruktur (hvordan)</th><th>Kjøretid</th><th>Hvorfor / når velge denne?</th></tr></thead>
+          <tbody>
+            <tr><td><b>Prioritetskø</b></td><td>Binær heap</td><td class="mono">peek O(1), insert/removeMin O(log n)</td><td>Standardvalget for vilkårlige prioriteter; kompakt i et array.</td></tr>
+            <tr><td><b>Prioritetskø</b> <span class="muted small">(0 … N−1)</span></td><td>Bøttekø (array med N køer)</td><td class="mono">insert O(1), removeMin O(N)</td><td>O(1) når N er en liten konstant — slår binær heap (H2022 10).</td></tr>
+            <tr><td><b>Prioritetskø</b> <span class="muted small">(alt.)</span></td><td>AVL-tre</td><td class="mono">insert/removeMin O(log n)</td><td>Samme asymptotiske tid som heap (H2022 5e), og holder alt sortert.</td></tr>
+            <tr><td><b>Ordbok / Mengde</b></td><td>Hashtabell</td><td class="mono">O(1) forv., O(n) verst</td><td>Raskest i praksis når du ikke trenger sortert rekkefølge.</td></tr>
+            <tr><td><b>Ordbok / Mengde</b> <span class="muted small">(sortert)</span></td><td>Balansert søketre (AVL)</td><td class="mono">O(log n) garantert</td><td>Ingen kollisjoner; støtter sortert gjennomgang og intervallsøk.</td></tr>
+            <tr><td><b>Stakk (LIFO)</b></td><td>Dynamisk array / lenket liste</td><td class="mono">push/pop O(1)</td><td>Sist inn, først ut (DFS, rekursjon, tagger). Amortisert O(1) bakerst i dynamisk array.</td></tr>
+            <tr><td><b>Kø (FIFO)</b></td><td>Lenket liste (head + tail) / sirkulært array</td><td class="mono">enqueue/dequeue O(1)</td><td>Først inn, først ut (BFS og level-order).</td></tr>
+            <tr><td><b>Liste</b></td><td>Dynamisk array vs. lenket liste</td><td class="mono">oppslag O(1) vs. O(n)</td><td>Array gir raskt indeksoppslag (binærsøk); lenket liste gir O(1) innsetting fremst.</td></tr>
+            <tr><td><b>Mediankø</b> <span class="muted small">(H2024)</span></td><td>Max-heap + min-heap</td><td class="mono">insert/removeMedian O(log n)</td><td>Holder nedre og øvre halvdel balansert så medianen alltid er øverst.</td></tr>
+          </tbody>
+        </table>
       </div>
       <p>Vanlige par: en <b>prioritetskø</b> lages ofte med en binær heap (finn-minste O(1), innsetting og fjern-minste
         O(log n)). En <b>ordbok</b> lages med en hashtabell (oppslag O(1) forventet) eller et balansert søketre
@@ -347,18 +393,18 @@
 
   <footer class="footer">IN2010-guide · Blokk 0 · Begreper</footer>
 
-  <script src="assets/js/core.js?v=20261201g"></script>
-<script src="assets/js/eksamensvekt.js?v=20261201g"></script>
-  <script src="assets/js/symboler.js?v=20261201g"></script>
-  <script src="assets/js/begreper-data.js?v=20261201g"></script>
-  <script src="assets/js/begrep-tips.js?v=20261201g"></script>
-  <script src="assets/js/data-tf.js?v=20261201g"></script>
-  <script src="assets/js/pseudocode.js?v=20261201g"></script>
-  <script src="assets/js/stepplayer.js?v=20261201g"></script>
-  <script src="assets/js/varline.js?v=20261201g"></script>
-  <script src="assets/js/viz-bars.js?v=20261201g"></script>
-  <script src="assets/js/perfekt/begreper.js?v=20261201g"></script>
-  <script src="assets/js/kort/begreper.js?v=20261201g"></script>
+  <script src="assets/js/core.js?v=20261201h"></script>
+<script src="assets/js/eksamensvekt.js?v=20261201h"></script>
+  <script src="assets/js/symboler.js?v=20261201h"></script>
+  <script src="assets/js/begreper-data.js?v=20261201h"></script>
+  <script src="assets/js/begrep-tips.js?v=20261201h"></script>
+  <script src="assets/js/data-tf.js?v=20261201h"></script>
+  <script src="assets/js/pseudocode.js?v=20261201h"></script>
+  <script src="assets/js/stepplayer.js?v=20261201h"></script>
+  <script src="assets/js/varline.js?v=20261201h"></script>
+  <script src="assets/js/viz-bars.js?v=20261201h"></script>
+  <script src="assets/js/perfekt/begreper.js?v=20261201h"></script>
+  <script src="assets/js/kort/begreper.js?v=20261201h"></script>
   <script>
   (function () {
     var IN = window.IN, el = IN.el, qs = IN.qs;
