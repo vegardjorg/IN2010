@@ -65,7 +65,9 @@
   }
   function splitSource(group) {
     if (group.custom) return typeof group.custom === "function" ? group.custom() : group.custom;
-    var variants = source(group.key), d = variants[0].d, pf = d.perfekt || IN.PERFEKT[group.key];
+    var variants = source(group.key);
+    if (group.side) variants = variants.filter(function (v) { return v.side === group.side; });
+    var d = variants[0].d, pf = d.perfekt || IN.PERFEKT[group.key];
     if (!pf || !pf.sensor) throw new Error("Mangler svar/sensorveiledning " + group.key);
     var original = d.oppgave;
     if (!original.nodeType) original = el("div", { html: original });
@@ -77,7 +79,8 @@
     var canSplit = parts.length > 1 && numbered.length === parts.length && Math.abs(sum - d.points) < .01 && !d.tf && !group.keep;
     var result = [];
     (canSplit ? parts : [null]).forEach(function (part, index) {
-      var letter = String.fromCharCode(97 + index), del = canSplit ? "(" + letter + ")" : null;
+      var letter = String.fromCharCode(97 + index), del = canSplit ? (d.deler && d.deler[index] || "(" + letter + ")") : d.deler && d.deler.length === 1 ? d.deler[0] : null;
+      if (del) letter = del.replace(/[()]/g, "");
       var p = shallow(d); p.key = "SET-" + year + "-" + group.key.replace(/^H\d{4}-/, "") + (del ? "-" + letter : "");
       p.year = year; p.oppgave_nr = "Oppgave " + group.key.split("-")[1] + (del ? " " + del : "");
       p.id = "o-" + p.key; p.demo = null; p.tf = null; p.quiz = null; p._mount = null;
@@ -100,7 +103,10 @@
         if (!canSplit && !fields && (p.perfekt.svar || []).length > 1) fields = p.perfekt.svar.map(function (s, i) { return { del: s.del || "Moment " + (i + 1) }; });
         manual(p, del, fields);
       }
-      if (ex.types && ex.types[group.key]) ex.types[group.key](p, index);
+      if (ex.types && ex.types[group.key]) {
+        ex.types[group.key](p, index);
+        if (["K", "E"].indexOf(p.inspera.type) < 0) IN.qsa(".exam-frame-note", p.oppgave).forEach(function (n) { n.remove(); });
+      }
       result.push(p);
     });
     return result;
@@ -112,6 +118,7 @@
   var years = IN.qs("#exam-years");
   Object.keys(sets).sort().reverse().forEach(function (y) { years.appendChild(el("a", { class: "btn sm" + (y === year ? " primary" : ""), href: sets[y].href, "aria-current": y === year ? "page" : null, text: y })); });
   if (ex.missing) host.appendChild(el("aside", { class: "callout exam-missing", html: "<b>Originalmaterialet er ufullstendig</b><p>" + ex.missing + "</p><p>Manglende oppgaver er ikke erstattet av konstruerte originaloppgaver, og gir ingen øvingspoeng her.</p>" }));
+  if (ex.note) host.appendChild(el("aside", { class: "callout", html: "<b>Om dette settet</b><p>" + ex.note + "</p>" }));
   host.appendChild(el("p", { class: "small muted", text: "Oppgavetekst og sensorveiledning: UiO, IN2010, " + year + ". Figurer er tegnet på nytt i guiden. Automatiske stikkordforslag er øvingshjelp; de avgjør ikke om en algoritme er korrekt. Egenvurderte poeng er ditt anslag." }));
   function update() {
     var auto = 0, manualScore = 0, answered = 0, reviewed = 0, max = 0;
