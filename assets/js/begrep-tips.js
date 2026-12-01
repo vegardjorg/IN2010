@@ -35,6 +35,12 @@
   })();
   function pageId() { return (document.body && document.body.getAttribute("data-page")) || ""; }
   function href(id) {
+    var e = LIST[id];
+    if (e && e.tipLenke) {
+      var u = e.tipLenke[0];
+      if (pageId() && u.indexOf(location.pathname.split("/").pop() + "#") === 0) return u.replace(/^[^#]*/, "");
+      return BASE + u;
+    }
     var h = "#fane=ordliste&oppg=b-" + id;
     return pageId() === "begreper" ? h : BASE + "00-begreper.html" + h;
   }
@@ -161,9 +167,9 @@
     if (sub) t.appendChild(mk("span", "bt-tip-n", sub));
     t.appendChild(mk("span", "bt-tip-t", e.txt));
     if (e.forveks) t.appendChild(mk("span", "bt-tip-fv", e.forveks));   // «Må ikke forveksles med …»
-    var a = mk("a", "bt-tip-a", "Ordlista →");
+    var a = mk("a", "bt-tip-a", e.tipLenke ? e.tipLenke[1] : "Ordlista →");
     a.href = href(id);
-    a.tabIndex = -1;                 // tastatur: Enter på begrepet åpner ordlista
+    a.tabIndex = -1;                 // tastatur: Enter på begrepet åpner ordlista / gjennomgangen
     t.appendChild(a);
   }
   function show(s, pin) {
