@@ -7,8 +7,8 @@
   <title>Blokk 0 · Begreper · IN2010</title>
   <meta name="description" content="Grunnbegreper i IN2010: algoritme, datastruktur, stor O, stabil/in-place, ADT, rekursjon.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201h">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201h">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201i">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201i">
 </head>
 <body data-page="begreper">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -379,10 +379,17 @@
       <div class="callout eks-spor"><span class="lbl">Hva eksamen spør om</span>
         <p><span class="tag merke kjerne">kommer ofte</span> Sant/usant-påstander står på hver eksamen fra H2021, og fra H2023 er hele del 1 sant/usant.</p>
         <ul>
+          <li><b>H2025 del 1</b> (26p): 26 blandede sant/usant-påstander fra hele pensum (rettet med <span class="mono">2 · max(n − 13, 0)</span>).</li>
           <li><b>H2022 2</b> (10p): «Litt av hvert», ti påstander, flere av dem om kjøretidskompleksitet (se fanen Kjøretid &amp; stor O).</li>
-          <li>Påstandene fra H2023, H2024 og H2025 er ikke kjent.</li>
+          <li>Påstandene fra H2023 og H2024 er ikke kjent.</li>
         </ul>
       </div>
+
+      <h4 class="del" id="tf-h2025-h">H2025 del 1 – 26 sant/usant-påstander <span class="tag merke eksbas">H2025 · 26p</span></h4>
+      <p class="muted small">Alle 26 påstandene fra del 1 (levert fra årets prøveeksamen / H2025). Fasit og forklaringer er faglig utledet for guiden. Poeng beregnes etter H2025-regelen <span class="mono">2 · max(n − 13, 0)</span>, der ubesvart teller som feil.</p>
+      <div id="tf-h2025"></div>
+
+      <h4 class="del">Øvingspåstander – begreper (Blokk 0)</h4>
       <p class="muted small">Disse påstandene er ikke hentet ordrett fra eksamen. De er laget ut fra hva eksamenene og
         sensorveiledningene H2020–H2025 tester igjen og igjen, så du kan sjekke at du kan det sensor ser etter.
         De oftest testede står først.</p>
@@ -393,18 +400,18 @@
 
   <footer class="footer">IN2010-guide · Blokk 0 · Begreper</footer>
 
-  <script src="assets/js/core.js?v=20261201h"></script>
-<script src="assets/js/eksamensvekt.js?v=20261201h"></script>
-  <script src="assets/js/symboler.js?v=20261201h"></script>
-  <script src="assets/js/begreper-data.js?v=20261201h"></script>
-  <script src="assets/js/begrep-tips.js?v=20261201h"></script>
-  <script src="assets/js/data-tf.js?v=20261201h"></script>
-  <script src="assets/js/pseudocode.js?v=20261201h"></script>
-  <script src="assets/js/stepplayer.js?v=20261201h"></script>
-  <script src="assets/js/varline.js?v=20261201h"></script>
-  <script src="assets/js/viz-bars.js?v=20261201h"></script>
-  <script src="assets/js/perfekt/begreper.js?v=20261201h"></script>
-  <script src="assets/js/kort/begreper.js?v=20261201h"></script>
+  <script src="assets/js/core.js?v=20261201i"></script>
+<script src="assets/js/eksamensvekt.js?v=20261201i"></script>
+  <script src="assets/js/symboler.js?v=20261201i"></script>
+  <script src="assets/js/begreper-data.js?v=20261201i"></script>
+  <script src="assets/js/begrep-tips.js?v=20261201i"></script>
+  <script src="assets/js/data-tf.js?v=20261201i"></script>
+  <script src="assets/js/pseudocode.js?v=20261201i"></script>
+  <script src="assets/js/stepplayer.js?v=20261201i"></script>
+  <script src="assets/js/varline.js?v=20261201i"></script>
+  <script src="assets/js/viz-bars.js?v=20261201i"></script>
+  <script src="assets/js/perfekt/begreper.js?v=20261201i"></script>
+  <script src="assets/js/kort/begreper.js?v=20261201i"></script>
   <script>
   (function () {
     var IN = window.IN, el = IN.el, qs = IN.qs;
@@ -671,6 +678,50 @@
       inputLabel: "n fra 0 til 7, f.eks. 5",
       initial: [4]
     });
+
+    /* ---------- H2025 del 1: 26 sant/usant-påstander ---------- */
+    (function h2025tf() {
+      var rows = [
+        ["Alle binære søketrær med tre noder er også AVL-trær.", false, "En kjede med tre noder har høydeforskjell 2 ved roten og bryter AVL-kravet.", "AVL"],
+        ["Det er mer effektivt å gjøre oppslag i en sortert lenket liste enn i et binært søketre.", false, "En lenket liste krever generelt O(n) søk. Et balansert søketre bruker O(log n). Et ubalansert søketre kan være lineært; påstanden er ingen generell regel.", "BST"],
+        ["Et binært søketre er avhengig av en god hashfunksjon.", false, "Søketreet bruker sammenligninger og trestruktur, ikke hashing.", "BST"],
+        ["Den minste verdien i et binært søketre kan finnes ved å følge venstre-kanter frem til første node som ikke har et venstre barn.", true, "Alle mindre verdier ligger mot venstre. I et ikke-tomt søketre er noden lengst til venstre minimum.", "BST"],
+        ["Et binært søketre er et søketre der hver verdi enten er 0 eller 1.", false, "Binær viser til høyst to barn per node, ikke til hvilke verdier som lagres.", "BST"],
+        ["En binær heap som er implementert med noder og pekere kan ha like god kjørekompleksitet på innsetting og fjerning av minste som en binær heap som er implementert med et array.", true, "Med antall noder kan indeksens binære sifre styre en sti til siste/neste blad i O(log n). Bobling opp eller ned tar også O(log n), som i array-varianten.", "Heap"],
+        ["Man kan implementere en prioritetskø som en sortert liste, der innsetting er i O(n) og fjerne minste er i O(1).", true, "Hold minste ved enden som kan fjernes i konstant tid. Å finne og sette inn på riktig plass kan koste O(n).", "Prioritetskø"],
+        ["Man kan implementere en prioritetskø som et usortert array, der innsetting er i O(n) og fjerne minste er i O(1).", false, "I den vanlige representasjonen må fjerne-minste søke gjennom det usorterte arrayet: O(n). Innsetting bakerst er normalt O(1) amortisert. Dette er de motsatte kostnadene.", "Prioritetskø"],
+        ["Et Huffman-tre vil alltid være minst like balansert som et AVL-tre.", false, "Huffman optimaliserer vektet kodelengde, ikke høydebalanse. Skjeve frekvenser kan gi et skjevt Huffman-tre.", "Huffman"],
+        ["I et Huffman-tre forekommer symbolene som løvnoder.", true, "Symbolene lagres i bladene. Indre noder representerer sammenslåtte frekvenser.", "Huffman"],
+        ["En sorteringsalgoritme er stabil hvis den alltid bruker like mange steg på å sortere n elementer.", false, "Stabilitet betyr at elementer med lik nøkkel beholder sin innbyrdes rekkefølge.", "Stabilitet"],
+        ["En sorteringsalgoritme kalles in-place dersom den garanterer at ingen elementer bytter plass.", false, "In-place handler om lite ekstra arbeidsminne. Elementene kan flyttes og byttes.", "In-place"],
+        ["Den sorteringsalgoritmen som gjør færrest bytter vil alltid være den som har lavest kjøretidskompleksitet.", false, "Også sammenligninger og andre operasjoner teller. Selection sort gjør få bytter, men bruker O(n²) sammenligninger.", "Sortering"],
+        ["En komplett graf med tre eller flere noder kan ikke være et tre.", true, "En komplett enkel urettet graf med minst tre noder har en trekant, og dermed en sykel. Et tre er asyklisk.", "Grafer"],
+        ["Det er garantert ingen sykler innad i en sterkt sammenhengende komponent.", false, "En rettet sykel med flere noder er selv en sterkt sammenhengende komponent.", "SCC"],
+        ["To noder fra forskjellige sterkt sammenhengende komponenter kan ikke inngå i samme sykel.", true, "Langs en rettet sykel finnes en sti i begge retninger mellom nodene. Da tilhører de samme sterkt sammenhengende komponent.", "SCC"],
+        ["En node er en separasjonsnode hvis og bare hvis den har mer enn én nabo.", false, "Graden alene avgjør ikke. Alle noder i en trekant har to naboer, men ingen er separasjonsnoder.", "2-sammenheng"],
+        ["Alle grafer som inneholder en separasjonsnode er også trær.", false, "To trekanter som deler én node, har en separasjonsnode og inneholder sykler. Grafen er ikke et tre.", "2-sammenheng"],
+        ["Alle trær med tre eller flere noder inneholder minst én separasjonsnode.", true, "Et slikt tre har minst én indre node med minst to naboer. Når noden fjernes, havner grenene i ulike komponenter.", "2-sammenheng"],
+        ["Hvis du forbinder to vilkårlige separasjonsnoder med en kant, vil ingen av dem forbli separasjonsnoder.", false, "Kanten forsvinner når en av endenodene fjernes. Den reparerer derfor ikke oppdelingen som fjerning av endenoden skaper.", "2-sammenheng"],
+        ["Hvis du forbinder to vilkårlige separasjonsnoder med en kant, vil begge forbli separasjonsnoder.", true, "Fjern én av endenodene: den nye kanten fjernes samtidig, så oppdelingen ved fjerning av noden består. Det samme gjelder den andre endenoden.", "2-sammenheng"],
+        ["En graf består av en mengde med noder og en mengde med kanter.", true, "Dette er definisjonen G = (V, E).", "Grafer"],
+        ["Hvis to algoritmer som løser samme problem har samme kjøretidskompleksitet, så vil de også være like raske i praksis.", false, "Konstanter, minnetilgang og detaljer i implementasjonen kan gi stor forskjell, selv med samme asymptotiske vekst.", "Stor O"],
+        ["Alle algoritmer som er i O(n) er også i O(n²).", true, "O er en øvre grense. En lineær øvre grense er også en kvadratisk øvre grense for store nok n.", "Stor O"],
+        ["Alle algoritmer som er i O(n) er også i O(1).", false, "En algoritme som må lese alle n elementer, er lineær og er ikke begrenset av en konstant uavhengig av n.", "Stor O"],
+        ["Innsetting og oppslag med linear probing er avhengig av en god hashfunksjon for å være effektive.", true, "Dårlig spredning gir mange kollisjoner og lange probe-sekvenser. En lav load factor er også viktig; god hashing alene er ingen garanti.", "Hashing"]
+      ];
+      IN.tfTest("#tf-h2025", rows.map(function (r) {
+        return { s: r[0], answer: r[1], explain: r[2], tema: r[3] };
+      }), {
+        id: "h2025-del1",
+        result: function (c) {
+          var p = 2 * Math.max(c.right - 13, 0);
+          return [el("div", { class: "callout sensor" }, [
+            el("span", { class: "lbl", text: "H2025 del 1 – poengsum" }),
+            el("p", { html: "<b>n = " + c.right + "</b> riktige av 26 (" + c.wrong + " galt" + (c.blank ? ", " + c.blank + " blanke" : "") + "). Poeng = <span class=\"mono\">2 · max(" + c.right + " − 13, 0)</span> = <b>" + p + " av 26</b>." })
+          ])];
+        }
+      });
+    })();
   })();
   </script>
 </body>
