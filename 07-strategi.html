@@ -7,9 +7,18 @@
   <title>Blokk 7 · Strategi · IN2010</title>
   <meta name="description" content="Strategi i IN2010: les kjøretiden ut av løkker og rekursjon, kjenn igjen algoritmestrategiene kurset bruker, forstå P, NP og reduksjoner, og svar slik sensor belønner – med drilloppgaver og eksamensoppgaver.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201a">
-  <link rel="stylesheet" href="assets/css/dra.css?v=20261201a">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201a">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201b">
+  <link rel="stylesheet" href="assets/css/dra.css?v=20261201b">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201b">
+  <style>
+    .st-mini-code { background: var(--color-surface-2, rgba(128,128,128,.08)); padding: .6rem .85rem; border-radius: 8px; overflow-x: auto; font-family: var(--font-mono, monospace); font-size: .85rem; line-height: 1.45; margin: .45rem 0 .6rem; }
+    .uk-head { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .6rem; }
+    .uk-head h4 { margin: 0; }
+    .uk-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: .9rem; }
+    .uk-box h5 { margin: 0 0 .35rem; font-size: .92rem; }
+    .uk-box ul, .uk-box ol { margin: 0; padding-left: 1.15rem; }
+    .uk-box li { margin-bottom: .3rem; }
+  </style>
 </head>
 <body data-page="strategi">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -26,6 +35,7 @@
     <div class="tabs" role="tablist" aria-label="Emner om strategi">
       <button data-tab="kjoretid">Kjøretidsanalyse</button>
       <button data-tab="strategier">Strategier</button>
+      <button data-tab="ukjent">Ukjent &amp; drøfting</button>
       <button data-tab="pnp">P og NP</button>
       <button data-tab="eksamensteknikk">Eksamensteknikk</button>
       <button data-tab="test">Sant/usant</button>
@@ -288,6 +298,42 @@
 
       <h3>Øv selv: hvilken strategi?</h3>
       <div id="quiz-strategier"></div>
+    </section>
+
+    <!-- ===================== UKJENT & DRØFTING ===================== -->
+    <section data-panel="ukjent" hidden>
+      <div class="callout eks-spor"><span class="lbl">Hva eksamen spør om</span>
+        <p><span class="tag merke kjerne">kommer hvert år</span> På <b>alle 6 eksamener (H2020–H2025)</b> har det kommet en oppgave der du får en ukjent algoritme, en ny datastruktur eller to strategier du skal analysere og drøfte mot pensum:</p>
+        <ul>
+          <li><b>Ukjent pseudokode:</b> Gnome sort (H2023, 10p), Anti-AVL (H2025, 12p).</li>
+          <li><b>Ny datastruktur / variant:</b> Bucket queue (H2022, 10p), Python 3.6-ordbøker (H2024, 10p), Mediankø (H2024, 12p).</li>
+          <li><b>Drøfting av to strategier:</b> Subanagram 7c (H2020, 6p), Flest forekomster (H2021, 8p), Auto complete (H2022, 6p).</li>
+        </ul>
+      </div>
+      <div id="intro-ukjent"></div>
+
+      <h4 class="del">1. Fem steg for å knekke en ukjent algoritme eller struktur <span class="tag merke kjerne">oppskrift</span></h4>
+      <div class="st-rules">
+        <div class="card st-rule"><span class="st-rule-n">1</span><h4>Kjør den på 3–5 elementer</h4>
+          <p class="small">Test vanlig, sortert og omvendt input. Finn <b>invariante</b>: hva er alltid sant etter hver runde eller hvert kall?</p></div>
+        <div class="card st-rule"><span class="st-rule-n">2</span><h4>Bestem kjøretiden steg for steg</h4>
+          <p class="small">Definer alle variabler (<code>n, k, N, d, s, h</code>). Tell verste <i>og</i> beste/forventet tilfelle, og se etter skjulte kall eller tilbakesteg.</p></div>
+        <div class="card st-rule"><span class="st-rule-n">3</span><h4>Koble til en pensumalgoritme</h4>
+          <p class="small">Nabobytter → Insertion/Bubble. Rotasjoner → AVL. Fast heltallsområde → Bucket sort. Probing → Linear probing. Si både likhet og forskjell.</p></div>
+        <div class="card st-rule"><span class="st-rule-n">4</span><h4>Sjekk egenskapene</h4>
+          <p class="small">Stabil (bytter bare naboer ved <code>&gt;</code>)? In-place (ekstra minne)? Bevares BST-egenskapen? Når er Load factor lav?</p></div>
+        <div class="card st-rule"><span class="st-rule-n">5</span><h4>Drøft <i>når</i> hver strategi vinner</h4>
+          <p class="small">Sensor belønner avveininger (liten vs. stor <code>k</code>, forarbeid vs. spørring, tid vs. minne) — ikke bare «X er best».</p></div>
+      </div>
+
+      <h4 class="del" id="ukjent-cases">2. Alle 8 eksamensoppgavene — steg for steg <span class="tag merke eksbas">H2020–H2025</span></h4>
+      <p class="small muted">Velg en eksamensoppgave under for å se: (1) hvordan du forstår hva den gjør, (2) hvordan du regner ut kjøretiden, (3) hvilken pensumalgoritme den ligner på, (4) hva sensor ser etter — pluss selve eksamensoppgaven med løsning og demo.</p>
+      <div class="st-switch" role="group" aria-label="Velg eksamensoppgave" id="ukjent-btns"></div>
+      <div id="ukjent-detail" aria-live="polite"></div>
+
+      <h4 class="del" id="ukjent-drill">3. Øv selv: knekk ukjente algoritmer og strategier <span class="tag merke kjerne">drill</span></h4>
+      <p class="small muted">10 oppgaver der du øver på å lese ukjent kode, finne verste/beste kjøretid, kjenne igjen pensum-slektskap, vurdere stabilitet og velge riktig strategi.</p>
+      <div id="quiz-ukjent"></div>
     </section>
 
     <!-- ===================== P OG NP ===================== -->
@@ -653,27 +699,28 @@
     <p class="muted small">IN2010 · Blokk 7 · Strategi. Egne forklaringer og demoer basert på pensum. Eksamensoppgavene er gjengitt ordrett fra eksamensarkene (UiO, IN2010), med kildelinje og eventuelle avvik på hvert kort.</p>
   </footer>
 
-  <script src="assets/js/core.js?v=20261201a"></script>
-<script src="assets/js/eksamensvekt.js?v=20261201a"></script>
-  <script src="assets/js/symboler.js?v=20261201a"></script>
-  <script src="assets/js/begreper-data.js?v=20261201a"></script>
-  <script src="assets/js/begrep-tips.js?v=20261201a"></script>
-  <script src="assets/js/data-tf.js?v=20261201a"></script>
-  <script src="assets/js/pseudocode.js?v=20261201a"></script>
-  <script src="assets/js/stepplayer.js?v=20261201a"></script>
-  <script src="assets/js/varline.js?v=20261201a"></script>
-  <script src="assets/js/viz-bars.js?v=20261201a"></script>
-  <script src="assets/js/viz-graph.js?v=20261201a"></script>
-  <script src="assets/js/data-algos.js?v=20261201a"></script>
-  <script src="assets/js/data-grafer.js?v=20261201a"></script>
-  <script src="assets/js/data-strategi.js?v=20261201a"></script>
-  <script src="assets/js/viz-hash.js?v=20261201a"></script>
-  <script src="assets/js/data-hashing.js?v=20261201a"></script>
-  <script src="assets/js/perfekt/strategi.js?v=20261201a"></script>
-  <script src="assets/js/perfekt/delt.js?v=20261201a"></script>
-  <script src="assets/js/kort/strategi.js?v=20261201a"></script>
-  <script src="assets/js/dra.js?v=20261201a"></script>
-  <script src="assets/js/data-dra.js?v=20261201a"></script>
+  <script src="assets/js/core.js?v=20261201b"></script>
+<script src="assets/js/eksamensvekt.js?v=20261201b"></script>
+  <script src="assets/js/symboler.js?v=20261201b"></script>
+  <script src="assets/js/begreper-data.js?v=20261201b"></script>
+  <script src="assets/js/begrep-tips.js?v=20261201b"></script>
+  <script src="assets/js/data-tf.js?v=20261201b"></script>
+  <script src="assets/js/pseudocode.js?v=20261201b"></script>
+  <script src="assets/js/stepplayer.js?v=20261201b"></script>
+  <script src="assets/js/varline.js?v=20261201b"></script>
+  <script src="assets/js/viz-bars.js?v=20261201b"></script>
+  <script src="assets/js/viz-graph.js?v=20261201b"></script>
+  <script src="assets/js/data-algos.js?v=20261201b"></script>
+  <script src="assets/js/data-grafer.js?v=20261201b"></script>
+  <script src="assets/js/data-strategi.js?v=20261201b"></script>
+  <script src="assets/js/data-ukjent.js?v=20261201b"></script>
+  <script src="assets/js/viz-hash.js?v=20261201b"></script>
+  <script src="assets/js/data-hashing.js?v=20261201b"></script>
+  <script src="assets/js/perfekt/strategi.js?v=20261201b"></script>
+  <script src="assets/js/perfekt/delt.js?v=20261201b"></script>
+  <script src="assets/js/kort/strategi.js?v=20261201b"></script>
+  <script src="assets/js/dra.js?v=20261201b"></script>
+  <script src="assets/js/data-dra.js?v=20261201b"></script>
   <script>
   (function () {
     "use strict";
@@ -818,6 +865,89 @@
       { q: "Når er det grådige valget i Dijkstra trygt?", options: ["Alltid", "Når grafen er urettet", "Når ingen kanter har negativ vekt", "Når grafen er en DAG"], answer: 2,
         explain: "Uten negative kanter kan ingen senere vei bli kortere enn den vi låste. Med negative kanter bruker vi Bellman-Ford." }
     ]);
+
+    /* ===================== UKJENT & DRØFTING ===================== */
+    IN.explain("#intro-ukjent", t(
+      "På eksamen får du ofte se en helt ny oppskrift du ikke har sett før. Ikke få panikk! Prøv den på tre–fire små tall først, se hva den ligner på av det du allerede kan, og tell hvor mange steg den bruker.",
+      "Du trenger ikke pugge Gnome sort eller Anti-AVL utenat — poenget er metoden: kjør koden på et lite eksempel, finn invarianten, regn ut kjøretiden i verste og beste tilfelle, koble den til nærmeste pensumalgoritme, og drøft når hver strategi vinner.",
+      "Sensorveiledningene belønner fire faste elementer i analyse- og drøftingsoppgaver: (1) presis forklaring av virkemåte/invariant, (2) korrekt kjøretid og minne med definerte variabler og begrunnelse, (3) eksplisitt plassering mot pensumalgoritmer (f.eks. Gnome ↔ Insertion, Anti-AVL ↔ AVL, Bucket queue ↔ Bucket sort), og (4) tydelig vurdering av egenskaper og når ulike strategier lønner seg."
+    ), { label: "Nivå:" });
+
+    (function ukjentFane() {
+      var UK = IN.UKJENT;
+      if (!UK) return;
+      var SIDE_SCRIPTS = {
+        sortering: ["assets/js/viz-buckets.js", "assets/js/perfekt/sortering.js", "assets/js/kort/sortering.js"],
+        traer: ["assets/js/viz-tree.js", "assets/js/data-traer.js", "assets/js/perfekt/traer.js", "assets/js/kort/traer.js"],
+        hashing: ["assets/js/perfekt/hashing.js", "assets/js/kort/hashing.js"],
+        heap: ["assets/js/viz-buckets.js", "assets/js/viz-tree.js", "assets/js/data-heap.js", "assets/js/perfekt/heap.js", "assets/js/kort/heap.js"],
+        strategi: []
+      };
+      var loaded = {};
+      function loadSide(side) {
+        if (loaded[side]) return loaded[side];
+        var list = SIDE_SCRIPTS[side] || [];
+        loaded[side] = list.length ? IN.loadScripts(list).catch(function (e) { delete loaded[side]; throw e; }) : Promise.resolve();
+        return loaded[side];
+      }
+
+      var host = qs("#ukjent-detail");
+      function renderCase(c) {
+        IN.clear(host);
+        var wrap = el("div", { class: "card", style: "margin-top:.6rem" });
+        wrap.appendChild(el("div", { class: "uk-head" }, [
+          el("h4", { text: c.kortTittel }),
+          el("span", { class: "tag merke eksbas", text: c.kat }),
+          el("span", { class: "tag", text: c.poeng })
+        ]));
+
+        var grid = el("div", { class: "uk-grid" });
+        function box(title, items, ordered) {
+          var b = el("div", { class: "uk-box" });
+          b.appendChild(el("h5", { text: title }));
+          if (typeof items === "string") {
+            b.appendChild(el("p", { class: "small", html: items }));
+          } else {
+            var list = el(ordered ? "ol" : "ul", { class: "small" });
+            items.forEach(function (h) { list.appendChild(el("li", { html: h })); });
+            b.appendChild(list);
+          }
+          return b;
+        }
+        grid.appendChild(box("1. Slik forstår du hva den gjør", c.forstaa, true));
+        grid.appendChild(box("2. Slik bestemmer du kjøretiden", c.kjoretid, false));
+        grid.appendChild(box("3. Hvilken pensumalgoritme ligner den på?", c.ligner));
+        grid.appendChild(box("4. Hva du bør se etter (sensorfeller)", c.seEtter, false));
+        wrap.appendChild(grid);
+
+        var cardHost = el("div");
+        cardHost.appendChild(el("p", { class: "small muted", text: "Laster eksamensoppgaven med løsning og demo …" }));
+        wrap.appendChild(cardHost);
+        wrap.appendChild(el("p", { class: "small muted", style: "margin:.5rem 0 0", html: 'Full kontekst på emnesiden: <a href="' + c.emneLenke + '">' + c.label + " →</a>" }));
+        host.appendChild(wrap);
+        if (IN.symbolTips) IN.symbolTips(wrap);
+
+        loadSide(c.side).then(function () {
+          IN.clear(cardHost);
+          var entry = IN.kortData && IN.kortData.find(c.side, c.kortId);
+          if (!entry) {
+            cardHost.appendChild(el("p", { class: "small", html: 'Åpne oppgaven på emnesiden: <a href="' + c.emneLenke + '">' + c.kortTittel + " →</a>" }));
+            return;
+          }
+          try {
+            IN.kortData.build(cardHost, entry, { variant: "flat", utenId: true });
+          } catch (err) {
+            cardHost.appendChild(el("p", { class: "small", html: 'Åpne oppgaven på emnesiden: <a href="' + c.emneLenke + '">' + c.kortTittel + " →</a>" }));
+          }
+        }, function () {
+          IN.clear(cardHost);
+          cardHost.appendChild(el("p", { class: "small", html: 'Åpne oppgaven på emnesiden: <a href="' + c.emneLenke + '">' + c.kortTittel + " →</a>" }));
+        });
+      }
+
+      switchRow(qs("#ukjent-btns"), UK.CASES, renderCase);
+      IN.quiz("#quiz-ukjent", UK.DRILL);
+    })();
 
     /* ===================== P OG NP ===================== */
     IN.explain("#intro-pnp", t(
