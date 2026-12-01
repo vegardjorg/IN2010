@@ -899,7 +899,17 @@
     function restore() {
       try {
         var s = JSON.parse(IN.store.get(storeKey, "null"));
-        if (!s || !Array.isArray(s.a) || s.a.length !== units.length) return;
+        if (!s || !Array.isArray(s.a)) return;
+        if (s.a.length !== units.length) {
+          if (!manual || !s.a.every(function (a) { return typeof a === "string"; }) || !units.length) return;
+          units.forEach(function (u, i) { u.set(s.a[i] || ""); });
+          if (s.a.length > units.length) {
+            var last = units[units.length - 1];
+            last.set([last.get()].concat(s.a.slice(units.length)).filter(Boolean).join("\n\n"));
+          }
+          body.appendChild(el("p", { class: "insp-man small muted", role: "status", text: "Antall svarfelt er endret. Tidligere tekst er bevart som utkast. Kontroller fordelingen mellom feltene og vurder på nytt." }));
+          return;
+        }
         var same = s.h === fpr || s.h === legacyFpr;
         if (!same && (!manual || !s.a.every(function (a) { return typeof a === "string"; }))) return;
         units.forEach(function (u, i) { u.set(s.a[i]); });
@@ -1061,7 +1071,7 @@
 
     // Lagre underveis (uten å rette)
     wrap.addEventListener("change", function () {
-      if (o.mock && !manual && checked) {
+      if (!manual && checked) {
         checked = false; IN.clear(res); IN.clear(fasitBox);
         units.forEach(function (u) { if (u.mark) u.mark(""); });
         if (IN.progress) IN.progress.set("kort:" + IN.pageId() + ":o-" + key, { status: null });
@@ -1069,7 +1079,10 @@
       }
       if (!checked) persist();
     });
-    wrap.addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA" || e.target.type === "text") { if (!checked) persist(); } });
+    wrap.addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA" || e.target.type === "text") {
+      if (!manual && checked) wrap.dispatchEvent(new Event("change", { bubbles: true }));
+      if (!checked) persist();
+    } });
     restore();
     if (manual) {
       wrap.addEventListener("focusout", function (e) {

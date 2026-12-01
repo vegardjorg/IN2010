@@ -14,7 +14,7 @@
       matrix(p,columns,rows,9);
     },
     "H2022-4":function(p){
-      p.inspera={type:"T",felt:[{etikett:"(a) Nummer på treet",svar:["5","(5)"]},{etikett:"(b) Sum av trenumrene",svar:["6"]},{etikett:"(c) Sum av trenumrene",svar:["11"]}],regel:{riktig:2,feil:0,blankt:0,min:0,maks:6},regelTekst:"2 poeng per riktig deloppgave. Ingen minuspoeng."};
+      p.inspera={type:"T",felt:[{etikett:"(a) Nummer på treet",godta:["5","(5)"]},{etikett:"(b) Sum av trenumrene",godta:["6"]},{etikett:"(c) Sum av trenumrene",godta:["11"]}],regel:{riktig:2,feil:0,blankt:0,min:0,maks:6},regelTekst:"2 poeng per riktig deloppgave. Ingen minuspoeng."};
     },
     "H2022-6":function(p){
       var cols=["O(1)","O(|V| + |E|)","O((|V| + |E|) · log |V|)","O(|V| · |E|)"],names=["DFSFull","Prim","TopSort","BellmanFord"],answers=[1,2,1,3];

@@ -7,6 +7,14 @@
       { key: "H2025-3", title: "Sykler i grafer · 11 poeng" }, { key: "H2025-4", title: "Anti-AVL · 12 poeng" },
       { key: "H2025-5", title: "Level-order · 12 poeng" }, { key: "H2025-6", title: "Finn k minste · 12 poeng" },
       { key: "H2025-7", title: "Kollektivtilbudet i Oslo · 15 poeng" }],
+    subtitles: {
+      "H2025-2": ["Sett inn nøkkel/verdi-parene", "Forklar og skriv innsettingsalgoritmen", "Analyser kjøretiden"],
+      "H2025-3": ["Sykler i en urettet graf", "Sykler i en rettet graf"],
+      "H2025-4": ["Sett inn tallene og tell rotasjonene", "Beskriv formen på Anti-AVL-trær", "Er søketreegenskapen bevart?", "Kjøretid for oppslag", "Sammenlign innsetting med vanlig AVL"],
+      "H2025-5": ["Level-order fra et heap-array", "Level-order i et binært søketre", "Kjøretid for begge traverseringene", "Sammenlign input-treet og output-treet"],
+      "H2025-6": ["Finn k minste i O(k · n)", "Finn k minste i O(n log n)", "Heapløsning for k minste"],
+      "H2025-7": ["Forklar sammenhengende og urettet", "Nåbarhet når lange strekninger stenges", "Finn minste terskelverdi k", "Tål bortfall av én holdeplass", "Oppdag negative sykler"]
+    },
     keywords: {
       "SET-H2025-1": [[["presis", "entydig", "oppskrift"]], [["steg", "endelig", "terminer"]], [["problem", "input", "output"]], [["organiser", "lagre", "struktur"]], [["operasjon", "effektiv", "oppslag", "tilgang"]]],
       "SET-H2025-2-c": [[["o n", "lineaer", "verste"]], [["o 1", "konstant", "forventet"]]],

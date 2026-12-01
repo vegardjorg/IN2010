@@ -5,7 +5,8 @@
   "use strict";
   var IN = window.IN, el = IN.el, sets = IN.EXAM_SETS || {};
   var requested = document.body.dataset.examYear || new URLSearchParams(location.search).get("aar");
-  var year = sets[requested] ? requested : Object.keys(sets).sort().reverse()[0];
+  var latest = Object.keys(sets).filter(function (y) { return /^H\d{4}$/.test(y); }).sort().reverse()[0];
+  var year = sets[requested] ? requested : latest || Object.keys(sets)[0];
   var ex = sets[year], host = IN.qs("#exam-set"), cards = [], items = [], scores = {};
   var summary = IN.qs("#exam-summary"), jumps = IN.qs("#exam-jumps");
   if (!ex) { host.textContent = "Ingen eksamenssett er lastet."; return; }
@@ -87,6 +88,11 @@
       p.losning = null; p.kjerne = null; p.tips = null;
       p.perfekt = pfPart(pf, del); p.deler = del ? [del] : null;
       p.points = canSplit ? +/([\d.,]+)\s*p/.exec(part.querySelector(".et-p").textContent)[1].replace(",", ".") : d.points;
+      if (canSplit) {
+        var shortTitle = ex.subtitles && ex.subtitles[group.key] && ex.subtitles[group.key][index];
+        var questionText = text(part.innerHTML.replace(/<span class="et-p">[\s\S]*?<\/span>/g, "")).replace(/\s+/g, " ").trim();
+        p.title = shortTitle || (questionText.length > 105 ? questionText.slice(0, 102).replace(/\s+\S*$/, "") + "…" : questionText);
+      }
       var node = original.cloneNode(true);
       if (canSplit) {
         var list = IN.qsa(".et-parts > li:not(.et-note)", node);
@@ -116,12 +122,13 @@
   IN.EXAM_SESSION = { splitSource: splitSource, source: source, items: items, cards: cards, ex: ex };
   IN.qs("#exam-title").textContent = ex.title || "Eksamen " + year;
   document.title = (ex.title || year) + " – IN2010";
-  IN.qs("#exam-meta").textContent = [ex.date, (ex.minutes || 240) + " minutter", (ex.total || 100) + " poeng", ex.aids || "Ingen hjelpemidler"].join(" · ");
+  IN.qs("#exam-meta").textContent = [ex.date, "Øvingsklokke: " + (ex.minutes || 240) + " minutter", (ex.total || 100) + " poeng", ex.aids || "Ingen hjelpemidler"].join(" · ");
   var years = IN.qs("#exam-years");
-  Object.keys(sets).sort().reverse().forEach(function (y) { years.appendChild(el("a", { class: "btn sm" + (y === year ? " primary" : ""), href: sets[y].href, "aria-current": y === year ? "page" : null, text: y })); });
+  Object.keys(sets).sort(function (a,b) { return /^H/.test(a) !== /^H/.test(b) ? /^H/.test(a) ? -1 : 1 : b.localeCompare(a); }).forEach(function (y) { years.appendChild(el("a", { class: "btn sm" + (y === year ? " primary" : ""), href: sets[y].href, "aria-current": y === year ? "page" : null, text: y === "MOCK2026" ? "Prøveeksamen 2026" : y })); });
+  years.appendChild(el("a", { class: "btn sm", href: "eksamensanalyse.html", text: "Analyse av oppgavene" }));
   if (ex.missing) host.appendChild(el("aside", { class: "callout exam-missing", html: "<b>Originalmaterialet er ufullstendig</b><p>" + ex.missing + "</p><p>Manglende oppgaver er ikke erstattet av konstruerte originaloppgaver, og gir ingen øvingspoeng her.</p>" }));
   if (ex.note) host.appendChild(el("aside", { class: "callout", html: "<b>Om dette settet</b><p>" + ex.note + "</p>" }));
-  host.appendChild(el("p", { class: "small muted", text: "Oppgavetekst og sensorveiledning: UiO, IN2010, " + year + ". Figurer er tegnet på nytt i guiden. Automatiske stikkordforslag er øvingshjelp; de avgjør ikke om en algoritme er korrekt. Egenvurderte poeng er ditt anslag." }));
+  host.appendChild(el("p", { class: "small muted", text: (ex.mock ? "Egenlaget øvingssett. Ingen offisiell eksamen eller sensorveiledning for 2026. Sensorfanene viser relevante kriterier fra tidligere eksamener, ikke en offisiell vurdering av disse oppgavene. " : "Oppgavetekst og sensorveiledning: UiO, IN2010, " + year + ". Figurer er tegnet på nytt i guiden. ") + "Automatiske stikkordforslag er øvingshjelp; de avgjør ikke om en algoritme er korrekt. Egenvurderte poeng er ditt anslag." }));
   function update() {
     var auto = 0, manualScore = 0, answered = 0, reviewed = 0, max = 0;
     items.forEach(function (o, i) {
@@ -145,7 +152,8 @@
       node.appendChild(o.oppgave); var input = el("div"); node.appendChild(input); o.oppgave = node;
       var card = IN.examTask(sec, o, { side: "eksamen", progressKey: "sett:" + year + ":" + o.key });
       cards.push(card);
-      api = IN.inspera(input, o, { iKort: true, straks: false }); card._inspApi = api;
+      api = IN.inspera(input, o, { iKort: true, straks: false, utenOpphav: true }); card._inspApi = api;
+      if (ex.mock) IN.qsa('.et-fane.t-sensor .et-fane-l', card).forEach(function(n){n.textContent="Tidligere sensor";});
       var b = el("a", { class: "btn sm exam-jump", href: "#" + card.id, "data-jump": o.key, text: o.oppgave_nr.replace("Oppgave ", "") });
       b.addEventListener("click", function () { card.open = true; card._show("oppgave", false); }); jumps.appendChild(b);
     });
@@ -172,6 +180,7 @@
     var lines = ["IN2010 " + year + " – egne svar", new Date().toLocaleString("nb-NO"), "Fritekstpoeng er egenvurdert.", ""];
     items.forEach(function (o, i) { var api = cards[i]._inspApi, status = api.status(); lines.push(o.oppgave_nr + ": " + o.title + " (" + o.points + " p)"); api.answers().forEach(function (a, j) {
       if (o.inspera.type === "M") lines.push(text(o.inspera.rader[j].s) + ": " + (a == null ? "[ubesvart]" : o.inspera.kolonner[a]));
+      else if (o.inspera.type === "F1") lines.push(a == null ? "[ubesvart]" : text(o.inspera.alternativer[a]));
       else lines.push(a == null || a === "" ? "[ubesvart]" : String(a));
     }); lines.push(status && status.score != null ? "Poeng: " + status.score + (status.manual ? " (egenvurdert)" : " (auto)") : "Ikke vurdert", ""); });
     var url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8" }));
