@@ -7,8 +7,8 @@
   <title>Blokk 0 · Begreper · IN2010</title>
   <meta name="description" content="Grunnbegreper i IN2010: algoritme, datastruktur, stor O, stabil/in-place, ADT, rekursjon.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201i">
-  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201i">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201j">
+  <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261201j">
 </head>
 <body data-page="begreper">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -303,6 +303,51 @@
         rekkefølge. Begge kan lages med array eller lenket liste. Innsetting bakerst i et dynamisk array er O(1)
         amortisert, men O(n) i verste tilfelle, når arrayet er fullt og må kopieres over i et dobbelt så stort.</p>
 
+      <h4>Kjøretid per funksjon gitt ulik datastruktur</h4>
+      <p class="muted small">Samme ADT kan gi helt ulik kjøretid avhengig av hvilken datastruktur du velger. Disse tre tabellene dekker sammenligningene som oftest testes i del 1 og del 2.</p>
+
+      <h5 style="margin:.8rem 0 .3rem">1. Prioritetskø</h5>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead><tr><th>Datastruktur</th><th>insert</th><th>removeMin</th><th>peekMin</th><th>Bygg (n elem.)</th><th>Merk</th></tr></thead>
+          <tbody>
+            <tr><td><b>Binær min-heap</b> <span class="muted small">(array / pekere)</span></td><td class="mono">O(log n)</td><td class="mono">O(log n)</td><td class="mono">O(1)</td><td class="mono">O(n)</td><td>Standardvalg; begge varianter har lik tid (H2025 del 1).</td></tr>
+            <tr><td><b>AVL-tre</b></td><td class="mono">O(log n)</td><td class="mono">O(log n)</td><td class="mono">O(log n)</td><td class="mono">O(n log n)</td><td>Samme tid for insert/removeMin som heap (H2022 5e).</td></tr>
+            <tr><td><b>Bøttekø</b> <span class="muted small">(prioritet 0 … N−1)</span></td><td class="mono">O(1)</td><td class="mono">O(N)</td><td class="mono">O(N)</td><td class="mono">O(n + N)</td><td>O(1) når N er en liten konstant (H2022 10).</td></tr>
+            <tr><td><b>Sortert liste / array</b></td><td class="mono">O(n)</td><td class="mono">O(1)</td><td class="mono">O(1)</td><td class="mono">O(n log n)</td><td>Minste ved enden som fjernes i O(1) (H2025 del 1).</td></tr>
+            <tr><td><b>Usortert array / liste</b></td><td class="mono">O(1)*</td><td class="mono">O(n)</td><td class="mono">O(n)</td><td class="mono">O(n)</td><td>*Amortisert for dyn. array; removeMin må skanne alt (H2025 del 1).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h5 style="margin:.8rem 0 .3rem">2. Ordbok (map) og mengde (set)</h5>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead><tr><th>Datastruktur</th><th>Oppslag (get / contains)</th><th>Innsetting (put / add)</th><th>Sletting (remove)</th><th>Sortert iterasjon</th></tr></thead>
+          <tbody>
+            <tr><td><b>Hashtabell</b> <span class="muted small">(chaining / probing)</span></td><td class="mono">O(1) forv. (O(n) verst)</td><td class="mono">O(1) forv. amort. (O(n) verst)</td><td class="mono">O(1) forv. (O(n) verst)</td><td>Nei (O(n log n) å sortere)</td></tr>
+            <tr><td><b>AVL-tre</b> <span class="muted small">(balansert BST)</span></td><td class="mono">O(log n)</td><td class="mono">O(log n)</td><td class="mono">O(log n)</td><td>Ja, O(n) (inorder)</td></tr>
+            <tr><td><b>Vanlig BST</b> <span class="muted small">(ubalansert)</span></td><td class="mono">O(h) (O(log n)–O(n))</td><td class="mono">O(h) (O(log n)–O(n))</td><td class="mono">O(h) (O(log n)–O(n))</td><td>Ja, O(n) (inorder)</td></tr>
+            <tr><td><b>Sortert array</b></td><td class="mono">O(log n) (binærsøk)</td><td class="mono">O(n) (forskyving)</td><td class="mono">O(n) (forskyving)</td><td>Ja, O(n)</td></tr>
+            <tr><td><b>Usortert array / liste</b></td><td class="mono">O(n)</td><td class="mono">O(1) uten / O(n) med sjekk</td><td class="mono">O(n)</td><td>Nei</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h5 style="margin:.8rem 0 .3rem">3. Liste, stakk (LIFO) og kø (FIFO)</h5>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead><tr><th>Datastruktur</th><th>Indeksoppslag A[i]</th><th>Søk etter verdi</th><th>Inn / ut fremst</th><th>Inn / ut bakerst</th><th>Typisk ADT</th></tr></thead>
+          <tbody>
+            <tr><td><b>Dynamisk array</b></td><td class="mono">O(1)</td><td class="mono">O(n) (O(log n) sortert)</td><td class="mono">O(n) / O(n)</td><td class="mono">O(1) amort. / O(1)</td><td>Liste, Stakk</td></tr>
+            <tr><td><b>Enkeltlenket liste</b> <span class="muted small">(kun head)</span></td><td class="mono">O(n)</td><td class="mono">O(n)</td><td class="mono">O(1) / O(1)</td><td class="mono">O(n) / O(n)</td><td>Stakk</td></tr>
+            <tr><td><b>Enkeltlenket liste</b> <span class="muted small">(head + tail)</span></td><td class="mono">O(n)</td><td class="mono">O(n)</td><td class="mono">O(1) / O(1)</td><td class="mono">O(1) / O(n)</td><td>Stakk, Kø</td></tr>
+            <tr><td><b>Dobbeltlenket liste</b> <span class="muted small">(head + tail)</span></td><td class="mono">O(n)</td><td class="mono">O(n)</td><td class="mono">O(1) / O(1)</td><td class="mono">O(1) / O(1)</td><td>Liste, Stakk, Kø, Deque</td></tr>
+            <tr><td><b>Sirkulært array</b></td><td class="mono">O(1)</td><td class="mono">O(n)</td><td class="mono">O(1) amort. / O(1)</td><td class="mono">O(1) amort. / O(1)</td><td>Kø, Deque</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <h3>Forklaring</h3>
       <div id="ex-adt"></div>
 
@@ -400,18 +445,18 @@
 
   <footer class="footer">IN2010-guide · Blokk 0 · Begreper</footer>
 
-  <script src="assets/js/core.js?v=20261201i"></script>
-<script src="assets/js/eksamensvekt.js?v=20261201i"></script>
-  <script src="assets/js/symboler.js?v=20261201i"></script>
-  <script src="assets/js/begreper-data.js?v=20261201i"></script>
-  <script src="assets/js/begrep-tips.js?v=20261201i"></script>
-  <script src="assets/js/data-tf.js?v=20261201i"></script>
-  <script src="assets/js/pseudocode.js?v=20261201i"></script>
-  <script src="assets/js/stepplayer.js?v=20261201i"></script>
-  <script src="assets/js/varline.js?v=20261201i"></script>
-  <script src="assets/js/viz-bars.js?v=20261201i"></script>
-  <script src="assets/js/perfekt/begreper.js?v=20261201i"></script>
-  <script src="assets/js/kort/begreper.js?v=20261201i"></script>
+  <script src="assets/js/core.js?v=20261201j"></script>
+<script src="assets/js/eksamensvekt.js?v=20261201j"></script>
+  <script src="assets/js/symboler.js?v=20261201j"></script>
+  <script src="assets/js/begreper-data.js?v=20261201j"></script>
+  <script src="assets/js/begrep-tips.js?v=20261201j"></script>
+  <script src="assets/js/data-tf.js?v=20261201j"></script>
+  <script src="assets/js/pseudocode.js?v=20261201j"></script>
+  <script src="assets/js/stepplayer.js?v=20261201j"></script>
+  <script src="assets/js/varline.js?v=20261201j"></script>
+  <script src="assets/js/viz-bars.js?v=20261201j"></script>
+  <script src="assets/js/perfekt/begreper.js?v=20261201j"></script>
+  <script src="assets/js/kort/begreper.js?v=20261201j"></script>
   <script>
   (function () {
     var IN = window.IN, el = IN.el, qs = IN.qs;
