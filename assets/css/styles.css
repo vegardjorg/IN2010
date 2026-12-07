@@ -2152,6 +2152,7 @@ body[data-page="strategi"] .bigo-compact .bigo-val { white-space: normal; overfl
 .et-pf-dl { font-weight: 700; color: var(--color-primary); margin-bottom: .2rem; overflow-wrap: anywhere; }
 .et-pf-main { min-width: 0; }
 .et-pf-main > * + * { margin-top: .4rem; }
+.et-pf-pas { margin: 0; padding-left: .6rem; border-left: 3px solid var(--color-outline-variant); color: var(--color-on-surface-variant); font-style: italic; }
 .et-pf-code { min-width: 0; overflow-x: auto; }
 .et-pf-code .pseudo { margin: 0; }
 .et-pf-pre {

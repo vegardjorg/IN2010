@@ -1276,10 +1276,17 @@
     if (type === "skjonn") ours.appendChild(el("p", { class: "et-pf-note", text: "Sensor vurderer denne oppgaven etter skjønn. Det finnes ikke ett fasitsvar, så dette er ett eksempel på et svar som dekker kriteriene." }));
     if (type === "mock") ours.appendChild(el("p", { class: "et-pf-note", text: "Dette er en øvingsoppgave laget for guiden, ikke en eksamensoppgave. Svaret og poengfordelingen er vårt eget anslag, ikke en sensorveiledning." }));
     if (pf.intro) ours.appendChild(el("div", { class: "et-pf-intro", html: proseHTML(pf.intro) }));
+    // Sant/usant: vis påstanden over svaret, så man slipper å huske rekkefølgen. Påstandene står i
+    // d.tf (kort) eller d.inspera.rader (eksamenssett), i samme rekkefølge som pf.svar.
+    var ins = d.inspera, erTF = ins && ins.type === "M" && String(ins.kolonner) === "Sant,Usant";
+    var pas = d.tf || (erTF && ins.rader) || null;
+    if (!pas || !pf.svar || pas.length !== pf.svar.length) pas = null;
     filterDeler(pf.svar, deler).forEach(function (sv) {
       var box = el("div", { class: "et-pf-del" });
       if (sv.del) box.appendChild(el("div", { class: "et-pf-dl", text: sv.del }));
       var main = el("div", { class: "et-pf-main" });
+      var rad = pas && pas[pf.svar.indexOf(sv)];
+      if (rad && rad.s) main.appendChild(el("p", { class: "et-pf-pas", html: String(rad.s).replace(/^\s*(\(\s*[a-z0-9]+\s*\)|[0-9]+\.)\s*/i, "") }));
       if (sv.tekst) main.appendChild(el("div", { class: "et-pf-txt", html: proseHTML(sv.tekst) }));
       if (sv.kode) { var ch = el("div", { class: "et-pf-code" }); main.appendChild(ch); codeBlock(ch, sv.kode); }
       if (sv.fig) {
@@ -2013,7 +2020,7 @@
      mellomlager ved oppstart, når fanen blir synlig igjen og hver halvtime. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
-  IN.VERSION = "20261202a";
+  IN.VERSION = "20261206a";
   function initVersionCheck() {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     var DISMISS = "in2010:ny-versjon-skjult", last = 0, shown = null;
