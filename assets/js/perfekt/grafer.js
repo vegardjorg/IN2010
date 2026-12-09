@@ -407,6 +407,34 @@
   };
 
   /* ---------- H2025 3 · Sykler i grafer (11 poeng) ---------- */
+  // Byggeklosser for H2025-forklaringene: hovedidé først, så steg, så feller
+  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
+  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
+  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
+  function steg(items) { return "<ol>" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
+  // Små grafer side om side, hver med en tekst over (viz-graph.js). panels: [{ lbl, g, st, scale }]
+  function grafRad(h, panels, aria) {
+    var row = document.createElement("div");
+    row.className = "tr-rekke";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", aria);
+    panels.forEach(function (p) {
+      var cell = document.createElement("div"), lbl = document.createElement("div"), gh = document.createElement("div");
+      cell.className = "tr-rekke-celle"; lbl.className = "tr-rekke-lbl small"; lbl.textContent = p.lbl;
+      cell.appendChild(lbl); cell.appendChild(gh); row.appendChild(cell);
+      var st = { g: p.g }; for (var k in (p.st || {})) st[k] = p.st[k];
+      IN.vizGraph(gh, st, { scale: p.scale || 0.95, ariaLabel: p.lbl + ": " + p.aria });
+    });
+    h.appendChild(row);
+  }
+  // Figur med grafer. pre(h) tegner noe først (f.eks. en hjelpeprosedyre). Uten viz-graph.js skjules grafene.
+  function grafFig(cap, aria, panels, pre) {
+    return { cap: cap, draw: function (h) {
+      if (pre) { var ph = document.createElement("div"); h.appendChild(ph); pre(ph); }
+      if (!IN.vizGraph) { if (!pre && h.parentNode) h.parentNode.hidden = true; return; }
+      grafRad(h, panels, aria);
+    } };
+  }
   var CYC_U = PC("isCyclicUndirected", "G", "En urettet graf G = (V, E)", "Returnerer true hvis grafen inneholder en sykel, og false ellers",
     [[1, "visited ← empty set"], [1, "for u ∈ V do"], [2, "if u ∉ visited then"], [3, "if HasCycleFrom(G, null, u, visited) then return true"], [1, "return false"]]);
   var CYC_F = PC("HasCycleFrom", "G, p, u, visited", null, null,
@@ -414,23 +442,71 @@
   var CYC_D = PC("isCyclicDirected", "G", "En rettet graf G = (V, E)", "Returnerer true hvis grafen inneholder en sykel, og false ellers",
     [[1, "stack ← empty stack"], [1, "processed ← 0"], [1, "for v ∈ V do"], [2, "inDeg[v] ← indegree(v)"], [2, "if inDeg[v] = 0 then stack.push(v)"], [1, "while stack is not empty do"], [2, "u ← stack.pop()"], [2, "processed ← processed + 1"],
      [2, "for (u, v) ∈ E do"], [3, "inDeg[v] ← inDeg[v] − 1"], [3, "if inDeg[v] = 0 then stack.push(v)"], [1, "return processed < |V|"]]);
+  // Eksempelgrafer til figurene (egne, ikke fra arket)
+  var G3A = { directed: false, nodes: [N("a", 0, 0), N("b", 100, 0), { id: "c", x: 50, y: 80, lp: "b" }, N("d", 150, 80)], edges: [["a", "b"], ["b", "c"], ["c", "a"], ["c", "d"]] };
+  var G3T = { directed: false, nodes: [N("x", 0, 0), N("y", 90, 0), N("z", 180, 0)], edges: [["x", "y"], ["y", "z"]] };
+  var G3C = { directed: true, nodes: [N("a", 0, 40), N("b", 90, 0), N("c", 180, 40), N("d", 90, 80)], edges: [["a", "b"], ["b", "c"], ["c", "d"], ["d", "b"]] };
+  var G3R = { directed: true, nodes: [N("a", 0, 40), N("b", 90, 0), N("c", 90, 80), N("d", 180, 40)], edges: [["a", "b"], ["a", "c"], ["b", "d"], ["c", "d"]] };
   P["H2025-3"] = {
     type: "eksamen",
     svar: [
-      { del: "(a)", tekst: "<p>Dybde-først søk fra hver node vi ikke har besøkt (grafen kan ha flere komponenter). Finner vi en nabo som alt er besøkt, og som <b>ikke er forelderen</b> vi kom fra, har vi funnet en sykel. Forelderen må hoppes over, fordi kanten {p, u} står i nabolista til u i en urettet graf. Et alternativ er å telle komponentene c: grafen har en sykel hvis og bare hvis |E| &gt; |V| − c.</p>",
-        kode: CYC_U, fig: pfig(CYC_F), fasitVerdi: "true",
-        kjoretid: "O(|V| + |E|), som DFSFull",
-        poeng: ["DFS som oppdager en besøkt nabo", "unntaket for forelderen", "O(|V| + |E|), godt formidlet med pseudokode"] },
-      { del: "(b)", tekst: "<p>Topologisk sortering med inngrader, der vi bare teller hvor mange noder som blir behandlet. Noder på en sykel får aldri inngrad 0. Blir ikke alle nodene behandlet, finnes det en sykel. Andre lineære løsninger er et dybde-først søk med tre tilstander, eller å se etter en sterkt sammenhengende komponent med mer enn én node.</p>",
-        kode: CYC_D, fasitVerdi: "true",
-        kjoretid: "O(|V| + |E|)",
-        poeng: ["topologisk sortering som oppdager sykler", "O(|V| + |E|), godt formidlet med pseudokode"] }
+      { del: "(a)",
+        tekst: hoved("Gjør et dybde-først søk. Treffer du en nabo som allerede er besøkt, og som ikke er noden du kom fra, har du funnet en annen vei tilbake: en sykel.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Gå gjennom alle nodene, og start et søk fra hver node som ikke er besøkt. Grafen kan ha flere komponenter, og sykelen kan ligge i hvilken som helst av dem.",
+            "I søket fra u: merk u som besøkt, og se på hver nabo v.",
+            "Er v forelderen p, altså noden vi kom fra, hopper vi over den. I en urettet graf står kanten {p, u} også i nabolista til u, og å gå samme kant tilbake er ingen sykel.",
+            "Er v besøkt fra før, lukker kanten {u, v} en sykel, og vi svarer true. Ellers søker vi videre fra v, med u som forelder.",
+            "Finner ingen av søkene en slik kant, svarer vi false."
+          ]) +
+          "<p><b>Eksempel</b> (figuren under koden): søket går a, b, c. Fra c ser vi a, som er besøkt og ikke er forelderen b. Kanten {c, a} lukker sykelen a, b, c, a.</p>" +
+          "<p>Et alternativ uten søk etter kanter er å telle komponentene c: grafen har en sykel hvis og bare hvis |E| &gt; |V| − c.</p>",
+        kode: CYC_U,
+        fig: grafFig("Blå kanter er kantene søket har fulgt. Til venstre lukker den røde stiplede kanten {c, a} en sykel. Til høyre er kanten fra y tilbake til x bare veien søket kom, så den teller ikke",
+          "To eksempler på dybde-først søk i en urettet graf", [
+            { lbl: "Sykel: c ser a", aria: "a, b og c er besøkt, søket står i c og ser kanten tilbake til a", g: G3A, st: { nodes: { a: "seen", b: "seen", c: "cur" }, edges: { "a>b": "tree", "b>c": "tree", "c>a": "back" }, lab: { c: "p = b" } } },
+            { lbl: "Ingen sykel: x er forelderen", aria: "søket står i y og ser kanten tilbake til forelderen x", g: G3T, st: { nodes: { x: "seen", y: "cur" }, edges: { "x>y": "hot" }, lab: { y: "p = x" } } }
+          ], function (ph) { if (IN.pseudo) IN.pseudo.render(ph, CYC_F, { tooltips: false }); }),
+        fasitVerdi: "true",
+        etter: kt("O(|V| + |E|). Hver node blir besøkt én gang, og hver kant blir sett høyst to ganger, én gang fra hver ende. Det er det samme som et vanlig dybde-først søk") + felle([
+          "Å glemme unntaket for forelderen. Da svarer algoritmen true for alle grafer med minst én kant, og sensor trekker 2 poeng.",
+          "Å bare søke fra én node. Grafen trenger ikke være sammenhengende, så sykelen kan ligge i en annen komponent.",
+          "Å starte hvert søk med en ny, tom visited. Da kan hvert søk gå gjennom hele grafen, og det blir O(|V| · (|V| + |E|)), som gir høyst 3 poeng."
+        ]),
+        poeng: ["DFS som oppdager en besøkt nabo", "unntaket for forelderen", "O(|V| + |E|), godt formidlet med pseudokode"],
+        hvorfor: {
+          eli5: "<p>Kommer du til et sted du har vært før, uten å bare snu og gå samme vei tilbake, har du gått i ring.</p>",
+          normal: "<p>Svaret har det sensor ser etter: et dybde-først søk i O(|V| + |E|), unntaket for forelderen (ellers trekkes 2 poeng), og et nytt søk fra hver ubesøkt node, så alle komponentene blir sjekket.</p>",
+          teknisk: "<p>I et dybde-først søk i en urettet graf følger vi enten en kant til en ny node, eller vi ser en kant til en node som allerede er besøkt. Er den noden ikke forelderen, finnes det to ulike veier mellom u og v, og til sammen blir de en sykel. Uten sykler er grafen en skog, og da er |E| = |V| − c.</p>"
+        } },
+      { del: "(b)",
+        tekst: hoved("Bruk topologisk sortering med inngrader. Noder på en sykel venter på hverandre og får aldri inngrad 0. Blir ikke alle nodene behandlet, finnes det en sykel.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Tell inngraden til hver node, og legg alle nodene med inngrad 0 på en stakk.",
+            "Ta en node u av stakken og tell den som behandlet. For hver kant (u, v) trekker vi 1 fra inngraden til v. Blir den 0, legges v på stakken.",
+            "Når stakken er tom, sammenligner vi: er færre enn |V| noder behandlet, finnes det en sykel."
+          ]) +
+          "<p><b>Eksempel</b> (venstre graf i figuren): bare a har inngrad 0. Når a er behandlet, har b fortsatt inngrad 1, fra d. Stakken er tom etter 1 av 4 noder, så svaret er true.</p>" +
+          "<p>Andre lineære løsninger: se etter en sterkt sammenhengende komponent med mer enn én node, eller et dybde-først søk som skiller mellom noder som er uoppdaget, under behandling og ferdige.</p>",
+        kode: CYC_D,
+        fig: grafFig("Til venstre: b, c og d venter på hverandre i ring og får aldri inngrad 0 (tallet ved noden). Til høyre: ingen sykel, men d nås både via b og via c",
+          "To rettede grafer, med og uten sykel", [
+            { lbl: "Sykel: stopper etter a", aria: "a er behandlet, b, c og d har inngrad 1 og står i en ring", g: G3C, st: { nodes: { a: "done", b: "warn", c: "warn", d: "warn" }, edges: { "a>b": "dim", "b>c": "back", "c>d": "back", "d>b": "back" }, lab: { b: "1", c: "1", d: "1" } } },
+            { lbl: "Ingen sykel, to veier til d", aria: "a peker til b og c, som begge peker til d", g: G3R, st: { nodes: { a: "done", b: "done", d: "done", c: "cur" }, edges: { "a>b": "tree", "b>d": "tree", "a>c": "tree", "c>d": "hot" } } }
+          ]),
+        fasitVerdi: "true",
+        etter: kt("O(|V| + |E|). Hver node legges på stakken høyst én gang, og hver kant gir én nedtelling av en inngrad") + felle([
+          "Å gjenbruke (a). I en rettet graf kan en kant peke til en node som er besøkt, uten at det finnes en sykel, som kanten fra c til d i figuren. Bruker du dybde-først søk, er det bare en kant til en node som er <b>under behandling</b> som gir en sykel.",
+          "Å sjekke om en node er under behandling ved å lete gjennom stakken. Det gir O(|V| · (|V| + |E|)) og høyst 3 poeng.",
+          "Å snu svaret. Sykel betyr at <i>færre</i> enn |V| noder ble behandlet, så returner processed &lt; |V|."
+        ]),
+        poeng: ["topologisk sortering som oppdager sykler", "O(|V| + |E|), godt formidlet med pseudokode"],
+        hvorfor: {
+          eli5: "<p>Tenk på oppgaver som venter på hverandre. Venter noen på hverandre i ring, blir ingen av dem klare til å starte.</p>",
+          normal: "<p>Sensor gir inntil 6 poeng for en korrekt løsning i O(|V| + |E|) som er godt formidlet med pseudokode. Topologisk sortering er løsningen sensorveiledningen kaller mest naturlig.</p>",
+          teknisk: "<p>G er uten sykler hvis og bare hvis topologisk sortering behandler alle |V| nodene. Se på den første noden på en sykel som eventuelt blir behandlet. Forgjengeren dens på sykelen er ikke behandlet ennå, så kanten derfra er ikke talt ned, og inngraden kan ikke være 0. Altså blir ingen av nodene på sykelen behandlet.</p>"
+        } }
     ],
-    hvorfor: {
-      eli5: "<p>(a): Kommer du til et sted du har vært, uten å snu, har du gått i ring. (b): Hvis noen venter på hverandre i ring, blir de aldri ferdige.</p>",
-      normal: "<p>Sensorveiledningen trekker 2 poeng i (a) hvis forelderen ikke hoppes over. Løsninger i O(|V| · (|V| + |E|)) gir opp til 3 poeng i begge deloppgavene.</p>",
-      teknisk: "<p>(a): i et DFS-tre for en urettet graf er hver kant enten en kant i DFS-treet eller en tilbakekant. En tilbakekant (til en besøkt node som ikke er forelderen) lukker en sykel. (b): G er en DAG hvis og bare hvis topologisk sortering behandler alle |V| nodene.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2025 3",
       deler: [
@@ -454,31 +530,130 @@
   };
 
   /* ---------- H2025 7 · Kollektivtilbudet i Oslo (15 poeng) ---------- */
+  // Egen eksempelgraf til figurene (arket har ingen graf). Minimalt spenntre: {A, C}, {C, D}, {A, B}, {D, E}, største vekt 6.
+  var OSLO_N = [N("A", 0, 50), N("B", 110, 0), N("C", 110, 100), N("D", 220, 50), N("E", 320, 100)];
+  var OSLO = { directed: false, nodes: OSLO_N, edges: [["A", "B", 4], ["A", "C", 2], ["B", "C", 5], ["B", "D", 10], ["C", "D", 3], ["D", "E", 6], ["C", "E", 8]] };
+  var OSLO_UTEN_CE = { directed: false, nodes: OSLO_N, edges: OSLO.edges.filter(function (e) { return !(e[0] === "C" && e[1] === "E"); }) };
+  var PRIS = { directed: true, nodes: [N("A", 0, 90), N("B", 110, 0), N("C", 220, 90)],
+    edges: [["A", "B", "−2"], ["B", "A", 3], ["B", "C", 1], ["C", "B", 2], ["C", "A", "−1"], ["A", "C", 4]] };
   P["H2025-7"] = {
     type: "eksamen",
     svar: [
-      { del: "(a)", tekst: "<ul><li><b>Sammenhengende:</b> du kan reise mellom to vilkårlige holdeplasser med kollektivtilbudet.</li><li><b>Urettet:</b> har du reist en strekning, kan du alltid reise samme strekning tilbake.</li></ul>", poeng: ["begge egenskapene forklart for en reisende"] },
-      { del: "(b)", tekst: "<p>Strekninger med reisetid <b>over</b> k er stengt. Vi gjør et dybde-først søk (bredde-først virker like godt) fra en vilkårlig holdeplass og bruker bare kanter med w(u, v) ≤ k. Når alle holdeplassene nås, er det mulig å reise mellom alle par.</p>",
+      { del: "(a)",
+        tekst: hoved("Oversett hver grafegenskap til noe en reisende merker.") +
+          "<ul><li><b>Sammenhengende:</b> du kan reise mellom to vilkårlige holdeplasser med kollektivtilbudet.</li><li><b>Urettet:</b> har du reist en strekning, kan du alltid reise samme strekning tilbake.</li></ul>",
+        etter: felle(["Å gjenta definisjonen fra grafteorien. Oppgaven spør hva egenskapene betyr for en som reiser, så svar med holdeplasser og strekninger."]),
+        poeng: ["begge egenskapene forklart for en reisende"],
+        hvorfor: {
+          eli5: "<p>Sammenhengende: du kommer deg overalt. Urettet: du kommer deg alltid hjem igjen samme vei.</p>",
+          normal: "<p>Sensor gir inntil 1 poeng, og svaret forklarer begge egenskapene med ord fra hverdagen.</p>",
+          teknisk: "<p>Sammenhengende betyr at det finnes en sti mellom alle par av noder. Urettet betyr at kanten {u, v} kan brukes begge veier.</p>"
+        } },
+      { del: "(b)",
+        tekst: hoved("Stengte strekninger er kanter vi later som ikke finnes. Gjør ett vanlig søk fra en holdeplass, bruk bare kanter med w(u, v) ≤ k, og sjekk om alle holdeplassene ble nådd.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Start i en vilkårlig holdeplass s. Grafen er urettet, så kan s nå alle, kan også alle nå hverandre via s.",
+            "Gjør et dybde-først søk (bredde-først virker like godt), men følg bare kanter med reisetid w(u, v) ≤ k. Strekninger som <i>overstiger</i> k minutter, er stengt.",
+            "Svar true hvis og bare hvis søket nådde alle |V| holdeplassene."
+          ]) +
+          "<p><b>Eksempel</b> (figuren): med k = 5 er {B, D}, {C, E} og {D, E} stengt. Søket fra A når A, B, C og D, men ikke E, så svaret er false.</p>",
         kode: PC("CheckConnected", "G, k", "En sammenhengende, urettet og vektet graf G = (V, E) og en grense k", "true hvis alle holdeplassene henger sammen uten strekningene med vekt over k",
           [[1, "s ← an arbitrary node in V"], [1, "visited ← empty set"], [1, "add s to visited"], [1, "stack ← stack containing only s"], [1, "while stack is not empty do"], [2, "u ← stack.pop()"], [2, "for (u, v) ∈ E do"],
            [3, "if w(u, v) ≤ k and v ∉ visited then"], [4, "add v to visited"], [4, "stack.push(v)"], [1, "return |visited| = |V|"]]),
-        kjoretid: "O(|V| + |E|), og siden G er sammenhengende er |V| ≤ |E| + 1, så O(|E|)",
-        poeng: ["DFS som ignorerer kanter med vekt over k", "sjekk at alle nodene ble nådd", "O(|E|)"] },
-      { del: "(c)", tekst: "<p>Den minste k som virker, er den <b>største kantvekten i et minimalt spenntre</b>. Et minimalt spenntre minimerer også den tyngste kanten som trengs for å holde grafen sammen. Vi finner treet med Prim og tar den største vekten blant kantene. (Et alternativ er å sortere kantvektene og binærsøke etter den minste k der CheckConnected fra (b) svarer true.)</p>",
+        fig: grafFig("Eksempelgraf med k = 5. Stiplede kanter er stengt fordi vekten overstiger 5. Blå noder nås fra A, den røde noden E nås ikke",
+          "Søk som bare bruker kanter med vekt opptil k", [
+            { lbl: "k = 5: E nås ikke", aria: "kantene mellom B og D, C og E, og D og E er stengt, og E er ikke nådd", g: OSLO, scale: 1,
+              st: { nodes: { A: "src", B: "seen", C: "seen", D: "seen", E: "warn" }, edges: { "B>D": "dim", "C>E": "dim", "D>E": "dim", "A>B": "tree", "A>C": "tree", "C>D": "tree" } } }
+          ]),
+        etter: kt("O(|E|). Søket er O(|V| + |E|): hver holdeplass legges på stakken én gang, og hver strekning sjekkes fra begge ender. Grafen er sammenhengende, så |V| ≤ |E| + 1, og da er O(|V| + |E|) det samme som O(|E|)") + felle([
+          "Å bruke strekninger med vekt over k. Da gis høyst 1 poeng.",
+          "Å lese grensen feil. En strekning på nøyaktig k minutter overstiger ikke k, så den er åpen: bruk w(u, v) ≤ k.",
+          "Å søke fra hver holdeplass. Ett søk holder fordi grafen er urettet, og |V| søk gir unødvendig høy kjøretid."
+        ]),
+        poeng: ["DFS som ignorerer kanter med vekt over k", "sjekk at alle nodene ble nådd", "O(|E|)"],
+        hvorfor: {
+          eli5: "<p>Du later som de stengte veiene er borte, går så langt du kommer fra ett sted, og ser om du har vært innom alle holdeplassene.</p>",
+          normal: "<p>Sensor gir inntil 4 poeng for en løsning i O(|E|). Svaret hopper over stengte strekninger, sjekker at alle ble nådd, og begrunner hvorfor O(|V| + |E|) blir O(|E|).</p>",
+          teknisk: "<p>Vi søker i delgrafen med kantene der w(u, v) ≤ k. Den er sammenhengende hvis og bare hvis ett søk fra en vilkårlig node når alle nodene.</p>"
+        } },
+      { del: "(c)",
+        tekst: hoved("Den minste k som virker, er vekten på den <b>tyngste kanten i et minimalt spenntre</b>.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Finn et minimalt spenntre T med Prim (Kruskal virker også).",
+            "La k være den største kantvekten i T, og returner k."
+          ]) +
+          "<p><b>Hvorfor k virker:</b> alle kantene i T har vekt ≤ k, og T binder sammen alle holdeplassene. Da svarer CheckConnected(G, k) true.</p>" +
+          "<p><b>Hvorfor ingen mindre k virker:</b> fjern den tyngste kanten e fra T. Da deler T seg i to deler. Fantes det en lettere kant mellom de to delene, kunne vi byttet den inn for e og fått et lettere spenntre. Altså har alle kantene mellom delene vekt minst w(e), og med en mindre k henger ikke delene sammen.</p>" +
+          "<p><b>Eksempel</b> (figuren): spenntreet er {A, C}, {C, D}, {A, B} og {D, E}, og den tyngste kanten er {D, E} med vekt 6. Med k = 5 ble E borte i (b), med k = 6 henger alt sammen.</p>" +
+          "<p>Et alternativ er å sortere kantvektene og binærsøke etter den minste k der CheckConnected svarer true. Det blir også O(|E| · log(|V|)).</p>",
         kode: PC("FindMinimalK", "G", "En sammenhengende, urettet og vektet graf G = (V, E)", "Den minste k som gjør at CheckConnected(G, k) svarer true",
           [[1, "parents ← Prim(G)"], [1, "k ← 0"], [1, "for v ∈ V do"], [2, "if parents[v] ≠ null then"], [3, "k ← Max(k, w(parents[v], v))"], [1, "return k"]]),
-        kjoretid: "O(|E| · log(|V|)) for Prim, pluss O(|V|) for løkka",
-        poeng: ["minimalt spenntre", "største vekt i treet", "O(|E| · log(|V|))"] },
-      { del: "(d)", tekst: "<p>Garantien betyr at grafen fortsatt er sammenhengende om vi fjerner én vilkårlig holdeplass, altså at grafen er <b>2-sammenhengende</b>. Vi bruker kursets algoritme for separasjonsnoder (ett dybde-først søk med depth og low). Garantien holder hvis og bare hvis det ikke finnes noen separasjonsnoder. O(|V| + |E|).</p>", kode: "sepVertices", poeng: ["2-sammenhengende", "separasjonsnoder i O(|V| + |E|)"] },
-      { del: "(e)", tekst: "<p>Å tjene vilkårlig mye ved å reise rundt og rundt betyr en <b>negativ sykel</b>. Siden c(u, v) kan være ulik c(v, u), lar vi hver strekning {u, v} bli to rettede kanter (u, v) og (v, u) med hver sin pris. Så kjører vi <b>Bellman-Ford</b> med vektfunksjonen c fra en vilkårlig holdeplass s. Grafen er sammenhengende, så alle sykler kan nås fra s. Rapporterer Bellman-Ford en negativ sykel, går det an å tjene vilkårlig mye.</p>",
-        kode: "bellmanFord", kjoretid: "O(|V| · |E|)",
-        poeng: ["negativ sykel med Bellman-Ford", "oppgi startnode"] }
+        fig: grafFig("Kantene i det minimale spenntreet er blå. Den tyngste av dem, {D, E} med vekt 6, er markert. Den er svaret: k = 6",
+          "Minimalt spenntre med den tyngste kanten markert", [
+            { lbl: "Spenntreet gir k = 6", aria: "spenntreet har kantene A C, C D, A B og D E, og D E med vekt 6 er tyngst", g: OSLO, scale: 1,
+              st: { edges: { "A>C": "tree", "C>D": "tree", "A>B": "tree", "D>E": "hot", "B>C": "dim", "B>D": "dim", "C>E": "dim" } } }
+          ]),
+        etter: kt("O(|E| · log(|V|)) for Prim med prioritetskø. Løkka som finner den største vekten, er O(|V|)") + felle([
+          "Å returnere summen av vektene i spenntreet. Det er den største enkeltkanten vi er ute etter.",
+          "Å bruke Dijkstra. Korteste veier gjør summen langs en vei minst mulig, men sier ingenting om den tyngste kanten som trengs for å holde alt sammen.",
+          "Å prøve alle kantvektene én etter én med CheckConnected. Det er riktig, men tar O(|E|²)."
+        ]),
+        poeng: ["minimalt spenntre", "største vekt i treet", "O(|E| · log(|V|))"],
+        hvorfor: {
+          eli5: "<p>Du bygger det billigste veinettet som når alle holdeplassene. Den lengste strekningen du måtte ta med, er grensen du trenger.</p>",
+          normal: "<p>Sensor gir inntil 4 poeng for en løsning i O(|E| · log(|V|)). Svaret kjenner igjen problemet som minimalt spenntre, finner den tyngste kanten, og begrunner både at k virker og at ingen mindre k gjør det.</p>",
+          teknisk: "<p>Et minimalt spenntre gjør også den tyngste kanten så liten som mulig blant alle spenntrær. Bytteargumentet over er det samme som viser at Prim og Kruskal er riktige: den letteste kanten over et kutt kan alltid være med i et minimalt spenntre.</p>"
+        } },
+      { del: "(d)",
+        tekst: hoved("Garantien betyr at grafen henger sammen uansett hvilken holdeplass som stenges. Det er det samme som at grafen er <b>2-sammenhengende</b>, altså uten separasjonsnoder.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Oversett: full stopp ved en holdeplass x er det samme som å fjerne noden x og kantene dens.",
+            "Garantien for alle holdeplasser betyr at ingen node gjør grafen usammenhengende når den fjernes, altså at det ikke finnes noen separasjonsnoder.",
+            "Kjør kursets algoritme for separasjonsnoder, som bruker ett dybde-først søk med depth og low. Garantien holder hvis og bare hvis den ikke finner noen."
+          ]) +
+          "<p><b>Eksempel</b> (figuren): grafen fra (b) og (c) tåler at hvilken som helst holdeplass stenges. Fjerner vi strekningen {C, E}, går alle veier til E gjennom D. Da er D en separasjonsnode, og garantien holder ikke.</p>",
+        kode: "sepVertices",
+        fig: grafFig("Til venstre er grafen 2-sammenhengende. Til høyre mangler strekningen {C, E}, og D (rød) er en separasjonsnode: stenges D, kommer ingen til E",
+          "En 2-sammenhengende graf og en graf med en separasjonsnode", [
+            { lbl: "Ingen separasjonsnoder", aria: "eksempelgrafen, der hver holdeplass kan stenges uten at grafen faller fra hverandre", g: OSLO, scale: 0.6, st: {} },
+            { lbl: "Uten {C, E}: D er separasjonsnode", aria: "samme graf uten kanten mellom C og E, D er markert som separasjonsnode og E henger bare på D", g: OSLO_UTEN_CE, scale: 0.6, st: { nodes: { D: "warn", E: "dim" }, edges: { "D>E": "back" } } }
+          ]),
+        etter: kt("O(|V| + |E|), ett dybde-først søk") + felle([
+          "Å fjerne én og én holdeplass og sjekke sammenhengen på nytt. Det er riktig, men gir O(|V| · (|V| + |E|)), mens sensor gir inntil 3 poeng for O(|V| + |E|).",
+          "Å se etter sterkt sammenhengende komponenter. Grafen er urettet, og det er separasjonsnoder garantien handler om."
+        ]),
+        poeng: ["2-sammenhengende", "separasjonsnoder i O(|V| + |E|)"],
+        hvorfor: {
+          eli5: "<p>Finnes det en holdeplass som alle veier til et sted må gjennom, er den et svakt punkt. Garantien sier at det ikke finnes noen slike.</p>",
+          normal: "<p>Sensor gir inntil 3 poeng for en løsning i O(|V| + |E|). Svaret oversetter garantien til «ingen separasjonsnoder» og bruker algoritmen fra pensum.</p>",
+          teknisk: "<p>En separasjonsnode er en node som gjør grafen usammenhengende når den fjernes. Algoritmen fra pensum finner alle slike noder i ett dybde-først søk ved å sammenligne depth og low.</p>"
+        } },
+      { del: "(e)",
+        tekst: hoved("Å tjene vilkårlig mye ved å reise rundt og rundt er det samme som en <b>negativ sykel</b>: en rundtur der summen av prisene er negativ. Bellman-Ford finner den.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Lag en rettet graf: hver strekning {u, v} blir to kanter, (u, v) med pris c(u, v) og (v, u) med pris c(v, u). Prisen kan være ulik i de to retningene.",
+            "Kjør Bellman-Ford med vektfunksjonen c fra en vilkårlig holdeplass s. Grafen er sammenhengende, så alle holdeplassene, og dermed alle sykler, kan nås fra s.",
+            "Rapporterer Bellman-Ford en negativ sykel, går det an å tjene vilkårlig mye. Ellers ikke."
+          ]) +
+          "<p><b>Eksempel</b> (figuren): rundturen A, B, C, A koster −2 + 1 + (−1) = −2. Hver runde gir 2 kroner, så du kan tjene så mye du vil. Merk at også én strekning kan være nok: er c(u, v) + c(v, u) &lt; 0, tjener du på å reise fram og tilbake.</p>",
+        kode: "bellmanFord",
+        fig: grafFig("Hver strekning er to rettede kanter med hver sin pris. Den markerte rundturen A, B, C, A har sum −2, en negativ sykel",
+          "Rettet graf med billettpriser og en negativ sykel", [
+            { lbl: "Negativ sykel A, B, C, A", aria: "kantene A til B med pris minus 2, B til C med pris 1 og C til A med pris minus 1 er markert", g: PRIS, scale: 1,
+              st: { edges: { "A>B": "hot", "B>C": "hot", "C>A": "hot" } } }
+          ]),
+        etter: kt("O(|V| · |E|) for Bellman-Ford. Den rettede grafen har 2 · |E| kanter, som er O(|E|)") + felle([
+          "Å ikke si hvilken holdeplass Bellman-Ford starter fra. Sensor trekker 1 poeng for det.",
+          "Å bruke Dijkstra. Den tåler ikke negative vekter og finner ingen negative sykler.",
+          "Å gjøre hver strekning til én urettet kant med én pris. Prisen kan være ulik i de to retningene, så hver retning må bli sin egen kant."
+        ]),
+        poeng: ["negativ sykel med Bellman-Ford", "oppgi startnode"],
+        hvorfor: {
+          eli5: "<p>Finnes det en rundtur der du får mer penger enn du betaler, kan du bare kjøre den om og om igjen. Bellman-Ford er algoritmen som oppdager slike rundturer.</p>",
+          normal: "<p>Sensor gir inntil 3 poeng, og trekker 1 hvis startnoden mangler. Svaret kobler «vilkårlig mye» til negativ sykel, bruker Bellman-Ford med c, og sier at vi starter i en vilkårlig holdeplass.</p>",
+          teknisk: "<p>Bellman-Ford gjør |V| − 1 runder der alle kantene relakseres. Kan en avstand fortsatt bli mindre i runde |V|, finnes det en negativ sykel som kan nås fra startnoden. Fordi grafen er sammenhengende, kan alle nås fra s.</p>"
+        } }
     ],
-    hvorfor: {
-      eli5: "<p>Hver deloppgave er en kjent algoritme i forkledning: søk, minimalt spenntre, separasjonsnoder og Bellman-Ford.</p>",
-      normal: "<p>Sensorveiledningen gir uttelling etter kjøretid: O(|E|) i (b), O(|E| · log(|V|)) i (c) og O(|V| + |E|) i (d). I (e) trekkes 1 poeng hvis det ikke står hvilken node Bellman-Ford starter fra, så det står i svaret.</p>",
-      teknisk: "<p>(c) bruker at et minimalt spenntre også minimerer den største kanten (det er et «flaskehals-spenntre»): for hver kant med vekt større enn treets største, finnes det et kutt der en lettere kant i treet holder. (e): en negativ toveis-strekning med c(u, v) + c(v, u) &lt; 0 er også en negativ sykel.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2025 7",
       deler: [
