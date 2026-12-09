@@ -336,23 +336,111 @@
     }
   };
 
+  // Byggeklosser for H2024- og H2025-forklaringene: hovedidé først, så steg, så kjøretid og feller
+  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
+  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
+  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
+  function steg(items) { return "<ol>" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
+  // Små grafer side om side, hver med en tekst over (viz-graph.js). panels: [{ lbl, g, st, scale }]
+  function grafRad(h, panels, aria) {
+    var row = document.createElement("div");
+    row.className = "tr-rekke";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", aria);
+    panels.forEach(function (p) {
+      var cell = document.createElement("div"), lbl = document.createElement("div"), gh = document.createElement("div");
+      cell.className = "tr-rekke-celle"; lbl.className = "tr-rekke-lbl small"; lbl.textContent = p.lbl;
+      cell.appendChild(lbl); cell.appendChild(gh); row.appendChild(cell);
+      var st = { g: p.g }; for (var k in (p.st || {})) st[k] = p.st[k];
+      IN.vizGraph(gh, st, { scale: p.scale || 0.95, ariaLabel: p.lbl + ": " + p.aria });
+    });
+    h.appendChild(row);
+  }
+  // Figur med grafer. pre(h) tegner noe først (f.eks. en hjelpeprosedyre). Uten viz-graph.js skjules grafene.
+  function grafFig(cap, aria, panels, pre) {
+    return { cap: cap, draw: function (h) {
+      if (pre) { var ph = document.createElement("div"); h.appendChild(ph); pre(ph); }
+      if (!IN.vizGraph) { if (!pre && h.parentNode) h.parentNode.hidden = true; return; }
+      grafRad(h, panels, aria);
+    } };
+  }
   /* ---------- H2024 4 · Jazz eller klassisk? (10 poeng) ---------- */
+  // Eksempelgrafer til figurene (egne, arket har ingen graf). JZ er det samme vennenettverket som steg-demoen bruker.
+  var JZ = { directed: false, nodes: [N("S", 30, 100), N("A", 130, 40), { id: "B", x: 130, y: 160, lp: "b" }, N("C", 230, 40), { id: "D", x: 230, y: 160, lp: "b" }, N("E", 330, 40), { id: "F", x: 330, y: 160, lp: "b" }],
+    edges: [["S", "A"], ["S", "B"], ["A", "B"], ["B", "D"], ["A", "C"], ["C", "E"], ["D", "F"]] };
+  // Lite nettverk der et dybde-først søk med nedtelling av k og felles besøkt-mengde bommer på c (k = 2)
+  var JZ_FELLE = { directed: false, nodes: [N("s", 0, 50), N("a", 95, 0), { id: "b", x: 95, y: 100, lp: "b" }, { id: "c", x: 190, y: 100, lp: "b" }], edges: [["s", "a"], ["a", "b"], ["s", "b"], ["b", "c"]] };
   P["H2024-4"] = {
     type: "eksamen",
     svar: [
-      { del: "(a)", tekst: "<p>En <b>urettet graf</b> G = (V, E): <b>nodene</b> er personene i nettverket (du selv er s), og det går en <b>kant</b> {u, v} mellom to personer som er venner. Musikksmaken ligger ikke i grafen, men i ordboka M.</p>", poeng: ["noder = personer, kanter = vennskap"] },
-      { del: "(b)", tekst: "<p>Vi gjør et <b>bredde-først søk</b> fra s og stopper ved dybde k. BFS tar nodene lag for lag, så avstanden dist[v] er antall venneledd. Fra noder på avstand k går vi ikke videre. Underveis teller vi hvor mange som liker jazz og hvor mange som liker klassisk.</p>",
-        kode: "jazzOrClassical", fasitVerdi: "jazz",
-        etter: "<p class=\"small muted\">Tips: bruk BFS her. Et dybde-først søk med en felles visited kan i noen grafer merke en venn som besøkt via en lang vei, og så ikke gå videre fra den når den senere kunne vært nådd med færre ledd.</p>",
-        kjoretid: "O(|V| + |E|) i verste fall, men bare delen av grafen innen k ledd blir sett på",
-        poeng: ["traversering fra s som stopper ved dybde k", "tell jazz og klassisk", "ikke en full traversering"] },
-      { del: "(c)", tekst: "<p><b>Bredde-først søk (BFS).</b> Det besøker nodene lag for lag: først alle på avstand 1 (dine venner), så alle på avstand 2, og så videre.</p>", poeng: ["BFS"] }
+      { del: "(a)",
+        tekst: hoved("Personene er nodene, og vennskapene er kantene. Musikksmaken hører ikke til selve grafen. Den slår vi opp i ordboka M.") +
+          "<p>En <b>urettet graf</b> G = (V, E): <b>nodene</b> er personene i nettverket (du selv er s), og det går en <b>kant</b> {u, v} mellom to personer som er venner. Vennskap går begge veier, så urettet er det naturlige valget. Sensorveiledningen godtar også en rettet graf.</p>",
+        etter: felle([
+          "Å gjøre sjangrene til noder eller kanter. Grafen viser hvem som kjenner hvem. Hva hver person liker, står i M[v].",
+          "Å bare skrive «en graf». Spørsmålet ber deg si hva nodene og kantene representerer, så si begge deler."
+        ]),
+        poeng: ["noder = personer, kanter = vennskap"],
+        hvorfor: {
+          eli5: "<p>Tegn en prikk for hver person og en strek mellom to som er venner. Det er hele grafen.</p>",
+          normal: "<p>Sensor gir inntil 1 poeng og skriver selv at de er «svært snille i poenggivningen på denne». Svaret sier tydelig hva nodene og kantene er, og hvorfor grafen er urettet.</p>",
+          teknisk: "<p>Vennskap er symmetrisk, så hvert vennskap er en urettet kant {u, v}. Ordboka M gir en mengde sjangre for hver node. Det er data om nodene, ikke en del av kantene.</p>"
+        } },
+      { del: "(b)",
+        tekst: hoved("«Innen k ledd» betyr at den korteste veien fra s har høyst k kanter. Det er nøyaktig det et <b>bredde-først søk</b> regner ut. Søk lag for lag fra s, ikke gå videre fra noder på avstand k, og tell sjangrene underveis.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Lag en ordbok dist og sett dist[s] = 0. dist er avstanden i antall ledd, og den fungerer også som besøkt-mengde. Legg s i en kø.",
+            "Ta ut den første noden u i køen. Er u en av vennene (u ≠ s), teller vi den: liker u jazz, øker jazz med 1, og liker u klassisk, øker klassisk med 1.",
+            "Er dist[u] &lt; k, ser vi på naboene til u. En nabo v som ikke har fått avstand ennå, får dist[v] = dist[u] + 1 og legges bakerst i køen. Er dist[u] = k, går vi ikke videre fra u, fordi vennene til u er k + 1 ledd unna.",
+            "Når køen er tom, returnerer vi \"jazz\" hvis jazz &gt; klassisk, og ellers \"klassisk\". Oppgaven lover at det ikke blir likt."
+          ]) +
+          "<p><b>Eksempel</b> (første del av figuren under koden): med k = 2 når søket A og B på 1 ledd og C og D på 2 ledd. A og C liker jazz, B liker klassisk, og D liker ingen av dem. Det blir 2 mot 1, så svaret er \"jazz\". E og F er 3 ledd unna og telles ikke, selv om begge liker klassisk.</p>" +
+          "<p>Sensorveiledningens kode teller også deg selv, fordi s ligger i besøkt-mengden. Begge tolkningene er rimelige, så skriv hvilken du velger.</p>",
+        kode: "jazzOrClassical",
+        fig: grafFig("Først: eksempelnettverket med k = 2. Ved hver node står antall ledd fra s og hva personen liker. E og F (grå) er 3 ledd unna og telles ikke. " +
+            "Så: et lite nettverk, også med k = 2. Bredde-først søk finner c på 2 ledd. Et dybde-først søk som teller ned k og går s, a, b først, kommer til b med k = 0 og stopper der. Senere er b allerede besøkt, så c (rød) blir aldri talt med",
+          "Bredde-først søk til dybde k, og en felle med dybde-først søk", [
+            { lbl: "k = 2: 2 jazz mot 1 klassisk", aria: "A og B er 1 ledd unna, C og D er 2 ledd unna, E og F er 3 ledd unna og er grå", g: JZ, scale: 0.8,
+              st: { nodes: { S: "src", A: "seen", B: "seen", C: "seen", D: "seen", E: "dim", F: "dim" }, edges: { "S>A": "tree", "S>B": "tree", "A>C": "tree", "B>D": "tree", "C>E": "dim", "D>F": "dim" },
+                lab: { S: "s", A: "1 · jazz", B: "1 · klassisk", C: "2 · jazz", D: "2 · pop", E: "3", F: "3" } } },
+            { lbl: "Bredde-først: c er 2 ledd unna", aria: "a og b er 1 ledd unna, c er 2 ledd unna via b", g: JZ_FELLE,
+              st: { nodes: { s: "src", a: "seen", b: "seen", c: "seen" }, edges: { "s>a": "tree", "s>b": "tree", "b>c": "tree" }, lab: { s: "0", a: "1", b: "1", c: "2" } } },
+            { lbl: "Dybde-først via a: c blir borte", aria: "søket går s, a, b og når b med k lik 0, c er rød og blir ikke nådd", g: JZ_FELLE,
+              st: { nodes: { s: "src", a: "seen", b: "seen", c: "warn" }, edges: { "s>a": "tree", "a>b": "tree", "s>b": "dim", "b>c": "dim" }, lab: { s: "k = 2", a: "k = 1", b: "k = 0" } } }
+          ]),
+        fasitVerdi: "jazz",
+        etter: kt("O(|V| + |E|) i verste fall, som et vanlig bredde-først søk. Hver node legges i køen høyst én gang, og hver kant sjekkes høyst én gang fra hver ende. Er k liten, ser søket bare på delen av grafen innen k ledd, og den er ofte mye mindre") + felle([
+            "Å glemme k. Da teller du hele nettverket. Sensorveiledningen sier: «Det trekkes 3 poeng dersom k ikke tas høyde for i det hele tatt.»",
+            "Å bomme med én på grensen. Noder på avstand k skal telles, men vi går ikke videre fra dem, så testen før naboene er dist[u] &lt; k. Sensor trekker 1–2 poeng hvis k ikke håndteres riktig.",
+            "Å gå gjennom hele grafen og telle etterpå. Sensorveiledningen sier: «Det bør ikke gjøres en full traversering.»",
+            "Å bruke dybde-først søk med én felles besøkt-mengde og en nedtelling av k. Sensorveiledningens eget forslag er bygd slik. Et slikt søk kan nå en venn via en lang vei først, merke den som besøkt og stoppe der, og senere hoppe over den samme vennen når den nås via en kortere vei (den siste delen av figuren). Bredde-først søk når hver node via en korteste vei første gang, så der oppstår ikke problemet."
+          ]),
+        poeng: ["traversering fra s som stopper ved dybde k", "tell jazz og klassisk", "ikke en full traversering"],
+        hvorfor: {
+          eli5: "<p>Spør først vennene dine, så vennene deres, og stopp når du har gått k ledd. Tell hvem som liker hva.</p>",
+          normal: "<p>Sensor gir inntil 7 poeng for en traversering fra s som stopper ved dybde k og teller jazz og klassisk. Svaret stopper på riktig sted (dist[u] &lt; k), teller underveis og går ikke gjennom hele grafen.</p>",
+          teknisk: "<p>Bredde-først søk tar ut nodene i stigende avstand fra s, og første gang en node oppdages, har den fått sin korteste avstand. Derfor er det trygt å merke den med en gang, og testen dist[u] &lt; k gjør at nøyaktig nodene med avstand opptil k blir telt.</p>"
+        } },
+      { del: "(c)",
+        tekst: hoved("Først dine egne venner, så venners venner, og så videre: det er å gå gjennom grafen lag for lag. Det er nøyaktig rekkefølgen <b>bredde-først søk</b> (BFS) besøker nodene i.") +
+          "<p>Bredde-først søk bruker en kø: først inn, først ut. Alle nodene på avstand 1 kommer inn i køen før noen node på avstand 2, og så videre. Sender vi invitasjonene i den rekkefølgen nodene tas ut av køen, går de ut lag for lag.</p>" +
+          "<p><b>Eksempel</b> (figuren): A og B får invitasjon først, så C og D, og til slutt E og F.</p>",
+        fig: grafFig("Lagene i eksempelnettverket. Hver farge er ett lag, og tallet er antall ledd fra s",
+          "Bredde-først søk lag for lag", [
+            { lbl: "Lag 1, lag 2, lag 3", aria: "A og B er lag 1, C og D er lag 2, E og F er lag 3", g: JZ, scale: 0.8,
+              st: { comp: { A: 1, B: 1, C: 2, D: 2, E: 3, F: 3 }, nodes: { S: "src" }, lab: { S: "s", A: "1", B: "1", C: "2", D: "2", E: "3", F: "3" } } }
+          ]),
+        etter: kt("O(|V| + |E|), som i (b)") + felle([
+          "Å svare dybde-først søk. Det følger én vei så langt den går før det snur, så venners venner kan få invitasjon før noen av dine egne venner.",
+          "Å svare Dijkstra. Grafen har ingen vekter, og bredde-først søk er algoritmen sensorveiledningen ser etter."
+        ]),
+        poeng: ["BFS"],
+        hvorfor: {
+          eli5: "<p>Du ringer alle vennene dine først. Når du er ferdig med dem, ringer du vennene deres. Det er bredde-først søk.</p>",
+          normal: "<p>Sensor gir inntil 2 poeng: «Her ønsker vi å gå lagvis gjennom grafen, som oppnås enkelt ved hjelp av et bredde-først søk.» Svaret navngir algoritmen og forklarer hvorfor den gir lag for lag.</p>",
+          teknisk: "<p>Køen i bredde-først søk inneholder til enhver tid noder fra høyst to lag, d og d + 1, og alle fra lag d står foran. Derfor kommer nodene ut i stigende avstand fra s.</p>"
+        } }
     ],
-    hvorfor: {
-      eli5: "<p>Spør først vennene dine, så vennene deres, og stopp når du har gått k ledd. Tell hvem som liker hva.</p>",
-      normal: "<p>Sensorveiledningen trekker 3 poeng hvis k ikke tas høyde for i det hele tatt, og 1–2 poeng hvis k ikke håndteres riktig. BFS med dist gjør grensen enkel å få riktig.</p>",
-      teknisk: "<p>BFS gir korteste avstand (i antall kanter) første gang en node oppdages. Derfor er det trygt å merke noden med en gang, og testen dist[u] &lt; k stopper søket nøyaktig ved dybde k.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2024 4",
       deler: [
@@ -407,34 +495,6 @@
   };
 
   /* ---------- H2025 3 · Sykler i grafer (11 poeng) ---------- */
-  // Byggeklosser for H2025-forklaringene: hovedidé først, så steg, så feller
-  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
-  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
-  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
-  function steg(items) { return "<ol>" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
-  // Små grafer side om side, hver med en tekst over (viz-graph.js). panels: [{ lbl, g, st, scale }]
-  function grafRad(h, panels, aria) {
-    var row = document.createElement("div");
-    row.className = "tr-rekke";
-    row.setAttribute("role", "group");
-    row.setAttribute("aria-label", aria);
-    panels.forEach(function (p) {
-      var cell = document.createElement("div"), lbl = document.createElement("div"), gh = document.createElement("div");
-      cell.className = "tr-rekke-celle"; lbl.className = "tr-rekke-lbl small"; lbl.textContent = p.lbl;
-      cell.appendChild(lbl); cell.appendChild(gh); row.appendChild(cell);
-      var st = { g: p.g }; for (var k in (p.st || {})) st[k] = p.st[k];
-      IN.vizGraph(gh, st, { scale: p.scale || 0.95, ariaLabel: p.lbl + ": " + p.aria });
-    });
-    h.appendChild(row);
-  }
-  // Figur med grafer. pre(h) tegner noe først (f.eks. en hjelpeprosedyre). Uten viz-graph.js skjules grafene.
-  function grafFig(cap, aria, panels, pre) {
-    return { cap: cap, draw: function (h) {
-      if (pre) { var ph = document.createElement("div"); h.appendChild(ph); pre(ph); }
-      if (!IN.vizGraph) { if (!pre && h.parentNode) h.parentNode.hidden = true; return; }
-      grafRad(h, panels, aria);
-    } };
-  }
   var CYC_U = PC("isCyclicUndirected", "G", "En urettet graf G = (V, E)", "Returnerer true hvis grafen inneholder en sykel, og false ellers",
     [[1, "visited ← empty set"], [1, "for u ∈ V do"], [2, "if u ∉ visited then"], [3, "if HasCycleFrom(G, null, u, visited) then return true"], [1, "return false"]]);
   var CYC_F = PC("HasCycleFrom", "G, p, u, visited", null, null,
