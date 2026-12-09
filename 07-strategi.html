@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=20261206a">
   <link rel="stylesheet" href="assets/css/dra.css?v=20261206a">
   <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261206a">
+  <link rel="stylesheet" href="assets/css/tekst-til-svar.css?v=20261206a">
   <style>
     .st-mini-code { background: var(--color-surface-2, rgba(128,128,128,.08)); padding: .6rem .85rem; border-radius: 8px; overflow-x: auto; font-family: var(--font-mono, monospace); font-size: .85rem; line-height: 1.45; margin: .45rem 0 .6rem; }
     .uk-head { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .6rem; }
@@ -331,7 +332,11 @@
       <div class="st-switch" role="group" aria-label="Velg eksamensoppgave" id="ukjent-btns"></div>
       <div id="ukjent-detail" aria-live="polite"></div>
 
-      <h4 class="del" id="ukjent-drill">3. Øv selv: knekk ukjente algoritmer og strategier <span class="tag merke kjerne">drill</span></h4>
+      <h4 class="del" id="ukjent-design">3. Fra oppgavetekst til svar: designoppgaver steg for steg <span class="tag merke kjerne">metode</span></h4>
+      <p class="small muted">Når oppgaven ber deg lage en struktur eller prosedyre med en bestemt kjøretid, følger svaret fra teksten. Se hvordan nøkkelordene markeres (krav til kjøretid, operasjoner, forutsetninger og hint), hvordan datastrukturen velges, hvordan pseudokoden vokser linje for linje med nummeret på merket hver linje oppfyller, og til slutt hvordan kjøretiden begrunnes.</p>
+      <div id="tekst-til-svar"></div>
+
+      <h4 class="del" id="ukjent-drill">4. Øv selv: knekk ukjente algoritmer og strategier <span class="tag merke kjerne">drill</span></h4>
       <p class="small muted">10 oppgaver der du øver på å lese ukjent kode, finne verste/beste kjøretid, kjenne igjen pensum-slektskap, vurdere stabilitet og velge riktig strategi.</p>
       <div id="quiz-ukjent"></div>
     </section>
@@ -714,6 +719,7 @@
   <script src="assets/js/data-grafer.js?v=20261206a"></script>
   <script src="assets/js/data-strategi.js?v=20261206a"></script>
   <script src="assets/js/data-ukjent.js?v=20261206a"></script>
+  <script src="assets/js/tekst-til-svar.js?v=20261206a"></script>
   <script src="assets/js/viz-hash.js?v=20261206a"></script>
   <script src="assets/js/data-hashing.js?v=20261206a"></script>
   <script src="assets/js/perfekt/strategi.js?v=20261206a"></script>
@@ -919,6 +925,18 @@
         grid.appendChild(box("3. Hvilken pensumalgoritme ligner den på?", c.ligner));
         grid.appendChild(box("4. Hva du bør se etter (sensorfeller)", c.seEtter, false));
         wrap.appendChild(grid);
+        var dIdx = designIdx(c.id);
+        if (dIdx >= 0) {
+          wrap.appendChild(el("p", { class: "small", style: "margin:.5rem 0 0" }, [
+            el("a", { href: "#ukjent-design", text: "Se svaret bygges fra oppgaveteksten, steg for steg ↓",
+              onclick: function (e) {
+                e.preventDefault();
+                if (tts) tts.velg(dIdx);
+                var sec = qs("#ukjent-design");
+                if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+              } })
+          ]));
+        }
 
         var cardHost = el("div");
         cardHost.appendChild(el("p", { class: "small muted", text: "Laster eksamensoppgaven med løsning og demo …" }));
@@ -951,6 +969,18 @@
         for (var i = 0; i < UK.CASES.length; i++) if (UK.CASES[i].id === m[1]) return i;
         return 0;
       }
+      // «Fra oppgavetekst til svar» for designoppgavene (assets/js/tekst-til-svar.js)
+      function designIdx(caseId) {
+        var D = UK.DESIGN || [];
+        for (var i = 0; i < D.length; i++) if (D[i].caseId === caseId || D[i].id === caseId) return i;
+        return -1;
+      }
+      var tts = null;
+      if (IN.tekstTilSvar && UK.DESIGN) {
+        var tm = /(?:#|&)tts=([a-z0-9_-]+)/i.exec(location.hash || "");
+        tts = IN.tekstTilSvar("#tekst-til-svar", UK.DESIGN, { start: tm ? Math.max(0, designIdx(tm[1])) : 0 });
+      }
+
       var btnHost = qs("#ukjent-btns");
       switchRow(btnHost, UK.CASES, renderCase, startIdx());
       window.addEventListener("hashchange", function () {
