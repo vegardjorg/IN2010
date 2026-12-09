@@ -118,7 +118,11 @@
     });
     var bFs = opts.fullskjerm === false ? null
       : el("button", { class: "btn sm sp-fs-knapp", type: "button", onclick: function () { if (fsOn) fsExit(); else fsEnter(); } });
-    var controlsRow = el("div", { class: "sp-controls" }, [bPrev, bNext, bPlay, bReset, scope.el, gRow, bFs]);
+    // Vis/skjul pseudokoden i fullskjerm (vises bare i fullskjerm og bare når demoen har kode, se kodeKilder)
+    var bKode = (bFs && opts.pseudo)
+      ? el("button", { class: "btn sm sp-kode-knapp", type: "button", hidden: "", onclick: function () { kodeVeksle(); } })
+      : null;
+    var controlsRow = el("div", { class: "sp-controls" }, [bPrev, bNext, bPlay, bReset, scope.el, gRow, bKode, bFs]);
     wrap.appendChild(controlsRow);
 
     /* Mobil: når demoen er i bildet, men knappene er rullet ut (f.eks. mens man leser pseudokoden under),
@@ -520,6 +524,7 @@
       else if (opts.pseudo) opts.pseudo.clear();
       var kind = kindOf(s);
       markRows(kind);
+      if (fsOn && kodeVis && kodePar.length) kodeSync();
       paintExplain(s, kind);
       counter.textContent = "Steg " + (idx + 1) + " av " + steps.length;
       // Flytt fokus før knappen blir deaktivert, så tastaturbrukere ikke havner øverst på siden
@@ -645,7 +650,7 @@
     panelEl.addEventListener("in:shown", function () { if (!shown && steps.length) { shown = true; renderStep(); stabilize(); } });
 
     /* ---------- Fullskjerm (fra IN2090) ---------- */
-    var fsOn = false, fsNative = false, fsFokusFoer = null;
+    var fsOn = false, fsNative = false, fsFokusFoer = null, fsX = 0, fsY = 0;
     function fsPaint() {
       if (!bFs) return;
       // Smal skjerm: bare ikonet vises (.sp-fs-tx skjules), navnet står i aria-label
@@ -655,6 +660,108 @@
       bFs.title = fsOn ? "Avslutt fullskjerm (Esc)" : "Vis demoen i fullskjerm";
     }
     function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+
+    /* Pseudokoden i fullskjerm (T9, 09.12.2026). Koden står utenfor spilleren på siden, så laget får en kopi
+       (.sp-fs-kode) som følger aktiv linje: radenes klasser speiles fra originalen i hvert steg. Originalen blir
+       stående, så siden under ikke endrer høyde. Scenen og kodepanelet står i .sp-fs-midt: ved siden av hverandre
+       i landskap, kode under på smal eller stående skjerm (styles.css). Valget huskes i in2010:fs-kode
+       (standard: vist). Knappen og hurtigtasten K finnes bare når demoen har kode. */
+    var KKEY = "in2010:fs-kode";
+    var kodeVis = IN.store ? IN.store.get(KKEY, "1") !== "0" : true;
+    var kodePar = [], kodePanel = null, kodeMidt = null, kodeGruppe = null, kodeForrige = [];
+    function kodeKilder() {
+      if (!opts.pseudo) return [];
+      if (opts.pseudo.el && document.body.contains(opts.pseudo.el)) return [opts.pseudo.el];
+      // Flere pseudokoder (eksamensdemo med kall-linjer): nærmeste område rundt spilleren som har kode
+      var area = wrap.parentElement;
+      while (area && area !== document.body && !area.querySelector(".pseudo:not(.interactive)")) area = area.parentElement;
+      if (!area || area === document.body) return [];
+      return Array.prototype.filter.call(area.querySelectorAll(".pseudo:not(.interactive)"), function (p) { return !wrap.contains(p); });
+    }
+    function kodeBygg() {
+      kodePar = [];
+      kodePanel = el("div", { class: "sp-fs-kode", role: "region", "aria-label": "Pseudokode" });
+      var kilder = kodeKilder();
+      kodeGruppe = kilder.length > 1 && kilder[0].closest(".hs-pcs");
+      if (kodeGruppe) kodePanel.classList.add("hs-pcs");
+      kilder.forEach(function (src) {
+        var hs = src.closest(".hs-pc"), blokk = el("div", { class: "sp-fs-kode-blokk" + (kilder.length > 1 && hs ? " hs-pc" : "") });
+        // Navnet på prosedyren når det er flere: .hs-pc-title, ellers overskriften rett foran kodens vert (h4/h5)
+        var forran = src.parentElement && src.parentElement.previousElementSibling;
+        var tittel = kilder.length > 1 && ((hs && hs.querySelector(".hs-pc-title")) || (forran && /^H[45]$/.test(forran.tagName) && forran));
+        if (tittel) blokk.appendChild(el("h5", { class: "hs-pc-title", text: tittel.textContent }));
+        var kopi = src.cloneNode(true);
+        // Kopien er bare til å lese: ingen klikkbare rader i fokusrekkefølgen
+        kopi.classList.remove("pc-clickable", "har-linjetips");
+        Array.prototype.forEach.call(kopi.querySelectorAll("[tabindex],[role],[id]"), function (n) {
+          n.removeAttribute("tabindex"); n.removeAttribute("role"); n.removeAttribute("id");
+          if (n.classList.contains("pc-line")) n.removeAttribute("aria-label");
+        });
+        blokk.appendChild(kopi);
+        kodePanel.appendChild(blokk);
+        kodePar.push({ src: src, hs: hs, blokk: blokk, fra: src.querySelectorAll(".pc-line"), til: kopi.querySelectorAll(".pc-line") });
+      });
+      return kodePar.length > 0;
+    }
+    function kodeSync() {
+      var aktive = [];
+      kodePar.forEach(function (p) {
+        for (var i = 0; i < p.til.length && i < p.fra.length; i++) {
+          p.til[i].className = p.fra[i].className.replace(/\s?\bsel\b/g, "");
+          if (p.til[i].classList.contains("is-active")) aktive.push(p.til[i]);
+        }
+        if (p.hs) p.blokk.classList.toggle("on", p.hs.classList.contains("on"));
+      });
+      if (kodeGruppe) kodePanel.classList.toggle("has-on", kodeGruppe.classList.contains("has-on"));
+      // Rull panelet (ikke siden) så aktiv linje står synlig, med litt luft over og under. Med flere aktive linjer
+      // (kall-linja og linja i delprosedyren) følger vi den som er ny i dette steget.
+      var nye = aktive.filter(function (r) { return kodeForrige.indexOf(r) < 0; });
+      kodeForrige = aktive;
+      if (nye.length) aktive = nye;
+      if (!aktive.length || !kodePanel.clientHeight) return;
+      var pr = kodePanel.getBoundingClientRect(), luft = 24;
+      var topp = aktive[0].getBoundingClientRect().top, bunn = aktive[aktive.length - 1].getBoundingClientRect().bottom;
+      if (bunn - topp > pr.height - 2 * luft) bunn = aktive[0].getBoundingClientRect().bottom;
+      if (topp < pr.top + luft) kodePanel.scrollTop += topp - pr.top - luft;
+      else if (bunn > pr.bottom - luft) kodePanel.scrollTop += bunn - pr.bottom + luft;
+    }
+    function kodePaint() {
+      if (!bKode) return;
+      bKode.hidden = !(fsOn && kodePar.length);
+      bKode.setAttribute("aria-pressed", kodeVis ? "true" : "false");
+      bKode.innerHTML = "<span aria-hidden=\"true\">{ }</span> " + (kodeVis ? "Skjul kode" : "Vis kode");
+      bKode.title = (kodeVis ? "Skjul pseudokoden" : "Vis pseudokoden") + " (K)";
+    }
+    // Inn i fullskjerm: scenen (rammen) flyttes inn i .sp-fs-midt sammen med kodepanelet; ut igjen ved Esc
+    function kodeMonter() {
+      if (IN.store) kodeVis = IN.store.get(KKEY, "1") !== "0";   // valget kan være endret i en annen demo
+      if (!bKode || !kodeBygg()) { kodePaint(); return; }
+      kodeMidt = el("div", { class: "sp-fs-midt" });
+      wrap.insertBefore(kodeMidt, frame);
+      kodeMidt.appendChild(frame);
+      kodeMidt.appendChild(kodePanel);
+      kodeVisning();
+    }
+    function kodeDemonter() {
+      if (kodeMidt) { wrap.insertBefore(frame, kodeMidt); wrap.removeChild(kodeMidt); }
+      kodeMidt = null; kodePanel = null; kodePar = []; kodeGruppe = null; kodeForrige = [];
+      wrap.classList.remove("sp-fs-kode-paa");
+      kodePaint();
+    }
+    function kodeVisning() {
+      var paa = kodeVis && !!kodePanel;
+      if (kodePanel) kodePanel.hidden = !paa;
+      wrap.classList.toggle("sp-fs-kode-paa", paa);
+      kodePaint();
+    }
+    function kodeVeksle() {
+      if (!fsOn || !kodePar.length) return;
+      kodeVis = !kodeVis;
+      if (IN.store) IN.store.set(KKEY, kodeVis ? "1" : "0");
+      kodeVisning();
+      // Figuren skaleres på nytt til plassen som nå er igjen (og panelet ruller til aktiv linje)
+      if (steps.length) renderStep();
+    }
     function fsRelayout() {
       measuredW = 0;
       stabilize();
@@ -666,12 +773,14 @@
       if (IN._spFs && IN._spFs !== fsExit) IN._spFs();
       fsOn = true; IN._spFs = fsExit;
       fsFokusFoer = document.activeElement;
+      fsX = window.scrollX; fsY = window.scrollY;   // samme rulleposisjon tilbake etter Esc
       wrap.classList.add("sp-fs");
       wrap.setAttribute("role", "dialog");
       wrap.setAttribute("aria-modal", "true");
       wrap.setAttribute("aria-label", "Demo i fullskjerm");
       document.documentElement.classList.add("sp-fs-aapen");
       if (dock) dock.hidden = true;
+      kodeMonter();
       var de = document.documentElement, rq = de.requestFullscreen || de.webkitRequestFullscreen;
       fsNative = false;
       if (rq && !fsElement()) {
@@ -696,11 +805,17 @@
         try { var pr = ex && ex.call(document); if (pr && pr.then) pr.then(null, function () {}); } catch (e) { /* ingen fullskjerm */ }
       }
       fsNative = false;
+      kodeDemonter();
       fsPaint();
       fsRelayout();
       var tilbake = bFs || fsFokusFoer;
       if (tilbake && tilbake.focus) tilbake.focus({ preventScroll: true });
-      if (bFs) bFs.scrollIntoView({ block: "nearest" });
+      // Tilbake til nøyaktig samme sted på siden (ikke scrollIntoView, som flyttet siden). Nettleserens fullskjerm
+      // kan avslutte litt etter, så posisjonen settes på nytt i neste bilde og etter omtegningen i fsRelayout.
+      var x = fsX, y = fsY, tilbakeTil = function () { if (!fsOn) window.scrollTo({ left: x, top: y, behavior: "instant" }); };
+      tilbakeTil();
+      if (window.requestAnimationFrame) requestAnimationFrame(tilbakeTil);
+      setTimeout(tilbakeTil, 300);
     }
     if (bFs) {
       fsPaint();
@@ -708,7 +823,13 @@
       document.addEventListener("fullscreenchange", fsEndret);
       document.addEventListener("webkitfullscreenchange", fsEndret);
       document.addEventListener("keydown", function (e) {
-        if (fsOn && e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); fsExit(); }
+        if (fsOn && e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); fsExit(); return; }
+        // K: vis/skjul pseudokoden (ikke mens man skriver i et felt, og ikke med Ctrl/Alt/Cmd)
+        if (fsOn && (e.key === "k" || e.key === "K") && !e.defaultPrevented && !e.ctrlKey && !e.altKey && !e.metaKey && kodePar.length) {
+          var ae = document.activeElement, tg = ae && ae.tagName;
+          if (tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT" || (ae && ae.isContentEditable)) return;
+          e.preventDefault(); kodeVeksle();
+        }
       });
       // Tab blir i laget: fokus som havner utenfor (bak laget) sendes tilbake til knappen
       document.addEventListener("focusin", function (e) {
