@@ -1,0 +1,56 @@
+<h2 id="k-topo"><span class="nr">13</span>Topologisk sortering</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Rettet graf der en kant (u, v) betyr «u må komme før v»: avhengigheter, forkunnskaper, byggerekkefølge. Spørsmålet er en gyldig rekkefølge, eller om det finnes en sykel (da finnes ingen rekkefølge).</p>
+<p><span class="ord">«avhengigheter»</span><span class="ord">«sirkulær avhengighet»</span><span class="ord">«rettet asyklisk graf»</span><span class="ord">«i hvilken rekkefølge»</span><span class="ord">«inngrad null»</span></p>
+<p class="har">Har vært gitt: Dependency hell H2023 (12 p), Sykler i grafer H2025 (b), Minimal forside H2022 (b), flervalg om gyldige ordninger i del 1.</p>
+</div>
+<i class="sk" data-k="topologisk sortering"></i><i class="sk" data-k="inngrad"></i><i class="sk" data-k="DAG"></i><i class="sk" data-k="sykel"></i><i class="sk" data-k="avhengigheter"></i>
+<h4>Grunnformat</h4>
+<div class="grunn">
+<div><pre class="pk">Procedure TopSort(G)
+  stack ← empty stack
+  output ← empty list
+  for v ∈ V do
+    inDeg[v] ← indegree(v)
+    if inDeg[v] = 0 then stack.push(v)
+  while stack is not empty do
+    u ← stack.pop()
+    append u to output
+    for (u, v) ∈ E do
+      inDeg[v] ← inDeg[v] − 1
+      if inDeg[v] = 0 then stack.push(v)
+  return output</pre></div>
+<div><p class="liten"><b>Ideen:</b> en node med inngrad 0 venter ikke på noen, så den kan komme først. Ta den ut, «fjern» kantene ut av den (tell ned inngraden til naboene), og gjenta.</p>
+<p class="liten"><b>Sykel:</b> nodene på en sykel får aldri inngrad 0. Har output færre enn |V| noder til slutt, har grafen en sykel. Dette er den naturlige måten å svare på «finnes en sykel?» i en rettet graf.</p>
+<p class="liten"><b>Kjøretid:</b> inngradene telles i O(|V| + |E|), hver node pushes og popes én gang, og hver kant telles ned én gang: O(|V| + |E|).</p>
+<p class="liten">Kurset bruker stakk. En kø gir en annen, men like gyldig rekkefølge. Det finnes ofte mange riktige svar.</p></div>
+</div>
+<h4>Gjennomregnet eksempel (eget eksempel)</h4>
+<div class="grunn">
+<div><graf n="A:20,20;B:20,90;C:90,20;D:90,90;E:160,55;F:225,55" e="A>C;B>C;B>D;C>E;D>E;E>F" b="66"></graf>
+<p class="liten">Inngrad: A 0, B 0, C 2, D 1, E 2, F 1.</p></div>
+<div><table class="spor" style="width:100%">
+<tr><th>Pop</th><th>Tell ned</th><th>Stakk etterpå</th></tr>
+<tr><td>start</td><td>A og B har inngrad 0</td><td>A B</td></tr>
+<tr><td>B</td><td>C: 1, D: 0 (push)</td><td>A D</td></tr>
+<tr><td>D</td><td>E: 1</td><td>A</td></tr>
+<tr><td>A</td><td>C: 0 (push)</td><td>C</td></tr>
+<tr><td>C</td><td>E: 0 (push)</td><td>E</td></tr>
+<tr><td>E</td><td>F: 0 (push)</td><td>F</td></tr>
+<tr><td>F</td><td></td><td class="f">tom</td></tr>
+</table>
+<p class="liten">Output: <b>B, D, A, C, E, F</b>. Alle 6 er med, så grafen er asyklisk. Legg til kanten F → B, og B får aldri inngrad 0. Da blir output bare A (C venter fortsatt på B): 1 av 6 noder, altså en sykel.</p></div>
+</div>
+<div class="grense">Hvorfor sjekker vi <code>inDeg[v] = 0</code> rett etter nedtellingen, og ikke senere? Det er nøyaktig da v blir klar. Hver node når 0 bare én gang, så den pushes bare én gang.</div>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2023 Dependency hell (a)): <q data-k="in2010-h2023-sensorveiledning">Grafen er asyklisk hvis og bare hvis alle nodene blir prosessert.</q> <q data-k="in2010-h2023-sensorveiledning">Opptil 5 poeng for en godt beskrevet algoritme som løser problemet i O(|V| + |E|).</q> <q data-k="in2010-h2023-sensorveiledning">Opptil 3 poeng dersom løsningen er i O(|V| · (|V| + |E|)).</q> Oppgaven krever også at du <q data-k="in2010-h2023-eksamen">må du redgjøre kort for hvordan de fungerer</q> hvis du bruker algoritmer fra pensum. <span class="kilde">Eksamen og sensorveiledning IN2010 H2023.</span></div>
+<ul class="liten">
+<li>Starte en DFS fra hver node for å lete etter sykler. Det gir O(|V| · (|V| + |E|)) og færre poeng.</li>
+<li>Skrive «bruk topologisk sortering» uten å forklare hvordan den oppdager sykelen.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Jeg legger alle noder med inngrad 0 på en stakk. Så lenge stakken ikke er tom, tar jeg ut en node u, teller den med, og reduserer inngraden til alle naboene. Naboer som får inngrad 0, legges på stakken.»</p>
+<p class="s">«Noder på en sykel får aldri inngrad 0. Grafen har altså en sykel hvis og bare hvis færre enn |V| noder blir behandlet. Hver node og kant behandles én gang: O(|V| + |E|).»</p>
+</div>
+<p class="se">oppslag 12 (BFS og DFS), 16 (SCC: en annen måte å finne sykler på).</p>

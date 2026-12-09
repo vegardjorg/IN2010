@@ -1,0 +1,58 @@
+<h2 id="k-buildheap"><span class="nr">6</span>Heap: BuildHeap og Heapsort</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Du har <em>alle</em> elementene på forhånd og vil ha en heap (BuildMinHeap, O(n)), eller du skal sortere rett i arrayet med en max-heap (Heapsort, O(n log n)). Typiske spørsmål: «hva er arrayet etter BuildMinHeap?», «hvorfor er det lineært?», «finn de k minste».</p>
+<p><span class="ord">«bygge en min-heap i lineær tid»</span><span class="ord">«de k minste elementene»</span><span class="ord">«sant/usant om heaper»</span></p>
+<p class="har">Har vært gitt: sant/usant om BuildMinHeap H2022 5 (10 p), Finn k minste H2025 (12 p). Heapsort nevnes av sensor som et godt valg i H2023 Finn duplikat.</p>
+</div>
+<i class="sk" data-k="BuildMinHeap"></i><i class="sk" data-k="BuildMaxHeap"></i><i class="sk" data-k="Heapsort"></i><i class="sk" data-k="BubbleDown"></i><i class="sk" data-k="k minste"></i>
+<h4>Grunnformat</h4>
+<div class="grunn">
+<div><p class="tit">BuildMinHeap: baklengs fra midten</p>
+<pre class="pk">Procedure BuildMinHeap(A, n)
+  for i ← ⌊n/2⌋ down to 0 do
+    BubbleDownMin(A, i, n)</pre>
+<p class="liten">Løvnodene (bakre halvdel) er allerede heaper. Når vi kommer til i, er begge subtrærne under i heaper, og det er nettopp det BubbleDown trenger. Derfor baklengs, ikke fra 0 og opp.</p></div>
+<div><p class="tit">Heapsort: max-heap, største bakerst</p>
+<pre class="pk">Procedure HeapSort(A)
+  BuildMaxHeap(A, n)
+  for i ← n − 1 down to 0 do
+    swap A[0] and A[i]
+    BubbleDown(A, 0, i)
+  return A</pre></div>
+</div>
+<div class="grense">Hvorfor <code>BubbleDown(A, 0, i)</code> og ikke n? Etter byttet ligger det største elementet på plass i, og alt fra i og bakover er ferdig sortert. Heapen er bare A[0] til A[i − 1], altså i elementer. Med n ville BubbleDown dratt sorterte elementer opp i heapen igjen.</div>
+<h4>Gjennomregnet eksempel 1: BuildMinHeap på [5, 3, 8, 1, 9, 2]</h4>
+<table class="spor" style="width:100%">
+<tr><th>i</th><th>Node og barn</th><th>Hva skjer</th><th>Array etterpå</th></tr>
+<tr><td>3</td><td>1, ingen barn</td><td>løvnode, ingenting</td><td>5 3 8 1 9 2</td></tr>
+<tr><td>2</td><td>8, barn 2</td><td>bytt med 2</td><td>5 3 2 1 9 8</td></tr>
+<tr><td>1</td><td>3, barn 1 og 9</td><td>bytt med minste, 1</td><td>5 1 2 3 9 8</td></tr>
+<tr><td>0</td><td>5, barn 1 og 2</td><td>bytt med 1, så med 3</td><td class="f">1 3 2 5 9 8</td></tr>
+</table>
+<h4>Gjennomregnet eksempel 2: Heapsort på [4, 1, 3, 2]</h4>
+<table class="spor" style="width:100%">
+<tr><th>Steg</th><th>Hva skjer</th><th>Array (| skiller heap og ferdig)</th></tr>
+<tr><td>BuildMaxHeap</td><td>i = 1: 1 bytter med barnet 2</td><td>4 2 3 1</td></tr>
+<tr><td>i = 3</td><td>bytt 4 og 1, boble ned 1 i A[0..2]</td><td>3 2 1 | 4</td></tr>
+<tr><td>i = 2</td><td>bytt 3 og 1, boble ned i A[0..1]</td><td>2 1 | 3 4</td></tr>
+<tr><td>i = 1</td><td>bytt 2 og 1</td><td class="f">1 | 2 3 4</td></tr>
+</table>
+<p class="liten"><b>Kjøretid:</b> BuildMaxHeap er O(n). Løkka gjør n runder med BubbleDown fra roten, hver O(log n): totalt O(n log n), også i verste fall. Heapsort er in-place, men ikke stabil (byttet med roten hopper over like elementer).</p>
+<h4>Står du fast?</h4>
+<table class="fast">
+<tr><th>Hvis …</th><th>… så gjør du dette</th></tr>
+<tr><td>du skal forklare hvorfor BuildMinHeap er O(n)</td><td>Halvparten er løvnoder og koster 0. En fjerdedel kan synke ett nivå, en åttendedel to, og bare roten hele veien. De mange billige ligger nederst. (Beviset er ikke pensum.)</td></tr>
+<tr><td>oppgaven vil ha «de k minste»</td><td>Max-heap med k elementer: O(n log k). Eller BuildMinHeap og k ganger removeMin: O(n + k log n).</td></tr>
+</table>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2025 Finn k minste): <q data-k="in2010-h2025-sensorveiledning">Inntil 5 poeng for en korrekt løsning i O(n · log(k)) eller O(n + k · log(n)).</q> Å sortere hele arrayet først gir mindre: <q data-k="in2010-h2025-sensorveiledning">Inntil 3 poeng dersom Quicksort benyttes (denne er i O(n2), men er vanligvis rask).</q> <span class="kilde">Sensorveiledning IN2010 H2025, (b) og (c). «n2» står slik i kilden og betyr n².</span></div>
+<ul class="liten">
+<li>Si at BuildMinHeap er O(n log n). Det er n innsettinger én og én som koster det.</li>
+<li>Gå forlengs (i fra 0 og opp). Da er subtrærne ikke heaper ennå, og resultatet kan bli feil.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«BuildMinHeap bobler ned fra ⌊n/2⌋ og baklengs til roten. Løvnodene er allerede heaper, og de fleste nodene ligger lavt og synker lite, så totalarbeidet er O(n).»</p>
+<p class="s">«Heapsort bygger en max-heap i O(n), og flytter så det største elementet bakerst n ganger, med en BubbleDown i O(log n) hver gang. Totalt O(n log n). Den er in-place, men ikke stabil.»</p>
+</div>
+<p class="se">oppslag 5 (insert og removeMin), 11 (sortering), 4 (designoppgaver).</p>

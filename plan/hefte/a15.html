@@ -1,0 +1,65 @@
+<h2 id="k-mst"><span class="nr">15</span>Minimalt spenntre: Prim og Kruskal</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Urettet, vektet og sammenhengende graf, og du skal koble sammen <em>alle</em> nodene så billig som mulig. Det er ikke korteste vei: målet er minst total vekt, ikke kortest vei mellom to noder.</p>
+<p><span class="ord">«mest kostnadseffektive»</span><span class="ord">«slik at man kan gå mellom alle …»</span><span class="ord">«koble sammen alle»</span><span class="ord">«de mest sentrale datastrukturene»</span></p>
+<p class="har">Har vært gitt: Blindern-problemet H2023 (10 p), Kollektivtilbudet H2025 (c), flervalg om spenntrær i del 1.</p>
+</div>
+<i class="sk" data-k="minimalt spenntre"></i><i class="sk" data-k="Prim"></i><i class="sk" data-k="Kruskal"></i><i class="sk" data-k="grådig"></i>
+<h4>Grunnformat</h4>
+<div class="grunn">
+<div><p class="tit">Prim: voks ett tre fra en startnode</p>
+<pre class="pk">Procedure Prim(G)
+  queue ← empty priority queue
+  parents ← empty map
+  Insert(queue, (null, s)) with priority 0,
+      for an arbitrary s ∈ V
+  while queue is not empty do
+    (p, u) ← RemoveMin(queue)
+    if u ∉ parents then
+      parents[u] ← p
+      for (u, v) ∈ E do
+        Insert(queue, (u, v))
+            with priority w(u, v)
+  return parents</pre></div>
+<div><p class="tit">Kruskal: billigste kant som ikke lager sykel</p>
+<pre class="pk">Procedure Kruskal(G)
+  T ← empty set
+  sort E by weight, lightest first
+  for {u, v} ∈ E in sorted order do
+    if u and v are in different trees in T then
+      add {u, v} to T
+  return T</pre>
+<p class="liten">Kurset beskriver Kruskal med ord. Pseudokoden er nettstedets. Begge er <b>grådige</b>: de tar alltid det billigste lovlige valget. Begge er O(|E| · log(|V|)) for en sammenhengende graf. Spenntreet har alltid |V| − 1 kanter.</p></div>
+</div>
+<h4>Gjennomregnet eksempel (samme graf som oppslag 14)</h4>
+<div class="grunn">
+<div><graf n="A:20,50;B:85,15;C:85,85;D:155,15;E:155,85" e="A-B:4;!A-C:2;!C-B:1;!B-D:5;C-D:8;C-E:10;!D-E:2" b="64"></graf>
+<p class="liten">Spenntreet: {A, C}, {C, B}, {B, D}, {D, E}. Total vekt 10. Her er det tilfeldigvis likt korteste-vei-treet fra A i oppslag 14. Det gjelder ikke generelt: Prim minimerer total vekt, Dijkstra avstanden fra s.</p></div>
+<div><table class="spor" style="width:100%">
+<tr><th>Prim fra A tar ut</th><th>Kant inn i treet</th></tr>
+<tr><td>(null, A) 0</td><td>start</td></tr>
+<tr><td>(A, C) 2</td><td>{A, C}</td></tr>
+<tr><td>(C, B) 1</td><td>{C, B}</td></tr>
+<tr><td>(B, C) 1, (C, A) 2, (A, B) 4, (B, A) 4</td><td>hopp over: noden er i treet</td></tr>
+<tr><td>(B, D) 5</td><td>{B, D}</td></tr>
+<tr><td>(D, E) 2</td><td class="f">{D, E}, alle med</td></tr>
+</table>
+<table class="spor" style="width:100%">
+<tr><th>Kruskal i sortert rekkefølge</th><th>Valg</th></tr>
+<tr><td>{C, B} 1, {A, C} 2, {D, E} 2</td><td>ta alle tre</td></tr>
+<tr><td>{A, B} 4</td><td>nei: A og B er alt i samme tre</td></tr>
+<tr><td>{B, D} 5</td><td class="f">ta, 4 = |V| − 1 kanter</td></tr>
+</table></div>
+</div>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2023 Blindern (b) og (c)): <q data-k="in2010-h2023-sensorveiledning">Opptil 2 poeng for datastrukturene.</q> I (c) skal man finne veien mellom to bygninger i det ferdige tunnelsystemet: <q data-k="in2010-h2023-sensorveiledning">Det resulterende tunnelsystemet er et tre, som betyr at det kun finnes én sti mellom hvert par av noder.</q> <q data-k="in2010-h2023-sensorveiledning">Opptil 3 poeng for en løsning med BFS eller DFS.</q> <q data-k="in2010-h2023-sensorveiledning">Opptil 1 poeng for en løsning med Dijkstra.</q> <span class="kilde">Sensorveiledning IN2010 H2023, Blindern-problemet.</span></div>
+<ul class="liten">
+<li>Bruke Dijkstra for å finne et spenntre, eller Prim for korteste vei. De ligner, men prioriteten er ulik: Prim bruker kantvekten w(u, v), Dijkstra bruker dist[u] + w(u, v).</li>
+<li>Glemme å nevne prioritetskøen (Prim) eller sorteringen (Kruskal) når oppgaven spør etter datastrukturer.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Problemet er et minimalt spenntre i en urettet, vektet graf der nodene er <span class="blank"></span> og kantene er <span class="blank"></span> med vekt <span class="blank"></span>. Jeg bruker Prim: start i en vilkårlig node, legg kantene ut av treet i en prioritetskø med vekten som prioritet, og ta alltid ut den billigste kanten til en node som ikke er i treet ennå.»</p>
+<p class="s">«Prim bruker en prioritetskø (binær heap) og er O(|E| · log(|V|)) når grafen er sammenhengende.»</p>
+</div>
+<p class="se">oppslag 14 (Dijkstra), 12 (BFS og DFS i et tre).</p>

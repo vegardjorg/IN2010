@@ -1,0 +1,48 @@
+<h2 id="k-design"><span class="nr">4</span>Designoppgaver: velg datastruktur for en gitt kjøretid</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Oppgaven beskriver operasjoner (sett inn, fjern, finn minste, finn medianen, finnes x?) og ber deg velge representasjon. Poengene følger kjøretiden: hver forbedring er et trinn opp i poengtrappen.</p>
+<p><span class="ord">«Forklar kort hvordan du vil representere …»</span><span class="ord">«Alle datastrukturer nevnt i pensum er tilgjengelige for deg»</span><span class="ord">«Lavere kjøretidskompleksitet er mer poenggivende»</span></p>
+<p class="har">Har vært gitt: Finn duplikat H2023 (12 p), Mediankø H2024 (12 p), Etymologi H2024, Finn k minste H2025 (12 p).</p>
+</div>
+<i class="sk" data-k="designoppgave"></i><i class="sk" data-k="mediankø"></i><i class="sk" data-k="prioritetskø"></i><i class="sk" data-k="poengtrapp"></i>
+<h4>Grunnformat: fra operasjon til struktur</h4>
+<table class="mini" style="width:100%">
+<tr><th style="width:34%">Du trenger …</th><th style="width:32%">Bruk</th><th>Kjøretid</th></tr>
+<tr><td>«finnes x?», «er x sett før?»</td><td>hashset (Separate chaining, Linear probing)</td><td>forventet O(1), verste O(n)</td></tr>
+<tr><td>nøkkel → verdi, ingen rekkefølge</td><td>hashmap</td><td>forventet O(1)</td></tr>
+<tr><td>nøkkel → verdi <b>og</b> sortert rekkefølge, minste/største</td><td>balansert søketre (AVL)</td><td>O(log n)</td></tr>
+<tr><td>gang på gang ta ut minste (eller største)</td><td>prioritetskø = binær heap</td><td>insert, removeMin O(log n), se på minste O(1)</td></tr>
+<tr><td>medianen, eller «de k minste» løpende</td><td>to heaper (max-heap + min-heap), eller én heap med k elementer</td><td>O(log n) eller O(log k)</td></tr>
+<tr><td>søke i data som ikke endres</td><td>sortert array + binærsøk</td><td>O(n log n) én gang, så O(log n)</td></tr>
+<tr><td>FIFO eller LIFO</td><td>kø / stakk</td><td>O(1)</td></tr>
+</table>
+<h4>Fremgangsmåte</h4>
+<ol class="oppskrift">
+<li>List operasjonene oppgaven nevner. Hvilken kjøres oftest, og hvilken er dyrest?</li>
+<li>Finn den enkle løsningen først (sorter alt, eller gå gjennom en liste). Skriv kjøretiden ned: det er gulvet ditt.</li>
+<li>Spør: hvilken struktur gjør den dyreste operasjonen billig? Bruk tabellen.</li>
+<li>Beskriv representasjonen (hvilke felt, hva ligger hvor) og hver operasjon, gjerne med pseudokode. Sensor vil kunne implementere ut fra teksten.</li>
+<li>Oppgi kjøretid for <b>hver</b> operasjon, og si om den er forventet (hashing) eller verste tilfelle.</li>
+</ol>
+<h4>Gjennomregnet eksempel: Mediankø, H2024 (12 p)</h4>
+<div class="oppg"><p>En mediankø har to operasjoner: insert(Q, x) og removeMedian(Q). <q data-k="in2010-h2024-eksamen">Medianen er det «midterste» elmentet i samlingen, dersom elementene ordnes fra minst til størst.</q> Ved partall antall velges den minste av de to midterste. (a) Sett inn 4, 1, 8, 3, 2: hva gir de tre første removeMedian? <span class="kilde">Eksamen IN2010 H2024, Mediankø.</span></p></div>
+<table class="mini" style="width:100%">
+<tr><th style="width:30%">Representasjon</th><th style="width:22%">insert / removeMedian</th><th>Poeng (sensor, maks 6)</th></tr>
+<tr><td>usortert liste, sorter ved behov</td><td>O(1) / O(n log n)</td><td>maks 2</td></tr>
+<tr><td>sortert dobbeltlenket liste med peker til midten</td><td>O(n) / O(1)</td><td>maks 4</td></tr>
+<tr><td>to heaper: <code>small</code> (max-heap, den minste halvdelen) og <code>large</code> (min-heap)</td><td>O(log n) / O(log n)</td><td>full uttelling</td></tr>
+</table>
+<p class="liten"><b>Ideen:</b> Hold |small| lik |large| eller én større. Da er toppen av <code>small</code> alltid medianen. <b>insert</b>: legg x i <code>small</code> hvis x er mindre enn toppen der, ellers i <code>large</code>, og flytt ett element over hvis størrelsene sklir ut. <b>removeMedian</b>: removeMax på <code>small</code>, og balanser igjen. Hvert steg er et konstant antall heap-operasjoner, så O(log n). (a): mengden er {1, 2, 3, 4, 8}, så svarene er 3, så 2 (av {1, 2, 4, 8}), så 4 (av {1, 4, 8}).</p>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2024 Mediankø): <q data-k="in2010-h2024-sensorveiledning">Maksimalt 2 poeng for slike løsninger.</q> (den naive som sorterer ved behov) og <q data-k="in2010-h2024-sensorveiledning">For full uttelling må forklaringen være dekkende nok til at man kan implementere algoritmene med utgangspunkt i forklaringen.</q> <span class="kilde">Sensorveiledning IN2010 H2024, Mediankø (c).</span></div>
+<ul class="liten">
+<li>Si «bruk en heap» uten å si hva som ligger i den og hvordan den holdes i balanse.</li>
+<li>Gi én kjøretid for hele strukturen. Hver operasjon skal ha sin egen.</li>
+<li>Glemme at hashing er <em>forventet</em> O(1). I verste fall havner alt i samme bøtte.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Jeg representerer <span class="blank"></span> som <span class="blank"></span>, der <span class="blank"></span> ligger i <span class="blank"></span>. Invarianten er at <span class="blank"></span>.»</p>
+<p class="s">«<span class="blank"></span>(Q, x) gjør <span class="blank"></span> heap-/hash-operasjoner, hver i O(<span class="blank"></span>), så den er O(<span class="blank"></span>). En enklere løsning med <span class="blank"></span> ville gitt O(<span class="blank"></span>).»</p>
+</div>
+<p class="se">oppslag 5 og 6 (heap), 7 og 8 (hashing), 10 (AVL).</p>

@@ -1,0 +1,64 @@
+<h2 id="k-bfsdfs"><span class="nr">12</span>Bredde-først søk (BFS) og dybde-først søk (DFS)</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Når spørsmålet er om noe <em>kan nås</em>: er grafen sammenhengende, hvilke noder nås fra s, finnes det en sykel, hvem er innen k steg. Uvektet korteste vei er også BFS. Mange grafoppgaver er en traversering med en liten vri.</p>
+<p><span class="ord">«kan nås fra»</span><span class="ord">«innen k ledd»</span><span class="ord">«sammenhengende»</span><span class="ord">«inneholder en sykel»</span><span class="ord">«lagvis», «først … deretter …»</span></p>
+<p class="har">Har vært gitt: Garbage collection H2022 (8 p), Jazz eller klassisk? H2024 (10 p), Sykler i grafer H2025 (11 p), Kollektivtilbudet H2025 (b).</p>
+</div>
+<i class="sk" data-k="BFS"></i><i class="sk" data-k="DFS"></i><i class="sk" data-k="traversering"></i><i class="sk" data-k="sykel"></i><i class="sk" data-k="visited"></i><i class="sk" data-k="O(|V| + |E|)"></i>
+<h4>Grunnformat</h4>
+<div class="grunn">
+<div><pre class="pk">Procedure BFS(G, s)
+  visited ← {s}
+  dist[s] ← 0
+  Q ← queue containing s
+  while Q is not empty do
+    u ← Q.dequeue()
+    for (u, v) ∈ E do
+      if v ∉ visited then
+        add v to visited
+        dist[v] ← dist[u] + 1
+        Q.enqueue(v)</pre></div>
+<div><table class="mini" style="width:100%">
+<tr><th></th><th>BFS</th><th>DFS</th></tr>
+<tr><td>bruker</td><td>kø</td><td>stakk eller rekursjon</td></tr>
+<tr><td>går</td><td>lag for lag</td><td>dypt først, så tilbake</td></tr>
+<tr><td>gir</td><td>færrest kanter fra s (dist)</td><td>pre- og postorden, sykler, komponenter</td></tr>
+<tr><td>brukes i</td><td>uvektet korteste vei, «innen k steg»</td><td>topologisk sortering, Kosaraju</td></tr>
+</table>
+<p class="liten">Begge er O(|V| + |E|): hver node legges i køen eller stakken én gang, og hver kant ses på én gang (to ganger i en urettet graf). Krever at grafen er lagret som naboliste.</p></div>
+</div>
+<div class="grense">Merk noden som besøkt <b>når den legges i køen</b>, ikke når den tas ut. Ellers kan samme node legges i køen mange ganger, én gang per kant inn til den.</div>
+<h4>Gjennomregnet eksempel: BFS fra A (eget eksempel)</h4>
+<div class="grunn">
+<div><graf n="A:20,50;B:85,15;C:85,85;D:155,15;E:155,85" e="!A-B;!A-C;C-B;!B-D;C-D;!C-E;D-E" b="62"></graf></div>
+<div><table class="spor" style="width:100%">
+<tr><th>Tar ut</th><th>Nye naboer</th><th>Køen etterpå</th></tr>
+<tr><td>A (dist 0)</td><td>B, C</td><td>B C</td></tr>
+<tr><td>B (dist 1)</td><td>D</td><td>C D</td></tr>
+<tr><td>C (dist 1)</td><td>E (B og D er sett)</td><td>D E</td></tr>
+<tr><td>D (dist 2)</td><td>ingen</td><td>E</td></tr>
+<tr><td>E (dist 2)</td><td>ingen</td><td class="f">tom</td></tr>
+</table>
+<p class="liten">Lagene er {A}, {B, C}, {D, E}. De tykke kantene er BFS-treet.</p></div>
+</div>
+<h4>Vriene du må kunne</h4>
+<table class="fast">
+<tr><th>Oppgaven spør …</th><th>… så gjør du dette</th></tr>
+<tr><td>«innen k ledd» (H2024 Jazz)</td><td>BFS fra s, men legg ikke til naboer av u når dist[u] = k. Tell opp i visited etterpå.</td></tr>
+<tr><td>er grafen sammenhengende? (urettet)</td><td>Én traversering fra en vilkårlig node. Sammenhengende hvis alle noder er i visited.</td></tr>
+<tr><td>sykel i <b>urettet</b> graf (H2025 a)</td><td>DFS som husker forelderen. Møter du en besøkt nabo som ikke er forelderen, er det en sykel.</td></tr>
+<tr><td>sykel i <b>rettet</b> graf (H2025 b)</td><td>Topologisk sortering: blir ikke alle nodene med, finnes en sykel (oppslag 13).</td></tr>
+<tr><td>kanter som ikke kan brukes (H2025 Kollektiv)</td><td>Traverser som vanlig, men hopp over kanter med vekt over k.</td></tr>
+</table>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor trekker</b> (ordrett): <q data-k="in2010-h2024-sensorveiledning">Det trekkes 3 poeng dersom k ikke tas høyde for i det hele tatt.</q> <span class="kilde">H2024, Jazz eller klassisk? (b).</span> <q data-k="in2010-h2025-sensorveiledning">Trekk 2 poeng hvis man ikke tar høyde for at noden må være ulik foreldrenoden i spenntreet.</q> <span class="kilde">H2025, Sykler i grafer (a).</span></div>
+<ul class="liten">
+<li>DFS med en dybdeteller og et visited-sett kan stoppe for tidlig: en node som først nås via en lang vei, blir ikke besøkt på nytt via en kortere. Sensorveiledningen godtar en slik DFS i H2024, men BFS med dist er sikrere når «innen k» betyr korteste avstand.</li>
+<li>Glemme at kanten tilbake til forelderen ikke er en sykel i en urettet graf.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Jeg gjør et bredde-først søk fra s. Det besøker nodene i økende avstand, så dist[v] er antall kanter på korteste vei fra s. Jeg stopper ved avstand k.»</p>
+<p class="s">«Hver node legges i køen høyst én gang, og hver kant undersøkes høyst to ganger, så kjøretiden er O(|V| + |E|).»</p>
+</div>
+<p class="se">oppslag 13 (topologisk sortering), 16 (SCC), 14 (Dijkstra når kantene har vekt).</p>

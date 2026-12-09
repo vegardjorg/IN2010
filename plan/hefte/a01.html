@@ -1,0 +1,55 @@
+<h2 id="k-lokker"><span class="nr">1</span>Kjøretid: løkker, nøstede løkker og skjulte kall</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Nesten hver langsvarsoppgave slutter med et spørsmål om kjøretiden, ofte med et eget poeng. Det gjelder både din egen pseudokode og kode du får utdelt.</p>
+<p><span class="ord">«Oppgi kjøretidskompleksiteten»</span><span class="ord">«Redgjør for kjøretidskompleksiteten»</span><span class="ord">«Lavere kjøretidskompleksitet er mer poenggivende»</span><span class="ord">«Hva er kjøretidskompleksiteten til algoritmen?»</span></p>
+<p class="har">Har vært gitt: som egen oppgave i H2020 7a (4 p) og i del 1. Som deloppgave til nesten alle algoritmeoppgaver H2020 til H2025.</p>
+</div>
+<i class="sk" data-k="kjøretidsanalyse"></i><i class="sk" data-k="nøstede løkker"></i><i class="sk" data-k="skjulte kall"></i><i class="sk" data-k="O-notasjon"></i>
+<h4>Grunnformat: les kjøretiden rett ut av koden</h4>
+<table class="mini" style="width:100%">
+<tr><th style="width:42%">Kodebit (kroppen er O(1))</th><th style="width:13%">Kjøretid</th><th>Hvorfor</th></tr>
+<tr><td><code>for i ← 0 to n − 1 do</code></td><td>O(n)</td><td>n runder à O(1).</td></tr>
+<tr><td><code>for i ← 0 to n − 1 do</code><br><code>&nbsp;&nbsp;for j ← 0 to n − 1 do</code></td><td>O(n²)</td><td>Inni hverandre: gang sammen, n · n.</td></tr>
+<tr><td><code>for i ← 0 to n − 1 do</code><br><code>&nbsp;&nbsp;for j ← i + 1 to n − 1 do</code></td><td>O(n²)</td><td>(n − 1) + (n − 2) + … + 1 + 0 = n(n − 1)/2. Halvparten av n² er fortsatt O(n²).</td></tr>
+<tr><td><code>for i ← 0 to n − 1 do</code><br><code>&nbsp;&nbsp;for j ← 0 to 9 do</code></td><td>O(n)</td><td>Den indre grensen er en konstant, så den indre løkka er O(1).</td></tr>
+<tr><td><code>while i &gt; 0 do</code><br><code>&nbsp;&nbsp;i ← ⌊i/2⌋</code></td><td>O(log n)</td><td>Halveres noe hver runde, går løkka omtrent log n ganger.</td></tr>
+<tr><td>to løkker <b>etter</b> hverandre, O(n) og O(n log n)</td><td>O(n log n)</td><td>Etter hverandre: legg sammen, og det største leddet vinner.</td></tr>
+</table>
+<div class="grense">I <code>for j ← i + 1 to n − 1</code> starter j etter i, så hvert par (i, j) sjekkes bare én gang og aldri et element mot seg selv. Øvre grense er n − 1 fordi det er siste indeks i et 0-indeksert array.</div>
+<h4>Fremgangsmåte</h4>
+<ol class="oppskrift">
+<li>Si hva variablene betyr. Har input to størrelser, skal svaret ha begge.<div class="skriv">«La n være antall elementer i A, og k antall spørringer.»</div></li>
+<li>Finn den innerste løkka. Tell hvor mange ganger kroppen kjører totalt. Avhenger den indre grensen av i, skriv opp rundene for i = 0, 1, 2 … og summer.</li>
+<li>Se inni hver linje: skjuler den et kall som koster mer enn O(1)? Gang det inn. Binærsøk O(log n), sortering O(n log n), hashset forventet O(1), heap O(log n).</li>
+<li>Biter etter hverandre legges sammen. Behold det største leddet og stryk konstanter: 4n² + 5n + 3 er O(n²). Skriv kjøretiden og én setning om hvorfor.</li>
+</ol>
+<h4>Gjennomregnet eksempel: H2020 7a (4 p)</h4>
+<div class="grunn">
+<div><pre class="pk">1 Procedure IsSubanagramOf1(W, S)
+2 r ← copy of W
+3 for c in S do
+4       if c is in r then
+5       remove an occurrence of c from r
+6 return r.length = 0</pre>
+<p class="kilde">Eksamen IN2010 H2020, oppgave 7a. Oppgaven sier at kopiering, «er i» og fjerning i et array er lineært, og <q data-k="in2010-h2020-eksamen">Vi lar w angi størrelsen på W og s angi størrelsen på S.</q></p></div>
+<div><table class="spor" style="width:100%">
+<tr><th>Linje</th><th>Runder</th><th>Pris per runde</th></tr>
+<tr><td>2 kopier W</td><td>1</td><td>O(w)</td></tr>
+<tr><td>4 «c is in r»</td><td>s (løkka i 3)</td><td>O(w)</td></tr>
+<tr><td>5 fjern fra r</td><td>s (løkka i 3)</td><td>O(w)</td></tr>
+<tr><td>6 lengden</td><td>1</td><td>O(1)</td></tr>
+</table>
+<p class="liten">Sum: O(w) + s · O(w) = O(w + s · w) = <b>O(s · w)</b>. Linje 4 og 5 ser ut som én operasjon hver, men er skjulte løkker over r.</p></div>
+</div>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor trekker</b> (ordrett, H2023 Finn duplikat): <q data-k="in2010-h2023-sensorveiledning">Det trekkes 1 poeng for feil (eller ikke oppgitt) kjøretidskompleksitet.</q> Samme oppgave viser trappen: (c) gir <q data-k="in2010-h2023-sensorveiledning">Opptil 5 poeng for en løsning på lineær tid.</q>, <q data-k="in2010-h2023-sensorveiledning">Opptil 4 poeng for en løsning i lineæritmisk tid.</q> og <q data-k="in2010-h2023-sensorveiledning">Opptil 1 poeng for høyere enn lineæritmisk tid.</q> <span class="kilde">Sensorveiledning IN2010 H2023, Finn duplikat (c).</span></div>
+<ul class="liten">
+<li>To løkker er ikke alltid n². Står de etter hverandre, legges de sammen. Skjulte kall (Contains, Remove, kopiering) er lineære.</li>
+<li>Bruke n uten å si hva n er, eller glemme den andre variabelen (w og s, n og k).</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«La n være <span class="blank"></span>. Den ytre løkka går <span class="blank"></span> ganger. For hver runde går den indre løkka høyst <span class="blank"></span> ganger, og kroppen er O(1), fordi <span class="blank"></span>. Totalt O(<span class="blank"></span>).»</p>
+<p class="s">«Linje <span class="blank"></span> ser ut som ett steg, men <span class="blank"></span> går gjennom hele arrayet, så den koster O(<span class="blank"></span>) per runde.»</p>
+</div>
+<p class="se">oppslag 2 (rekursjon) og 4 (velg datastruktur for å få ned kjøretiden). Nettstedet: Strategi → Kjøretidsanalyse.</p>

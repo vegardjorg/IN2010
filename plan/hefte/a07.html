@@ -1,0 +1,57 @@
+<h2 id="k-probing"><span class="nr">7</span>Hashing: Linear probing</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Oppgaven gir et tomt array, en hashfunksjon (som regel h(k, N) = k mod N) og nøkler som skal settes inn. Du fyller ut arrayet, og skisserer ofte LinearProbingInsert med pseudokode.</p>
+<p><span class="ord">«Bruk linear probing til å sette inn …»</span><span class="ord">«_ kan brukes for å indikere en tom plass»</span><span class="ord">«Ledig plass i arrayet er indikert ved null»</span></p>
+<p class="har">Har vært gitt: Linear probing H2022 (10 p). Rehash og kjøretid som deloppgaver H2021, H2024 og H2025.</p>
+</div>
+<i class="sk" data-k="Linear probing"></i><i class="sk" data-k="hashing"></i><i class="sk" data-k="Load factor"></i><i class="sk" data-k="rehash"></i><i class="sk" data-k="mod N"></i>
+<h4>Grunnformat</h4>
+<div class="grunn">
+<div><pre class="pk">Procedure LinearProbingInsert(A, k, v)
+  i ← h(k, N)
+  while A[i] ≠ null do
+    if key at A[i] is k then
+      break          <span class="c">// overskriv verdien</span>
+    i ← (i + 1) mod N
+  A[i] ← (k, v)</pre>
+<p class="kilde">Etter sensorveiledningen IN2010 H2022 (parentes lagt til rundt i + 1).</p></div>
+<div><p class="liten">Hvert par ligger <b>i selve arrayet</b>, høyst ett per plass. Er plassen h(k, N) opptatt av en annen nøkkel, prøv neste plass, og fortsett rundt til starten om nødvendig. Oppslag går samme vei og stopper ved null.</p>
+<p class="liten"><b>Load factor</b> n/N er høyst 1 her. Kurset rehasher (dobler N og setter inn alt på nytt, O(n)) når den blir for høy, for eksempel 0,75.</p></div>
+</div>
+<div class="grense"><code>(i + 1) mod N</code>: etter siste plass N − 1 skal vi tilbake til 0, ikke ut av arrayet. Det er «mod N» som gjør at vi aldri leser A[N]. Løkka stopper alltid fordi oppgaven sier at arrayet ikke er fullt.</div>
+<h4>Fremgangsmåte</h4>
+<ol class="oppskrift">
+<li>Skriv opp indeksene 0 til N − 1 i en rad med tomme ruter.</li>
+<li>For hver nøkkel: regn ut h(k, N). Ledig? Skriv nøkkelen der.</li>
+<li>Opptatt? Gå én til høyre (rundt til 0 etter N − 1) til du finner en ledig plass. Skriv hvor mange forsøk du brukte, så er det lett å kontrollere.</li>
+<li>Svar i formatet oppgaven ber om, med _ for tomme plasser.</li>
+</ol>
+<h4>Gjennomregnet eksempel: H2022 (a), N = 10, sett inn 21, 54, 82, 10, 20, 44</h4>
+<table class="spor" style="width:100%">
+<tr><th>Nøkkel</th><th>h = k mod 10</th><th>Prøver</th><th>Havner på</th></tr>
+<tr><td>21</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>54</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>82</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>10</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>20</td><td>0</td><td>0 opptatt, 1 opptatt, 2 opptatt, 3</td><td>3</td></tr>
+<tr><td>44</td><td>4</td><td>4 opptatt, 5</td><td>5</td></tr>
+</table>
+<p class="liten">Svar: <b>10, 21, 82, 20, 54, 44, _, _, _, _</b>. Legg merke til klyngen 0 til 5: en ny nøkkel som hasher hit, må gå til enden av den og gjør den enda lengre. Derfor holdes Load factor lav.</p>
+<h4>Står du fast?</h4>
+<table class="fast">
+<tr><th>Hvis …</th><th>… så gjør du dette</th></tr>
+<tr><td>oppgaven spør om kjøretid</td><td>Forventet O(1) med god hashfunksjon og lav Load factor. Verste fall O(n): alle nøklene i samme klynge.</td></tr>
+<tr><td>du skal slette</td><td>Sett aldri bare A[i] ← null: da blir nøkler bak hullet borte for oppslag. Tett hullet ved å flytte nøkler bakover, eller merk plassen som slettet.</td></tr>
+</table>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor trekker</b> (ordrett, H2022): <q data-k="in2010-h2022-sensorveiledning">Det trekkes 1 poeng for å ikke overskrive en lik nøkkel med ny verdi.</q> <q data-k="in2010-h2022-sensorveiledning">Det trekkes 2 poeng dersom prosedyren vil aksessere indekser utenfor området 1 . . . N − 1.</q> <q data-k="in2010-h2022-sensorveiledning">Det trekkes 1 poeng for feil bruk av hash-funksjonen (for eksempel i ← h(i + 1, N ) og lignende).</q> <span class="kilde">Sensorveiledning IN2010 H2022, Linear probing (b).</span></div>
+<ul class="liten">
+<li>Glemme «mod N» når du går til neste plass. Det er de 2 poengene over.</li>
+<li>Hashe på nytt i stedet for å gå én videre: neste plass er i + 1, ikke h(i + 1, N).</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Vi starter på i = h(k, N). Er plassen ledig, settes paret inn. Er nøkkelen der allerede, overskrives verdien. Ellers går vi til (i + 1) mod N og prøver igjen.»</p>
+<p class="s">«Med en god hashfunksjon og Load factor under en konstant er forventet antall forsøk O(1). I verste fall ligger alle nøklene i én klynge, og da er det O(n).»</p>
+</div>
+<p class="se">oppslag 8 (Separate chaining), 4 (hashset i designoppgaver).</p>
