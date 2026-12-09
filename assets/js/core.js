@@ -1712,6 +1712,7 @@
     var st = IN.tips._st || (IN.tips._st = { current: null, shownAt: 0 });
     function show(t) {
       tip.textContent = t.getAttribute("data-tip");
+      tip.classList.toggle("pc-tip-linjer", t.hasAttribute("data-tip-linjer"));   // linjeskift i teksten (linjetips)
       tip.hidden = false;
       var r = t.getBoundingClientRect();
       var tw = tip.getBoundingClientRect().width;

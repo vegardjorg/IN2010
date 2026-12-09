@@ -255,6 +255,12 @@ code { font-family: var(--font-mono); font-size: .92em; }
   box-shadow: 0 6px 22px rgba(0, 0, 0, .22); pointer-events: none;
 }
 .pc-tip[hidden] { display: none; }
+/* Linjetips i eksamensløsningene (pc-linjetips.js): kontekst, «Definisjon: …», «Hvorfor …?» og «Eksempel: …»
+   på hver sin linje. Blokker med tips får en prikket strek til venstre; linja som er i fokus får en ring. */
+.pc-tip.pc-tip-linjer { white-space: pre-line; max-width: min(420px, calc(100vw - 16px)); }
+.pseudo.har-linjetips { border-left: 2px dotted color-mix(in srgb, var(--color-primary) 60%, transparent); }
+.pseudo.har-linjetips .pc-line[data-pclt]:hover { background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }
+.pseudo.har-linjetips .pc-line[data-pclt]:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
 
 /* «Hvorfor n − 1 og ikke n?» – grenseforklaring på utvalgte linjer */
 .pc-line.has-grense { grid-template-columns: 2.1rem 1fr auto; }
