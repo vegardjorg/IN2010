@@ -744,7 +744,7 @@
         "Etter runde i er dist riktig for alle noder som har en korteste sti med høyst i kanter.",
         { q: "Hvorfor |V| − 1 runder og ikke |V|?",
           a: t("Den lengste veien uten å gå i ring besøker alle nodene, og den har én kant mindre enn antall noder.",
-               "En korteste sti uten sykler besøker hver node høyst én gang, så den har høyst |V| − 1 kanter. Hver runde gjør stiene én kant lengre, så |V| − 1 runder holder.",
+               "En korteste sti uten sykler besøker hver node høyst én gang, så den har høyst |V| − 1 kanter. Etter runde i er avstanden riktig for alle noder som har en korteste sti med høyst i kanter. Etter |V| − 1 runder gjelder det derfor alle noder.",
                "Uten negative sykler finnes det en enkel korteste sti, med høyst |V| − 1 kanter. Induksjon på antall kanter gir at dist er riktig etter |V| − 1 runder. Runde nummer |V| brukes bare til å oppdage negative sykler (linje 8–9).") }),
       L("for (u, v) ∈ E do", 2, "I hver runde ser vi på hver eneste vei i hele grafen, én om gangen.", "Gå gjennom alle kantene.", "O(|E|) per runde."),
       L("c ← dist[u] + w(u, v)", 3, "Hvor langt blir det til v via u?", "Lengden på stien til v via u.", "Med ∞ + w = ∞."),
