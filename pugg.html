@@ -5,9 +5,10 @@
   <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Puggekort · IN2010</title>
-  <meta name="description" content="Puggekort i IN2010: kjøretider for sortering, operasjoner og grafalgoritmer, stabil og in-place, og begreper. Kortene du kan forsvinner, de andre kommer igjen til de sitter.">
+  <meta name="description" content="Puggekort i IN2010: kjøretider for sortering, operasjoner og grafalgoritmer, stabil og in-place, og begreper, pluss en drill i hvor pensumalgoritmer kalles i eksamensløsninger. Kortene du kan forsvinner, de andre kommer igjen til de sitter.">
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
   <link rel="stylesheet" href="assets/css/styles.css?v=20261209d">
+  <link rel="stylesheet" href="assets/css/pensum-dra.css?v=20261209d">
   <style>
     /* Puggekort: sidespesifikt */
     .pg { max-width: 760px; outline: none; }
@@ -100,6 +101,7 @@
       <button data-tab="grafer-krav">Grafalgoritmer</button>
       <button data-tab="trer-heap">Trær og heap</button>
       <button data-tab="hashing-regler">Hashing</button>
+      <button data-tab="pensum-kall">Pensumalgoritmer</button>
       <button data-tab="om">Slik virker det</button>
     </div>
 
@@ -111,6 +113,10 @@
     <section data-panel="grafer-krav" hidden><div id="pugg-grafer-krav"></div></section>
     <section data-panel="trer-heap" hidden><div id="pugg-trer-heap"></div></section>
     <section data-panel="hashing-regler" hidden><div id="pugg-hashing-regler"></div></section>
+    <section data-panel="pensum-kall" hidden>
+      <h2 class="pd-h">Pensumalgoritmer: hvor kalles de?</h2>
+      <div id="pensum-dra"></div>
+    </section>
     <section data-panel="om" hidden>
       <h3>Slik virker puggekortene</h3>
       <ul>
@@ -120,6 +126,7 @@
         <li><b>‹ og ›</b> (piltastene, eller sveip på mobil) blar til forrige eller neste kort uten å svare.</li>
         <li><b>Nullstill kortstokken</b> tar alle kortene inn igjen. Under «Alle kortene i stokken» kan du også ta tilbake enkeltkort.</li>
         <li>Begreper kan øves begge veier, og hver retning huskes for seg.</li>
+        <li><b>Pensumalgoritmer</b> er ikke kort, men eksamensoppgaver: dra riktig pensumalgoritme ned i det tomme feltet i løsningen. Du får forklaring på både riktige og gale valg, hva som må med i kallet, og kjøretiden steg for steg.</li>
         <li>Kjøretidene og forklaringene hentes fra de samme dataene som resten av guiden. Blir noe rettet, kommer kortet tilbake i bunken av seg selv.</li>
       </ul>
       <p>Hvorfor kjøretidene er som de er, står på sidene <a href="01-sortering.html">Sortering</a>, <a href="lister.html">Lister &amp; stakk</a>,
@@ -143,6 +150,11 @@
   <script src="assets/js/pugg.js?v=20261209d"></script>
   <script src="assets/js/data-pugg.js?v=20261209d"></script>
   <script src="assets/js/data-pugg-hand.js?v=20261209d"></script>
+  <script src="assets/js/pseudocode.js?v=20261209d"></script>
+  <script src="assets/js/pensum-kall-data.js?v=20261209d"></script>
+  <script src="assets/js/data-pensum-dra-kode.js?v=20261209d"></script>
+  <script src="assets/js/data-pensum-dra.js?v=20261209d"></script>
+  <script src="assets/js/pensum-dra.js?v=20261209d"></script>
   <script>
   (function () {
     "use strict";
