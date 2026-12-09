@@ -228,9 +228,34 @@
     // Kode uten linjeforklaringer (kort, perfekt svar) blir klikkbar når den har variabelforklaringer.
     var harVardoc = algo && (algo.vardoc || (algo.lines || []).some(function (l) { return l.vardoc; }));
     if (!opts.interactive && (opts.tooltips !== false || harVardoc)) attachNotes({ box: box, handle: handleObj }, algo);
+    // Linjetips i eksamensløsningene (pc-linjetips.js): motoren trenger algoritmen og linjene med forklaringer.
+    if (!opts.interactive) {
+      box._pcAlgo = algo; box._pcLines = lines;
+      if (opts.linjetips === false) box.classList.add("pc-ingen-linjetips");
+      else linjetipsKick(box);
+    }
     return handleObj;
   };
   var REG = [];
+
+  /* Linjetipsene lastes først når en løsning med pseudokode faktisk vises (fanen «Løsning», .et-pf-ours).
+     Løsningen bygges ferdig før den settes inn i siden, så vi sjekker etter at kallet er ferdig. */
+  var LT_FILER = ["assets/js/pc-linjetips-data.js", "assets/js/pc-linjetips.js"], ltVent = [], ltLaster = false;
+  function linjetipsKick(box) {
+    setTimeout(function () {
+      if (!box.closest(".et-pf-ours")) return;
+      if (IN.pcLinjeTips) { IN.pcLinjeTips.blokk(box); return; }
+      ltVent.push(box);
+      if (ltLaster || !IN.loadScripts) return;
+      ltLaster = true;
+      IN.loadScripts(LT_FILER).then(function () {
+        if (!IN.pcLinjeTips) return;
+        ltVent.forEach(function (b) { IN.pcLinjeTips.blokk(b); });
+        ltVent = [];
+        IN.pcLinjeTips.start(document.body);
+      }, function (e) { ltLaster = false; if (window.console) console.warn("[pseudocode] linjetips:", e && e.message); });
+    }, 0);
+  }
 
   /* Linjeforklaring rett på demoens pseudokode: klikk en linje, forklaringen står under koden.
      Brukes når samme algoritme allerede står i en demo på samme fane. */
