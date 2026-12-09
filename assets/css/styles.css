@@ -1463,6 +1463,29 @@ a.a4-block:hover { border-color: var(--color-primary); color: var(--color-primar
 .gv-n.is-cur .k, .gv-n.is-done .k, .gv-n.is-warn .k, .gv-n.is-src .k, .gv-n.gv-k .k { fill: var(--tv-on); }
 .gv-lab { fill: var(--color-primary); font: 700 11px var(--font-mono); }
 
+/* Puls og demping i stegdemoene (graf, tre, stolper): det som er markert i steget (gjeldende node, kanten
+   som sjekkes, nyinnsatt node, sammenligning/bytte) pulserer svakt to ganger når steget tegnes. Har steget
+   markeringer, dempes umarkerte noder, kanter og stolper litt (aldri under 0.6). Bare CSS; scenen tegnes på
+   nytt for hvert steg, så animasjonen starter av seg selv. Gjelder bare i stegspilleren (.sp-stage).
+   Pulsen står bak prefers-reduced-motion: no-preference, så «redusert bevegelse» slår den av (dempingen blir).
+   Dempingen gjelder bare på skjerm, ikke på utskrift. */
+@keyframes in-puls {
+  0%, 100% { filter: none; }
+  50% { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--puls-c, var(--color-primary)) 70%, transparent)); }
+}
+.sp-stage :is(.gv-n.is-cur, .gv-e.is-hot, .tv-node.is-cur, .bar.is-compare) { --puls-c: var(--c-compare); }
+.sp-stage .tv-edge.hot, .sp-stage .tv-node.is-fresh, .sp-stage .bar.is-min { --puls-c: var(--c-min); }
+.sp-stage :is(.tv-node.is-rot, .bar.is-swap) { --puls-c: var(--c-swap); }
+@media (prefers-reduced-motion: no-preference) {
+  .sp-stage :is(.gv-n.is-cur, .gv-e.is-hot, .tv-node.is-cur, .tv-node.is-fresh, .tv-node.is-rot, .tv-edge.hot,
+    .bar.is-compare, .bar.is-swap, .bar.is-min) { animation: in-puls .9s ease-in-out 2; }
+}
+@media screen {
+  .sp-stage .gv-svg:has(.gv-n.is-cur, .gv-e.is-hot) :is(.gv-n[class="gv-n"], .gv-e[class="gv-e"], .gv-arr[class="gv-arr"], .gv-w[class="gv-w"]),
+  .sp-stage .tv-svg:has(.tv-node.is-cur, .tv-node.is-fresh, .tv-node.is-rot, .tv-edge.hot) :is(.tv-node:not([class*="is-"]), .tv-edge[class="tv-edge"]),
+  .sp-stage .bars:has(.bar.is-compare, .bar.is-swap, .bar.is-min) .bar[class="bar"] { opacity: .6; }
+}
+
 .gv-row { line-height: 1.6; }
 .gv-row .tv-chip s { opacity: .6; }
 .gv-tabwrap { overflow-x: auto; max-width: 100%; }

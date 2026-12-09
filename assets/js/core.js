@@ -1754,8 +1754,11 @@
      Ett felles tips (#sym-tip) med delegerte lyttere på document, så ingen lyttere per symbol:
      hover (mus), fokus (tastatur: første forekomst av hvert symbol per boks får tabindex), trykk (touch).
      Tipset legges OVER symbolet, så det ikke kolliderer med linjetipset (#pc-tip) under pseudokodelinja. */
-  var SYM_BOX = ".sp-explain, .callout, .explain-body, .et-content, .et-pf-body, .qz-exp, .qz-prompt, .pc-exp-body, .bigo-why, .cr-ol";
-  var SYM_SKIP = "code, kbd, pre, samp, a, button, input, textarea, select, label, svg, script, style, .sym, .pseudo, .parsons, .kbd, .tagline, [contenteditable]";
+  // Også vanlig brødtekst i <main> (avsnitt, punkter, tabellceller, figurtekster), som i 2090.
+  // Kodeblokker og pseudokode stoppes av SYM_SKIP; puggekort og dra-øvinger hoppes over så tipset ikke røper svaret.
+  var SYM_BOX = ".sp-explain, .callout, .explain-body, .et-content, .et-pf-body, .qz-exp, .qz-prompt, .pc-exp-body, .bigo-why, .cr-ol, " +
+    "main p, main li, main td, main dd, main figcaption";
+  var SYM_SKIP = "code, kbd, pre, samp, a, button, input, textarea, select, label, svg, script, style, .sym, .pseudo, .parsons, .kbd, .tagline, [contenteditable], .pg-kort, .dra, .bt, [data-tip]";
   var symSt = { tip: null, cur: null, at: 0, ptr: "mouse", bound: false };
   IN.symbolTips = function (root) {
     var SY = IN.SYMBOLER;
@@ -1763,7 +1766,8 @@
     symTipBind();
     if (symSt.cur && !symSt.cur.isConnected) symHide();      // steget ble tegnet på nytt under tipset
     var inBox = root.nodeType === 1 && (root.matches(SYM_BOX) || root.closest(SYM_BOX));
-    var boxes = inBox ? [root] : qsa(SYM_BOX, root);
+    // Én querySelectorAll; bokser som ligger inni en annen boks i lista (f.eks. <p> i .callout) gås ikke gjennom to ganger
+    var boxes = inBox ? [root] : qsa(SYM_BOX, root).filter(function (b) { var p = b.parentElement; return !(p && p.closest(SYM_BOX)); });
     boxes.forEach(function (box) {
       var seen = {}, todo = [], n;
       qsa(".sym[tabindex]", box).forEach(function (s) { seen[s.getAttribute("data-sym") + (s.getAttribute("data-arg") || "")] = 1; });
@@ -2017,7 +2021,7 @@
   /* ---------- Ny versjon av guiden? ----------
      IN.VERSION er versjonen denne kopien av skriptene ble lagd med (samme som ?v= i HTML-en og
      version.json; alle tre settes av plan/bump-versjon.py). Siden sjekker version.json uten
-     mellomlager ved oppstart, når fanen blir synlig igjen og hver halvtime. Er den nyere, vises en
+     mellomlager ved oppstart, når fanen blir synlig igjen og hvert femte minutt. Er den nyere, vises en
      liten melding med «Oppdater». Fremdrift og svar ligger i localStorage og overlever oppdateringen.
      Virker bare over http(s): via file:// finnes det ingen gammel kopi å bekymre seg for. */
   IN.VERSION = "20261206a";
@@ -2057,7 +2061,7 @@
     }
     setTimeout(check, 3000);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
-    setInterval(function () { if (document.visibilityState === "visible") check(); }, 30 * 60000);
+    setInterval(function () { if (document.visibilityState === "visible") check(); }, 5 * 60000);
   }
 
   /* ---------- O-trapp (F5) ----------
