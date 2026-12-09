@@ -650,7 +650,7 @@
     panelEl.addEventListener("in:shown", function () { if (!shown && steps.length) { shown = true; renderStep(); stabilize(); } });
 
     /* ---------- Fullskjerm (fra IN2090) ---------- */
-    var fsOn = false, fsNative = false, fsFokusFoer = null;
+    var fsOn = false, fsNative = false, fsFokusFoer = null, fsX = 0, fsY = 0;
     function fsPaint() {
       if (!bFs) return;
       // Smal skjerm: bare ikonet vises (.sp-fs-tx skjules), navnet står i aria-label
@@ -773,6 +773,7 @@
       if (IN._spFs && IN._spFs !== fsExit) IN._spFs();
       fsOn = true; IN._spFs = fsExit;
       fsFokusFoer = document.activeElement;
+      fsX = window.scrollX; fsY = window.scrollY;   // samme rulleposisjon tilbake etter Esc
       wrap.classList.add("sp-fs");
       wrap.setAttribute("role", "dialog");
       wrap.setAttribute("aria-modal", "true");
@@ -809,7 +810,12 @@
       fsRelayout();
       var tilbake = bFs || fsFokusFoer;
       if (tilbake && tilbake.focus) tilbake.focus({ preventScroll: true });
-      if (bFs) bFs.scrollIntoView({ block: "nearest" });
+      // Tilbake til nøyaktig samme sted på siden (ikke scrollIntoView, som flyttet siden). Nettleserens fullskjerm
+      // kan avslutte litt etter, så posisjonen settes på nytt i neste bilde og etter omtegningen i fsRelayout.
+      var x = fsX, y = fsY, tilbakeTil = function () { if (!fsOn) window.scrollTo({ left: x, top: y, behavior: "instant" }); };
+      tilbakeTil();
+      if (window.requestAnimationFrame) requestAnimationFrame(tilbakeTil);
+      setTimeout(tilbakeTil, 300);
     }
     if (bFs) {
       fsPaint();
