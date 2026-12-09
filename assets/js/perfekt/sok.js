@@ -153,38 +153,83 @@
   };
 
   /* ---------- H2025 6 · Finn k minste (12 poeng) ---------- */
+  // Byggeklosser for H2025-forklaringene: hovedidé først, så steg, så kjøretid og feller
+  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
+  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
+  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
+  // Tabell med overskriftsrad og rader. Ligger i en rulleboks, så den ikke sprenger smale skjermer.
+  function tabell(aria, hode, rader) {
+    return '<div class="gr-pf-tab"><table class="et-tab" aria-label="' + aria + '"><tr>' + hode.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>" +
+      rader.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>";
+  }
   IN.PERFEKT["H2025-6"] = {
     type: "eksamen",
-    intro: "<p>En løsning på (c) er også en løsning på (a) og (b), fordi en raskere algoritme oppfyller de svakere kravene. Skriver du det, får du full uttelling for alle tre.</p><p>Oppgaven ber om en liste. Koden her gir et array. Det trekker ikke alene, men sensor kan trekke for det sammen med andre unøyaktigheter. Vil du være helt trygg, start med <code>list ← an empty list</code> og bruk <code>append</code>.</p>",
+    intro: "<p>En løsning på (c) er også en løsning på (a) og (b), fordi en raskere algoritme oppfyller de svakere kravene. Skriver du det, får du full uttelling for alle tre.</p>" +
+      "<p>Oppgaven ber om en liste. Koden her gir et array. Det trekker ikke alene, men sensor kan trekke for det sammen med andre unøyaktigheter. Vil du være helt trygg, start med <code>list ← an empty list</code> og bruk <code>append</code>.</p>" +
+      "<p><b>Eksempel i alle tre deloppgavene:</b> A = [7, 2, 9, 4, 2, 8] og k = 3. Svaret er 2, 2 og 4. Legg merke til at 2 står to ganger.</p>",
     svar: [
       {
         del: "(a)",
-        tekst: "<p><b>O(k · n):</b> gjør de k første rundene av Selection sort. I runde i finner vi minste element i A[i..n − 1] og bytter det fram til plass i. Byttet sørger for at et element som alt er valgt, ikke blir valgt igjen, også når to elementer er like. Svaret er A[0..k − 1].</p>",
+        tekst: hoved("Finn det minste elementet, så det nest minste, og så videre, k ganger. Det er de k første rundene av Selection sort.") +
+          "<p><b>Steg for steg:</b> i runde i finner vi minste element i A[i..n − 1] og bytter det fram til plass i. Etter k runder ligger de k minste på plass 0 til k − 1. Byttet gjør at et element som alt er valgt, havner foran i, så det blir ikke valgt igjen, også når to elementer er like.</p>" +
+          tabell("Selection sort-rundene på eksempelet", ["Runde", "Minste i resten", "A etter byttet"], [
+            ["i = 0", "2 (plass 1)", "<b>2</b>, 7, 9, 4, 2, 8"],
+            ["i = 1", "2 (plass 4)", "<b>2, 2</b>, 9, 4, 7, 8"],
+            ["i = 2", "4 (plass 3)", "<b>2, 2, 4</b>, 9, 7, 8"]
+          ]) + "<p>Svaret er A[0..2] = 2, 2, 4.</p>",
         kode: "findMinKSelect",
-        kjoretid: "O(k · n)",
-        poeng: ["en løsning i O(k · n) (inntil 3p)", "å se bort fra elementer som allerede er valgt, ellers −1p", "å håndtere like elementer, ellers −1p"]
+        etter: kt("O(k · n): k runder, og hver runde ser gjennom høyst n elementer") + felle([
+          "Å ikke se bort fra elementer som alt er valgt. Leter du gjennom hele A hver runde, finner du 2 hver gang og svarer 2, 2, 2. Sensor trekker 1 poeng.",
+          "Å se bort fra elementer etter verdi. Hopper du over alle 2-ere etter første runde, svarer du 2, 4, 7. Sensor trekker 1 poeng for ikke å håndtere like elementer. Hold styr på plasser, ikke verdier."
+        ]),
+        poeng: ["en løsning i O(k · n) (inntil 3p)", "å se bort fra elementer som allerede er valgt, ellers −1p", "å håndtere like elementer, ellers −1p"],
+        hvorfor: {
+          eli5: "<p>Du plukker den minste, legger den til side, og plukker den minste av resten. Det gjør du k ganger.</p>",
+          normal: "<p>Sensor gir inntil 3 poeng for en løsning i O(k · n) og trekker for to detaljer: å velge samme element igjen, og å ikke håndtere like elementer. Byttet fram til plass i tar seg av begge.</p>",
+          teknisk: "<p>Invariant etter runde i: A[0..i] er de i + 1 minste elementene i sortert rekkefølge, og resten ligger i A[i + 1..n − 1]. Den ytre løkka går k runder, og den indre er O(n).</p>"
+        }
       },
       {
         del: "(b)",
-        tekst: "<p><b>O(n log n):</b> sorter A med Merge sort, som er O(n log n) også i verste tilfelle, og ta de k første.</p>",
+        tekst: hoved("Sorter A med en sortering som er O(n log n) også i verste tilfelle, og ta de k første.") +
+          "<p>Merge sort og Heapsort er O(n log n) i verste tilfelle. Etter sorteringen ligger de k minste først.</p>" +
+          "<p><b>Eksempel:</b> sortert er A = [<b>2, 2, 4</b>, 7, 8, 9], og de tre første er svaret. Like elementer er ikke noe problem her: begge 2-erne står i det sorterte arrayet.</p>",
         kode: "findMinKSort",
-        kjoretid: "O(n log n)",
-        poeng: ["en korrekt løsning (inntil 4p)", "Quicksort gir inntil 3p, fordi den er O(n²) i verste tilfelle", "en kvadratisk sortering gir inntil 1p"]
+        etter: kt("O(n log n): sorteringen er O(n log n), og å ta ut de k første er O(k), som er O(n) fordi k ≤ n") + felle([
+          "Å bruke Quicksort. Den er O(n²) i verste tilfelle, så sensor gir høyst 3 av 4 poeng.",
+          "Å bruke en kvadratisk sortering, som Insertion sort eller Bubble sort. Det gir høyst 1 poeng."
+        ]),
+        poeng: ["en korrekt løsning (inntil 4p)", "Quicksort gir inntil 3p, fordi den er O(n²) i verste tilfelle", "en kvadratisk sortering gir inntil 1p"],
+        hvorfor: {
+          eli5: "<p>Still alle opp etter størrelse, og ta de k første i køen.</p>",
+          normal: "<p>Sensor gir inntil 4 poeng for en korrekt løsning. Svaret bruker Merge sort, som holder O(n log n) også i verste tilfelle. Det er det Quicksort ikke gjør.</p>",
+          teknisk: "<p>Kravet er en øvre grense for verste tilfelle. Merge sort er O(n log n) for alle input, mens Quicksort med dårlige pivoter gjør O(n²) sammenligninger.</p>"
+        }
       },
       {
         del: "(c)",
-        tekst: "<p><b>O(n + k log n):</b> bygg en min-heap av hele A med BuildMinHeap på O(n), og ta ut minste element k ganger, O(log n) hver.</p>" +
-          "<p>Eller <b>O(n log k):</b> hold de k minste hittil i en max-heap av størrelse k. For hvert av de resterende elementene: er det mindre enn toppen, bytter det ut toppen. Til slutt inneholder heapen de k minste.</p>",
+        tekst: hoved("Bruk en heap, så du slipper å sortere alt. Det finnes to måter, og begge holder kravet.") +
+          "<p><b>Måte 1, O(n + k log n):</b> bygg en min-heap av hele A med BuildMinHeap på O(n). Ta ut minste element k ganger, O(log n) hver gang. På eksempelet tar vi ut 2, 2 og 4. Dette er koden under.</p>" +
+          "<p><b>Måte 2, O(n log k)</b> (som sensorveiledningen): hold de k minste hittil i en <b>max-heap</b> av størrelse k. Toppen er den største av dem, altså den første som skal ut. For hvert nytt element: er det mindre enn toppen, fjern toppen og sett inn det nye.</p>" +
+          tabell("Max-heapen med de tre minste hittil", ["Element", "Hva skjer", "Heapen etterpå (toppen først)"], [
+            ["7, 2, 9", "de tre første settes inn", "9, 7, 2"],
+            ["4", "4 &lt; 9: 9 ut, 4 inn", "7, 4, 2"],
+            ["2", "2 &lt; 7: 7 ut, 2 inn", "4, 2, 2"],
+            ["8", "8 &gt; 4: hopper over", "4, 2, 2"]
+          ]) + "<p>Til slutt inneholder heapen 2, 2 og 4.</p>",
         kode: "findMinKHeap",
-        kjoretid: "O(n + k log n) eller O(n log k)",
-        poeng: ["en korrekt løsning i O(n log k) eller O(n + k log n) (inntil 5p)"]
+        etter: kt("Måte 1: BuildMinHeap er O(n), og k uttak à O(log n) gir O(n + k log n). Måte 2: hvert av de n elementene koster O(log k) i en heap med k elementer, altså O(n log k)") + felle([
+          "Å bruke en min-heap av størrelse k i måte 2. Da ligger den minste på toppen, men det er den største av de k du må kunne bytte ut.",
+          "Å sette inn ett og ett element i en min-heap med n innsettinger. Det er O(n log n), som ikke er bedre enn (b). Bruk BuildMinHeap, som er O(n)."
+        ]),
+        poeng: ["en korrekt løsning i O(n log k) eller O(n + k log n) (inntil 5p)"],
+        hvorfor: {
+          eli5: "<p>En heap har alltid den minste (eller største) klar på toppen. Da slipper du å stille opp alle, du trenger bare å finne de k første.</p>",
+          normal: "<p>Sensor gir inntil 5 poeng for en korrekt løsning i O(n log k). O(n + k log n) er også godt nok: oppgaven krever O(n log k), og n + k log n er aldri større enn en konstant ganger n log k når k ≥ 2.</p>",
+          teknisk: "<p>For 3 ≤ k ≤ n er k log n ≤ n log k, fordi x / log x vokser når x ≥ 3. Da er n + k log n ≤ 2 · n log k, så O(n + k log n) ligger innenfor O(n log k).</p>"
+        }
       }
     ],
-    hvorfor: {
-      eli5: "<p>Du kan finne den minste, så den nest minste, og så videre k ganger. Du kan stille opp alle i rekkefølge og ta de k første. Eller du kan bruke en heap, som alltid har den minste klar på toppen, og ta fra toppen k ganger.</p>",
-      normal: "<p>Hver løsning treffer kravet sitt: k runder med Selection sort gir k · n, Merge sort gir n log n i verste tilfelle (Quicksort gjør ikke det), og en heap gir n + k log n. Detaljene sensor trekker for, er med: elementer som alt er valgt, velges ikke igjen, og like elementer håndteres.</p>",
-      teknisk: "<p>(a) er k ytre runder à O(n). (b) er O(n log n) for sorteringen og O(k) for uttaket. (c): BuildMinHeap er O(n), og k removeMin à O(log n) gir O(n + k log n). Med en max-heap av størrelse k koster hvert av de n elementene O(log k), altså O(n log k).</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2025 6",
       deler: [
