@@ -341,6 +341,263 @@
         answer: 2,
         explain: "Skjult lineært kall inni en tre-traversering! På et ubalansert tre (kjede) bruker Height (n−1) + (n−2) + … + 1 = O(n²). Løsningen i pensum er å returnere høyden sammen med svaret i én postorder-gjennomgang (som i Diameter H2023)."
       }
+    ],
+
+    /* «Fra oppgavetekst til svar» (assets/js/tekst-til-svar.js): designoppgaver der du lager en struktur
+       eller prosedyre med et krav til kjøretid. Oppgaveteksten er ordrett fra eksamensarket (samme tekst som
+       eksamenskortene i kort/heap.js og kort/sok.js), med kilde. Hver ref er en eksakt delstreng av én tekstnode
+       i teksten. Flere oppgaver legges til ved å føye et nytt objekt til lista (se formatet øverst i tekst-til-svar.js). */
+    DESIGN: [
+      {
+        id: "median",
+        caseId: "median",
+        label: "H2024 · Mediankø",
+        tittel: "H2024 Oppgave 7 · Mediankø",
+        poeng: "12 p",
+        kilde: "Ordrett fra eksamensarket IN2010 H2024, oppgave 7. Deloppgave (a) og (e) er utelatt her, fordi de ikke handler om designet. <a href=\"03-heap.html#fane=median\">Hele oppgaven med løsning →</a>",
+        tekst: "<p>En mediankø er en abstrakt datatype for en samling som støtter følgende operasjoner:</p>" +
+          "<ul><li><span class=\"mono\">insert(Q, x)</span> – plasserer et element x på køen</li><li><span class=\"mono\">removeMedian(Q)</span> – fjerner og returnerer median-elementet fra køen</li></ul>" +
+          "<p>Medianen er det «midterste» elmentet i samlingen, dersom elementene ordnes fra minst til størst. Dersom vi setter inn tallene 8, 3, 1, 5 og 7 i en mediankø, så vil:</p>" +
+          "<ul><li>første kall på removeMedian gi 5</li><li>andre kall på removeMedian gi 3</li><li>tredje kall på removeMedian gi 7</li><li>fjerde kall på removeMedian gi 1</li><li>femte kall på removeMedian gi 8</li></ul>" +
+          "<p>Merk at vi velger det minste av de to midterste elementene når køen inneholder et partall antall elementer, som vist i eksempelet ovenfor.</p>" +
+          "<p><b>(b)</b> Forklar kort hvordan du vil representere en mediankø. (1p)</p>" +
+          "<p><b>(c)</b> Forklar hvordan du ville ha implementert operasjonene insert og removeMedian. Du kan bruke pseudokode som en del av forklaringen din, men det er ikke et krav. Alle datastrukturer nevnt i pensum er tilgjengelige for deg. (6p)</p>" +
+          "<p><b>(d)</b> Basert på forklaringen din i (c), hva kan du si om kjøretidskompleksiteten til insert og removeMedian? (2p)</p>",
+        merker: [
+          { id: "ins", ref: "insert(Q, x)", type: "op", kort: "insert" },
+          { id: "rem", ref: "removeMedian(Q)", type: "op", kort: "removeMedian" },
+          { id: "midt", ref: "det «midterste» elmentet i samlingen", type: "grense", kort: "midterste" },
+          { id: "par", ref: "vi velger det minste av de to midterste elementene", type: "grense", kort: "partall" },
+          { id: "pensum", ref: "Alle datastrukturer nevnt i pensum er tilgjengelige for deg", type: "hint", kort: "pensum" },
+          { id: "tid", ref: "kjøretidskompleksiteten til insert og removeMedian", type: "krav", kort: "kjøretid" }
+        ],
+        les: [
+          { tag: "Les hele teksten først", merk: [],
+            tekst: "Les oppgaven én gang uten å skrive noe. Se etter tre ting: hvilke operasjoner strukturen skal ha, hva som alltid må stemme, og hva som sies om kjøretid." },
+          { tag: "Operasjonene", merk: ["ins", "rem"],
+            tekst: "Strukturen skal ha to operasjoner: <code>insert</code> og <code>removeMedian</code>. Det er dem du skal skrive pseudokode for, og det er dem kjøretiden i (d) gjelder." },
+          { tag: "Hva er medianen?", merk: ["midt", "par"],
+            tekst: { eli5: "Medianen er tallet i midten når du legger tallene på rad fra minst til størst. Er det et partall antall tall, tar vi det minste av de to i midten.",
+                     normal: "Medianen er det midterste elementet i sortert rekkefølge. Ved partall antall skal vi ta det minste av de to midterste. Det avgjør senere hvilken halvdel som får det ekstra elementet.",
+                     teknisk: "Medianen er elementet med rang ⌈n/2⌉ (det minste av de to midterste ved partall). Strukturen må altså gi rask tilgang til nettopp denne rangen, også etter innsetting og uttak." } },
+          { tag: "Byggeklosser og kjøretid", merk: ["pensum", "tid"],
+            tekst: "Du får bruke alt fra pensum, for eksempel heaper og AVL-trær. Teksten setter ikke noe tall på kjøretiden, men (d) spør etter den. Sensorveiledningen kaller to heaper med logaritmisk tid på begge operasjonene den beste løsningen. En sortert lenket liste med midtpeker ga høyst 4 av 6 poeng på (c), og en usortert samling som sorteres ved behov høyst 2. Så O(log n) er målet." }
+        ],
+        struktur: "To heaper: <code>Q.small</code> er en max-heap med den nedre halvdelen, og <code>Q.large</code> er en min-heap med den øvre halvdelen.",
+        valg: [
+          { tag: "Velg datastruktur", merk: ["midt"],
+            punkt: "Medianen ligger på grensa mellom nedre og øvre halvdel.",
+            tekst: "Tenk på medianen som grensa mellom to halvdeler. Det største elementet i nedre halvdel står rett ved medianen. Klarer vi å hente det største i nedre halvdel raskt, har vi medianen." },
+          { tag: "Hvorfor heaper?", merk: ["pensum", "tid"],
+            punkt: "En max-heap har det største på toppen, en min-heap det minste. Innsetting og uttak av toppen tar O(log n).",
+            tekst: "En heap er laget for akkurat dette: å hente ut det største eller det minste raskt. Med én heap for hver halvdel har vi begge sider av midten på toppen." },
+          { tag: "Invarianten", merk: ["par"],
+            punkt: "Vi holder <code>|Q.large| ≤ |Q.small| ≤ |Q.large| + 1</code>, og alt i <code>Q.small</code> er ≤ alt i <code>Q.large</code>. Da er toppen av <code>Q.small</code> alltid medianen.",
+            tekst: "Den nedre halvdelen får ha ett element ekstra. Ved oddetall er det ekstra elementet medianen. Ved partall er toppen av <code>Q.small</code> det minste av de to midterste, akkurat som teksten krever." },
+          { tag: "Hva med andre valg?", merk: ["tid"],
+            punkt: "Sortert lenket liste med midtpeker: insert O(n). Usortert samling som sorteres ved behov: O(n log n). Begge ga færre poeng (høyst 4 og høyst 2 av 6 på (c)).",
+            tekst: "Det er lurt å nevne kort hvorfor du ikke valgte noe enklere. Da ser sensor at valget er bevisst." }
+        ],
+        plan: "Teksten nevner to operasjoner, og invarianten må rettes opp etter begge. Svaret får derfor tre prosedyrer: <code>MedianInsert</code>, en hjelpeprosedyre <code>Balance</code> og <code>RemoveMedian</code>.",
+        kode: [
+          { code: "Procedure MedianInsert(Q, x)", indent: 0, oppfyller: ["ins"],
+            tekst: "Første prosedyre svarer til <code>insert(Q, x)</code> i teksten." },
+          { code: "if |Q.small| = 0 or x < Peek(Q.small) then", indent: 1, oppfyller: ["midt"],
+            tekst: "Hører x til nedre halvdel? Sammenlign med det største i nedre halvdel, som ligger på toppen av <code>Q.small</code>. Er <code>Q.small</code> tom, legger vi x der." },
+          { code: "Insert(Q.small, x)", indent: 2, oppfyller: ["ins"],
+            tekst: "Sett x inn i nedre halvdel." },
+          { code: "else Insert(Q.large, x)", indent: 1, oppfyller: ["ins"],
+            tekst: "Ellers hører x til øvre halvdel." },
+          { code: "Balance(Q)", indent: 1, oppfyller: ["par"],
+            tekst: "Nå kan den ene halvdelen ha blitt for stor. <code>Balance</code> retter opp størrelsene." },
+          { code: "Procedure Balance(Q)", indent: 0, oppfyller: ["par"],
+            tekst: "Hjelpeprosedyren holder invarianten. Det er den som gjør regelen om partall sann." },
+          { code: "if |Q.small| > |Q.large| + 1 then", indent: 1, oppfyller: ["par"],
+            tekst: "Har nedre halvdel fått to flere enn øvre?",
+            grense: { q: "Hvorfor «+ 1»?", a: "Nedre halvdel får lov å ha ett element ekstra. Det er det elementet som er medianen ved oddetall. Uten + 1 ville vi flyttet fram og tilbake hver gang antallet er oddetall." } },
+          { code: "Insert(Q.large, RemoveMax(Q.small))", indent: 2, oppfyller: ["midt"],
+            tekst: "Flytt det største fra nedre til øvre halvdel. Det er ≤ alt i øvre halvdel, så ordningen mellom halvdelene holder fortsatt." },
+          { code: "if |Q.small| < |Q.large| then", indent: 1, oppfyller: ["par"],
+            tekst: "Har øvre halvdel flest? Da må ett element ned, fordi det ekstra elementet skal ligge i <code>Q.small</code>." },
+          { code: "Insert(Q.small, RemoveMin(Q.large))", indent: 2, oppfyller: ["midt"],
+            tekst: "Flytt det minste fra øvre til nedre halvdel." },
+          { code: "Procedure RemoveMedian(Q)", indent: 0, oppfyller: ["rem"],
+            tekst: "Andre operasjon fra teksten: <code>removeMedian(Q)</code>." },
+          { code: "x ← RemoveMax(Q.small)", indent: 1, oppfyller: ["rem", "midt"],
+            tekst: "Medianen ligger på toppen av <code>Q.small</code>. Ta den ut." },
+          { code: "Balance(Q)", indent: 1, oppfyller: ["par"],
+            tekst: "Etter uttaket kan <code>Q.large</code> ha flest. <code>Balance</code> fikser det." },
+          { code: "return x", indent: 1, oppfyller: ["rem"],
+            tekst: "Teksten sier at removeMedian både fjerner og <i>returnerer</i> medianen." }
+        ],
+        kjoretid: [
+          { tag: "Definer n", merk: ["tid"], linjer: [],
+            punkt: "La n være antall elementer i køen. Hver heap har høyst n elementer, så Insert, RemoveMax og RemoveMin på én heap tar O(log n), og Peek tar O(1).",
+            tekst: "Start alltid med å si hva n er. Så kan du gi hver linje en pris." },
+          { tag: "Balance", merk: [], linjer: [6, 7, 8, 9],
+            punkt: "Balance flytter høyst ett element: ett uttak og én innsetting, altså O(log n).",
+            tekst: "Bare én av de to flyttingene kan skje i samme kall, og hver flytting er to heap-operasjoner." },
+          { tag: "insert", merk: ["ins"], linjer: [1, 2, 3, 4],
+            punkt: "<code>insert</code>: én sammenligning med Peek (O(1)), én heap-innsetting (O(log n)) og én Balance (O(log n)). Til sammen <b>O(log n)</b>.",
+            tekst: "Et fast antall operasjoner som hver er O(log n), blir O(log n) til sammen." },
+          { tag: "removeMedian", merk: ["rem"], linjer: [11, 12, 13],
+            punkt: "<code>removeMedian</code>: én RemoveMax (O(log n)) og én Balance (O(log n)). Til sammen <b>O(log n)</b>.",
+            tekst: "Samme resonnement: konstant mange heap-operasjoner." }
+        ],
+        ferdig: "Ferdig svar: (b) to heaper med hver sin halvdel, (c) de tre prosedyrene, og (d) O(log n) for både insert og removeMedian. Alle merkene i teksten er dekket."
+      },
+      {
+        id: "bucketq",
+        caseId: "bucketq",
+        label: "H2022 · Bucket queue",
+        tittel: "H2022 Oppgave 10 · Bucket queue (bøttekø)",
+        poeng: "10 p",
+        kilde: "Ordrett fra eksamensarket IN2010 H2022, oppgave 10. Prosedyreskjelettene på arket er ikke tatt med. <a href=\"03-heap.html#fane=pk\">Hele oppgaven med løsning →</a>",
+        tekst: "<p>En bucket queue (eller en bøttekø) er en datastruktur som er inspirert av bucket sort og kan brukes som en prioritetskø.</p>" +
+          "<p>I en bucket queue kan elementer bli lagt til med en prioritet mellom 0 og N − 1, der N er et positivt heltall som fastsettes når køen opprettes. Ved et kall på RemoveMin, så vil et element med lavest mulig prioritet fjernes og returneres; dersom det er flere elementer med samme prioritet spiller det ikke noen rolle hvilket element som fjernes og returneres.</p>" +
+          "<p><b>(a)</b> Forklar kort hvilken datastruktur som passer godt for en bucket queue. (1p)</p>" +
+          "<p><b>(b)</b> Gi en algoritme for Insert for en bucket queue. (3p)</p>" +
+          "<p><b>(c)</b> Gi en algoritme for RemoveMin for en bucket queue. Du kan anta at køen ikke er tom. (4p)</p>" +
+          "<p><b>(d)</b> Anta at N = 100. Oppgi kjøretidskompleksiteten på Insert og RemoveMin for en kø med n elementer. (2p)</p>",
+        merker: [
+          { id: "bs", ref: "inspirert av bucket sort", type: "hint", kort: "bucket sort" },
+          { id: "pk", ref: "kan brukes som en prioritetskø", type: "op", kort: "prioritetskø" },
+          { id: "omr", ref: "en prioritet mellom 0 og N − 1", type: "grense", kort: "0 … N − 1" },
+          { id: "nfast", ref: "N er et positivt heltall som fastsettes når køen opprettes", type: "grense", kort: "N fast" },
+          { id: "rm", ref: "et element med lavest mulig prioritet fjernes og returneres", type: "op", kort: "RemoveMin" },
+          { id: "fritt", ref: "spiller det ikke noen rolle hvilket element som fjernes og returneres", type: "grense", kort: "fritt valg" },
+          { id: "ins", ref: "Gi en algoritme for Insert", type: "op", kort: "Insert" },
+          { id: "ikketom", ref: "Du kan anta at køen ikke er tom", type: "grense", kort: "ikke tom" },
+          { id: "n100", ref: "Anta at N = 100", type: "grense", kort: "N = 100" },
+          { id: "tid", ref: "Oppgi kjøretidskompleksiteten på Insert og RemoveMin for en kø med n elementer", type: "krav", kort: "kjøretid" }
+        ],
+        les: [
+          { tag: "Les hele teksten først", merk: [],
+            tekst: "Les oppgaven én gang uten å skrive noe. Se etter operasjonene, det som begrenser input, og hva som spørres om kjøretid." },
+          { tag: "Hint og operasjoner", merk: ["bs", "pk", "rm", "ins"],
+            tekst: "Teksten gir et hint rett ut: strukturen er <i>inspirert av bucket sort</i>. Den skal fungere som en prioritetskø med to operasjoner: <code>Insert</code> og <code>RemoveMin</code>." },
+          { tag: "Begrensningene", merk: ["omr", "nfast", "fritt", "ikketom"],
+            tekst: { eli5: "Prioritetene er bare hele tall fra 0 opp til N − 1, og vi vet N fra starten. Vi får ta ut hvilket som helst av de minste, og køen er aldri tom når vi tar ut.",
+                     normal: "Prioritetene er heltall i et fast område 0 … N − 1, og N er kjent når køen lages. Ved like prioriteter står vi fritt, og vi trenger ikke håndtere tom kø.",
+                     teknisk: "Nøkkelrommet er endelig og kjent ({0, …, N − 1}), så vi kan indeksere direkte på prioriteten i stedet for å sammenligne. Fritt valg ved like prioriteter betyr at bøttene ikke trenger noen indre orden. Forutsetningen om ikke-tom kø fjerner et spesialtilfelle." } },
+          { tag: "Kjøretidsspørsmålet", merk: ["n100", "tid"],
+            tekst: "I (d) er N = 100. Legg merke til at det står <i>for en kø med n elementer</i>: n og N er to forskjellige størrelser. Det er nøkkelen til svaret." }
+        ],
+        struktur: "Et array <code>Q</code> med N bøtter. Bøtte <code>Q[p]</code> er en lenket liste med elementene som har prioritet p.",
+        valg: [
+          { tag: "Velg datastruktur", merk: ["bs", "omr", "nfast"],
+            punkt: "Heltall i et fast, kjent område 0 … N − 1: bruk prioriteten direkte som indeks i et array, slik som bøttene i Bucket sort.",
+            tekst: "Når nøklene er små heltall i et kjent område, trenger vi ikke sammenligne dem. Vi går rett til plassen med samme nummer." },
+          { tag: "Hva ligger i bøtta?", merk: ["fritt"],
+            punkt: "Hver bøtte er en lenket liste. Rekkefølgen inni bøtta spiller ingen rolle, så vi legger inn og tar ut først i lista på O(1).",
+            tekst: "Teksten sier at det ikke spiller noen rolle hvilket av de minste som tas ut. Da trenger ikke bøtta være sortert." },
+          { tag: "Hvorfor ikke en heap?", merk: ["pk"],
+            punkt: "En binær heap virker også, men gir O(log n) og bruker ikke at prioritetene er små heltall. Den ga høyst 4 av 10 poeng.",
+            tekst: "Det er fristende å svare «prioritetskø = heap». Her er det feil valg, fordi teksten har gitt deg en forutsetning som en heap ikke utnytter." }
+        ],
+        plan: "Deloppgave (b) og (c) ber om hver sin algoritme, så svaret får to prosedyrer: <code>Insert(Q, x, p)</code> og <code>RemoveMin(Q)</code>.",
+        kode: [
+          { code: "Procedure Insert(Q, x, p)", indent: 0, oppfyller: ["ins"],
+            tekst: "Prosedyren for (b). Parameterne er køen, elementet og prioriteten." },
+          { code: "add x to Q[p]", indent: 1, oppfyller: ["omr", "fritt"],
+            tekst: "Prioriteten p er indeksen. Legg x først i lista i bøtte p. Ingen sammenligninger trengs." },
+          { code: "Procedure RemoveMin(Q)", indent: 0, oppfyller: ["rm"],
+            tekst: "Prosedyren for (c)." },
+          { code: "for i ← 0 to N − 1 do", indent: 1, oppfyller: ["omr", "ikketom"],
+            tekst: "Gå gjennom bøttene fra lavest prioritet og oppover. Køen er ikke tom, så løkka finner alltid en bøtte med noe i, og vi trenger ingen kode etter løkka.",
+            grense: { q: "Hvorfor «N − 1» og ikke N?", a: "Prioritetene er 0, 1, …, N − 1, altså N bøtter. «to» tar med sluttverdien, så «to N» ville sett etter en bøtte som ikke finnes." } },
+          { code: "if Q[i] is not empty then", indent: 2, oppfyller: ["rm"],
+            tekst: "Alle bøttene før i var tomme. Den første bøtta med noe i har derfor lavest prioritet." },
+          { code: "return Q[i].pop()", indent: 3, oppfyller: ["rm", "fritt"],
+            tekst: "Fjern og returner første element i bøtta. Hvilket av elementene det er, spiller ingen rolle." }
+        ],
+        kjoretid: [
+          { tag: "Insert", merk: ["tid"], linjer: [1],
+            punkt: "<code>Insert</code>: ett arrayoppslag og innsetting først i en lenket liste. <b>O(1)</b>.",
+            tekst: "Ingenting her avhenger av n eller N." },
+          { tag: "RemoveMin generelt", merk: ["tid"], linjer: [3, 4, 5],
+            punkt: "<code>RemoveMin</code>: løkka ser på høyst N bøtter, og hver sjekk er O(1). Generelt <b>O(N)</b>.",
+            tekst: "Verste tilfelle er at bare den siste bøtta har noe i." },
+          { tag: "Med N = 100", merk: ["n100", "tid"], linjer: [3],
+            punkt: "Med N = 100 er N en konstant som ikke vokser med n. Da er <code>RemoveMin</code> O(100) = <b>O(1)</b>, og <code>Insert</code> er O(1).",
+            tekst: "Skriv gjerne begge deler: O(N) generelt, og O(1) når N = 100. Da viser du at du har sett forskjellen på n og N." }
+        ],
+        ferdig: "Ferdig svar: (a) array med N bøtter, (b) og (c) de to prosedyrene, og (d) O(1) for begge når N = 100. Alle merkene i teksten er dekket."
+      },
+      {
+        id: "kminste",
+        label: "H2025 · Finn k minste (c)",
+        tittel: "H2025 Oppgave 6 · Finn k minste",
+        poeng: "5 p på (c)",
+        kilde: "Ordrett fra eksamensarket IN2010 H2025, oppgave 6. Deloppgave (a) O(k · n) og (b) O(n · log(n)) er utelatt her. <a href=\"02-sok.html#fane=kminste\">Hele oppgaven med løsning →</a>",
+        tekst: "<p>Gitt et array A med n sammenlignbare elementer, ønsker vi å finne de k minste elementene i A der 1 ≤ k ≤ n.</p>" +
+          "<p class=\"mono\">Procedure FindMin(A, k)<br>Input: Et array A av n sammenlignbare elementer, og et heltall 1 ≤ k ≤ n<br>Output: En liste med de k minste elementene fra A</p>" +
+          "<p>Skriv en prosedyre som beregner FindMin(A, k) i:</p>" +
+          "<p><b>(c)</b> O(n · log(k)) eller O(n + k · log(n)) (5p)</p>",
+        merker: [
+          { id: "samm", ref: "n sammenlignbare elementer", type: "grense", kort: "sammenlignbare" },
+          { id: "kmin", ref: "de k minste elementene", type: "op", kort: "k minste" },
+          { id: "kn", ref: "1 ≤ k ≤ n", type: "grense", kort: "1 ≤ k ≤ n" },
+          { id: "ut", ref: "En liste med de k minste elementene fra A", type: "op", kort: "output" },
+          { id: "krav2", ref: "O(n + k · log(n))", type: "krav", kort: "O(n + k log n)" },
+          { id: "krav1", ref: "O(n · log(k))", type: "krav", kort: "O(n log k)", alternativ: true }
+        ],
+        les: [
+          { tag: "Les hele teksten først", merk: [],
+            tekst: "Les teksten og prosedyrehodet. Her er kjøretiden selve oppgaven: du skal treffe et bestemt O-uttrykk." },
+          { tag: "Hva skal vi finne?", merk: ["kmin", "ut", "kn"],
+            tekst: "Vi skal returnere en liste med de k minste elementene. Siden 1 ≤ k ≤ n, finnes det alltid nok elementer, og k kan være alt fra 1 til hele arrayet." },
+          { tag: "Hva vet vi om elementene?", merk: ["samm"],
+            tekst: "Elementene er bare <i>sammenlignbare</i>. Vi vet ikke at de er heltall i et lite område, så bøtter er uaktuelt. Vi må bruke sammenligninger." },
+          { tag: "Kravet til kjøretid", merk: ["krav2", "krav1"],
+            tekst: { eli5: "Vi får to mål å velge mellom. Vi trenger bare å treffe ett av dem.",
+                     normal: "To krav å velge mellom, og ett holder. Les O-uttrykket som en oppskrift: O(n + k log n) er «gå gjennom alt én gang, og gjør så k operasjoner som koster log n hver».",
+                     teknisk: "O(n + k log n) antyder en lineær forbehandling pluss k operasjoner på en struktur med n elementer. O(n log k) antyder n operasjoner på en struktur som aldri blir større enn k." } }
+        ],
+        struktur: "En min-heap av hele A, bygget med <code>BuildMinHeap</code>.",
+        valg: [
+          { tag: "Les kravet som en oppskrift", merk: ["krav2"],
+            punkt: "O(n + k log n): ett ledd n (gå gjennom A én gang) og k ledd som koster log n (k uttak fra en struktur med n elementer).",
+            tekst: "Leddet n passer med å bygge noe av hele arrayet. Leddet k log n passer med k uttak fra en heap med n elementer." },
+          { tag: "Hvorfor en heap?", merk: ["samm", "kmin"],
+            punkt: "<code>BuildMinHeap</code> bygger en heap av n elementer på O(n). <code>removeMin</code> tar O(log n) og gir alltid det minste som er igjen.",
+            tekst: "En min-heap gir det minste elementet på toppen. Tar vi ut k ganger, får vi de k minste i stigende rekkefølge." },
+          { tag: "Hvorfor ikke bare sortere?", merk: ["krav2"],
+            punkt: "Å sortere hele A er O(n log n). Det er kravet i (b), og det er ikke godt nok her når k er liten.",
+            tekst: "Når k er mye mindre enn n, er n + k log n mye mindre enn n log n. Vi trenger ikke sortere elementer vi aldri skal returnere." },
+          { tag: "Et annet gyldig valg", merk: ["krav1"],
+            punkt: "Alternativ for O(n log k): hold de k minste hittil i en max-heap med høyst k elementer. Begge svarene oppfyller (c).",
+            tekst: "Det er nok å vise én løsning. Velg den du kan skrive sikrest." }
+        ],
+        plan: "Prosedyrehodet står allerede i teksten. Svaret får én prosedyre: bygg heapen, ta ut k ganger, og returner lista.",
+        kode: [
+          { code: "Procedure FindMin(A, k)", indent: 0, oppfyller: ["kmin"],
+            tekst: "Samme prosedyrehode som i oppgaveteksten." },
+          { code: "H ← BuildMinHeap(A)", indent: 1, oppfyller: ["samm"],
+            tekst: "Bygg en min-heap av alle n elementene. Det går fordi elementene er sammenlignbare." },
+          { code: "R ← new Array(k)", indent: 1, oppfyller: ["ut"],
+            tekst: "Plass til svaret: lista med de k minste." },
+          { code: "for i ← 0 to k − 1 do", indent: 1, oppfyller: ["kmin", "kn"],
+            tekst: "k runder, én for hvert element vi skal finne. Siden k ≤ n, blir heapen aldri tom underveis.",
+            grense: { q: "Hvorfor «k − 1» og ikke k?", a: "Indeksene i R er 0, 1, …, k − 1. Det er k runder. «to» tar med sluttverdien, så «to k» ville gitt én runde for mye." } },
+          { code: "R[i] ← removeMin(H)", indent: 2, oppfyller: ["kmin"],
+            tekst: "Ta ut det minste som er igjen. Etter runde i ligger de i + 1 minste i R." },
+          { code: "return R", indent: 1, oppfyller: ["ut"],
+            tekst: "Returner lista, slik Output i prosedyrehodet sier." }
+        ],
+        kjoretid: [
+          { tag: "BuildMinHeap", merk: [], linjer: [1],
+            punkt: "<code>BuildMinHeap(A)</code> bygger heapen nedenfra og opp på <b>O(n)</b>.",
+            tekst: "Husk at BuildMinHeap er O(n), ikke O(n log n). Det er nettopp det som gjør leddet n mulig." },
+          { tag: "Løkka", merk: [], linjer: [3, 4],
+            punkt: "Løkka går k ganger, og hvert <code>removeMin</code> koster O(log n), fordi heapen har høyst n elementer. Til sammen <b>O(k log n)</b>.",
+            tekst: "Tell antall runder, og gang med prisen per runde." },
+          { tag: "Til sammen", merk: ["krav2"], linjer: [1, 3, 4],
+            punkt: "O(n) + O(k log n) = <b>O(n + k log n)</b>, som er kravet i (c). Siden 1 ≤ k ≤ n, er dette også innenfor O(k · n) og O(n log n), så svaret oppfyller (a) og (b) også.",
+            tekst: "Legg sammen leddene og sammenlign med kravet ord for ord." }
+        ],
+        ferdig: "Ferdig svar: en min-heap av hele A, k uttak, og kjøretiden O(n + k log n). Alle merkene er dekket, bortsett fra alternativet O(n log k), som vi bare har nevnt."
+      }
     ]
   };
 })();

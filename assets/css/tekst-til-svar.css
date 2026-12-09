@@ -1,0 +1,99 @@
+/* ============================================================
+   IN2010 guide · tekst-til-svar.css
+   Demoen «Fra oppgavetekst til svar» (assets/js/tekst-til-svar.js).
+   Alt er avgrenset til .tts, så stepplayer-stilene ellers er urørt.
+   ============================================================ */
+.tts {
+  --tts-krav: var(--c-swap);
+  --tts-op: var(--c-default);
+  --tts-grense: var(--c-sorted);
+  --tts-hint: var(--c-min);
+}
+
+/* Scenen i stepplayer er en flex-rad med fast høyde. Her skal innholdet fylle hele bredden
+   (ellers krymper steg med bare tekst til innholdsbredde) og vokse i høyden. */
+.tts .sp-stage {
+  display: block; height: auto; min-height: 0; overflow: visible;
+  padding: var(--d-sm);
+}
+.tts .tts-scene { align-self: stretch; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--d-md); align-items: start; }
+@media (max-width: 759.98px) {
+  .tts .tts-scene { grid-template-columns: minmax(0, 1fr); gap: var(--d-sm); }
+}
+
+/* ---------- Oppgavearket ---------- */
+.tts-ark {
+  background: var(--color-surface-container-lowest); border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg, 10px); padding: .6rem .8rem; font-family: var(--font-serif);
+  font-size: .92rem; line-height: 1.55; box-shadow: 0 1px 3px rgb(0 0 0 / .06);
+}
+.tts-ark-hode { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font); margin-bottom: .2rem; }
+.tts-ark-tittel { font-weight: 600; font-size: .9rem; }
+.tts-ark-tekst p { margin: .45em 0; }
+.tts-ark-tekst ul { margin: .3em 0; padding-left: 1.3em; }
+.tts-ark-tekst li { margin: .1em 0; }
+.tts-ark-tekst .mono { font-family: var(--font-mono); font-size: .86em; }
+.tts-kilde { font-family: var(--font); font-size: var(--text-xs, .75rem); color: var(--color-on-surface-variant); margin: .5rem 0 0; border-top: 1px dashed var(--color-outline-variant); padding-top: .35rem; }
+
+/* Merker i teksten. Usynlige til de er innført; så svak farge; sterk i steget de gjelder. */
+.tts-m { background: none; color: inherit; padding: 0; border-radius: 3px; }
+.tts-m.is-on { --k: var(--tts-op); background: color-mix(in srgb, var(--k) 14%, transparent); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--k) 70%, transparent); padding: 0 2px; transition: background .25s; }
+.tts-m.k-krav { --k: var(--tts-krav); }
+.tts-m.k-op { --k: var(--tts-op); }
+.tts-m.k-grense { --k: var(--tts-grense); }
+.tts-m.k-hint { --k: var(--tts-hint); }
+.tts-m.is-on.is-hit { background: color-mix(in srgb, var(--k) 30%, transparent); outline: 2px solid var(--k); outline-offset: 1px; }
+.tts-m .tts-n {
+  display: inline-block; min-width: 1.15em; height: 1.15em; line-height: 1.15em; border-radius: 999px; text-align: center;
+  font: 700 10px/1.15em var(--font); color: #fff; background: var(--k); margin-right: 2px; vertical-align: .35em;
+}
+:root[data-theme="dark"] .tts-m .tts-n { color: #10131a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tts-m .tts-n { color: #10131a; } }
+.tts-m.is-done .tts-n::after { content: "✓"; margin-left: 1px; }
+.tts-m.is-done .tts-n { padding: 0 3px; }
+
+/* ---------- Svaret ---------- */
+.tts-svar { display: flex; flex-direction: column; gap: var(--d-sm); min-width: 0; }
+.tts-faser { display: flex; flex-wrap: wrap; gap: 2px; list-style: none; margin: 0; padding: 0; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.tts-faser li { padding: 1px 7px; border-radius: 999px; color: var(--color-on-surface-variant); background: var(--color-surface-container); }
+.tts-faser li.is-cur { background: var(--color-primary); color: var(--color-on-primary); }
+.tts-boks { border: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg, 10px); padding: .45rem .7rem; background: var(--color-surface-container-lowest); }
+.tts-boks.is-cur { border-color: var(--color-primary); }
+.tts-boks h5 { margin: 0 0 .25rem; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--color-on-surface-variant); }
+.tts-boks ul { margin: .2rem 0 0; padding-left: 1.1rem; font-size: var(--text-sm, .9rem); }
+.tts-boks li { margin: .15rem 0; }
+.tts-boks li.is-new { animation: tts-inn .35s ease-out; }
+.tts-struktur { margin: 0; font-weight: 600; font-size: var(--text-sm, .9rem); }
+.tts-tom { color: var(--color-on-surface-variant); font-size: var(--text-sm, .9rem); border-style: dashed; }
+
+/* Pseudokoden: prosedyrehoder står fra plansteget, resten er blekt til linja skrives */
+.tts-kode { list-style: none; margin: 0; padding: 0; font-family: var(--font-mono); font-size: .82rem; }
+.tts-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4rem; padding: 1px 4px 1px calc(4px + var(--ind, 0) * 1.1em + 1.8em); position: relative; border-radius: 4px; min-height: 1.5em; }
+.tts-ln { position: absolute; left: 4px; width: 1.4em; text-align: right; color: var(--color-on-surface-variant); opacity: .7; font-size: .9em; }
+.tts-c { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1em; }
+.tts-l.is-plan .tts-c { opacity: .55; }
+.tts-l.is-ghost .tts-gh { display: inline-block; width: min(14em, 70%); height: .7em; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--color-outline-variant) 0 6px, transparent 6px 10px); opacity: .9; }
+.tts-l.is-cur { background: color-mix(in srgb, var(--color-primary) 13%, transparent); box-shadow: inset 3px 0 0 var(--color-primary); animation: tts-inn .35s ease-out; }
+.tts-l.is-tid { background: color-mix(in srgb, var(--tts-krav) 12%, transparent); box-shadow: inset 3px 0 0 var(--tts-krav); }
+.tts-chips { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: auto; font-family: var(--font); }
+.tts-chip { --k: var(--tts-op); font-size: 10.5px; line-height: 1.5; padding: 0 5px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--k) 55%, transparent); color: var(--color-on-surface); background: color-mix(in srgb, var(--k) 10%, transparent); white-space: nowrap; }
+.tts-chip b { color: var(--k); }
+.tts-chip.k-krav { --k: var(--tts-krav); }
+.tts-chip.k-grense { --k: var(--tts-grense); }
+.tts-chip.k-hint { --k: var(--tts-hint); }
+.tts-grense { margin-top: .4rem; font-size: var(--text-sm, .9rem); background: var(--color-tone-info); color: var(--color-on-tone-info); border-radius: 6px; padding: .3rem .55rem; }
+
+/* Sitat av merkene som gjeldende kodelinje oppfyller: bare når arket står over svaret */
+.tts-sitat { display: none; margin-top: .4rem; font-size: var(--text-sm, .9rem); line-height: 1.7; font-family: var(--font-serif); }
+.tts-sitat-lbl { font-family: var(--font); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--color-on-surface-variant); margin-right: .3rem; }
+.tts-sitat .tts-m { margin-right: .35rem; }
+@media (max-width: 759.98px) { .tts-sitat { display: block; } }
+
+@keyframes tts-inn { from { opacity: .2; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tts-l.is-cur, .tts-boks li.is-new { animation: none; } }
+
+@media (max-width: 619.98px) {
+  .tts-ark { font-size: .86rem; padding: .5rem .6rem; }
+  .tts-kode { font-size: .76rem; }
+  .tts-chips { margin-left: 0; }
+}
