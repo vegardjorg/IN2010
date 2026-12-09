@@ -668,7 +668,28 @@
        (standard: vist). Knappen og hurtigtasten K finnes bare når demoen har kode. */
     var KKEY = "in2010:fs-kode";
     var kodeVis = IN.store ? IN.store.get(KKEY, "1") !== "0" : true;
-    var kodePar = [], kodePanel = null, kodeMidt = null, kodeGruppe = null, kodeForrige = [];
+    var kodePar = [], kodePanel = null, kodeMidt = null, kodeGruppe = null, kodeForrige = [], kodeVent = null;
+    /* Pensumkall (T11): er demoens kode samme løsning som en blokk med bryteren «Uten/Med pensumalgoritme» under
+       «Løsning», viser panelet bryteren, variantene og infoboksen (IN.pensumKall.fullskjerm i pensum-kall.js) i stedet
+       for en kopi. Bryterne på siden og i panelet følger hverandre. Aktiv linje følger varianten som har demoens
+       linjer; den andre varianten får en merknad. Filene lastes ved behov, og panelet bygges da på nytt. */
+    var PK_FILER = ["assets/js/pensum-kall-data.js", "assets/js/pensum-kall.js"];
+    function kodePk(src) {
+      if (!src.closest("details.examtask")) return null;
+      if (!IN.pensumKall) {
+        if (IN.loadScripts && !kodeVent) kodeVent = IN.loadScripts(PK_FILER);
+        return null;
+      }
+      var x = IN.pensumKall.fullskjerm ? IN.pensumKall.fullskjerm(src) : null;
+      if (x && x.laster) { if (!kodeVent) kodeVent = x.laster; return null; }
+      return x;
+    }
+    function kodeOmbygg() {
+      if (!fsOn) return;
+      kodeDemonter(true);
+      kodeMonter();
+      if (steps.length) renderStep();
+    }
     function kodeKilder() {
       if (!opts.pseudo) return [];
       if (opts.pseudo.el && document.body.contains(opts.pseudo.el)) return [opts.pseudo.el];
@@ -690,6 +711,16 @@
         var forran = src.parentElement && src.parentElement.previousElementSibling;
         var tittel = kilder.length > 1 && ((hs && hs.querySelector(".hs-pc-title")) || (forran && /^H[45]$/.test(forran.tagName) && forran));
         if (tittel) blokk.appendChild(el("h5", { class: "hs-pc-title", text: tittel.textContent }));
+        var pk = kodePk(src);
+        if (pk) {
+          blokk.appendChild(pk.el);
+          kodePanel.appendChild(blokk);
+          var par = { src: src, hs: hs, blokk: blokk, fra: src.querySelectorAll(".pc-line"), til: pk.rader() || [], pk: pk };
+          kodePar.push(par);
+          // Byttet variant (her eller på siden): ny rad-liste, og steget tegnes på nytt (aktiv linje, rulling, figur)
+          pk.vedBytte(function () { par.til = pk.rader() || []; kodeForrige = []; if (fsOn && steps.length) renderStep(); });
+          return;
+        }
         var kopi = src.cloneNode(true);
         // Kopien er bare til å lese: ingen klikkbare rader i fokusrekkefølgen
         kopi.classList.remove("pc-clickable", "har-linjetips");
@@ -707,7 +738,9 @@
       var aktive = [];
       kodePar.forEach(function (p) {
         for (var i = 0; i < p.til.length && i < p.fra.length; i++) {
-          p.til[i].className = p.fra[i].className.replace(/\s?\bsel\b/g, "");
+          // Kall-linja og hjelpeprosedyrene i en pensumvariant beholder sin grønne markering
+          var pkKl = p.pk ? (p.til[i].classList.contains("pk-kall") ? " pk-kall" : "") + (p.til[i].classList.contains("pk-hjelper") ? " pk-hjelper" : "") : "";
+          p.til[i].className = p.fra[i].className.replace(/\s?\bsel\b/g, "") + pkKl;
           if (p.til[i].classList.contains("is-active")) aktive.push(p.til[i]);
         }
         if (p.hs) p.blokk.classList.toggle("on", p.hs.classList.contains("on"));
@@ -735,14 +768,20 @@
     // Inn i fullskjerm: scenen (rammen) flyttes inn i .sp-fs-midt sammen med kodepanelet; ut igjen ved Esc
     function kodeMonter() {
       if (IN.store) kodeVis = IN.store.get(KKEY, "1") !== "0";   // valget kan være endret i en annen demo
-      if (!bKode || !kodeBygg()) { kodePaint(); return; }
+      var ventFoer = kodeVent;
+      var bygd = !!bKode && kodeBygg();
+      // Pensumkall-filene ble etterspurt nå: bygg panelet på nytt når de er lastet (én gang per fullskjerm)
+      if (kodeVent && kodeVent !== ventFoer) kodeVent.then(function () { kodeOmbygg(); }, function () {});
+      if (!bygd) { kodePaint(); return; }
       kodeMidt = el("div", { class: "sp-fs-midt" });
       wrap.insertBefore(kodeMidt, frame);
       kodeMidt.appendChild(frame);
       kodeMidt.appendChild(kodePanel);
       kodeVisning();
     }
-    function kodeDemonter() {
+    function kodeDemonter(ombygg) {
+      kodePar.forEach(function (p) { if (p.pk) p.pk.av(); });
+      if (!ombygg) kodeVent = null;
       if (kodeMidt) { wrap.insertBefore(frame, kodeMidt); wrap.removeChild(kodeMidt); }
       kodeMidt = null; kodePanel = null; kodePar = []; kodeGruppe = null; kodeForrige = [];
       wrap.classList.remove("sp-fs-kode-paa");

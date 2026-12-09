@@ -73,3 +73,24 @@
 .pk-unntak { padding-left: 1.2rem; }
 .pk-unntak li { margin: .3rem 0; }
 .pk-mer > summary { cursor: pointer; font-weight: 600; margin-top: .5rem; min-height: 32px; }
+
+/* Sidens egne pensumalgoritmer: på smal skjerm bak «Vis mer» (pensum-kall.js, egne()), på bred skjerm alltid synlige */
+.pk-vis-mer { display: none; }
+@media (max-width: 760px) {
+  .pk-vis-mer {
+    display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; margin: .4rem 0 .2rem; padding: .35rem .8rem;
+    font: inherit; font-size: var(--text-sm); font-weight: 600; text-align: left; cursor: pointer;
+    background: var(--color-surface); color: var(--color-on-surface);
+    border: 1px solid var(--color-on-tone-ok); border-radius: var(--radius-lg, 10px);
+  }
+  .pk-vis-mer::before { content: "▸"; color: var(--color-on-tone-ok); }
+  .pk-vis-mer[aria-expanded="true"]::before { content: "▾"; }
+  .pk-vis-mer:focus-visible { outline: 2px solid var(--color-on-tone-ok); outline-offset: 2px; }
+  .pk-egne:not(.pk-apen) > .pk-gruppe { display: none; }
+}
+
+/* ---------- I stegspillerens fullskjerm (kodepanelet, stepplayer.js) ---------- */
+.sp-fs-kode .pk-fs .pk-bar { max-width: none; }
+.pk-fs-merk { margin: 0 0 .5rem; font-size: var(--text-sm); color: var(--color-on-surface-variant); }
+.pk-fs-merk[hidden] { display: none; }
+.sp-fs-kode .pk-fs .pk-info { margin-bottom: .2rem; }

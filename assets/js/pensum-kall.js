@@ -8,6 +8,9 @@
                               IN.PENSUM_KALL.BLOKKER, får bryter og infoboks; resten røres ikke.
    IN.pensumKall.regel(host)  den grønne boksen. Fylles automatisk i alle [data-pensum-regel]
                               (verdien er gruppa som vises først: grafer, sortering, sok, heap, traer).
+   IN.pensumKall.fullskjerm(src)  bryter + varianter + infoboks til kodepanelet i stegspillerens fullskjerm
+                              (stepplayer.js), når demoens kode er samme løsning som en blokk med bryter. Se under.
+   IN.pensumKall.velg(b, navn)   bytt variant; alle bryterne for samme blokk (siden og fullskjerm) følger
    IN.pensumKall.dekning()    { blokker, medBryter } for testing
    Begge variantene tegnes med IN.pseudo.render, så linjetipsene (pc-linjetips.js) virker i begge.
    Klassisk script. Data: pensum-kall-data.js. CSS: assets/css/pensum-kall.css (lastes her om den mangler).
@@ -163,7 +166,8 @@
     while (n && n.classList && (n.classList.contains("pc-notes-hint") || n.classList.contains("pc-notes"))) { var nx = n.nextElementSibling; n.remove(); n = nx; }
     box.remove();
 
-    var id = "pk" + (++uid), start = uten && b.start === "uten" ? "uten" : "med";
+    var id = "pk" + (++uid), start = uten && (b._vis || b.start) === "uten" ? "uten" : "med";
+    wrap._pkB = b;
     var vars = {};
     function lagVariant(navn, algo) {
       var v = el("div", { class: "pk-var pk-var-" + navn, id: id + "-" + navn, "data-variant": navn });
@@ -180,7 +184,7 @@
       ["uten", "med"].forEach(function (navn) {
         knapper[navn] = el("button", { type: "button", class: "pk-btn", "data-v": navn, "aria-controls": id + "-" + navn,
           text: navn === "uten" ? "Uten pensumalgoritme" : "Med pensumalgoritme",
-          onclick: function () { vis(navn); } });
+          onclick: function () { velg(b, navn); } });
         bar.appendChild(knapper[navn]);
       });
       wrap.appendChild(bar);
@@ -194,6 +198,7 @@
         wrap.setAttribute("data-vis", navn);
       };
       vis(start);
+      (b._lyttere || (b._lyttere = [])).push(function (navn) { if (wrap.isConnected) vis(navn); });
       antall.medBryter++;
     } else {
       lagVariant("med", med);
@@ -201,6 +206,99 @@
     }
     wrap.appendChild(infoboks(b));
     antall.blokker++;
+  }
+
+  /* Valgt variant deles av alle bryterne for samme blokk: bryteren under «Løsning» og den i fullskjerm. */
+  function velg(b, navn) {
+    if (navn !== "uten" && navn !== "med") return;
+    b._vis = navn;
+    (b._lyttere || []).forEach(function (f) { try { f(navn); } catch (e) { if (window.console) console.error("[pensum-kall]", e); } });
+  }
+
+  /* ---------- I stegspillerens fullskjerm ----------
+     Demoen i et eksamenskort går ofte gjennom nøyaktig den løsningskoden som har bryteren under «Løsning».
+     fullskjerm(src) (src = demoens .pseudo) gir da { el, rader(), av() } eller null:
+       el      bryteren, begge variantene og infoboksen, klar til kodepanelet (kopier til å lese, uten fokusrader)
+       rader() kodelinjene i synlig variant som følger demoen, eller null når varianten er en annen kode
+               (f.eks. «Med pensumalgoritme» som bytter hele løsningen); da står en merknad under bryteren
+       av()    slutt å lytte (når fullskjerm lukkes)
+     Mangler filer (hjelpeprosedyrer på siden), gis { laster: Promise } i stedet; prøv igjen når den er ferdig. */
+  function samme(a, v) {
+    // v følger a linje for linje: samme navn og parametre, og a sine linjer står først i v (kommentaren på kall-linja teller ikke)
+    if (!a || !v || a.name !== v.name || String(a.params || "") !== String(v.params || "")) return false;
+    var al = a.lines || [], vl = v.lines || [];
+    if (vl.length < al.length) return false;
+    for (var i = 0; i < al.length; i++) {
+      if (norm(al[i].code) !== norm(String(vl[i].code).replace(KOMMENTAR, ""))) return false;
+      if ((al[i].indent || 0) !== (vl[i].indent || 0)) return false;
+    }
+    return true;
+  }
+  function fullskjerm(src) {
+    if (!src || !src._pcAlgo || src.closest(".et-pf-ours")) return null;
+    var pk = src.closest(".pk"), b = pk ? pk._pkB : (src.closest("details.examtask[data-key]") ? finn(src._pcAlgo, src) : null);
+    if (!b) return null;
+    var filer = mangler(b);
+    if (filer.length) return IN.loadScripts ? { laster: (b._last || (b._last = IN.loadScripts(filer))) } : null;
+    var orig = src._pcAlgo;
+    var med = variant(orig, b.med), uten = b.uten ? (b.uten.orig ? orig : variant(orig, b.uten, med)) : null;
+    if (!med) return null;
+    css();
+    var navn = { uten: "Uten pensumalgoritme", med: "Med pensumalgoritme" };
+    var box = el("div", { class: "pk pk-fs" }), vars = {}, knapper = {}, folger = {};
+    var merknad = el("p", { class: "pk-fs-merk", role: "status" });
+    function lag(k, algo) {
+      var v = el("div", { class: "pk-var pk-var-" + k, "data-variant": k }), h = el("div");
+      v.appendChild(h);
+      box.appendChild(v);
+      var handle = IN.pseudo.render(h, algo, { tooltips: false, pk: true, linjetips: false });
+      merk(handle, algo);
+      // Bare til å lese: ingen klikkbare rader, ingen forklaringspanel under koden
+      Array.prototype.forEach.call(v.querySelectorAll(".pc-notes-hint, .pc-notes"), function (n) { n.remove(); });
+      Array.prototype.forEach.call(v.querySelectorAll(".pseudo"), function (p) { p.classList.remove("pc-clickable", "har-linjetips"); });
+      Array.prototype.forEach.call(v.querySelectorAll("[tabindex],[role],[id]"), function (n) {
+        n.removeAttribute("tabindex"); n.removeAttribute("role"); n.removeAttribute("id");
+        if (n.classList.contains("pc-line")) n.removeAttribute("aria-label");
+      });
+      vars[k] = v;
+      folger[k] = samme(orig, algo);
+    }
+    var vis = function () {};
+    if (uten) {
+      var bar = el("div", { class: "pk-bar", role: "group", "aria-label": "Vis løsningen uten eller med pensumalgoritme" });
+      ["uten", "med"].forEach(function (k) {
+        knapper[k] = el("button", { type: "button", class: "pk-btn", "data-v": k, text: navn[k], onclick: function () { velg(b, k); } });
+        bar.appendChild(knapper[k]);
+      });
+      box.appendChild(bar);
+      box.appendChild(merknad);
+      lag("uten", uten);
+      lag("med", med);
+    } else lag("med", med);
+    if (!folger.med && !(uten && folger.uten)) return null;   // demoen følger ingen av variantene: ikke samme kode
+    box.appendChild(infoboks(b));
+    var naa = uten && (b._vis || b.start) === "uten" ? "uten" : "med", varsle = null;
+    vis = function (k) {
+      if (!vars[k]) return;
+      naa = k;
+      Object.keys(vars).forEach(function (n) {
+        vars[n].hidden = n !== k;
+        if (knapper[n]) knapper[n].setAttribute("aria-pressed", n === k ? "true" : "false");
+      });
+      box.setAttribute("data-vis", k);
+      var annen = k === "uten" ? "med" : "uten";
+      merknad.hidden = folger[k] || !folger[annen];
+      merknad.textContent = merknad.hidden ? "" : "Demoen går gjennom koden i «" + navn[annen] + "». Bytt tilbake for å følge stegene i koden.";
+    };
+    vis(naa);
+    var lytter = function (k) { vis(k); if (varsle) varsle(k); };
+    (b._lyttere || (b._lyttere = [])).push(lytter);
+    return {
+      el: box,
+      rader: function () { return folger[naa] ? vars[naa].querySelectorAll(".pc-line") : null; },
+      vedBytte: function (fn) { varsle = fn; },
+      av: function () { var i = (b._lyttere || []).indexOf(lytter); if (i >= 0) b._lyttere.splice(i, 1); }
+    };
   }
 
   /* ---------- Den grønne boksen ---------- */
@@ -211,6 +309,23 @@
         return el("li", { html: esc(a[0]) + ' <span class="pk-o">' + esc(a[1]) + "</span>" });
       }))
     ]);
+  }
+  /* Sidens egne pensumalgoritmer. På smal skjerm (≤ 760 px, pensum-kall.css) ligger listen bak «Vis mer»,
+     så den grønne boksen blir kort; på bred skjerm er knappen skjult og listen alltid synlig. */
+  function egne(gr) {
+    var wrap = el("div", { class: "pk-egne" }), lst = liste(gr), lid = "pk-egne-" + (gr.id || "liste");
+    lst.id = lid;
+    var knapp = el("button", { type: "button", class: "pk-vis-mer", "aria-expanded": "false", "aria-controls": lid });
+    function tegn(apen) {
+      wrap.classList.toggle("pk-apen", apen);
+      knapp.setAttribute("aria-expanded", apen ? "true" : "false");
+      knapp.textContent = apen ? "Vis mindre" : "Vis mer: pensumalgoritmene for " + gr.tittel.toLowerCase();
+    }
+    knapp.addEventListener("click", function () { tegn(!wrap.classList.contains("pk-apen")); });
+    tegn(false);
+    wrap.appendChild(knapp);
+    wrap.appendChild(lst);
+    return wrap;
   }
   function regel(host, fokus) {
     if (!host || host._pkRegel) return;
@@ -233,7 +348,7 @@
 
     var grupper = (D.LISTE || []).slice();
     var forst = grupper.filter(function (g) { return g.id === fokus; })[0];
-    if (forst) box.appendChild(liste(forst));
+    if (forst) box.appendChild(egne(forst));
 
     var mer = el("details", { class: "pk-mer" });
     mer.appendChild(el("summary", { text: forst ? "Hva sensor ser etter, unntakene og alle pensumalgoritmene" : "Hva sensor ser etter, unntakene og pensumalgoritmene" }));
@@ -269,5 +384,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", regelAlle);
   else regelAlle();
 
-  IN.pensumKall = { blokk: blokk, regel: regel, finn: finn, dekning: function () { return { blokker: antall.blokker, medBryter: antall.medBryter }; } };
+  IN.pensumKall = { blokk: blokk, regel: regel, finn: finn, fullskjerm: fullskjerm, velg: velg, dekning: function () { return { blokker: antall.blokker, medBryter: antall.medBryter }; } };
 })();
