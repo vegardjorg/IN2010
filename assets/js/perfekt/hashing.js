@@ -223,41 +223,123 @@
   };
 
   /* ---------- H2024 5 · Python 3.6 (10 poeng) ---------- */
-  var PYFIX = { timmy: 13, barry: 9, guido: 7 };   // gir plass 5, 1 og 7 med N = 8, som i oppgaven
-  var PY3 = [{ op: "ins", k: "timmy", v: "red" }, { op: "ins", k: "barry", v: "green" }, { op: "ins", k: "guido", v: "blue" }];
+  // Ordboka fra oppgaven. Hashverdiene 13, 9 og 7 er en antagelse: de gir plass 5, 1 og 7 med N = 8, slik oppgaven viser.
+  // «ola» er vårt eget eksempel (antatt hashverdi 15, altså plass 7 med N = 8).
+  function ref(j) { return { ref: j }; }
+  var PY_ENT = [kv("«timmy»", "red"), kv("«barry»", "green"), kv("«guido»", "blue")];
+  var PY_IDX8 = [null, ref(1), null, null, null, ref(0), null, ref(2)];
+  var PY_IDX16 = [null, null, null, null, null, null, null, ref(2), null, ref(1), null, null, null, ref(0), null, null];
+  var PY_OLD8 = [null, PY_ENT[1], null, null, null, PY_ENT[0], null, PY_ENT[2]];
+  var PY_OLD16 = [null, null, null, null, null, null, null, PY_ENT[2], null, PY_ENT[1], null, null, null, PY_ENT[0], null, null];
   P["H2024-5"] = {
     type: "eksamen",
+    intro: "<p><b>Eksempel i alle deloppgavene:</b> ordboka fra oppgaven, med indices = [_, 1, _, _, _, 0, _, 2] og entries = [(«timmy», «red»), («barry», «green»), («guido», «blue»)]. " +
+      "Oppgaven viser at h(k, 8) gir plass 5, 1 og 7. Der vi trenger selve hashverdiene, antar vi at de er 13, 9 og 7.</p>",
     svar: [
       { del: "(a)",
-        tekst: "<p>Probingen skjer nå i <code>indices</code>, så N er størrelsen på indices.</p>" +
-          "<p><b>Oppslag:</b> regn ut i = h(k, N). Er indices[i] tom, finnes ikke k. Ellers står det en indeks j der, og paret ligger i entries[j]. Er nøkkelen i entries[j] lik k, returnerer vi verdien. Ellers går vi videre til i ← (i + 1) mod N og prøver igjen. Vi slår altså alltid opp i entries via indices.</p>" +
-          "<p><b>Innsetting:</b> let på samme måte. Finner vi k, overskriver vi verdien i entries[j]. Finner vi en tom plass i indices, setter vi indices[i] til størrelsen av entries (den neste ledige indeksen der), og legger (k, v) bakerst i entries.</p>",
+        tekst: hoved("Probingen skjer i <code>indices</code>, men nøklene står i <code>entries</code>. Hver gang vi treffer en opptatt plass i indices, følger vi tallet der inn i entries og sammenligner nøkkelen.") +
+          "<p>N er nå størrelsen på indices, for det er der vi prober.</p>" +
+          "<p><b>Oppslag etter k, steg for steg:</b></p><ol>" +
+          "<li>Regn ut i = h(k, N).</li>" +
+          "<li>Er indices[i] tom, finnes ikke k, og søket stopper.</li>" +
+          "<li>Ellers står det et tall j i indices[i], og paret ligger i entries[j]. Er nøkkelen der lik k, returnerer vi verdien.</li>" +
+          "<li>Er nøkkelen ulik k, går vi videre til i ← (i + 1) mod N og gjentar fra steg 2.</li></ol>" +
+          "<p>Vi slår altså alltid opp i entries via indices.</p>" +
+          "<p><b>Innsetting av (k, v):</b></p><ol>" +
+          "<li>Let på samme måte. Finner vi k i entries[j], overskriver vi verdien der. indices endres ikke.</li>" +
+          "<li>Treffer vi en tom plass i i indices, setter vi indices[i] til størrelsen av entries. Det er indeksen paret kommer til å få.</li>" +
+          "<li>Legg (k, v) bakerst i entries.</li></ol>" +
+          "<p><b>Eksempel:</b> «guido» ligger på plass 7, så h(«guido», 8) = 7. Anta at også h(«ola», 8) = 7.</p><ul>" +
+          "<li>Oppslag etter «guido»: indices[7] = 2, og entries[2] er («guido», «blue»). Funnet.</li>" +
+          "<li>Innsetting av («ola», «yellow»): indices[7] = 2 peker på «guido», som ikke er «ola». Neste plass er (7 + 1) mod 8 = 0, og den er tom. " +
+          "entries har 3 par, så vi setter indices[0] ← 3 og legger paret bakerst i entries, på plass 3.</li></ul>",
         kode: "hsPyInsert",
-        etter: "<p class=\"small muted\">Pseudokoden er bare til hjelp. Oppgaven ber om naturlig språk.</p>",
-        poeng: ["oppslag via indices inn i entries (2p)", "innsetting: indices[i] ← størrelsen av entries, så legg paret bakerst (2p)"] },
+        fig: chainFig("Øverst: oppslaget etter «guido» går fra plass 7 i indices til plass 2 i entries. Nederst: «ola» kolliderer på plass 7, går videre til plass 0, og indices[0] peker på det nye paret bakerst i entries",
+          "Oppslag og innsetting i ordboka med indices og entries",
+          [{ type: "probe", label: "Oppslag etter «guido»: indices (N = 8)", N: 8, cells: PY_IDX8, marks: { home: 7, found: 7 } },
+           { type: "entries", label: "entries: indices[7] = 2 peker hit", items: PY_ENT, marks: { found: 2 } },
+           { type: "probe", label: "Etter innsetting av («ola», «yellow»): indices", N: 8, cells: [ref(3)].concat(PY_IDX8.slice(1)), marks: { home: 7, occ: [7], fresh: 0 } },
+           { type: "entries", label: "entries: det nye paret ligger bakerst", items: PY_ENT.concat([kv("«ola»", "yellow")]), marks: { fresh: 3 } }]),
+        etter: "<p class=\"small muted\">Pseudokoden er bare til hjelp. Oppgaven ber om naturlig språk.</p>" +
+          kt("ikke spurt om her, men den er som før: forventet O(1) med god hashfunksjon og lav nok Load factor, og O(n) i verste tilfelle. Å følge tallet fra indices inn i entries er ett ekstra arrayoppslag, altså O(1) per probe, og å legge bakerst i entries er amortisert O(1)") + felle([
+          "Å sammenligne nøkkelen i indices. Der står bare et tall, så nøkkelen må hentes fra entries[indices[i]]. Sensor skriver: «Det viktigste poenget for oppslag er at vi slår opp i entries via indices.»",
+          "Å probe i entries. entries er tettpakket og har ingen tomme plasser. Det er indices som har hullene, og det er der probingen går.",
+          "Å sette indices[i] til hashverdien eller til nøkkelen. Det skal være plassen paret får i entries, altså størrelsen av entries før paret legges til.",
+          "Å bruke n i h(k, n). Hashfunksjonen bruker N, størrelsen på indices."
+        ]),
+        poeng: ["oppslag via indices inn i entries (2p)", "innsetting: indices[i] ← størrelsen av entries, så legg paret bakerst (2p)"],
+        hvorfor: {
+          eli5: "<p>indices er som en innholdsfortegnelse med mange tomme linjer, og entries er selve boka, uten tomme sider. Du leter i innholdsfortegnelsen og blar til sidetallet som står der.</p>",
+          normal: "<p>Sensor gir omtrent 2 poeng for oppslag og 2 for innsetting. Svaret beskriver begge, og det viktigste poenget, at oppslaget går fra indices inn i entries, står med rene ord. For innsettingen står både hva indices[i] settes til, og at paret legges bakerst.</p>",
+          teknisk: "<p>Probingen er vanlig Linear probing i indices. Det eneste nye er at nøkkelen sammenlignes via én ekstra referanse, entries[indices[i]]. Fordi indices[i] får verdien |entries| rett før paret legges bakerst, peker hver opptatt plass i indices alltid på riktig par.</p>"
+        } },
       { del: "(b)",
-        tekst: "<p>En rehash lager et større underliggende array og setter inn alle elementene på nytt med innsettingsalgoritmen til Linear probing, fordi hjemmeplassen h(k, N) avhenger av N. " +
-          "Den utløses når Load factor n/N blir for høy, altså når det er lite ledig plass igjen og probingen blir lang. (Kurset dobler N, og kursnotatet rehasher når n/N når 0,75.)</p>",
-        poeng: ["hva en rehash er (1p)", "at høy Load factor n/N utløser den (1p)"] },
+        tekst: hoved("En rehash bygger tabellen på nytt i et større array. Den skjer når Load factor n/N blir for høy.") +
+          "<ul><li><b>Hva den gjør:</b> vi lager et større underliggende array (kurset dobler N) og setter inn alle elementene på nytt med innsettingsalgoritmen til Linear probing.</li>" +
+          "<li><b>Hvorfor «på nytt»:</b> hjemmeplassen h(k, N) avhenger av N. Med ny N havner nøklene på andre plasser, så vi kan ikke bare kopiere arrayet.</li>" +
+          "<li><b>Hva som utløser den:</b> at Load factor n/N blir for høy, altså at det er lite ledig plass igjen. Da blir klyngene lange og probingen treg. (Kursnotatet rehasher når n/N når 0,75.)</li></ul>" +
+          "<p><b>Eksempel:</b> i den gamle strukturen fra før 3.6 har entries N = 8 plasser. Med hashverdiene 13, 9 og 7 flytter «timmy» fra plass 5 til 13 og «barry» fra plass 1 til 9 når N blir 16. «guido» blir stående på plass 7, fordi 7 mod 16 = 7.</p>",
+        fig: chainFig("Den gamle strukturen før og etter en rehash fra N = 8 til N = 16. Plassene regnes ut på nytt, så to av parene flytter",
+          "Rehash i den gamle strukturen: alle par settes inn på nytt med ny N",
+          [{ type: "probe", label: "Før: entries med N = 8", N: 8, cells: PY_OLD8 },
+           { type: "probe", label: "Etter: entries med N = 16", N: 16, cells: PY_OLD16, marks: { moved: [9, 13] } }]),
+        etter: kt("en rehash setter inn alle n elementene i et nytt array med N plasser: forventet O(N + n). Siden N dobles hver gang, skjer det sjelden nok til at innsetting likevel er forventet amortisert O(1)") + felle([
+          "Å svare på bare ett av de to spørsmålene. Oppgaven spør både hva en rehash er og hva som forårsaker den.",
+          "Å kopiere hvert element til samme indeks i det større arrayet. Plassen h(k, N) endrer seg når N endres, så alt må settes inn på nytt.",
+          "Å si at en kollisjon utløser rehash. Kollisjoner er vanlige og håndteres av probingen. Det er en for høy Load factor n/N som utløser rehash."
+        ]),
+        poeng: ["hva en rehash er (1p)", "at høy Load factor n/N utløser den (1p)"],
+        hvorfor: {
+          eli5: "<p>Når skapet begynner å bli fullt, tar det lang tid å finne en ledig hylle. Da kjøper du et dobbelt så stort skap og setter alt inn på nytt, hver ting på den hylla den hører til i det nye skapet.</p>",
+          normal: "<p>Sensor vil ha begge delene: hva en rehash er (større array, alt settes inn på nytt) og hva som forårsaker den (for høy Load factor n/N). Svaret sier begge, og sier i tillegg hvorfor alt må settes inn på nytt.</p>",
+          teknisk: "<p>Forventet probelengde i Linear probing vokser raskt når n/N nærmer seg 1, og ved n = N finnes ingen tom plass, så et mislykket søk stopper aldri. Rehash holder n/N under en fast grense. Med dobling blir summen av alle rehash-kostnadene O(n) over n innsettinger.</p>"
+        } },
       { del: "(c)",
-        tekst: "<p><code>entries</code> forblir uendret. Vi lager et større <code>indices</code> og setter inn hver indeks j på nytt med h(entries[j].key, N) og Linear probing. Vi legger ikke noe til i entries.</p>",
-        fig: hashFig("Etter rehash: indices med N = 16, entries uendret", function () {
-          var s = last("hsPyOps", [{ N: 8, fixed: PYFIX, ops: PY3.concat([{ op: "rehash" }]) }]);
-          return { parts: [s.parts[0], s.parts[1]].map(function (p) { var c = {}; for (var k in p) c[k] = p[k]; c.marks = {}; return c; }) };
-        }),
-        poeng: ["entries uendret, bare indices bygges på nytt (2p)"] },
+        tekst: hoved("Bare <code>indices</code> bygges på nytt. <code>entries</code> står urørt, fordi tallene i indices peker på plasser i entries, og de plassene endrer seg ikke.") +
+          "<p><b>Steg for steg:</b></p><ol>" +
+          "<li>Lag et nytt, større indices, for eksempel med 2N plasser, der alle plassene er tomme.</li>" +
+          "<li>For hver j fra 0 til n − 1: regn ut i = h(entries[j].key, 2N), finn første tomme plass fra i med Linear probing, og sett den plassen til j.</li>" +
+          "<li>Legg ikke noe til i entries. Parene ligger der allerede, i samme rekkefølge.</li></ol>" +
+          "<p><b>Eksempel:</b> med hashverdiene 13, 9 og 7 og N = 16 blir indices[13] = 0 («timmy»), indices[9] = 1 («barry») og indices[7] = 2 («guido»). entries er den samme lista som før.</p>",
+        fig: chainFig("Rehash i den nye strukturen: indices går fra N = 8 til N = 16, mens entries er uendret",
+          "Rehash i den nye strukturen: bare indices bygges på nytt",
+          [{ type: "probe", label: "indices før (N = 8)", N: 8, cells: PY_IDX8 },
+           { type: "probe", label: "indices etter (N = 16)", N: 16, cells: PY_IDX16, marks: { moved: [9, 13] } },
+           { type: "entries", label: "entries (uendret)", items: PY_ENT }]),
+        etter: kt("forventet O(N + n) for et nytt indices med N plasser og n innsettinger, akkurat som før. Forskjellen er at bare små tall skrives, og ingen par flyttes") + felle([
+          "Å legge parene til i entries på nytt. Da står hvert par to ganger. Sensor beskriver rehash som innsetting av alle elementene, «med unntak av å legge til i entries».",
+          "Å bruke innsettingen fra (a) uendret, med størrelsen av entries som verdi. Under rehash er størrelsen n hele tiden, så alle plassene ville pekt på n, en plass som ikke finnes. Riktig verdi er j, plassen paret allerede har.",
+          "Å kopiere tallene i indices til samme plasser i det større arrayet. Hjemmeplassen avhenger av N, så hver plass må regnes ut på nytt."
+        ]),
+        poeng: ["entries uendret, bare indices bygges på nytt (2p)"],
+        hvorfor: {
+          eli5: "<p>Bøkene står i samme rekkefølge i hylla. Det er bare innholdsfortegnelsen du skriver på nytt, i en større bok med flere linjer.</p>",
+          normal: "<p>Sensor ser etter at entries forblir uendret, og at det er indices som blir større og fylles på nytt. Begge deler står i første setning, og stegene viser hvordan det gjøres.</p>",
+          teknisk: "<p>entries[j] er uavhengig av N, så parene trenger ikke flyttes. indices er den eneste delen som avhenger av h(k, N). Rehash er derfor Linear probing-innsetting av tallene 0, 1, …, n − 1 med nøklene entries[j].key.</p>"
+        } },
       { del: "(d)",
-        tekst: "<ul><li>Elementene kan hentes ut i innsettingsrekkefølge, fordi nye par alltid legges bakerst i entries.</li>" +
-          "<li>Å iterere over ordboka tar n steg i stedet for N.</li>" +
-          "<li>Rehash rører ikke parene i entries.</li>" +
-          "<li>Mindre minne: de ledige plassene finnes bare i indices, og der er hver plass bare en liten indeks, ikke et helt par.</li></ul>",
-        poeng: ["to fordeler gir full uttelling (2p)"] }
+        tekst: hoved("Parene ligger tett og i innsettingsrekkefølge i entries. Alle hullene er flyttet til indices, der hver plass bare er et lite tall.") +
+          "<ul><li><b>Forutsigbar rekkefølge:</b> elementene kan hentes ut i den rekkefølgen de ble satt inn, fordi nye par alltid legges bakerst i entries.</li>" +
+          "<li><b>Raskere iterasjon:</b> å gå gjennom ordboka tar n steg i stedet for N.</li>" +
+          "<li><b>Billigere rehash:</b> rehash rører ikke parene i entries.</li>" +
+          "<li><b>Mindre minne:</b> de ledige plassene finnes bare i indices, og der er hver plass bare en liten indeks, ikke et helt par.</li></ul>" +
+          "<p><b>Eksempel:</b> før 3.6 brukte ordboka 8 plasser med plass til et helt par, og 5 av dem sto tomme. Nå er det 8 små tall i indices og bare 3 par i entries. Å gå gjennom ordboka gir «timmy», «barry», «guido», i den rekkefølgen de ble satt inn.</p>",
+        fig: chainFig("Den samme ordboka før og etter 3.6. Før står hullene blant parene. Etter står hullene bare i indices, og entries er tettpakket",
+          "Den gamle og den nye strukturen side om side",
+          [{ type: "probe", label: "Før 3.6: entries med N = 8 plasser for par", N: 8, cells: PY_OLD8 },
+           { type: "probe", label: "Fra 3.6: indices med N = 8 små tall", N: 8, cells: PY_IDX8 },
+           { type: "entries", label: "Fra 3.6: entries med n = 3 par", items: PY_ENT }]),
+        etter: kt("iterasjon blir O(n) i stedet for O(N). Oppslag og innsetting er fortsatt forventet O(1) og O(n) i verste tilfelle") + felle([
+          "Å nevne bare én fordel. Sensor skriver: «Det gis full uttelling hvis to av momentene ovenfor blir nevnt.»",
+          "Å påstå at oppslag blir asymptotisk raskere. Kjøretiden er den samme som før, og hver probe gjør til og med ett ekstra arrayoppslag."
+        ]),
+        poeng: ["to fordeler gir full uttelling (2p)"],
+        hvorfor: {
+          eli5: "<p>Før lå tingene spredt rundt i et stort skap med mange tomme hyller. Nå står de tett i en rekke, og det store skapet har bare lapper med hvor tingene står.</p>",
+          normal: "<p>Sensor gir full uttelling for to av momentene. Svaret har fire, hvert med en kort grunn, så det er god margin.</p>",
+          teknisk: "<p>Plassen går fra N par til N indekser pluss n par. Iterasjon går gjennom entries i stedet for alle N plassene, og innsettingsrekkefølgen følger av at entries bare vokser bakerst.</p>"
+        } }
     ],
-    hvorfor: {
-      eli5: "<p>Du sier at lista med hull (indices) bare forteller hvor parene ligger, og at selve parene ligger tett i en annen liste (entries). Da følger alt annet: hvordan vi leter, hvordan vi legger til, og hvorfor det er lurt.</p>",
-      normal: "<p>(a) får ett poengpar for oppslag og ett for innsetting, og det viktigste er at oppslaget går via indices til entries. (b) og (c) er korte definisjoner. I (d) holder to fordeler, så fire er god margin.</p>",
-      teknisk: "<p>indices er tabellen vi prober i, med Load factor n/N. entries er et dynamisk array med n par. Hver probe koster ett ekstra arrayoppslag, men iterasjon blir O(n) i stedet for O(N), og rehash bygger bare indices på nytt.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2024 5",
       deler: [
