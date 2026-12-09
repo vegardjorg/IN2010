@@ -97,6 +97,10 @@
       eks: "Kantene a → c og b → c gir c inngrad 2." },
     telNed: { def: "Når u er tatt ut, er kanten u → v «brukt opp», og v venter på én forgjenger mindre. Når inngraden blir 0, kan v tas ut. Slik virker topologisk sortering med inngrader.",
       eks: "c har inngrad 2. Etter a og b er tatt ut, er inngraden 0, og c er klar." },
+    pensumKall: { def: "Et kall på en algoritme fra pensum. Fra H2023 sier eksamensforsiden at du kan anta at algoritmer kjent fra pensum er tilgjengelige, med mindre oppgaven sier noe annet. Skriv hva kallet tar inn og gir tilbake (som kommentaren her), og ta med kostnaden i kjøretiden." },
+    topSort: { def: "Topologisk sortering gir nodene i en rekkefølge der u står før v for hver kant (u, v). Med inngrader tar det O(|V| + |E|), og en sykel oppdages ved at ikke alle nodene blir tatt ut." },
+    bellmanFord: { def: "Bellman-Ford finner korteste vei fra én startnode, også med negative vekter, og oppdager negative sykler som kan nås fra startnoden. O(|V| · |E|)." },
+    separasjon: { def: "En separasjonsnode gjør grafen usammenhengende når den fjernes. Kursets algoritme finner alle med ett dybde-først søk (depth og low): O(|V| + |E|)." },
     dijkstra: { def: "Dijkstra finner korteste vei fra én startnode når ingen vekter er negative. Med binær heap tar det O((|V| + |E|) · log(|V|))." },
     prim: { def: "Prim bygger et minimalt spenntre: start i én node og legg hele tiden til den letteste kanten ut fra treet. O((|V| + |E|) · log(|V|)) med binær heap." },
     scc: { def: "En sterkt sammenhengende komponent er en gruppe noder der alle kan nå alle langs de rettede kantene, og som ikke kan utvides med flere noder. Kosaraju finner alle med to dybde-først søk: O(|V| + |E|).",
@@ -143,7 +147,11 @@
      ctx: { tekst (hele blokka), proc (prosedyren linja står i), procs (navn definert i blokka),
             uBundet (u er satt før kantløkka), pk (blokka bruker en prioritetskø) } */
   var REGLER = [
-    [/\bStronglyConnectedComponents\(/, "scc"],
+    [/\/\/ input:/, "pensumKall"],          // kall-linjene i «Med pensumalgoritme» (pensum-kall.js)
+    [/\bStronglyConnectedComponents\(|\bKosaraju\(/, "scc"],
+    [/\bTopSort\(/, "topSort"],
+    [/\bBellmanFord\(/, "bellmanFord"],
+    [/\bSeparationVertices\(/, "separasjon"],
     [/\bReverseGraph\(/, "reverse"],
     [/\bDijkstra\(/, "dijkstra"],
     [/\bPrim\(G\)/, "prim"],
