@@ -26,6 +26,13 @@
 
   var PTR_KEYS = ["i", "k", "j", "left", "right", "lo", "low", "mid", "hi", "high"];
 
+  /* Forklaringene på figurelementene (figtips.js) lastes når siden er ledig, felles for viz-graph/-tree/-bars */
+  if (!IN.__ftKick) {
+    IN.__ftKick = true;
+    var ftGo = function () { if (IN.loadScript) IN.loadScript("assets/js/figtips.js").catch(function () {}); };
+    if (window.requestIdleCallback) window.requestIdleCallback(ftGo, { timeout: 4000 }); else setTimeout(ftGo, 1500);
+  }
+
   /* Små celler (hjelpearray L/R, nøkkel holdt til side). cell: { v, cls, ptr } */
   function cellRow(label, cells, note) {
     var row = el("div", { class: "vb-row" });

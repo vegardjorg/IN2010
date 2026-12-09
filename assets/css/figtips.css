@@ -1,0 +1,33 @@
+/* ============================================================
+   IN2010 guide · figtips.css
+   Forklaringer på figurelementene (assets/js/figtips.js). Boksen selv bruker .pc-tip fra styles.css,
+   så den ser lik ut som linjetipsene i lyst og mørkt tema. Her står bare markøren og fokusringen.
+   Lastes av figtips.js.
+   ============================================================ */
+.ft-tip { white-space: pre-line; max-width: min(380px, calc(100vw - 16px)); }
+
+/* Figuren er ett tabstopp; elementene får fokus med pil opp / pil ned */
+.ft-fig:focus { outline: none; }
+.ft-fig:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-md, 6px); }
+
+/* Elementer med forklaring: hjelpemarkør, og en tydelig ring rundt det som vises nå */
+.ft-fig [data-n], .ft-fig [data-e], .ft-fig [data-nl], .ft-fig g[data-id], .ft-fig line[data-a],
+.ft-fig .hv-node[data-i], .ft-fig.hv-arr .hv-cell[data-i], .ft-fig .bar-col { cursor: help; }
+.ft-fig [data-n]:focus, .ft-fig [data-e]:focus, .ft-fig [data-nl]:focus, .ft-fig g[data-id]:focus, .ft-fig line[data-a]:focus,
+.ft-fig .hv-node:focus, .ft-fig .hv-cell:focus, .ft-fig .bar-col:focus, .ft-fig text[data-lab]:focus { outline: none; }
+
+/* Kanter er tynne: et bredere usynlig treffområde gjør dem lette å treffe med mus og finger */
+.ft-fig path[data-e], .ft-fig line[data-a] { pointer-events: visibleStroke; }
+
+.ft-fig g.ft-aktiv circle, .ft-fig g.ft-aktiv rect.gv-box, .ft-fig .hv-node.ft-aktiv circle {
+  stroke: var(--color-primary); stroke-width: 3px;
+}
+.ft-fig path.ft-aktiv, .ft-fig line.ft-aktiv { stroke: var(--color-primary); stroke-width: 4px; }
+.ft-fig g.gv-w.ft-aktiv rect { stroke: var(--color-primary); stroke-width: 2px; }
+.ft-fig text.ft-aktiv { text-decoration: underline; }
+.ft-fig .hv-cell.ft-aktiv, .ft-fig.hv-arr .hv-cell.ft-aktiv { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.ft-fig .bar-col.ft-aktiv { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+@media (forced-colors: active) {
+  .ft-fig g.ft-aktiv circle, .ft-fig path.ft-aktiv, .ft-fig line.ft-aktiv { stroke: Highlight; }
+  .ft-fig .hv-cell.ft-aktiv, .ft-fig .bar-col.ft-aktiv { outline-color: Highlight; }
+}

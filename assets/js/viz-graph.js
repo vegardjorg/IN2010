@@ -57,6 +57,13 @@
     return k != null ? "k" + (k % 6) : "default";
   }
 
+  /* Forklaringene på figurelementene (figtips.js) lastes når siden er ledig, felles for viz-graph/-tree/-bars */
+  if (!IN.__ftKick) {
+    IN.__ftKick = true;
+    var ftGo = function () { if (IN.loadScript) IN.loadScript("assets/js/figtips.js").catch(function () {}); };
+    if (window.requestIdleCallback) window.requestIdleCallback(ftGo, { timeout: 4000 }); else setTimeout(ftGo, 1500);
+  }
+
   IN.vizGraph = function (stage, s, opts) {
     opts = opts || {};
     // Variabellinja bare i steg-spilleren (steg med vars); eksamensfigurer får ingen linje.
@@ -107,7 +114,7 @@
       var cx = mx + perp[0] * bend * 2, cy = my + perp[1] * bend * 2;   // kontrollpunkt (kurven når halvveis)
       var path = bend ? "M" + p.x + " " + p.y + " Q" + cx + " " + cy + " " + q.x + " " + q.y
                       : "M" + p.x + " " + p.y + " L" + q.x + " " + q.y;
-      gE.appendChild(S("path", { class: cls, d: path }));
+      gE.appendChild(S("path", { class: cls, d: path, "data-e": u + ">" + v }));
       if (dir) {
         var ad = bend ? unit(q.x - cx, q.y - cy) : d, ap = [-ad[1], ad[0]];
         var rr = reach(q, ad[0], ad[1]) + 1;
@@ -121,7 +128,7 @@
         var lx = bend ? a * a * p.x + 2 * a * tt * cx + tt * tt * q.x : p.x + (q.x - p.x) * tt;
         var ly = bend ? a * a * p.y + 2 * a * tt * cy + tt * tt * q.y : p.y + (q.y - p.y) * tt;
         var txt = String(w), bw = txt.length * 7 + 6;
-        var wg = S("g", { class: "gv-w" + (st ? " is-" + st : "") });
+        var wg = S("g", { class: "gv-w" + (st ? " is-" + st : ""), "data-e": u + ">" + v });
         wg.appendChild(S("rect", { x: lx - bw / 2, y: ly - 8, width: bw, height: 16, rx: 4 }));
         wg.appendChild(S("text", { x: lx, y: ly, "text-anchor": "middle" }, txt));
         gW.appendChild(wg);
@@ -132,7 +139,7 @@
       var st = s.nodes && s.nodes[n.id];
       var k = s.comp && s.comp[n.id];
       var cls = "gv-n" + (st ? " is-" + st : "") + (k != null ? " gv-k gv-k" + (k % 6) : "");
-      var ng = S("g", { class: cls, transform: "translate(" + n.x + " " + n.y + ")" });
+      var ng = S("g", { class: cls, transform: "translate(" + n.x + " " + n.y + ")", "data-n": n.id });
       if (n.w) ng.appendChild(S("rect", { class: "gv-box", x: -n.w / 2, y: -(R - 2), width: n.w, height: 2 * (R - 2), rx: 6 }));
       else ng.appendChild(S("circle", { r: n.label === "" ? R * 0.55 : R }));
       var label = n.label != null ? n.label : n.id;
@@ -143,10 +150,14 @@
         if (lp === "b") ly = n.y + R + 13;
         else if (lp === "l") { lx = n.x - R - 4; ly = n.y + 4; an = "end"; }
         else if (lp === "r") { lx = n.x + R + 4; ly = n.y + 4; an = "start"; }
-        gN.appendChild(S("text", { class: "gv-lab", x: lx, y: ly, "text-anchor": an }, String(s.lab[n.id])));
+        gN.appendChild(S("text", { class: "gv-lab", x: lx, y: ly, "text-anchor": an, "data-nl": n.id }, String(s.lab[n.id])));
       }
     });
     svg.appendChild(gE); svg.appendChild(gW); svg.appendChild(gN);
+    // Forklaringer (figtips.js) leser tilstanden herfra når et element vises. Rammen huskes per scene,
+    // så siste steg (uten ramme) fortsatt vet hvilken algoritme det er.
+    if (s.frame) stage.__ftFrame = s.frame;
+    svg.__ftStep = s; svg.__ftFrame = s.frame || stage.__ftFrame || null; svg.__ftWeights = opts.weights;
 
     var root = el("div", { class: "gv" });
     var fig = el("div", { class: "gv-fig" }); fig.appendChild(svg); root.appendChild(fig);

@@ -110,6 +110,13 @@
     };
   })();
 
+  /* Forklaringene på figurelementene (figtips.js) lastes når siden er ledig, felles for viz-graph/-tree/-bars */
+  if (!IN.__ftKick) {
+    IN.__ftKick = true;
+    var ftGo = function () { if (IN.loadScript) IN.loadScript("assets/js/figtips.js").catch(function () {}); };
+    if (window.requestIdleCallback) window.requestIdleCallback(ftGo, { timeout: 4000 }); else setTimeout(ftGo, 1500);
+  }
+
   var R = 16, DX = 44, PADX = 24;
   var REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function layout(s) {
@@ -152,7 +159,7 @@
       if (hot[e.a + ">" + e.b]) c += " hot";
       else if (inA(m.path, e.a) && inA(m.path, e.b)) c += " on";
       else if (inA(m.dim, e.a) || inA(m.dim, e.b)) c += " dim";
-      out += '<line class="' + c + '" x1="' + X(e.a) + '" y1="' + Y(e.a) + '" x2="' + X(e.b) + '" y2="' + Y(e.b) + '"/>';
+      out += '<line class="' + c + '" data-a="' + esc(e.a) + '" data-b="' + esc(e.b) + '" x1="' + X(e.a) + '" y1="' + Y(e.a) + '" x2="' + X(e.b) + '" y2="' + Y(e.b) + '"/>';
       if (s.bits && e.bit) {
         var mx = (X(e.a) + X(e.b)) / 2, my = (Y(e.a) + Y(e.b)) / 2;
         out += '<text class="tv-bit" x="' + (mx + (e.bit === "0" ? -9 : 9)) + '" y="' + (my - 3) + '" text-anchor="middle">' + e.bit + "</text>";
@@ -179,7 +186,7 @@
         '<circle cx="' + x + '" cy="' + y + '" r="' + R + '"/>' +
         '<text class="k' + (txt.length > 2 ? " sm" : "") + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + esc(txt) + "</text></g>";
       if (sup[v.id] != null) out += '<text class="tv-sup" x="' + (x + R + 2) + '" y="' + (y - R + 3) + '">' + esc(sup[v.id]) + "</text>";
-      if (lab[v.id] != null) out += '<text class="tv-lab" x="' + x + '" y="' + (y + R + 13) + '" text-anchor="middle">' + esc(lab[v.id]) + "</text>";
+      if (lab[v.id] != null) out += '<text class="tv-lab" data-lab="' + esc(v.id) + '" x="' + x + '" y="' + (y + R + 13) + '" text-anchor="middle">' + esc(lab[v.id]) + "</text>";
     });
     return out + "</svg>";
   }
@@ -252,6 +259,7 @@
 
     function draw(pos, final) {
       svgHost.innerHTML = svgString(L, s, pos, opts, W, H, DY, TOP);
+      if (svgHost.firstChild) svgHost.firstChild.__ftStep = s;   // forklaringene (figtips.js) leser tilstanden herfra
       if (final && opts.onNode) qsa("g[data-id]", svgHost).forEach(function (g) {
         var id = g.getAttribute("data-id");
         g.addEventListener("click", function () { opts.onNode(id); });

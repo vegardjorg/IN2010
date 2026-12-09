@@ -10,6 +10,19 @@
   "use strict";
   var IN = (window.IN = window.IN || {});
   IN.PERFEKT = IN.PERFEKT || {};
+  /* Oppgavetips («Fra oppgaven») på løsningsfigurene: ordrett sitat fra oppgaveteksten på et element som
+     kommer rett fra teksten. Vises av assets/js/figtips.js, sitatene sjekkes av tools/sjekk-figtips.js.
+     Samme hjelper står i figtips.js og de andre perfekt-filene; den som lastes først, definerer. */
+  var FT = IN.figTipsSpes = IN.figTipsSpes || function (fig, fra, tips, ctx) {
+    var d = fig.draw;
+    fig.tipsFra = fra; fig.tips = tips;
+    fig.draw = function (h) {
+      h.setAttribute("data-ft-fra", fra); h.__ftTips = tips;
+      if (ctx) h.setAttribute("data-ft-ctx", ctx);
+      return d.apply(this, arguments);
+    };
+    return fig;
+  };
   var TR = IN.traer || {};
 
   function L(code, indent) { return { code: code, indent: indent }; }
@@ -207,10 +220,14 @@
     type: "eksamen",
     svar: [
       { del: "(a)", tekst: "<p><b>5.</b> Den lengste stien går fra løvnoden under det første barnet, opp til roten, og ned til den dypeste løvnoden under det fjerde barnet: f – b – a – e – h – i, som har 5 kanter.</p>",
-        fig: { cap: "T₄ med den lengste stien markert (bokstavene er våre navn på nodene)", draw: function (h) {
+        fig: FT({ cap: "T₄ med den lengste stien markert (bokstavene er våre navn på nodene)", draw: function (h) {
           var t = gen(["a", ["b", ["f"]], ["c"], ["d"], ["e", ["g"], ["h", ["i"]]]], "d4-");
           tree(h, { tree: t, edges: [["d4-f", "d4-b"], ["d4-b", "d4-a"], ["d4-a", "d4-e"], ["d4-e", "d4-h"], ["d4-h", "d4-i"]] }, "T4 med lengste sti f, b, a, e, h, i", 0.85);
-        } },
+        } }, "H2023-5", {
+          "a": { fra: "Vi definerer diameteren til et tre som lengden til den lengste stien mellom to noder.", grunn: "Den markerte stien f, b, a, e, h, i har 5 kanter, og ingen sti i T₄ er lengre." },
+          "f": { fra: "Hva er diameteren til T₄?", grunn: "f er den ene enden av den lengste stien." },
+          "i": { fra: "Hva er diameteren til T₄?", grunn: "i er den andre enden av den lengste stien. Den er den dypeste løvnoden i T₄." }
+        }),
         fasitVerdi: "5", poeng: ["riktig svar (1p)"] },
       { del: "(b)", tekst: "<p><b>Nei.</b> Ta et binærtre der den lengste stien går gjennom roten, og lag en ny rot som har hele treet som venstre subtre. Den lengste stien er fortsatt den samme, og den går ikke gjennom den nye roten. Den nye roten har jo bare ett barn, så en sti gjennom den kan bare gå ned på én side.</p>",
         poeng: ["riktig svar (1p)", "en god begrunnelse, for eksempel et moteksempel (1p)"] },
@@ -331,13 +348,17 @@
     intro: "<p>5 settes inn som høyre barn av 4. Så kjører Balance på hver node på veien opp mot roten: 4, 3, 2 og 1.</p>",
     svar: [
       { del: "(a)", tekst: "<p>Den første noden på veien opp med |balansefaktor| &gt; 1 er 3 (b = −2). Høyre barn 4 har b = −1, så det er ingen knekk, og vi gjør en <b>venstrerotasjon på 3</b>. Treet blir 1 → 2 → 4, der 4 har barna 3 og 5.</p>",
-        fig: { cap: "Treet etter den første rotasjonen, L(3)", draw: function (h) { tree(h, { tree: nest([1, null, [2, null, [4, [3], [5]]]], "a1-"), marks: { rot: ["a1-3", "a1-4"] } }, "Treet etter første rotasjon: 1, 2, og 4 med barna 3 og 5"); } },
+        fig: FT({ cap: "Treet etter den første rotasjonen, L(3)", draw: function (h) { tree(h, { tree: nest([1, null, [2, null, [4, [3], [5]]]], "a1-"), marks: { rot: ["a1-3", "a1-4"] } }, "Treet etter første rotasjon: 1, 2, og 4 med barna 3 og 5"); } }, "H2020-6", {
+          "5": { fra: "Sett inn 5 i treet ved bruk av AVL-innsetting.", grunn: "5 er tallet som settes inn." }
+        }),
         poeng: ["riktig tre (2p)"] },
       { del: "(b)", tekst: "<p><b>4 rotasjoner.</b></p><ol class=\"small\">" +
           "<li>L(3): 3 har b = −2 og høyre barn 4 har b = −1.</li>" +
           "<li>L(2): 2 har b = −2. Høyre barn 4 har b = 0, så det blir en enkel venstrerotasjon.</li>" +
           "<li>R(4) og L(1): 1 har b = −3. Høyre barn 4 har b = +1 (subtreet 2–3 er høyere enn 5). Det er en knekk, så det blir en dobbel rotasjon. Den teller som to.</li></ol>",
-        fig: { cap: "Alle rotasjonene, fra venstre mot høyre", draw: function (h) { rekke(h, AVLSEQ, "Rotasjonssekvensen L(3), L(2), R(4), L(1)"); } },
+        fig: FT({ cap: "Alle rotasjonene, fra venstre mot høyre", draw: function (h) { rekke(h, AVLSEQ, "Rotasjonssekvensen L(3), L(2), R(4), L(1)"); } }, "H2020-6", {
+          "5": { fra: "Sett inn 5 i treet ved bruk av AVL-innsetting.", grunn: "5 er tallet som settes inn." }
+        }),
         poeng: ["riktig antall, 4 (4p)"] },
       { del: "(c)", tekst: "<p><b>Ja.</b> I sluttreet har alle nodene balansefaktor −1, 0 eller 1: 2 har b = −1, 4 har b = 0, og 1, 3 og 5 er løvnoder.</p>", poeng: ["ja (1p)"] },
       { del: "(d)", tekst: "<p><b>2.</b> Sluttreet har 2 i roten, 1 som venstre barn og 4 som høyre barn med barna 3 og 5.</p>", poeng: ["2 (2p)"] }
@@ -365,7 +386,11 @@
     type: "eksamen",
     svar: [
       { del: "(a)", tekst: "<p><b>5.</b> Etter 2, 4, 3 er det en knekk i 2 (4 er høyre barn, 3 er venstre barn av 4). En dobbel rotasjon, R(4) og så L(2), gjør 3 til rot med barna 2 og 4. Så havner 1 til venstre for 2 og 5 til høyre for 4, uten nye rotasjoner. Det er tre (5).</p>",
-        fig: { cap: "Tre (5): sluttreet etter 2, 4, 3, 1, 5", draw: function (h) { tree(h, { tree: nest([3, [2, [1], null], [4, null, [5]]], "b5-") }, "Tre 5: 3 med barna 2 og 4; 2 har venstre barn 1; 4 har høyre barn 5"); } },
+        fig: FT({ cap: "Tre (5): sluttreet etter 2, 4, 3, 1, 5", draw: function (h) { tree(h, { tree: nest([3, [2, [1], null], [4, null, [5]]], "b5-") }, "Tre 5: 3 med barna 2 og 4; 2 har venstre barn 1; 4 har høyre barn 5"); } }, "H2022-4", {
+          "3": { fra: "2, 4, 3, 1, 5", grunn: "Etter 2, 4, 3 er det en knekk i 2, og den doble rotasjonen gjør 3 til rot." },
+          "1": { fra: "2, 4, 3, 1, 5", grunn: "1 settes inn som nummer fire og havner til venstre for 2, uten nye rotasjoner." },
+          "5": { fra: "2, 4, 3, 1, 5", grunn: "5 settes inn sist og havner til høyre for 4, uten nye rotasjoner." }
+        }),
         fasitVerdi: "5", poeng: ["riktig tall"] },
       { del: "(b)", tekst: "<p><b>6.</b> Alle AVL-trær kan fargelegges som rød-svarte trær.</p>", poeng: ["riktig tall"] },
       { del: "(c)", tekst: "<p><b>11.</b> 6 havner alltid til høyre for 5. Det gir rotasjon i tre (2), der roten 2 får b = −2, og i tre (4) og (5), der noden 4 får b = −2. I tre (1), (3) og (6) holder alle nodene seg innenfor −1, 0 og 1. 2 + 4 + 5 = 11.</p>", poeng: ["riktig sum"] }
@@ -436,13 +461,17 @@
           "<li>Nå er de to minste B (3) og den nye noden (3). De slås sammen til 6.</li>" +
           "<li>Til slutt slås 6 og C (7) sammen til roten, 13.</li></ol>" +
           "<p class=\"small muted\">I steg 2 har B og den nye noden samme frekvens. Velger vi i en annen rekkefølge, kan treet speiles annerledes og bitene i kodene bli andre, men kodelengdene blir de samme.</p>",
-        fig: { cap: "Huffman-treet (venstre kant = 0, høyre = 1). Tallet under en løvnode er frekvensen", draw: function (h) {
+        fig: FT({ cap: "Huffman-treet (venstre kant = 0, høyre = 1). Tallet under en løvnode er frekvensen", draw: function (h) {
           var H = TR.huffman ? TR.huffman([["A", 1], ["B", 3], ["C", 7], ["D", 2]]) : null;
           if (!H) return;
           var lab = {};
           (function w(v) { if (!v) return; if (v.sym !== undefined) lab[v.id] = String(v.f); w(v.l); w(v.r); })(H.root);
           tree(h, { tree: H.root, lab: lab, bits: true }, "Huffman-tre: roten 13 har venstre barn 6 og høyre barn C. 6 har venstre barn B og høyre barn 3. 3 har barna A og D.");
-        } },
+        } }, "H2024-2", {
+          "A": { fra: "symbolene A, B, C og D", grunn: "A og D har de to laveste frekvensene (1 og 2). De slås sammen først og havner dypest, med 3 bit." },
+          "D": { fra: "symbolene A, B, C og D", grunn: "A og D har de to laveste frekvensene (1 og 2). De slås sammen først og havner dypest, med 3 bit." },
+          "C": { fra: "symbolene A, B, C og D", grunn: "C har den høyeste frekvensen (7), så den slås sammen sist og får den korteste koden, 1 bit." }
+        }),
         fasitVerdi: "A = 3, B = 2, C = 1, D = 3", poeng: ["riktige kodelengder (2p)"] },
       { del: "(b)", tekst: "<p>Løvnodene inneholder <b>symbolene og frekvensene</b> deres. De indre nodene har bare en frekvens (summen av barna), og symbolet er null.</p>", poeng: ["symbol og frekvens (1p)"] },
       { del: "(c)", tekst: "<p>Lag en prioritetskø Q ordnet etter frekvens, og legg inn én node uten barn for hvert par (s, f). Så lenge Q har mer enn én node: ta ut de to nodene med minst frekvens, v1 og v2. Lag en ny node uten symbol, med v1 og v2 som barn og frekvens v1.freq + v2.freq, og legg den inn i Q. Når det bare er én node igjen, er den roten i Huffman-treet, og vi returnerer den.</p>",
