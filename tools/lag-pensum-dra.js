@@ -256,7 +256,7 @@ const innhold = hode + "(function () {\n  \"use strict\";\n  var IN = (window.IN
   JSON.stringify(KODE, null, 1).replace(/\n\s*(\d+),\n\s*/g, "\n$1, ").replace(/\[\n\s*(\d+), /g, "[$1, ").replace(/"\n\s*\]/g, "\"]") + ";\n})();\n";
 if (SJEKK) {
   const gammel = fs.existsSync(UT) ? fs.readFileSync(UT, "utf8") : "";
-  if (gammel !== innhold) F("data-pensum-dra-kode.js er utdatert. Kjør node tools/lag-pensum-dra.js");
+  if (gammel.split("\r\n").join("\n") !== innhold) F("data-pensum-dra-kode.js er utdatert. Kjør node tools/lag-pensum-dra.js");
 } else if (!DUMP) {
   fs.writeFileSync(UT, innhold);
 }
