@@ -10,6 +10,19 @@
   "use strict";
   var IN = (window.IN = window.IN || {});
   IN.PERFEKT = IN.PERFEKT || {};
+  /* Oppgavetips («Fra oppgaven») på løsningsfigurene: ordrett sitat fra oppgaveteksten på et element som
+     kommer rett fra teksten. Vises av assets/js/figtips.js, sitatene sjekkes av tools/sjekk-figtips.js.
+     Samme hjelper står i figtips.js og de andre perfekt-filene; den som lastes først, definerer. */
+  var FT = IN.figTipsSpes = IN.figTipsSpes || function (fig, fra, tips, ctx) {
+    var d = fig.draw;
+    fig.tipsFra = fra; fig.tips = tips;
+    fig.draw = function (h) {
+      h.setAttribute("data-ft-fra", fra); h.__ftTips = tips;
+      if (ctx) h.setAttribute("data-ft-ctx", ctx);
+      return d.apply(this, arguments);
+    };
+    return fig;
+  };
 
   function tab(vals, label) {
     var th = "", td = "";
@@ -71,10 +84,13 @@
           "<li>2 på plass 5. Bytter med 10 (plass 2), så med 3 (plass 0): <span class=\"mono\">2, 4, 3, 8, 5, 10</span></li>" +
           "<li>7 på plass 6. Forelderen 3 (plass 2) er mindre: <span class=\"mono\">2, 4, 3, 8, 5, 10, 7</span></li>" +
           "</ol>",
-        fig: {
+        fig: FT({
           cap: "Sluttilstanden som tre og array",
           draw: function (h) { if (IN.vizHeap) IN.vizHeap(h, { array: [2, 4, 3, 8, 5, 10, 7] }); }
-        },
+        }, "H2023-2", {
+          "2": { fra: "3, 5, 10, 8, 4, 2, 7", grunn: "2 er det minste av tallene, og i en min-heap havner det minste i roten." },
+          "7": { fra: "3, 5, 10, 8, 4, 2, 7", grunn: "7 settes inn sist. Det legges på første ledige plass, indeks 6, og forelderen 3 er mindre, så det blir stående." }
+        }),
         fasitVerdi: "2, 4, 3, 8, 5, 10, 7",
         poeng: ["riktig sluttrad (2p). Det holder å skrive den, uten mellomsteg"]
       },
@@ -166,7 +182,10 @@
           "<li>Barna til roten er 28 og 11. Minste barn er 11, og 66 &gt; 11, så de bytter.</li>" +
           "<li>66 står på plass 2. Barna er 27 (plass 5) og 55 (plass 6). Minste er 27, så de bytter.</li>" +
           "<li>66 står på plass 5. Barna ville stått på plass 11 og 12, som ikke finnes. Ferdig.</li></ol>",
-        fig: { cap: "H₁ etter RemoveMin", draw: function (h) { if (IN.vizHeap) IN.vizHeap(h, { array: [11, 28, 27, 43, 32, 66, 55, 59] }, { arrName: "H₁" }); } },
+        fig: FT({ cap: "H₁ etter RemoveMin", draw: function (h) { if (IN.vizHeap) IN.vizHeap(h, { array: [11, 28, 27, 43, 32, 66, 55, 59] }, { arrName: "H₁" }); } }, "H2021-4", {
+          "11": { fra: "H₁.RemoveMin()", grunn: "Roten 4 er tatt ut. 11 er det minste av elementene som er igjen, og står nå i roten." },
+          "66": { fra: "H₁.RemoveMin()", grunn: "66 var det siste elementet i H₁. RemoveMin flytter det til roten, og derfra bobler det ned til indeks 5." }
+        }),
         fasitVerdi: "11, 28, 27, 43, 32, 66, 55, 59",
         poeng: ["riktig array (2p, 0 for feil svar)"]
       },
@@ -177,7 +196,9 @@
           "<li>7 legges på første ledige plass, plass 9. Forelderen er ⌊(9 − 1)/2⌋ = 4, med verdi 32. 7 &lt; 32, så de bytter.</li>" +
           "<li>7 står på plass 4. Forelderen er plass 1, med verdi 28. 7 &lt; 28, så de bytter.</li>" +
           "<li>7 står på plass 1. Forelderen er roten, 4. 4 er mindre, så vi stopper.</li></ol>",
-        fig: { cap: "H₁ etter Insert(7)", draw: function (h) { if (IN.vizHeap) IN.vizHeap(h, { array: [4, 7, 11, 43, 28, 27, 55, 59, 66, 32] }, { arrName: "H₁" }); } },
+        fig: FT({ cap: "H₁ etter Insert(7)", draw: function (h) { if (IN.vizHeap) IN.vizHeap(h, { array: [4, 7, 11, 43, 28, 27, 55, 59, 66, 32] }, { arrName: "H₁" }); } }, "H2021-4", {
+          "7": { fra: "H₁.Insert(7)", grunn: "7 legges på første ledige plass, indeks 9, og bobler opp forbi 32 og 28 til indeks 1." }
+        }),
         fasitVerdi: "4, 7, 11, 43, 28, 27, 55, 59, 66, 32",
         poeng: ["riktig array (2p, 0 for feil svar)"]
       },

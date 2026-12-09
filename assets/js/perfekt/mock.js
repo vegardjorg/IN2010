@@ -11,6 +11,19 @@
   "use strict";
   var IN = (window.IN = window.IN || {});
   IN.PERFEKT = IN.PERFEKT || {};
+  /* Oppgavetips («Fra oppgaven») på løsningsfigurene: ordrett sitat fra oppgaveteksten på et element som
+     kommer rett fra teksten. Vises av assets/js/figtips.js, sitatene sjekkes av tools/sjekk-figtips.js.
+     Samme hjelper står i figtips.js og de andre perfekt-filene; den som lastes først, definerer. */
+  var FT = IN.figTipsSpes = IN.figTipsSpes || function (fig, fra, tips, ctx) {
+    var d = fig.draw;
+    fig.tipsFra = fra; fig.tips = tips;
+    fig.draw = function (h) {
+      h.setAttribute("data-ft-fra", fra); h.__ftTips = tips;
+      if (ctx) h.setAttribute("data-ft-ctx", ctx);
+      return d.apply(this, arguments);
+    };
+    return fig;
+  };
   var P = IN.PERFEKT;
 
   /* ---------- Hjelpere for figurer (tegnes først når svaret åpnes) ---------- */
@@ -51,7 +64,9 @@
     svar: [
       { del: "(a)",
         tekst: "<p>Roten er A[0] = 2. Barna til indeks i ligger på 2i + 1 og 2i + 2, så treet fylles nivå for nivå fra venstre: 2 · 5, 3 · 9, 6, 4, 8 · 12, 10, 7.</p>",
-        fig: heapFig([2, 5, 3, 9, 6, 4, 8, 12, 10, 7], "Heapen før RemoveMin"),
+        fig: FT(heapFig([2, 5, 3, 9, 6, 4, 8, 12, 10, 7], "Heapen før RemoveMin"), "MOCK-heap-removemin", {
+          "#0": { fra: "En min-heap med n = 10 elementer er lagret i et array (0-indeksert)", grunn: "Indeks 0 er roten, så A[0] = 2 står øverst i treet." }
+        }),
         poeng: ["riktig tre, nivå for nivå (1p)"] },
       { del: "(b)",
         tekst: "<p><b>Kall 1</b> returnerer 2. Siste element 7 flyttes til roten. 7 bytter med det minste barnet 3 (indeks 0 ↔ 2), så med 4 (2 ↔ 5):</p>" +
@@ -60,7 +75,9 @@
           row([4, 5, 7, 9, 6, 10, 8, 12]) +
           "<p><b>Kall 3</b> returnerer 4. 12 flyttes til roten og bytter med 5 (0 ↔ 1), så med 6 (1 ↔ 4). Indeks 4 har ingen barn i heapen (2 · 4 + 1 = 9, men siste indeks er nå 6):</p>" +
           row([5, 6, 7, 9, 12, 10, 8]),
-        fig: heapFig([5, 6, 7, 9, 12, 10, 8], "Heapen etter tre kall"),
+        fig: FT(heapFig([5, 6, 7, 9, 12, 10, 8], "Heapen etter tre kall"), "MOCK-heap-removemin", {
+          "5": { fra: "Utfør RemoveMin tre ganger etter hverandre.", grunn: "2, 3 og 4 er tatt ut, så 5 er nå det minste elementet og står i roten." }
+        }),
         fasitVerdi: "5, 6, 7, 9, 12, 10, 8",
         poeng: ["returnert element og array etter hvert kall (ca. 1p per kall)", "byttene er vist (1p)"] },
       { del: "(c)",
@@ -150,7 +167,9 @@
         poeng: ["riktig tre før og etter hver rotasjonssituasjon (1p hver)", "riktige navn på rotasjonene, med noden de gjøres på (1p hver)"] },
       { del: "(b)",
         tekst: tab(["node", "høyde", "balansefaktor"], [[7, 3, "+1"], [5, 2, "+1"], [3, 1, "−1"], [9, 1, "−1"], [4, 0, 0], [6, 0, 0], [14, 0, 0]]),
-        fig: treeFig([7, [5, [3, null, [4]], [6]], [9, null, [14]]], "Det ferdige AVL-treet"),
+        fig: FT(treeFig([7, [5, [3, null, [4]], [6]], [9, null, [14]]], "Det ferdige AVL-treet"), "MOCK-avl", {
+          "7": { fra: "Sett inn 5, 9, 14, 3, 7, 6, 4 i denne rekkefølgen i et tomt AVL-tre.", grunn: "Alle de sju tallene er med, og hver node har balansefaktor −1, 0 eller 1." }
+        }),
         poeng: ["riktig tre (1p)", "høyder og balansefaktorer, med løvnode = 0 (1p)"] },
       { del: "(c)",
         tekst: "<p>7 har to barn. Den minste i høyre subtre er 9, så 9 kopieres opp i roten og slettes fra høyre subtre. Der har 9 bare barnet 14, som tar plassen. " +
@@ -187,14 +206,20 @@
     svar: [
       { del: "(a)",
         tekst: "<p>Mindre går til venstre, ellers til høyre. Høyden er <b>4</b>, langs stien 50 → 80 → 60 → 70 → 65.</p>",
-        fig: treeFig([50, [30, [20], [40, [35]]], [80, [60, null, [70, [65]]], [90]]], "Treet etter innsettingene"),
+        fig: FT(treeFig([50, [30, [20], [40, [35]]], [80, [60, null, [70, [65]]], [90]]], "Treet etter innsettingene"), "MOCK-bst-remove", {
+          "50": { fra: "Sett inn 50, 30, 80, 20, 40, 60, 90, 35, 70, 65 i denne rekkefølgen i et tomt binært søketre (uten balansering).", grunn: "50 settes inn først og blir roten." },
+          "65": { fra: "Sett inn 50, 30, 80, 20, 40, 60, 90, 35, 70, 65 i denne rekkefølgen i et tomt binært søketre (uten balansering).", grunn: "65 settes inn sist: større enn 50 og 60, mindre enn 80 og 70. Den havner som venstre barn av 70." }
+        }),
         poeng: ["riktig tre (1p)", "høyden 4, målt i kanter (1p)"] },
       { del: "(b)",
         tekst: "<ol><li><b>Slett 35</b> (løvnode): fjernes. Preorder: 50, 30, 20, 40, 80, 60, 70, 65, 90. Høyden er fortsatt 4.</li>" +
           "<li><b>Slett 70</b> (ett barn): 65 tar plassen. Preorder: 50, 30, 20, 40, 80, 60, 65, 90. Høyden blir 3.</li>" +
           "<li><b>Slett 50</b> (to barn): den minste i høyre subtre er 60 (én gang til høyre, så til venstre så langt det går). 60 kopieres opp, og 60 slettes fra høyre subtre, der barnet 65 tar plassen. Preorder: 60, 30, 20, 40, 80, 65, 90. Høyden blir 2.</li>" +
           "<li><b>Slett 30</b> (to barn): den minste i høyre subtre er 40, en løvnode. 40 kopieres opp, og løvnoden fjernes. Preorder: 60, 40, 20, 80, 65, 90. Høyden er fortsatt 2.</li></ol>",
-        fig: treeFig([60, [40, [20]], [80, [65], [90]]], "Treet etter de fire slettingene"),
+        fig: FT(treeFig([60, [40, [20]], [80, [65], [90]]], "Treet etter de fire slettingene"), "MOCK-bst-remove", {
+          "60": { fra: "Slett 35, så 70, så 50, så 30", grunn: "50 hadde to barn da den ble slettet, så den ble erstattet med den minste i høyre subtre, 60." },
+          "40": { fra: "Slett 35, så 70, så 50, så 30", grunn: "30 hadde to barn da den ble slettet, så den ble erstattet med den minste i høyre subtre, 40." }
+        }),
         fasitVerdi: "60, 40, 20, 80, 65, 90",
         poeng: ["1p per sletting, med riktig tilfelle", "to barn: riktig etterfølger, og at barnet til etterfølgeren (65) blir med"] },
       { del: "(c)",
@@ -229,7 +254,9 @@
       { del: "(a)",
         tekst: "<p>BuildMaxHeap kaller BubbleDown for i = ⌊8/2⌋ = 4 ned til 0. For i = 4, 3 og 1 endres ingenting: indeks 4 har ingen barn, 5 på indeks 3 er større enn barnet 2, og 10 på indeks 1 er større enn barna 5 og 1.</p>" +
           tab(["etter", "array"], [["start", "4, 10, 3, 5, 1, 8, 9, 2"], ["i = 2: 3 ↔ 9", "4, 10, 9, 5, 1, 8, 3, 2"], ["i = 0: 4 ↔ 10, så 4 ↔ 5", "10, 5, 9, 4, 1, 8, 3, 2"]]),
-        fig: heapFig([10, 5, 9, 4, 1, 8, 3, 2], "Max-heapen etter BuildMaxHeap"),
+        fig: FT(heapFig([10, 5, 9, 4, 1, 8, 3, 2], "Max-heapen etter BuildMaxHeap"), "MOCK-buildheap-heapsort", {
+          "10": { fra: "A = [4, 10, 3, 5, 1, 8, 9, 2]", grunn: "10 er det største tallet, og i en max-heap står det største i roten." }
+        }),
         poeng: ["riktig startindeks og retning (1p)", "riktige mellomtilstander (2p)"] },
       { del: "(b)",
         tekst: "<p>Hver runde bytter roten med A[i] og bobler den nye roten ned i plassene 0 … i − 1. Arrayet etter hver runde (sortert hale etter |):</p>" +
@@ -331,7 +358,10 @@
         poeng: ["riktig startoppsett (1p)", "riktige oppdateringer, også B: 4 → 3 (3p)", "riktig rekkefølge nodene tas ut (1p)"] },
       { del: "(b)",
         tekst: "<p>Følg foreldrene bakover fra F: F ← E ← D ← B ← C ← A. Veien er <b>A – C – B – D – E – F</b> med lengde 1 + 2 + 5 + 2 + 3 = <b>13</b>.</p>",
-        fig: graphFig(DN, DE, false, [["A", "C"], ["C", "B"], ["B", "D"], ["D", "E"], ["E", "F"]], null, "Korteste-vei-treet fra A"),
+        fig: FT(graphFig(DN, DE, false, [["A", "C"], ["C", "B"], ["B", "D"], ["D", "E"], ["E", "F"]], null, "Korteste-vei-treet fra A"), "MOCK-dijkstra", {
+          "A": { fra: "Kjør Dijkstra fra A med prioritetskø.", grunn: "A er startnoden, så alle veiene i treet starter her." },
+          "F": { fra: "Oppgi den korteste veien fra A til F og lengden.", grunn: "Stien fra A til F i treet er den korteste veien: A, C, B, D, E, F." }
+        }, "dijkstra"),
         poeng: ["vei og lengde (1p)"] },
       { del: "(c)",
         tekst: "<p>Kursets Dijkstra med prioritetskø og visited:</p>",
@@ -428,7 +458,9 @@
         poeng: ["riktig rekkefølge med kant (3p, 2p hvis bare nodene er riktige)"] },
       { del: "(c)",
         tekst: "<p>Kantene A–C, B–C, B–D, C–E og E–F. Totalvekt 3 + 4 + 2 + 7 + 1 = <b>17</b>. Prim og Kruskal gir samme tre fordi alle vektene er forskjellige.</p>",
-        fig: graphFig(MN, ME, false, [["A", "C"], ["B", "C"], ["B", "D"], ["C", "E"], ["E", "F"]], null, "Det minimale spenntreet (|V| − 1 = 5 kanter)"),
+        fig: FT(graphFig(MN, ME, false, [["A", "C"], ["B", "C"], ["B", "D"], ["C", "E"], ["E", "F"]], null, "Det minimale spenntreet (|V| − 1 = 5 kanter)"), "MOCK-mst", {
+          "A": { fra: "Kjør Prim fra A.", grunn: "Prim starter i A. Alle vektene er ulike, så det finnes bare ett minimalt spenntre, og Kruskal finner det samme." }
+        }, "mst"),
         poeng: ["tre og totalvekt (1p)"] },
       { del: "(d)",
         tekst: "<p><b>t = 7</b>, den største kanten i det minimale spenntreet. Med bare kanter ≤ 6 er {E, F} skilt fra resten.</p>",
@@ -553,7 +585,9 @@
           "<ul><li>F: barnet G har low 5, og 5 ≤ 5. Ja.</li><li>E: barnet F har low 3, og 4 ≤ 3 er usant. Nei.</li><li>D: barnet E har low 3, og 3 ≤ 3. Ja.</li>" +
           "<li>C: barnet D har low 2, og 2 ≤ 2. Ja.</li><li>B: barnet C har low 0, og 1 ≤ 0 er usant. Nei.</li></ul>" +
           "<p>Roten A har bare ett barn i DFS-treet (B), så A er ikke en separasjonsnode (C ble nådd via B). Svaret er <b>{C, D, F}</b>, funnet i rekkefølgen F, D, C.</p>",
-        fig: graphFig(SN, SE, false, [["A", "B"], ["B", "C"], ["C", "D"], ["D", "E"], ["E", "F"], ["F", "G"]], ["C", "D", "F"], "DFS-treet og separasjonsnodene C, D og F"),
+        fig: FT(graphFig(SN, SE, false, [["A", "B"], ["B", "C"], ["C", "D"], ["D", "E"], ["E", "F"], ["F", "G"]], ["C", "D", "F"], "DFS-treet og separasjonsnodene C, D og F"), "MOCK-separasjonsnoder", {
+          "A": { fra: "Kjør kursets algoritme for separasjonsnoder med Dybde-først søk (DFS) fra A.", grunn: "A er roten i DFS-treet. Den har bare ett barn i treet, så den er ikke en separasjonsnode." }
+        }, "sep"),
         fasitVerdi: "C, D, F",
         poeng: ["riktige noder med regelen depth[u] ≤ low[v] (2p)", "roten behandlet for seg, med antall barn (1p)"] },
       { tekst: "<p>Kursets algoritme, til referanse (depth, low og seps er felles for begge prosedyrene):</p>", kode: "sepVertices" },
