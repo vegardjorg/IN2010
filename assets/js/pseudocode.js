@@ -231,6 +231,8 @@
     // Linjetips i eksamensløsningene (pc-linjetips.js): motoren trenger algoritmen og linjene med forklaringer.
     if (!opts.interactive) {
       box._pcAlgo = algo; box._pcLines = lines;
+      // Bryteren «Uten/Med pensumalgoritme» (pensum-kall.js) kjøres før linjetipsene, så de havner på variantene.
+      if (!opts.pk) pensumKick(box);
       if (opts.linjetips === false) box.classList.add("pc-ingen-linjetips");
       else linjetipsKick(box);
     }
@@ -254,6 +256,25 @@
         ltVent = [];
         IN.pcLinjeTips.start(document.body);
       }, function (e) { ltLaster = false; if (window.console) console.warn("[pseudocode] linjetips:", e && e.message); });
+    }, 0);
+  }
+
+  /* Pensumkall: løsninger (.et-pf-ours) som kan bruke en pensumalgoritme, får bryteren «Uten pensumalgoritme /
+     Med pensumalgoritme» og en infoboks (pensum-kall.js, data i pensum-kall-data.js). Filene lastes første gang
+     en løsning med pseudokode vises, om siden ikke alt har dem. */
+  var PK_FILER = ["assets/js/pensum-kall-data.js", "assets/js/pensum-kall.js"], pkVent = [], pkLaster = false;
+  function pensumKick(box) {
+    setTimeout(function () {
+      if (!box.closest(".et-pf-ours")) return;
+      if (IN.pensumKall) { try { IN.pensumKall.blokk(box); } catch (e) { if (window.console) console.error("[pseudocode] pensumkall:", e); } return; }
+      pkVent.push(box);
+      if (pkLaster || !IN.loadScripts) return;
+      pkLaster = true;
+      IN.loadScripts(PK_FILER).then(function () {
+        if (!IN.pensumKall) return;
+        pkVent.forEach(function (b) { try { IN.pensumKall.blokk(b); } catch (e) { if (window.console) console.error("[pseudocode] pensumkall:", e); } });
+        pkVent = [];
+      }, function (e) { pkLaster = false; if (window.console) console.warn("[pseudocode] pensumkall:", e && e.message); });
     }, 0);
   }
 

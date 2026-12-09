@@ -1,0 +1,75 @@
+/* ============================================================
+   IN2010 guide · pensum-kall.css
+   Bryteren «Uten/Med pensumalgoritme», infoboksen under koden og den grønne boksen
+   med regelen (pensum-kall.js). Fargene er temavariablene for «ok» (grønn), så lys og
+   mørk modus følger resten av siden.
+   ============================================================ */
+
+/* ---------- Bryteren ---------- */
+.pk-bar {
+  display: flex; flex-wrap: nowrap; max-width: 30rem; margin: 0 0 .5rem;
+  border: 1px solid var(--color-on-tone-ok); border-radius: var(--radius-lg, 10px); overflow: hidden;
+}
+.pk-btn {
+  flex: 1 1 0; min-width: 0; text-align: center;
+  font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: 1.2;
+  padding: .45rem .6rem; min-height: 40px; border: 0; cursor: pointer;
+  background: var(--color-surface); color: var(--color-on-surface);
+}
+.pk-btn + .pk-btn { border-left: 1px solid var(--color-on-tone-ok); }
+.pk-btn[aria-pressed="true"] { background: var(--color-tone-ok); color: var(--color-on-tone-ok); }
+.pk-btn[aria-pressed="true"]::before { content: "✓ "; }
+.pk-btn:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--color-tone-ok) 45%, var(--color-surface)); }
+.pk-btn:focus-visible { outline: 2px solid var(--color-on-tone-ok); outline-offset: -3px; }
+
+/* ---------- Kodelinjene ---------- */
+.pk-var .pc-line.pk-kall {
+  background: var(--color-tone-ok); box-shadow: inset 3px 0 0 var(--color-on-tone-ok);
+}
+.pk-var .pc-line.pk-kall .cmt { white-space: normal; color: var(--color-on-tone-ok); }
+.pk-var .pc-line.pk-hjelper { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--color-on-tone-ok) 45%, transparent); }
+
+/* ---------- Infoboksen under koden ---------- */
+.pk-info {
+  margin: .6rem 0 0; padding: .6rem .8rem; border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--color-on-tone-ok); border-left-width: 4px;
+  background: color-mix(in srgb, var(--color-tone-ok) 55%, var(--color-surface)); color: var(--color-on-surface);
+  font-size: var(--text-sm);
+}
+.pk-info p { margin: .3rem 0; }
+.pk-info .pk-info-lbl { margin-top: 0; font-weight: 700; color: var(--color-on-tone-ok); }
+.pk-kilde { color: var(--color-on-surface-variant); font-size: .92em; }
+.pk-merk { color: var(--color-on-surface-variant); }
+.pk-lenke a { font-weight: 600; }
+
+/* ---------- Den grønne boksen med regelen ---------- */
+.pk-regel {
+  margin: 1rem 0 1.2rem; padding: .9rem 1rem; border-radius: var(--radius-lg, 10px);
+  background: var(--color-tone-ok); color: var(--color-on-tone-ok);
+  border: 2px solid var(--color-on-tone-ok);
+}
+.pk-regel p { margin: .4rem 0; }
+.pk-regel .pk-regel-h { margin: 0 0 .4rem; font-size: 1.15rem; color: var(--color-on-tone-ok); }
+.pk-regel h3 { margin: .9rem 0 .3rem; font-size: 1rem; color: var(--color-on-tone-ok); }
+.pk-regel .pk-kilde, .pk-regel .pk-merk { color: var(--color-on-tone-ok); opacity: .85; }
+.pk-regel a { color: var(--color-on-tone-ok); text-decoration: underline; }
+.pk-sitat {
+  margin: .5rem 0; padding: .4rem .8rem; border-left: 3px solid var(--color-on-tone-ok);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent); color: var(--color-on-surface);
+}
+.pk-regel .pk-sitat .pk-kilde { color: var(--color-on-surface-variant); opacity: 1; }
+.pk-sitat p { margin: .2rem 0; }
+.pk-eks {
+  margin: .4rem 0; padding: .5rem .7rem; border-radius: var(--radius, 6px);
+  background: var(--color-surface); color: var(--color-on-surface); border: 1px solid var(--color-on-tone-ok);
+  font-family: var(--font-serif); font-size: .95rem; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.pk-gruppe { margin: .5rem 0; }
+.pk-gruppe-t { font-weight: 700; margin: .2rem 0; }
+.pk-liste { margin: .2rem 0; padding-left: 1.2rem; }
+.pk-liste li { margin: .15rem 0; }
+.pk-o { white-space: nowrap; font-size: .92em; opacity: .9; }
+.pk-grupper { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 1rem; }
+.pk-unntak { padding-left: 1.2rem; }
+.pk-unntak li { margin: .3rem 0; }
+.pk-mer > summary { cursor: pointer; font-weight: 600; margin-top: .5rem; min-height: 32px; }
