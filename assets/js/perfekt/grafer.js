@@ -457,26 +457,76 @@
   };
 
   /* ---------- H2024 8 · Rundtur med DNT (12 poeng) ---------- */
+  // Eksempelgrafer til figurene (egne, arket har ingen graf). DNT er det samme turområdet som steg-demoen for (a) bruker.
+  var DNT = { directed: true, nodes: [N("G", 20, 90), N("A", 100, 30), N("B", 200, 30), N("C", 150, 130), N("D", 250, 130), N("E", 350, 130), N("F", 300, 220), N("H", 400, 220)],
+    edges: [["G", "A"], ["A", "B"], ["B", "C"], ["C", "A"], ["C", "D"], ["D", "E"], ["E", "F"], ["F", "D"], ["F", "H"]] };
+  // To utfartssteder s1 og s2 (inngrad 0) og målet t. I Gr er alle kantene snudd, med samme vekt.
+  var UT_N = [N("s1", 0, 0), N("t", 220, 0), { id: "x", x: 110, y: 90, lp: "b" }, N("s2", 0, 150)];
+  var UT_G = { directed: true, nodes: UT_N, edges: [["s1", "x", 4], ["s2", "x", 1], ["x", "t", 3], ["s1", "t", 9]] };
+  var UT_GR = { directed: true, nodes: UT_N, edges: [["x", "s1", 4], ["x", "s2", 1], ["t", "x", 3], ["t", "s1", 9]] };
   P["H2024-8"] = {
     type: "eksamen",
     svar: [
-      { del: "(a)", tekst: "<p>Finn de <b>sterkt sammenhengende komponentene</b> (Kosaraju). Hver node er med i høyst én sykel, så en komponent med mer enn én node er nøyaktig én rundtur. En komponent med bare én node er ingen rundtur (ingen node har kant til seg selv), så den tas ikke med.</p>",
+      { del: "(a)",
+        tekst: hoved("En rundtur er en sykel. I en rettet graf ligger alle nodene på en sykel i samme <b>sterkt sammenhengende komponent</b>. Finn komponentene, og ta med dem som har mer enn én node.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Finn de sterkt sammenhengende komponentene med Kosaraju: ett dybde-først søk som gir nodene en rekkefølge etter når de blir ferdige, og så nye søk i grafen med alle kanter snudd, i omvendt ferdig-rekkefølge. Hvert nytt søk i andre runde gir én komponent.",
+            "Gå gjennom komponentene. En komponent med bare én node er ingen rundtur, fordi ingen node har en kant til seg selv. Den hopper vi over.",
+            "Hver komponent C med |C| &gt; 1 er nøyaktig én rundtur, og vi legger den i svaret."
+          ]) +
+          "<p><b>Hvorfor én komponent er én rundtur:</b> to noder i samme komponent når hverandre begge veier, så veien fram og veien tilbake blir til sammen en tur i ring. Hadde komponenten hatt to ulike sykler, ville minst én node ligge på begge. Det utelukker oppgaven, fordi hver node inngår i høyst én sykel.</p>" +
+          "<p><b>Eksempel</b> (figuren): komponentene er {A, B, C}, {D, E, F}, {G} og {H}. Bare de to første har mer enn én node, så rundturene er {A, B, C} og {D, E, F}.</p>",
         kode: PC("RoundTrips", "G", "En graf G = (V, E)", "En mengde av mengder av noder (rundturene)",
           [[1, "roundtrips ← empty set"], [1, "for C ∈ StronglyConnectedComponents(G) do"], [2, "if |C| > 1 then"], [3, "add C to roundtrips"], [1, "return roundtrips"]]),
+        fig: grafFig("Eksempelgrafen (vår egen, arket har ingen graf). Fargene viser de to sterkt sammenhengende komponentene med mer enn én node, rundturene {A, B, C} og {D, E, F}. G og H (grå) er komponenter med bare én node og er ingen rundtur",
+          "Sterkt sammenhengende komponenter i en rettet graf", [
+            { lbl: "To rundturer", aria: "A, B og C er én farge, D, E og F en annen, G og H er grå", g: DNT, scale: 0.8,
+              st: { comp: { A: 0, B: 0, C: 0, D: 1, E: 1, F: 1 }, nodes: { G: "dim", H: "dim" }, edges: { "G>A": "dim", "C>D": "dim", "F>H": "dim" } } }
+          ]),
         fasitVerdi: "{A, B, C}, {D, E, F}",
-        kjoretid: "O(|V| + |E|), samme som å finne de sterkt sammenhengende komponentene",
-        poeng: ["sterkt sammenhengende komponenter", "utelate komponenter med én node", "riktig kjøretid"] },
-      { del: "(b)", tekst: "<p>Vi vil ha avstanden fra hver s ∈ U <b>til</b> t. Snur vi alle kantene, blir det avstanden <b>fra</b> t til hver s, og den gir Dijkstra fra t i én kjøring. Vektene er positive, så Dijkstra virker. Til slutt velger vi s ∈ U med minst dist[s].</p>",
+        etter: kt("O(|V| + |E|). Kosaraju er to runder med dybde-først søk, hver O(|V| + |E|), og å snu kantene er også O(|V| + |E|). Løkka over komponentene ser på hver node én gang") + felle([
+            "Å ta med komponenter med bare én node. Sensorveiledningen sier: «Det trekkes 1 poeng for å ikke utelukke komponenter som kun inneholder én node.»",
+            "Å lete etter sykler med et nytt dybde-først søk fra hver node. Det kan bli O(|V| · (|V| + |E|)), og oppgaven sier at du kan kalle på algoritmer fra pensum. Sterkt sammenhengende komponenter gjør hele jobben i lineær tid.",
+            "Å glemme kjøretiden. Oppgaven ber om den, så skriv O(|V| + |E|) med en kort begrunnelse."
+          ]),
+        poeng: ["sterkt sammenhengende komponenter", "utelate komponenter med én node", "riktig kjøretid"],
+        hvorfor: {
+          eli5: "<p>En rundtur er en gruppe steder der du kan gå fra hvert av dem til alle de andre og komme tilbake. Det er akkurat en sterkt sammenhengende komponent.</p>",
+          normal: "<p>Sensor gir inntil 5 poeng og skriver at det er «tilstrekkelig å svare at vi finner de sterkt sammenhengende komponentene av G og returnerer alle komponenter som har størrelse større enn én». Svaret gjør begge deler og oppgir O(|V| + |E|).</p>",
+          teknisk: "<p>Anta at en komponent har mer enn én node, og se på en sykel i den. Inneholder komponenten noe mer, finnes det en vei ut fra sykelen og tilbake til den. Den veien og en del av sykelen danner en ny sykel, og noden der veien starter, ligger på begge. Når ingen node ligger på to sykler, er komponenten derfor nøyaktig én sykel.</p>"
+        } },
+      { del: "(b)",
+        tekst: hoved("Mange startsteder og ett mål: snu alle kantene og kjør Dijkstra <b>én gang fra t</b>. Avstanden fra t til s i den snudde grafen er avstanden fra s til t i G.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Lag den reverserte grafen Gr: hver kant (u, v) med vekt w(u, v) blir kanten (v, u) med samme vekt.",
+            "Kjør Dijkstra fra t i Gr. Vektene er positive heltall, så Dijkstra virker. Nå er dist[s] lengden av en korteste vei fra s til t i G, for hver node s.",
+            "Gå gjennom U og returner den s ∈ U som har minst dist[s]."
+          ]) +
+          "<p><b>Hvorfor det virker:</b> en vei s → x → t i G er veien t → x → s i Gr, med de samme kantene snudd og den samme summen av vekter. En korteste vei fra t i Gr er derfor en korteste vei til t i G.</p>" +
+          "<p><b>Eksempel</b> (figuren): U = {s1, s2}. Dijkstra fra t i Gr gir dist[x] = 3, dist[s2] = 1 + 3 = 4 og dist[s1] = 4 + 3 = 7. Veien om x er kortere for s1 enn kanten rett til t, som har vekt 9. Svaret er s2.</p>" +
+          "<p>Sensorveiledningen nevner et like godt alternativ: legg til en ny node a med en kant av vekt 0 til hver s ∈ U, og kjør Dijkstra fra a i G. Noden rett etter a på en korteste vei til t er svaret.</p>",
         kode: PC("BestStart", "G, U, t", "En rettet graf G = (V, E) med vektfunksjon w, en mengde utfartssteder U og en node t", "Utfartsstedet s ∈ U med lavest avstand til t",
           [[1, "Gr ← ReverseGraph(G)   // w(v, u) i Gr = w(u, v) i G"], [1, "dist ← Dijkstra(Gr, t)"], [1, "best ← null"], [1, "for s ∈ U do"], [2, "if best = null or dist[s] < dist[best] then"], [3, "best ← s"], [1, "return best"]]),
-        kjoretid: "O((|V| + |E|) · log(|V|)) for Dijkstra, pluss O(|V| + |E|) for å snu grafen og O(|U|) for løkka",
-        poeng: ["snu grafen og kjør Dijkstra én gang fra t", "velg s ∈ U med minst avstand", "riktig kjøretid"] }
+        fig: grafFig("Først grafen G med utfartsstedene s1 og s2 og målet t. Så den reverserte grafen Gr, der Dijkstra går fra t. Tallet ved noden er avstanden, og de blå kantene er de korteste veiene. s2 (grønn) er nærmest",
+          "Dijkstra fra t i den reverserte grafen", [
+            { lbl: "G: U = {s1, s2}", aria: "kantene s1 til x med vekt 4, s2 til x med vekt 1, x til t med vekt 3 og s1 til t med vekt 9", g: UT_G,
+              st: { nodes: { s1: "queued", s2: "queued", t: "src" }, lab: { s1: "∈ U", s2: "∈ U", t: "mål" } } },
+            { lbl: "Gr: Dijkstra fra t", aria: "alle kantene er snudd, avstandene fra t er x 3, s2 4 og s1 7, og s2 er nærmest", g: UT_GR,
+              st: { nodes: { t: "src", x: "seen", s1: "seen", s2: "done" }, edges: { "t>x": "tree", "x>s2": "tree", "x>s1": "tree", "t>s1": "dim" }, lab: { t: "0", x: "3", s2: "4", s1: "7" } } }
+          ]),
+        etter: kt("O((|V| + |E|) · log(|V|)). Det er Dijkstra med prioritetskø. Å snu grafen er O(|V| + |E|), og løkka over U er O(|U|), så Dijkstra bestemmer kjøretiden") + felle([
+            "Å kjøre Dijkstra fra hver s ∈ U. Det gir riktig svar, men tar O(|U| · (|V| + |E|) · log(|V|)), og sensorveiledningen sier at en slik løsning «kan få opp til 4 poeng».",
+            "Å kjøre Dijkstra fra t uten å snu kantene. Da får du avstanden <i>fra</i> t, men turen går <i>til</i> t, og grafen er rettet.",
+            "Å snu kantene, men glemme vektene. Kanten (v, u) i Gr skal ha vekten w(u, v) fra G.",
+            "Å bruke bredde-først søk. Det teller antall kanter, ikke tiden langs turveiene."
+          ]),
+        poeng: ["snu grafen og kjør Dijkstra én gang fra t", "velg s ∈ U med minst avstand", "riktig kjøretid"],
+        hvorfor: {
+          eli5: "<p>I stedet for å gå fra hvert startsted til målet, går du baklengs fra målet én gang og ser hvilket startsted som er nærmest.</p>",
+          normal: "<p>Sensor gir inntil 7 poeng for å finne korteste avstander fra t i den reverserte grafen, og inntil 4 for Dijkstra fra hver s ∈ U. Svaret snur grafen, kjører Dijkstra én gang, velger s ∈ U med minst avstand og oppgir kjøretiden.</p>",
+          teknisk: "<p>Å snu kantene gir en en-til-en-sammenheng mellom veier s → … → t i G og veier t → … → s i Gr, med samme vekt. Dijkstra er korrekt fordi alle vektene er positive. Én kjøring gir avstanden fra alle nodene til t på en gang, i stedet for |U| kjøringer.</p>"
+        } }
     ],
-    hvorfor: {
-      eli5: "<p>(a): En rundtur er en gruppe steder der du kan gå fra alle til alle og komme tilbake. (b): I stedet for å gå fra hvert startsted til målet, går vi baklengs fra målet én gang.</p>",
-      normal: "<p>(a): sensorveiledningen trekker 1 poeng for å ta med komponenter med bare én node. (b): Dijkstra fra hver s ∈ U gir opp til 4 poeng; å snu grafen og kjøre Dijkstra én gang fra t gir opp til 7.</p>",
-      teknisk: "<p>(a): med «høyst én sykel per node» er hver ikke-triviell sterkt sammenhengende komponent nøyaktig én sykel. (b): en sti s → … → t i G er en sti t → … → s i Gr med samme vekt. Én Dijkstra gir alle avstandene vi trenger, i stedet for |U| kjøringer.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2024 8",
       deler: [
