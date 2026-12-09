@@ -30,33 +30,93 @@
   }
 
   /* ---------- H2025 2 · Separate chaining (10 poeng) ---------- */
-  var CH25 = [[21, "a"], [54, "b"], [82, "c"], [10, "d"], [20, "e"], [44, "f"], [10, "g"]];
+  // Byggeklosser for forklaringene: hovedidé først, så steg, så feller (felles mønster for H2025-svarene)
+  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
+  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
+  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
+  function kv(k, v) { return { k: k, v: v }; }
+  // Figur med flere hashtabell-deler (viz-hash.js). Uten viz-hash.js (andre sider) skjules figuren.
+  function chainFig(cap, aria, parts) {
+    return { cap: cap, draw: function (h) {
+      var fig = h.parentNode;
+      if (!IN.vizHash) { if (fig) fig.hidden = true; return; }
+      h.setAttribute("role", "group"); h.setAttribute("aria-label", aria);
+      IN.vizHash(h, { parts: parts }, { compact: true });
+    } };
+  }
   P["H2025-2"] = {
     type: "eksamen",
     svar: [
       { del: "(a)",
-        tekst: "<p class=\"mono\">0: (10, g), (20, e)<br>1: (21, a)<br>2: (82, c)<br>3:<br>4: (54, b), (44, f)<br>5:<br>6:<br>7:<br>8:<br>9:</p>" +
-          "<p>(10, d) havner først i bøtte 0, og (20, e) legges bakerst i samme bøtte. Den siste innsettingen, (10, g), har en nøkkel som finnes fra før, så den <b>overskriver</b> (10, d) der paret står. Den legges ikke til på nytt.</p>",
-        fig: hashFig("Tabellen etter siste innsetting", function () { return { parts: [last("hsChainOps", [{ N: 10, ops: insKV(CH25) }]).parts[0]] }; }),
+        tekst: hoved("Siste siffer i nøkkelen velger bøtta. Finnes nøkkelen i bøtta fra før, bytter vi bare verdien.") +
+          "<p class=\"mono\">0: (10, g), (20, e)<br>1: (21, a)<br>2: (82, c)<br>3:<br>4: (54, b), (44, f)<br>5:<br>6:<br>7:<br>8:<br>9:</p>" +
+          "<p><b>Slik kommer du fram til det</b>, ett par om gangen:</p>" +
+          "<div class=\"gr-pf-tab\"><table class=\"et-tab\" aria-label=\"Innsettingene i (a) ett par om gangen\"><tr><th>Par</th><th>h(k, 10)</th><th>Hva skjer</th></tr>" +
+          "<tr><td>(21, a)</td><td>1</td><td style=\"text-align:left\">bøtte 1 er tom: ny liste</td></tr>" +
+          "<tr><td>(54, b)</td><td>4</td><td style=\"text-align:left\">bøtte 4 er tom: ny liste</td></tr>" +
+          "<tr><td>(82, c)</td><td>2</td><td style=\"text-align:left\">bøtte 2 er tom: ny liste</td></tr>" +
+          "<tr><td>(10, d)</td><td>0</td><td style=\"text-align:left\">bøtte 0 er tom: ny liste</td></tr>" +
+          "<tr><td>(20, e)</td><td>0</td><td style=\"text-align:left\">20 finnes ikke i bøtta: legg bakerst</td></tr>" +
+          "<tr><td>(44, f)</td><td>4</td><td style=\"text-align:left\">44 finnes ikke i bøtta: legg bakerst</td></tr>" +
+          "<tr><td>(10, g)</td><td>0</td><td style=\"text-align:left\"><b>10 finnes: (10, d) blir til (10, g)</b></td></tr></table></div>" +
+          "<p>Den siste innsettingen er hele poenget: (10, g) har en nøkkel som finnes fra før, så den <b>overskriver</b> (10, d) der paret står. Den legges ikke til på nytt.</p>",
+        fig: chainFig("Tabellen etter siste innsetting. Det markerte paret er (10, g), som har tatt plassen til (10, d)", "Hashtabellen etter alle innsettingene",
+          [{ type: "chain", N: 10, rows: [[kv(10, "g"), kv(20, "e")], [kv(21, "a")], [kv(82, "c")], null, [kv(54, "b"), kv(44, "f")], null, null, null, null, null], marks: { repl: [0, 0] } }]),
+        etter: felle([
+          "Å legge (10, g) inn som et nytt par. Da står nøkkelen 10 to ganger, og sensor trekker 1,5 poeng.",
+          "Å glemme de tomme bøttene. Oppgaven ber om én linje per indeks, så skriv også 3 og 5 til 9, slik sensor gjør."
+        ]),
         fasitVerdi: "0: (10, g), (20, e); 1: (21, a); 2: (82, c); 4: (54, b), (44, f)",
-        poeng: ["riktig tabell (3p)", "(10, g) overskriver (10, d) (ellers −1,5)"] },
+        poeng: ["riktig tabell (3p)", "(10, g) overskriver (10, d) (ellers −1,5)"],
+        hvorfor: {
+          eli5: "<p>Hvert par går i skuffen med samme nummer som siste siffer. Kommer nøkkelen 10 en gang til, bytter du lappen som ligger der, i stedet for å legge inn en lapp til.</p>",
+          normal: "<p>Sensor gir 3 poeng for riktig tabell og trekker 1,5 hvis (10, g) ikke overskriver (10, d). Tabellen viser begge deler, og radene over den viser at du har regnet riktig.</p>",
+          teknisk: "<p>En hashmap har høyst ett par per nøkkel. Derfor må innsettingen alltid lete gjennom bøtta før den legger noe til. Det er også grunnen til at innsetting koster like mye som et oppslag, se (c).</p>"
+        } },
       { del: "(b)",
-        tekst: "<p>Vi regner ut i = h(k, N) og bruker i som indeks i A. Hver plass i A er en bøtte: en liste med nøkkel-verdi-par, eller null hvis ingen nøkkel har hashet dit ennå. " +
-          "Er bøtta null, lager vi en ny liste som bare inneholder (k, v). Ellers går vi gjennom bøtta. Finner vi et par med nøkkelen k, erstatter vi paret med (k, v), for hver nøkkel skal bare finnes én gang. " +
-          "Finner vi den ikke, legger vi (k, v) bakerst i bøtta.</p>",
+        tekst: hoved("Hashen av nøkkelen velger bøtta. Inne i bøtta leter vi etter nøkkelen: finnes den, bytter vi verdien. Ellers legger vi paret bakerst.") +
+          "<p><b>Steg for steg</b> (samme rekkefølge som koden under):</p><ol>" +
+          "<li>Regn ut i = h(k, N). Bøtta er B = A[i].</li>" +
+          "<li>Er B null, har ingen nøkkel hashet hit før. Da lager vi en ny liste som bare inneholder (k, v), og legger den på plass i. Dette er initialiseringen sensor vil se.</li>" +
+          "<li>Ellers går vi gjennom B. Har et par nøkkelen k, erstatter vi det med (k, v) og er ferdige.</li>" +
+          "<li>Fant vi ikke k, legger vi (k, v) bakerst i B.</li></ol>",
         kode: "hsChainInsert",
-        poeng: ["god forklaring med pseudokode (5p)", "lik nøkkel overskrives (ellers −1)", "tydelig hvordan bøtta lages første gang (ellers −1)"] },
+        fig: chainFig("De tre tilfellene i bøtte 0 fra (a): tom bøtte, ny nøkkel og nøkkel som finnes fra før", "Tre tilstander for bøtte 0",
+          [{ type: "chain", label: "Før (10, d): bøtta er null", N: 1, rows: [null] },
+           { type: "chain", label: "(10, d): ny liste", N: 1, rows: [[kv(10, "d")]], marks: { fresh: [0, 0] } },
+           { type: "chain", label: "(20, e): 20 finnes ikke, legg bakerst", N: 1, rows: [[kv(10, "d"), kv(20, "e")]], marks: { seen: [[0, 0]], fresh: [0, 1] } },
+           { type: "chain", label: "(10, g): 10 finnes, bytt verdien", N: 1, rows: [[kv(10, "g"), kv(20, "e")]], marks: { repl: [0, 0] } }]),
+        etter: felle([
+          "Å legge til uten å lete først. Da kan samme nøkkel stå to ganger, og sensor trekker 1 poeng.",
+          "Å ikke si hva som skjer når plassen A[i] er tom. Det må komme klart fram hvordan en bøtte blir laget, ellers trekkes 1 poeng.",
+          "Å bare forklare med ord. Uten pseudokode gis høyst 3 poeng, mens selvforklarende pseudokode alene kan gi full uttelling."
+        ]),
+        poeng: ["god forklaring med pseudokode (5p)", "lik nøkkel overskrives (ellers −1)", "tydelig hvordan bøtta lages første gang (ellers −1)"],
+        hvorfor: {
+          eli5: "<p>Du forteller hele veien: finn skuffen, lag den hvis den mangler, se etter nøkkelen, bytt ut eller legg bakerst.</p>",
+          normal: "<p>Koden har begge tingene sensor trekker for: linja for null-bøtta viser hvordan bøtta lages, og løkka bytter verdien når nøkkelen finnes. Steglista over er forklaringen som hører til.</p>",
+          teknisk: "<p>Løkka er et vanlig oppslag i bøtta. Den stopper ved første par med nøkkel k, og siden hver nøkkel bare kan stå én gang, finnes det høyst ett slikt par. Først når hele bøtta er sjekket, vet vi at k er ny.</p>"
+        } },
       { del: "(c)",
-        tekst: "<p><b>Verste tilfelle O(n):</b> alle n nøklene kan hashe til samme bøtte, og innsettingen må gå gjennom hele bøtta for å se om k finnes fra før. " +
-          "<b>Forventet O(1):</b> med en god hashfunksjon og en tilstrekkelig lav Load factor n/N er lengden på hver liste begrenset av en konstant.</p>",
-        kjoretid: "O(n) i verste tilfelle, forventet O(1)",
-        poeng: ["verste tilfelle (1p)", "forventet tilfelle (1p)"] }
+        tekst: hoved("Innsetting koster like mye som å lete gjennom én bøtte. Hvor lang bøtta er, avhenger av hvor godt nøklene blir spredt.") +
+          "<ul><li>Å regne ut h(k, N) og hente bøtta A[i] tar konstant tid.</li>" +
+          "<li>Så går vi gjennom bøtta for å se om k finnes fra før. Det tar tid proporsjonalt med lengden på bøtta.</li>" +
+          "<li><b>Verste tilfelle O(n):</b> alle n nøklene hasher til samme bøtte. Da er bøtta n lang.</li>" +
+          "<li><b>Forventet O(1):</b> med en god hashfunksjon og en tilstrekkelig lav Load factor n/N er lengden på hver bøtte begrenset av en konstant.</li></ul>",
+        fig: chainFig("Seks nøkler i N = 3 bøtter med h(k, 3) = k mod 3. Til venstre spres de jevnt, til høyre havner alle i bøtte 0", "Jevn spredning sammenlignet med verste tilfelle",
+          [{ type: "chain", label: "Nøklene 0 til 5: korte bøtter", N: 3, rows: [[kv(0, "a"), kv(3, "d")], [kv(1, "b"), kv(4, "e")], [kv(2, "c"), kv(5, "f")]] },
+           { type: "chain", label: "Nøklene 0, 3, …, 15: én lang bøtte", N: 3, rows: [[kv(0, "a"), kv(3, "b"), kv(6, "c"), kv(9, "d"), kv(12, "e"), kv(15, "f")], null, null] }]),
+        etter: kt("O(n) i verste tilfelle, fordi alle nøklene kan havne i samme bøtte. Forventet O(1) med god hashfunksjon og lav nok Load factor, fordi bøttene da er korte") + felle([
+          "Å oppgi bare ett av tilfellene. Det gir 1 av 2 poeng.",
+          "Å skrive bare «O(1)». Skriv «forventet O(1)», og si hva det bygger på: en god hashfunksjon og en lav nok Load factor."
+        ]),
+        poeng: ["verste tilfelle (1p)", "forventet tilfelle (1p)"],
+        hvorfor: {
+          eli5: "<p>Vanligvis er hver skuff nesten tom, så det går fort. Med skikkelig uflaks havner alt i samme skuff, og da må du lete gjennom alt.</p>",
+          normal: "<p>Sensor vil ha både verste og forventet tilfelle. Svaret sier begge, og forklarer hvorfor: det er lengden på bøtta som bestemmer tiden.</p>",
+          teknisk: "<p>Innsetting koster O(1 + |B|), der B = A[h(k, N)]. Med god spredning er forventet |B| omtrent n/N, og holdes Load factor under en fast grense, er det en konstant. Uten slike antagelser kan |B| bli n.</p>"
+        } }
     ],
-    hvorfor: {
-      eli5: "<p>I (a) passer du på at nøkkelen 10 bare står én gang. I (b) forklarer du hele veien: finn bøtta, lag den hvis den mangler, let, bytt ut eller legg bakerst. I (c) sier du både hvordan det går vanligvis, og hvordan det går med uflaks.</p>",
-      normal: "<p>Svaret dekker alle punktene sensor trekker for: overskriving av lik nøkkel i både (a) og (b), hvordan bøtta initialiseres (null → ny liste), og både verste og forventet kjøretid i (c).</p>",
-      teknisk: "<p>Innsetting koster O(1 + |B|) for bøtta B = A[h(k, N)], fordi vi må lete etter k for å unngå duplikater. Med god spredning og lav Load factor er |B| begrenset av en konstant, så forventet O(1). Verste tilfelle er at alle n nøklene ligger i samme bøtte: O(n).</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2025 2",
       deler: [

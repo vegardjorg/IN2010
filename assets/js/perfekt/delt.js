@@ -49,12 +49,51 @@
 
   /* ---------- H2025 5 · Level-order (12 poeng) ----------
      03-heap.html og 04-traer.html. (a) og (b) viser sidens egen pseudokode når den finnes. */
+  // Byggeklosser for H2025-forklaringene: hovedidé først, så steg, så kjøretid og feller
+  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
+  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
+  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
+  function steg(items) { return "<ol>" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
+  // Komplett binærtre fra et array lagret nivå for nivå (barna til i er 2i + 1 og 2i + 2). id = pre + indeks.
+  function komplett(a, pre, i) {
+    i = i || 0;
+    if (i >= a.length) return null;
+    return { id: pre + i, k: a[i], l: komplett(a, pre, 2 * i + 1), r: komplett(a, pre, 2 * i + 2) };
+  }
+  // Figur med ett eller flere trær side om side (viz-tree.js). Uten viz-tree.js skjules figuren.
+  function treFig(cap, aria, items) {
+    return { cap: cap, draw: function (h) {
+      if (!IN.vizTree) { if (h.parentNode) h.parentNode.hidden = true; return; }
+      var row = document.createElement("div");
+      row.className = "tr-rekke"; row.setAttribute("role", "group"); row.setAttribute("aria-label", aria);
+      items.forEach(function (it) {
+        var cell = document.createElement("div"), lbl = document.createElement("div"), th = document.createElement("div");
+        cell.className = "tr-rekke-celle"; lbl.className = "tr-rekke-lbl small"; lbl.textContent = it.lbl;
+        cell.appendChild(lbl); cell.appendChild(th); row.appendChild(cell);
+        IN.vizTree(th, it.step, { ariaLabel: it.lbl + ": " + it.aria });
+        var svg = th.querySelector("svg"), vb = svg && svg.getAttribute("viewBox");
+        if (vb) { svg.style.width = Math.round(+vb.split(" ")[2] * (it.f || 0.8)) + "px"; svg.style.maxWidth = "100%"; }
+      });
+      h.appendChild(row);
+    } };
+  }
+  function arrTab(a, cap) {
+    return '<div class="gr-pf-tab"><table class="et-tab" aria-label="' + cap + '"><tr><th>i</th>' + a.map(function (x, i) { return "<th>" + i + "</th>"; }).join("") +
+      "</tr><tr><th>A[i]</th>" + a.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr></table></div>";
+  }
+  var LO_HEAP = [2, 4, 3, 8, 5, 10, 7];         // gyldig min-heap (samme som i H2023 2)
+  var LO_ARK = [10, 15, 5, 12, 17, 7, 2];       // treet fra arket, nivå for nivå
+  var LO_BST = [10, 5, 15, 2, 7, 12, 17];       // søketre: 10, med 5 (2, 7) og 15 (12, 17)
+  function nummer(a, pre, f) { var o = {}; a.forEach(function (x, i) { o[pre + i] = f(i); }); return o; }
   P["H2025-5"] = {
     type: "eksamen",
     svar: [
       {
         del: "(a)",
-        tekst: "<p>En heap er et komplett binærtre som er lagret nivå for nivå, fra venstre mot høyre, i arrayet: roten på plass 0, barna på plass 1 og 2, barnebarna på plass 3–6, og så videre. Arrayet er altså allerede i level-order, så vi kopierer det over i en liste.</p>",
+        tekst: hoved("En heap ligger allerede i level-order i arrayet. Det holder å kopiere elementene over i en liste, fra plass 0 til n − 1.") +
+          "<p>En binær heap er et komplett binærtre som lagres nivå for nivå, fra venstre mot høyre: roten på plass 0, barna på plass 1 og 2, barnebarna på plass 3 til 6, og så videre. Det er nøyaktig rekkefølgen level-order ber om.</p>" +
+          "<p><b>Eksempel:</b> min-heapen under er lagret som</p>" + arrTab(LO_HEAP, "Heapen lagret i arrayet A") +
+          "<p>og level-order er 2, 4, 3, 8, 5, 10, 7, altså arrayet fra venstre mot høyre.</p>",
         kode: ["levelOrderHeap", { name: "LevelOrderHeap", params: "A", input: "En binær heap, representert ved et array A med n elementer", output: "En liste med elementene i heapen i level-order",
           vardoc: {
             A: "arrayet som holder heapen, nivå for nivå",
@@ -63,35 +102,86 @@
             n: "antall elementer i heapen"
           },
           lines: [L("L ← empty list", 1), L("for i ← 0 to n − 1 do", 1), L("append A[i] to L", 2), L("return L", 1)] }],
-        poeng: ["at arrayet allerede er i level-order, og en algoritme som returnerer det som en liste (2p)"]
+        fig: treFig("Tallet under hver node er plassen i arrayet. Nivå for nivå er det 0, 1, 2, …, 6", "Heapen som tre med array-indekser", [
+          { lbl: "Min-heapen som tre", aria: "2 i roten, barna 4 og 3, og barnebarna 8, 5, 10 og 7", step: { tree: komplett(LO_HEAP, "h"), lab: nummer(LO_HEAP, "h", function (i) { return "A[" + i + "]"; }) }, f: 0.85 }
+        ]),
+        etter: kt("O(n): én runde per element, og append er O(1)") + felle([
+          "Å sortere arrayet. En heap er ikke sortert, og sortert rekkefølge (2, 3, 4, 5, 7, 8, 10) er ikke level-order.",
+          "Å bygge et tre med pekere og søke i det. Det er unødvendig arbeid: poenget er å se at arrayet allerede står i riktig rekkefølge."
+        ]),
+        poeng: ["at arrayet allerede er i level-order, og en algoritme som returnerer det som en liste (2p)"],
+        hvorfor: {
+          eli5: "<p>Heapen står allerede på rad, ett nivå om gangen. Du trenger bare å lese raden fra start til slutt.</p>",
+          normal: "<p>Sensor gir inntil 2 poeng. Svaret sier det sensorveiledningen ser etter: heapen er allerede i level-order, så vi returnerer elementene som en liste.</p>",
+          teknisk: "<p>Med 0-indeksering har noden på plass i barna sine på plass 2i + 1 og 2i + 2. Alle nodene på dybde d ligger derfor på plassene 2<sup>d</sup> − 1 til 2<sup>d + 1</sup> − 2, foran alle nodene på dybde d + 1.</p>"
+        }
       },
       {
         del: "(b)",
-        tekst: "<p>Bredde-først fra roten med en <b>kø</b>. Vi legger roten i køen. Så lenge køen ikke er tom, tar vi ut den første noden u, legger <span class=\"mono\">u.element</span> bakerst i lista, og legger barna til u bakerst i køen hvis de finnes. " +
-          "Et tre har ingen sykler, så vi trenger ingen mengde med besøkte noder.</p>" +
-          "<p>For treet på arket gir dette 10, 15, 5, 12, 17, 7, 2. Se steg-demoen i dette kortet.</p>",
+        tekst: hoved("Level-order er bredde-først søk fra roten. Bruk en <b>kø</b>: den gir nodene tilbake i den rekkefølgen de ble funnet, nivå for nivå.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Lag en tom liste og en tom kø. Er roten v ikke null, legg den i køen.",
+            "Så lenge køen ikke er tom: ta ut den første noden u, og legg <span class=\"mono\">u.element</span> bakerst i lista.",
+            "Legg barna til u bakerst i køen, først <span class=\"mono\">u.left</span> og så <span class=\"mono\">u.right</span>, men bare de som ikke er null.",
+            "Når køen er tom, returnerer vi lista."
+          ]) +
+          "<p><b>Eksempel</b> med treet fra arket (algoritmen bruker ikke søketreegenskapen, så det går fint):</p>" +
+          '<div class="gr-pf-tab"><table class="et-tab" aria-label="Køen og lista underveis i level-order"><tr><th>Tar ut</th><th>Lista etterpå</th><th>Køen etterpå</th></tr>' +
+          "<tr><td>(start)</td><td></td><td>10</td></tr><tr><td>10</td><td>10</td><td>15, 5</td></tr><tr><td>15</td><td>10, 15</td><td>5, 12, 17</td></tr>" +
+          "<tr><td>5</td><td>10, 15, 5</td><td>12, 17, 7, 2</td></tr><tr><td>12</td><td>…, 12</td><td>17, 7, 2</td></tr><tr><td>17</td><td>…, 17</td><td>7, 2</td></tr>" +
+          "<tr><td>7</td><td>…, 7</td><td>2</td></tr><tr><td>2</td><td>10, 15, 5, 12, 17, 7, 2</td><td>(tom)</td></tr></table></div>" +
+          "<p>Steg-demoen i dette kortet viser det samme med treet tegnet.</p>",
         kode: ["levelOrderBSTExam", "levelOrderBST"],
+        fig: treFig("Tallet under hver node sier når den tas ut av køen. Nodene kommer nivå for nivå", "Rekkefølgen i level-order", [
+          { lbl: "Treet fra arket", aria: "10 i roten, barna 15 og 5, og barnebarna 12, 17, 7 og 2", step: { tree: komplett(LO_ARK, "b"), lab: nummer(LO_ARK, "b", function (i) { return "nr. " + (i + 1); }) }, f: 0.85 }
+        ]),
+        etter: felle([
+          "Å bruke en stakk i stedet for en kø. Da går søket i dybden, og treet fra arket gir 10, 5, 2, 7, 15, 17, 12. Sensor trekker 3 poeng.",
+          "Å glemme null-sjekkene. Mangler en node et barn, havner null i køen, og <span class=\"mono\">u.element</span> finnes ikke. Sensor trekker inntil 2 poeng. Sjekk også roten, i tilfelle treet er tomt.",
+          "Å legge til et visited-sett. Et tre har ingen sykler, så det trengs ikke. Det gir ikke trekk, men det «trekker litt ned på helhetsinntrykket» (sensorveiledning H2025)."
+        ]),
         fasitVerdi: "10, 15, 5, 12, 17, 7, 2",
-        poeng: ["bredde-først med kø, ikke stakk (en stakk gir dybde-først, −3p)", "null-sjekk på roten og på begge barna (mangler de, opptil −2p)", "at det er elementene, ikke nodene, som havner i lista", "en riktig algoritme (opptil 6p)"]
+        poeng: ["bredde-først med kø, ikke stakk (en stakk gir dybde-først, −3p)", "null-sjekk på roten og på begge barna (mangler de, opptil −2p)", "at det er elementene, ikke nodene, som havner i lista", "en riktig algoritme (opptil 6p)"],
+        hvorfor: {
+          eli5: "<p>Køen er som en kø i butikken: den som kom først, blir tatt først. Barna kommer bakerst i køen, så hele nivået over blir ferdig før noen på nivået under.</p>",
+          normal: "<p>Svaret er bredde-først søk med kø fra roten, med null-sjekk på roten og begge barna. Det er akkurat de to tingene sensor trekker for: stakk i stedet for kø (−3) og manglende null-sjekker (inntil −2).</p>",
+          teknisk: "<p>Invariant: køen inneholder alltid noen noder på dybde d etterfulgt av noen på dybde d + 1. Barna til en node på dybde d havner bakerst, så alle nodene på dybde d tas ut før den første på dybde d + 1.</p>"
+        }
       },
       {
         del: "(c)",
-        tekst: "<p>Begge er <b>O(n)</b>. I (a) kopieres hvert av de n elementene én gang. I (b) går hver node inn og ut av køen nøyaktig én gang, og det er O(1) hver gang.</p>",
-        kjoretid: "(a) O(n), (b) O(n)",
-        poeng: ["O(n) for begge (1p)"]
+        tekst: hoved("Begge er <b>O(n)</b>: hvert element flyttes over i lista én gang.") +
+          "<ul><li><b>(a):</b> løkka går n runder, og hver runde er O(1).</li>" +
+          "<li><b>(b):</b> hver node legges i køen én gang og tas ut én gang, O(1) hver gang. Ellers gjør vi bare to null-sjekker og én append per node.</li></ul>",
+        etter: kt("(a) O(n), (b) O(n)") + felle([
+          "Å svare O(n log n) i (a) fordi det er en heap. Vi gjør ingen heapoperasjoner, vi bare kopierer.",
+          "Å gi kjøretid for bare den ene. Poenget gis for riktig kjøretid på begge algoritmene."
+        ]),
+        poeng: ["O(n) for begge (1p)"],
+        hvorfor: {
+          eli5: "<p>Hvert tall blir flyttet én gang, så tiden vokser like fort som antall tall.</p>",
+          normal: "<p>Sensor gir inntil 1 poeng for riktig kjøretid på begge algoritmene. Svaret gir O(n) for begge, med en kort begrunnelse.</p>",
+          teknisk: "<p>Arbeidet per node er konstant i begge algoritmene, og det er n noder, så summen er O(n).</p>"
+        }
       },
       {
         del: "(d)",
-        tekst: "<p>Input-treet og output-treet er <b>like</b>: samme form og samme element på hver plass.</p>" +
-          "<p class=\"small muted\">Begrunnelse (kreves ikke): i level-order kommer roten først og hver node etter forelderen sin. Når u settes inn i B, ligger alle forfedrene til u allerede i B, på samme plass som i v. Da følger søkestien i B den samme veien som i v, og u havner på samme plass.</p>",
-        poeng: ["«de er like» (3p). Oppgaven krever ingen begrunnelse"]
+        tekst: hoved("Input-treet og output-treet er <b>like</b>: samme form og samme element på hver plass.") +
+          "<p><b>Begrunnelse</b> (kreves ikke, men hjelper deg å være sikker): i level-order kommer roten først, og hver node kommer etter forelderen sin. Når u settes inn i B, ligger alle forfedrene til u allerede i B, på samme plass som i input-treet. Da følger innsettingen den samme veien nedover og ender på samme plass.</p>" +
+          "<p><b>Eksempel</b> (figuren): søketreet med level-order 10, 5, 15, 2, 7, 12, 17 bygges opp igjen nivå for nivå. Rekkefølgen betyr noe: setter vi inn de samme tallene sortert, 2, 5, 7, …, 17, blir B en lang kjede.</p>",
+        fig: treFig("ConstructBST setter inn nodene i level-order. B vokser nivå for nivå og ender likt med input-treet", "Output-treet B underveis", [
+          { lbl: "B etter 10, 5, 15", aria: "10 med barna 5 og 15", step: { tree: komplett(LO_BST.slice(0, 3), "c") }, f: 0.7 },
+          { lbl: "B etter alle sju", aria: "10 med barna 5 og 15, 5 har barna 2 og 7, 15 har barna 12 og 17", step: { tree: komplett(LO_BST, "d") }, f: 0.7 }
+        ]),
+        etter: felle(["Å svare at output-treet blir balansert eller sortert. Det blir en kopi av input-treet, med samme form, også om input-treet er skjevt."]),
+        poeng: ["«de er like» (3p). Oppgaven krever ingen begrunnelse"],
+        hvorfor: {
+          eli5: "<p>Du bygger treet på nytt i samme rekkefølge som du leste det, ovenfra og ned. Da blir det helt likt.</p>",
+          normal: "<p>Sensor gir inntil 3 poeng for «de er like», og oppgaven krever ikke begrunnelse. Begrunnelsen over er der for at du skal kunne stole på svaret.</p>",
+          teknisk: "<p>Plassen til en node i et binært søketre bestemmes av elementene som allerede ligger på søkestien. Level-order setter inn alle forfedrene først, så hver søkesti blir den samme som i input-treet.</p>"
+        }
       }
     ],
-    hvorfor: {
-      eli5: "<p>I (a) er knepet at heapen allerede står nivå for nivå i arrayet. I (b) vil sensor se en kø, for en kø tar nodene i den rekkefølgen de kom, nivå for nivå. Du må også passe på noder som mangler barn. I (d) holder det å si at trærne blir like.</p>",
-      normal: "<p>Svaret treffer det sensor gir poeng for: (a) bruker at arrayet er i level-order, (b) er bredde-først med kø og null-sjekker, (c) gir O(n) for begge, og (d) sier at trærne er like.</p>",
-      teknisk: "<p>Level-order er bredde-først rekkefølge. FIFO-køen sørger for at alle nodene på dybde d tas ut før noen på dybde d + 1. For en heap er dette indeksrekkefølgen. I (d) kommer hver forelder før barna sine i level-order, så innsetting i den rekkefølgen gjenskaper nøyaktig det samme søketreet.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2025 5",
       deler: [
