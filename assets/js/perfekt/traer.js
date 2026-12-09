@@ -411,6 +411,18 @@
   };
 
   /* ---------- H2025 4 · Anti-AVL (12 poeng) ---------- */
+  // Byggeklosser for H2025-forklaringene: hovedidé først, så steg, så kjøretid og feller
+  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
+  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
+  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
+  function steg(items) { return "<ol>" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
+  // Figur med en rekke små trær. Uten viz-tree.js skjules figuren.
+  function rekkeFig(cap, aria, items) {
+    return { cap: cap, draw: function (h) {
+      if (!IN.vizTree) { if (h.parentNode) h.parentNode.hidden = true; return; }
+      rekke(h, items, aria);
+    } };
+  }
   var ANTISEQ = [
     { lbl: "Sett inn 3", t: [3], aria: "bare 3" },
     { lbl: "Sett inn 1", t: [3, [1], null], aria: "3 med venstre barn 1" },
@@ -420,22 +432,98 @@
     { lbl: "↷ etter høyrerotasjon", t: [1, null, [2, null, [3, null, [4]]]], aria: "kjeden 1, 2, 3, 4" },
     { lbl: "Sett inn 5", t: [1, null, [2, null, [3, null, [4, null, [5]]]]], aria: "kjeden 1, 2, 3, 4, 5" }
   ];
+  var KJEDE5 = [1, null, [2, null, [3, null, [4, null, [5]]]]];
   IN.PERFEKT["H2025-4"] = {
     type: "eksamen",
     svar: [
-      { del: "(a)", tekst: "<p>Treet blir en <b>høyrekjede</b>: 1 er roten, 2 er høyre barn av 1, 3 er høyre barn av 2, og så videre til 5. Ingen noder har venstre barn. Det skjer <b>2 rotasjoner</b> totalt: én når 1 settes inn (1 blir venstre barn av 3), og én når 2 settes inn (2 blir venstre barn av 3).</p>",
-        fig: { cap: "Innsettingene 3, 1, 4, 2, 5. ↷ er en høyrerotasjon", draw: function (h) { rekke(h, ANTISEQ, "Anti-AVL-innsettingene steg for steg"); } },
-        fasitVerdi: "1 → 2 → 3 → 4 → 5 (2 rotasjoner)", poeng: ["beskrivelsen av treet (1p)", "antall rotasjoner, 2 (1p)"] },
-      { del: "(b)", tekst: "<p>Et Anti-AVL-tre er et binært søketre der ingen node har venstre barn. Hver node har høyst et høyre barn, så treet er en kjede av høyrepekere: en sortert lenket liste.</p>", poeng: ["at hver node bare har et høyre barn (opptil 2p)"] },
-      { del: "(c)", tekst: "<p><b>Ja.</b> Innsettingen er vanlig BST-innsetting, og den eneste endringen er en høyrerotasjon når en node har et venstre barn. En høyrerotasjon bevarer søketre-egenskapen: y = z.left er mindre enn z, og subtreet T2 = y.right ligger mellom y og z både før og etter rotasjonen.</p>", poeng: ["en god forklaring (opptil 3p)"] },
-      { del: "(d)", tekst: "<p><b>O(n)</b>, der n er antall noder. Treet er en kjede med høyde n − 1. Slår vi opp det største elementet, må vi følge n − 1 høyrepekere.</p>", kjoretid: "O(n)", poeng: ["O(n) (1p)", "begrunnelsen: kjede med høyde n − 1 (1p)"] },
-      { del: "(e)", tekst: "<p>AVL-innsetting holder treet så balansert som mulig: hver node lagrer høyden sin, og vi roterer når høydene til de to subtrærne er mer enn 1 fra hverandre. Anti-AVL bygger et så <b>ubalansert</b> tre som mulig: den ser bare på om det finnes et venstre barn, og bruker ikke høydene.</p>", poeng: ["balansert mot ubalansert (2p)", "at AVL roterer ut fra høydene (1p)"] }
+      { del: "(a)",
+        tekst: hoved("Følg koden nøyaktig: vanlig innsetting i et binært søketre, og på veien opp roterer hver node som har et venstre barn, til høyre.") +
+          "<p><b>Svar:</b> treet blir en <b>høyrekjede</b>: 1 er roten, 2 er høyre barn av 1, 3 er høyre barn av 2, og så videre til 5. Ingen noder har venstre barn. Det skjer <b>2 rotasjoner</b> totalt.</p>" +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "3: treet er tomt, så 3 blir roten.",
+            "1: 1 &lt; 3, så 1 blir venstre barn av 3. På veien opp har 3 et venstre barn, så 3 roterer til høyre: 1 blir roten, og 3 blir høyre barn av 1. <b>Rotasjon 1.</b>",
+            "4: 4 er større enn både 1 og 3, så 4 blir høyre barn av 3. Ingen node har venstre barn, så ingen rotasjon.",
+            "2: 2 &gt; 1 og 2 &lt; 3, så 2 blir venstre barn av 3. Da roterer 3: 2 tar plassen til 3, og 3 blir høyre barn av 2. <b>Rotasjon 2.</b>",
+            "5: 5 er størst og havner nederst til høyre. Ingen rotasjon."
+          ]),
+        fig: rekkeFig("Innsettingene 3, 1, 4, 2, 5. ↷ er en høyrerotasjon", "Anti-AVL-innsettingene steg for steg", ANTISEQ),
+        etter: felle([
+          "Å bare se etter rotasjoner i roten. Linja «if v.left ≠ null» sjekkes i hver node på veien tilbake opp, og begge rotasjonene her skjer i noden 3.",
+          "Å gi bare formen eller bare antallet. Sensor gir 1 poeng for hver."
+        ]),
+        fasitVerdi: "1 → 2 → 3 → 4 → 5 (2 rotasjoner)", poeng: ["beskrivelsen av treet (1p)", "antall rotasjoner, 2 (1p)"],
+        hvorfor: {
+          eli5: "<p>Hver gang et tall havner til venstre, vris det opp så alt peker mot høyre igjen. Det skjer to ganger, for 1 og for 2.</p>",
+          normal: "<p>Svaret har begge tingene sensor gir poeng for: hvordan treet ser ut (1 poeng) og antall rotasjoner (1 poeng). Steglista viser hvor hver rotasjon skjer.</p>",
+          teknisk: "<p>Rekursjonen sjekker «if v.left ≠ null» i hver node på stien tilbake til roten. Bare noden der den nye noden ble venstre barn, får et venstre barn, så hver innsetting gir høyst én rotasjon.</p>"
+        } },
+      { del: "(b)",
+        tekst: hoved("Ingen node har venstre barn. Et Anti-AVL-tre er derfor en kjede av høyrepekere med elementene i stigende rekkefølge, som en sortert lenket liste.") +
+          "<p><b>Hvorfor det alltid blir slik:</b> anta at treet er en høyrekjede før en innsetting. Den nye noden havner enten nederst til høyre, og da er kjeden hel, eller som venstre barn av en node. Da roterer den noden, og den nye noden løftes inn i kjeden på riktig plass (figuren). Etter innsettingen er treet igjen en høyrekjede. Siden det er et søketre, står elementene i stigende rekkefølge nedover.</p>",
+        fig: rekkeFig("En ny node som venstre barn blir løftet inn i kjeden med én høyrerotasjon", "Innsetting av 2 i kjeden 1, 3, 4", [ANTISEQ[4], ANTISEQ[5]]),
+        etter: felle(["Å bare beskrive treet fra (a). Oppgaven spør hvordan Anti-AVL-trær ser ut generelt, uansett hvilke tall som settes inn og i hvilken rekkefølge."]),
+        poeng: ["at hver node bare har et høyre barn (opptil 2p)"],
+        hvorfor: {
+          eli5: "<p>Alle grener til venstre blir vridd bort, så treet blir en lang stige mot høyre.</p>",
+          normal: "<p>Sensor ser etter at hver node bare har et høyre barn, og at treet ser ut som en sortert lenket liste. Begrunnelsen viser at det gjelder alle Anti-AVL-trær, ikke bare treet i (a).</p>",
+          teknisk: "<p>Invarianten «ingen node har venstre barn» holder i det tomme treet, og hver innsetting bevarer den. Da holder den etter alle innsettinger.</p>"
+        } },
+      { del: "(c)",
+        tekst: hoved("<b>Ja.</b> Innsettingen er vanlig innsetting i et binært søketre, og det eneste ekstra er en høyrerotasjon. En høyrerotasjon bevarer søketreegenskapen.") +
+          "<p><b>Begrunnelse steg for steg:</b></p>" + steg([
+            "Uten rotasjonen er InsertAntiAVL vanlig innsetting i et binært søketre. Den holder søketreegenskapen.",
+            "Se på en høyrerotasjon i z, der y er venstre barn av z (figuren). Før rotasjonen gjelder T1 &lt; y &lt; T2 &lt; z &lt; T3. Subtreet T2 = y.right ligger til høyre for y, men i venstre subtre til z.",
+            "Etter rotasjonen er y øverst, z er høyre barn av y, og T2 er venstre barn av z. Rekkefølgen T1 &lt; y &lt; T2 &lt; z &lt; T3 er den samme, så hver node har fortsatt mindre elementer til venstre og større til høyre.",
+            "Delen som roterte, har de samme elementene som før, så resten av treet merker ingenting."
+          ]),
+        fig: rekkeFig("Høyrerotasjon i z. T1, T2 og T3 er subtrær. Inorder-rekkefølgen T1, y, T2, z, T3 er lik før og etter", "Høyrerotasjon før og etter", [
+          { lbl: "Før", t: ["z", ["y", ["T1"], ["T2"]], ["T3"]], aria: "z med venstre barn y og høyre subtre T3. y har subtrærne T1 og T2", marks: { rot: ["s0-z", "s0-y"] } },
+          { lbl: "Etter RightRotate(z)", t: ["y", ["T1"], ["z", ["T2"], ["T3"]]], aria: "y med venstre subtre T1 og høyre barn z. z har subtrærne T2 og T3", marks: { rot: ["s1-z", "s1-y"] } }
+        ]),
+        etter: felle([
+          "Å bare svare «ja». Inntil 3 poeng er for forklaringen, så si hvorfor rotasjonen bevarer rekkefølgen.",
+          "Å la seg lure av at formen endres. Formen er helt annerledes enn i et vanlig søketre, men inorder-rekkefølgen er den samme."
+        ]),
+        poeng: ["en god forklaring (opptil 3p)"],
+        hvorfor: {
+          eli5: "<p>Rotasjonen flytter på grenene, men tallene står fortsatt i riktig rekkefølge fra venstre mot høyre.</p>",
+          normal: "<p>Sensor gir inntil 3 poeng for en god forklaring. Svaret bruker de to tingene sensorveiledningen peker på: innsettingen er vanlig søketreinnsetting, og en høyrerotasjon bevarer søketreegenskapen.</p>",
+          teknisk: "<p>Et binærtre er et søketre hvis og bare hvis inorder-rekkefølgen er stigende. En rotasjon endrer bare noen få pekere og lar inorder-rekkefølgen T1, y, T2, z, T3 være som den var.</p>"
+        } },
+      { del: "(d)",
+        tekst: hoved("Oppslag følger én vei nedover fra roten. I en kjede kan den veien gå gjennom hele treet.") +
+          "<p><b>Svar: O(n)</b>, der n er antall noder.</p>" +
+          "<p>Oppslag fungerer som i et vanlig søketre: sammenlign med noden, og gå til venstre eller høyre. Fra (b) vet vi at et Anti-AVL-tre er en kjede med høyde n − 1. Det største elementet ligger nederst, så for å finne det følger vi n − 1 høyrepekere. I treet fra (a) må oppslaget på 5 innom alle de fem nodene.</p>",
+        fig: rekkeFig("Oppslag på 5 i treet fra (a) går gjennom alle nodene", "Søkestien til 5 i kjeden", [
+          { lbl: "Oppslag på 5", t: KJEDE5, aria: "kjeden 1, 2, 3, 4, 5 med hele stien markert", marks: { path: ["s0-1", "s0-2", "s0-3", "s0-4", "s0-5"], found: "s0-5" } }
+        ]),
+        etter: kt("O(n) for oppslag, fordi høyden er n − 1") + felle([
+          "Å svare O(log n) fordi navnet minner om AVL. Anti-AVL balanserer ikke, tvert imot.",
+          "Å svare uten begrunnelse. Sensor gir 1 poeng for svaret og 1 for begrunnelsen."
+        ]),
+        poeng: ["O(n) (1p)", "begrunnelsen: kjede med høyde n − 1 (1p)"],
+        hvorfor: {
+          eli5: "<p>Treet er en lang stige. Skal du helt ned, må du gå alle trinnene.</p>",
+          normal: "<p>Svaret gir både kjøretiden og begrunnelsen: kjeden har høyde n − 1, og oppslag på det største elementet går gjennom alle nodene.</p>",
+          teknisk: "<p>Oppslag i et binært søketre er O(h), der h er høyden. For et Anti-AVL-tre er h = n − 1, så oppslag er O(n).</p>"
+        } },
+      { del: "(e)",
+        tekst: hoved("AVL holder treet så balansert som mulig. Anti-AVL gjør det så ubalansert som mulig.") +
+          "<ul><li><b>AVL:</b> hver node lagrer høyden sin. Etter en innsetting roterer vi der høydene til de to subtrærne skiller seg med mer enn 1. Høyden holder seg O(log n).</li>" +
+          "<li><b>Anti-AVL:</b> lagrer ingen høyder. Den sjekker bare om en node har et venstre barn, og roterer da alltid til høyre. Høyden blir n − 1.</li></ul>" +
+          "<p><b>Eksempel</b> (figuren): de samme tallene 3, 1, 4, 2, 5 gir et AVL-tre med høyde 2 uten noen rotasjoner, men en Anti-AVL-kjede med høyde 4.</p>",
+        fig: rekkeFig("Samme innsettinger, 3, 1, 4, 2, 5, i et AVL-tre og i et Anti-AVL-tre", "AVL-tre og Anti-AVL-tre side om side", [
+          { lbl: "AVL: høyde 2", t: [3, [1, null, [2]], [4, null, [5]]], aria: "3 i roten, 1 med høyre barn 2 til venstre, 4 med høyre barn 5 til høyre" },
+          { lbl: "Anti-AVL: høyde 4", t: KJEDE5, aria: "kjeden 1, 2, 3, 4, 5" }
+        ]),
+        etter: felle(["Å bare si at de roterer forskjellig. Sensor gir 2 poeng for den tydelige forskjellen, balansert mot ubalansert, og 1 poeng for at AVL roterer ut fra høydene. Få med begge."]),
+        poeng: ["balansert mot ubalansert (2p)", "at AVL roterer ut fra høydene (1p)"],
+        hvorfor: {
+          eli5: "<p>AVL passer på at treet blir bredt og lavt. Anti-AVL gjør det smalt og høyt.</p>",
+          normal: "<p>Svaret har begge punktene sensor gir poeng for: den tydelige forskjellen, balansert mot svært ubalansert (2 poeng), og at AVL bruker høydene for å bestemme når det skal roteres (1 poeng).</p>",
+          teknisk: "<p>AVL bruker balansefaktoren, høyden til venstre subtre minus høyden til høyre, og roterer når den blir større enn 1 i absoluttverdi. Anti-AVL bruker ingen balanseinformasjon. Den eneste regelen fører til den mest ubalanserte formen.</p>"
+        } }
     ],
-    hvorfor: {
-      eli5: "<p>Anti-AVL vrir bort alle venstre barn. Da blir treet en lang stige mot høyre.</p>",
-      normal: "<p>Svaret dekker punktene i sensorveiledningen: formen og antall rotasjoner i (a), «bare høyre barn» i (b), at rotasjonen bevarer søketre-egenskapen i (c), O(n) med begrunnelse i (d), og balansert mot ubalansert og høyder i (e).</p>",
-      teknisk: "<p>Invariant: etter hver innsetting har ingen node venstre barn. En ny node havner da enten bakerst i kjeden, eller som venstre barn av en node. Da roterer den noden én gang, og kjeden er hel igjen. Det gir høyst én rotasjon per innsetting.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2025 4",
       deler: [
