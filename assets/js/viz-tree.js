@@ -76,7 +76,8 @@
       stages.forEach(function (st) { if (st.isConnected && st.clientWidth !== st.__resW) measure(st); });
     });
     IN.vlReserve = function (stage, s, draw) {
-      if (stage.__resBusy || !s || !s.__all) return;
+      // Stegspilleren holder høyden selv (billig måling, stepplayer.js): da trengs ikke en egen måling her
+      if (stage.__resBusy || stage.__spHoyde || !s || !s.__all) return;
       stage.__resCur = { s: s, draw: draw };
       if (stages.indexOf(stage) < 0) { stages.push(stage); if (RO) RO.observe(stage); }
       var on = IN.varLine ? IN.varLine.isOn() : true;

@@ -664,6 +664,60 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .legend .item { display: inline-flex; align-items: center; gap: var(--d-xs); }
 .legend .sw { width: 13px; height: 13px; border-radius: 3px; display: inline-block; border: 1px solid color-mix(in srgb, var(--color-on-surface) 15%, transparent); }
 
+/* «Gjett neste steg» i stegspilleren (fra IN2090/IN2120, 09.12.2026). Valgfritt: «Neste» er aldri låst.
+   Spørsmålet står under forklaringen. Uten spørsmål i steget holder boksen plassen (usynlig, .is-tom). */
+.sp-gjett-tog { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--muted); }
+.sp-gjett-tog[hidden] { display: none; }
+.sp-gjett-tog input { width: 16px; height: 16px; margin: 0; cursor: pointer; }
+.sp-gjett { margin: var(--d-sm) 0; padding: 8px 10px 8px var(--d-card); border-left: 3px solid var(--color-on-tone-info);
+  background: color-mix(in srgb, var(--color-tone-info) 45%, transparent); border-radius: 0 var(--radius) var(--radius) 0; }
+.sp-gjett[hidden] { display: none; }
+.sp-gjett.is-tom { visibility: hidden; }
+.sp-gjett.is-right { border-left-color: var(--color-on-tone-ok); background: color-mix(in srgb, var(--color-tone-ok) 45%, transparent); }
+.sp-gjett.is-wrong { border-left-color: var(--color-on-tone-danger); background: color-mix(in srgb, var(--color-tone-danger) 35%, transparent); }
+.sp-gjett .tagline { display: block; margin-bottom: 2px; font-size: var(--text-xs, .75rem); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-on-surface-variant); }
+.sp-gjett-q { margin: 0 0 6px; }
+.sp-gjett-valg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sp-gjett-btn.is-right { border-color: var(--color-on-tone-ok); background: var(--color-tone-ok); color: var(--color-on-tone-ok); }
+.sp-gjett-btn.is-wrong { border-color: var(--color-on-tone-danger); background: var(--color-tone-danger); color: var(--color-on-tone-danger); }
+.sp-gjett-btn:disabled { opacity: 1; cursor: default; }
+.sp-gjett-fb:empty { display: none; }
+.sp-gjett-fb { margin-top: 6px; font-size: var(--text-sm); }
+
+/* Stegspiller i fullskjerm (stepplayer.js, fra IN2090 08.12.2026). Spilleren blir et fast lag over hele vinduet,
+   over toppmenyen (z 50), fanelinja og mobildokken (z 60), men under tipsene (z 200+). Scenen får høyden som er
+   igjen; stepplayer.js skalerer hovedfiguren (svg med viewBox) til plassen. Scenen strekkes i full bredde
+   (align-self: stretch), ellers krymper steg uten figur til innholdets bredde. */
+.sp-fs-knapp { margin-left: auto; min-width: 2.75rem; }
+@media (max-width: 560px) { .sp-controls .sp-fs-tx { display: none; } }
+html.sp-fs-aapen { overflow: hidden; }
+.stepplayer.sp-fs {
+  position: fixed; inset: 0; z-index: 120; margin: 0;
+  display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain;
+  background: var(--color-surface-container-low, var(--color-surface));
+  padding: max(.5rem, env(safe-area-inset-top, 0px)) max(.9rem, env(safe-area-inset-right, 0px)) max(.5rem, env(safe-area-inset-bottom, 0px)) max(.9rem, env(safe-area-inset-left, 0px));
+}
+.stepplayer.sp-fs > * { flex: none; }
+.stepplayer.sp-fs > .sp-controls { margin: .4rem 0; }
+.stepplayer.sp-fs > .sp-frame { flex: 1 1 auto; min-height: 14rem; display: flex; flex-direction: column; align-self: stretch; width: 100%; }
+.stepplayer.sp-fs > .sp-frame > .sp-stage {
+  flex: 1 1 0; height: auto; min-height: 0 !important; display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+  align-self: stretch; width: 100%; box-sizing: border-box; overflow: auto;
+}
+.stepplayer.sp-fs > .sp-frame > .sp-stage > * { flex: none; align-self: stretch; max-width: 100%; }
+.stepplayer.sp-fs .sp-stage svg[viewBox] { margin-left: auto; margin-right: auto; }
+/* Variabellinja står øverst; resten sentreres i plassen under (i vanlig visning skyves det til bunnen) */
+.stepplayer.sp-fs .sp-stage > .vl + * { margin-top: auto; margin-bottom: auto; }
+.stepplayer.sp-fs > .sp-explain { max-height: 28vh; overflow-y: auto; min-height: 2.6em !important; }
+.stepplayer.sp-fs > .sp-gjett { max-height: 30vh; overflow-y: auto; }
+.stepplayer.sp-fs > .sp-gjett.is-tom { display: none; }
+@media (max-width: 619.98px) {
+  .stepplayer.sp-fs { padding-left: .5rem; padding-right: .5rem; }
+  .stepplayer.sp-fs > .sp-frame { min-height: 12rem; }
+  .stepplayer.sp-fs > .sp-explain { max-height: 24vh; }
+}
+@media print { .sp-fs-knapp { display: none; } }
+
 /* ---------- Søyle-visualisering (viz-bars) ---------- */
 .bars { display: flex; align-items: flex-end; justify-content: safe center; gap: 10px; width: max-content; min-width: 100%; margin: 0 auto; min-height: 150px; padding-top: 1.2rem; }
 .bar-col { display: flex; flex-direction: column; align-items: center; flex: none; width: 46px; }
@@ -1278,7 +1332,7 @@ a.a4-block:hover { border-color: var(--color-primary); color: var(--color-primar
 .hs-row { display: flex; gap: 3px; overflow-x: auto; padding: 12px 2px 1.3rem; }
 .hs-cell {
   position: relative; flex: 0 0 auto; min-width: 2.35rem; height: 3.1rem; padding: 0 .2rem;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center;
   border: 2px solid var(--color-outline); border-radius: var(--radius);
   background: var(--color-surface-container-lowest); color: var(--color-on-surface);
   font-family: var(--font-mono);
