@@ -328,54 +328,152 @@
   };
 
   /* ---------- H2024 7 · Mediankø (12 poeng) ---------- */
+  // Byggeklosser for forklaringene: hovedidé først, så steg, så kjøretid og feller (samme mønster som H2025-svarene)
+  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
+  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
+  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
+  // Tabell med overskriftsrad og rader, i en rulleboks så den ikke sprenger smale skjermer
+  function tabell(aria, hode, rader) {
+    return '<div class="gr-pf-tab"><table class="et-tab" aria-label="' + aria + '"><tr>' + hode.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>" +
+      rader.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>";
+  }
+  // Mediankøen etter innsetting av 4, 1, 8, 3, 2 med MedianInsert og Balance: to heaper som tre og array (data-heap.js)
+  var medianFig = {
+    cap: "Mediankøen etter at 4, 1, 8, 3 og 2 er satt inn. Q.small har den minste halvdelen med 3 på toppen, og 3 er medianen",
+    draw: function (h) {
+      var fig = h.parentNode;
+      if (!IN.vizHeap) { if (fig) fig.hidden = true; return; }
+      h.setAttribute("role", "group");
+      h.setAttribute("aria-label", "To heaper. Q.small er en max-heap med 3 i roten og 1 og 2 under. Q.large er en min-heap med 4 i roten og 8 under.");
+      var rad = IN.el("div", { style: "display:flex;flex-wrap:wrap;gap:.5rem 1rem" });
+      h.appendChild(rad);
+      [["Q.small: max-heap, den minste halvdelen", "Q.small", [3, 1, 2]], ["Q.large: min-heap, den største halvdelen", "Q.large", [4, 8]]].forEach(function (x) {
+        var d = IN.el("div", { style: "flex:1 1 220px;min-width:0" });
+        rad.appendChild(d);
+        IN.vizHeap(d, { array: x[2] }, { label: x[0], arrName: x[1] });
+      });
+    }
+  };
   IN.PERFEKT["H2024-7"] = {
     type: "eksamen",
     svar: [
       {
         del: "(a)",
-        tekst: "<p><b>Svar: 3, 2, 4</b></p><ol class=\"small\">" +
-          "<li>Sortert: 1, 2, 3, 4, 8. Den midterste er 3.</li>" +
-          "<li>Igjen: 1, 2, 4, 8. De to midterste er 2 og 4, og vi velger den minste: 2.</li>" +
-          "<li>Igjen: 1, 4, 8. Den midterste er 4.</li></ol>",
+        tekst: hoved("Tenk deg tallene som er igjen, sortert. Ta det midterste. Er antallet et partall, tar du det minste av de to midterste.") +
+          "<p><b>Svar: 3, 2, 4</b></p>" +
+          tabell("De tre kallene på removeMedian", ["Kall", "Igjen i køen, sortert", "Antall", "Median"], [
+            ["1", "1, 2, <b>3</b>, 4, 8", "5", "3"],
+            ["2", "1, <b>2</b>, 4, 8", "4", "2 (den minste av 2 og 4)"],
+            ["3", "1, <b>4</b>, 8", "3", "4"]
+          ]),
+        etter: felle([
+          "Å ta den største av de to midterste i kall 2. Da blir svaret 3, 4, 2. Oppgaven sier at vi velger det minste.",
+          "Å ta gjennomsnittet av de to midterste, 3. Medianen her er alltid et element som ligger i køen.",
+          "Å glemme at hvert kall fjerner medianen. Kall 2 ser bare på de fire tallene som er igjen."
+        ]),
         fasitVerdi: "3, 2, 4",
-        poeng: ["3, 2, 4 (1p)"]
+        poeng: ["3, 2, 4 (1p)"],
+        hvorfor: {
+          eli5: "<p>Still tallene opp fra minst til størst og ta den i midten. Står to i midten, tar du den minste. Gjør det tre ganger, og husk at den du tok, er borte.</p>",
+          normal: "<p>Sensor gir 1 poeng for 3, 2, 4. Tabellen viser hvert kall, så du ser at regelen om den minste av de to midterste er brukt i kall 2.</p>",
+          teknisk: "<p>Med m elementer igjen er medianen element nummer ⌈m/2⌉ i sortert rekkefølge, regnet fra 1. Det gir nummer 3 av 5, nummer 2 av 4 og nummer 2 av 3.</p>"
+        }
       },
       {
         del: "(b)",
-        tekst: "<p>Mediankøen Q består av to heaper. <span class=\"mono\">Q.small</span> er en <b>max-heap</b> med den minste halvdelen av elementene, og " +
+        tekst: hoved("Del elementene i en nedre og en øvre halvdel, hver i sin heap. Den største i den nedre halvdelen er medianen, og den ligger på toppen av en max-heap.") +
+          "<p>Mediankøen Q består av to heaper. <span class=\"mono\">Q.small</span> er en <b>max-heap</b> med den minste halvdelen av elementene, og " +
           "<span class=\"mono\">Q.large</span> er en <b>min-heap</b> med den største halvdelen. Vi holder dem slik at Q.small har like mange elementer som Q.large, eller ett mer. " +
-          "Da er toppen av Q.small alltid medianen.</p>",
-        poeng: ["en forståelig representasjon som passer med (c) (1p)"]
+          "Da er toppen av Q.small alltid medianen.</p>" +
+          "<p><b>Eksempel:</b> etter at 4, 1, 8, 3 og 2 er satt inn, er Q.small = {1, 2, 3} med 3 på toppen, og Q.large = {4, 8} med 4 på toppen. Medianen er 3.</p>",
+        fig: medianFig,
+        etter: felle([
+          "Å bruke bare én heap. En min-heap gir rask tilgang til det minste elementet, ikke til det midterste.",
+          "Å gjøre Q.small til en min-heap. Da ligger det minste av de små på toppen, men det er det største av de små vi trenger.",
+          "Å beskrive en representasjon som ikke passer med (c). Sensor skriver at svaret «Må ses i sammenheng med neste deloppgave»."
+        ]),
+        poeng: ["en forståelig representasjon som passer med (c) (1p)"],
+        hvorfor: {
+          eli5: "<p>Du har to bunker: én med de små tallene, der den største ligger øverst, og én med de store, der den minste ligger øverst. Midten ligger da alltid øverst i bunken med små tall.</p>",
+          normal: "<p>Sensor gir 1 poeng for en forståelig forklaring som henger sammen med (c). Svaret sier hvilke to heaper det er, hva hver av dem inneholder, og hvor medianen ligger.</p>",
+          teknisk: "<p>To invarianter: alt i Q.small er ≤ alt i Q.large, og |Q.small| − |Q.large| er 0 eller 1. Sammen gir de at toppen av Q.small er element nummer ⌈m/2⌉ av m i sortert rekkefølge, altså medianen etter oppgavens regel.</p>"
+        }
       },
       {
         del: "(c)",
-        tekst: "<p><b>insert(Q, x):</b> Er Q.small tom, eller er x mindre enn toppen av Q.small, setter vi x inn i Q.small. Ellers setter vi x inn i Q.large. Så kaller vi Balance.</p>" +
+        tekst: hoved("insert legger x i riktig halvdel. Etterpå flytter Balance høyst ett element over, så størrelsene igjen er like, eller Q.small har ett mer. removeMedian tar ut toppen av Q.small og balanserer.") +
+          "<p><b>insert(Q, x):</b> Er Q.small tom, eller er x mindre enn toppen av Q.small, setter vi x inn i Q.small. Ellers setter vi x inn i Q.large. Så kaller vi Balance.</p>" +
           "<p><b>Balance(Q):</b> Har Q.small mer enn ett element mer enn Q.large, flytter vi det største i Q.small over til Q.large. Har Q.large flere elementer enn Q.small, flytter vi det minste i Q.large over til Q.small.</p>" +
-          "<p><b>removeMedian(Q):</b> Medianen er toppen av Q.small. Vi tar den ut med RemoveMax, kaller Balance og returnerer den.</p>",
+          "<p><b>removeMedian(Q):</b> Medianen er toppen av Q.small. Vi tar den ut med RemoveMax, kaller Balance og returnerer den.</p>" +
+          "<p><b>Eksempel:</b> vi setter inn 4, 1, 8, 3, 2 fra (a). Heapene er skrevet som arrayer, toppen først.</p>" +
+          tabell("Innsettingene ett tall om gangen", ["x", "Settes inn i", "Balance", "Q.small", "Q.large", "Median"], [
+            ["4", "Q.small (tom)", "i orden", "4", "tom", "4"],
+            ["1", "Q.small (1 &lt; 4)", "2 mot 0: 4 flyttes til Q.large", "1", "4", "1"],
+            ["8", "Q.large (8 ≥ 1)", "1 mot 2: 4 flyttes til Q.small", "4, 1", "8", "4"],
+            ["3", "Q.small (3 &lt; 4)", "3 mot 1: 4 flyttes til Q.large", "3, 1", "4, 8", "3"],
+            ["2", "Q.small (2 &lt; 3)", "3 mot 2: i orden", "3, 1, 2", "4, 8", "3"]
+          ]) +
+          "<p>Så tre kall på removeMedian, som i (a):</p>" +
+          tabell("Tre kall på removeMedian", ["Kall", "RemoveMax(Q.small)", "Balance", "Q.small", "Q.large"], [
+            ["1", "3", "2 mot 2: i orden", "2, 1", "4, 8"],
+            ["2", "2", "1 mot 2: 4 flyttes til Q.small", "4, 1", "8"],
+            ["3", "4", "1 mot 1: i orden", "1", "8"]
+          ]),
         kode: combo([IN.algos.medianInsert, IN.algos.medianBalance, IN.algos.removeMedian].filter(Boolean)),
-        etter: "<p class=\"small muted\">Begge invariantene holder etter hver operasjon: alt i Q.small er ≤ alt i Q.large, og |Q.small| − |Q.large| er 0 eller 1. Ved et partall antall er toppen av Q.small da den minste av de to midterste, slik oppgaven krever.</p>",
-        poeng: ["to heaper, en max-heap og en min-heap: den beste løsningen (opptil 6p)", "en forklaring som er god nok til at man kan implementere den"]
+        etter: "<p class=\"small muted\">Begge invariantene holder etter hver operasjon: alt i Q.small er ≤ alt i Q.large, og |Q.small| − |Q.large| er 0 eller 1. Ved et partall antall er toppen av Q.small da den minste av de to midterste, slik oppgaven krever.</p>" + felle([
+          "Å sortere ved behov, altså legge elementene i en liste og sortere når removeMedian kalles. Det gir maksimalt 2 poeng.",
+          "Å sette inn sortert i en liste. Innsetting blir lineær, og det gir maksimalt 4 poeng.",
+          "Å glemme Balance etter removeMedian. Etter kall 2 i eksempelet har Q.small 1 element og Q.large 2, og uten flytting ville toppen av Q.small vært 1, ikke medianen 4.",
+          "Å forklare for tynt. Sensor gir full uttelling bare når forklaringen er så dekkende at man kan implementere algoritmene ut fra den."
+        ]),
+        poeng: ["to heaper, en max-heap og en min-heap: den beste løsningen (opptil 6p)", "en forklaring som er god nok til at man kan implementere den"],
+        hvorfor: {
+          eli5: "<p>Nytt tall: legg det i bunken det hører til, og flytt øverste tall fra den ene bunken til den andre hvis bunkene blir skjeve. Ta medianen: ta øverste i bunken med små tall, og jevn ut bunkene igjen.</p>",
+          normal: "<p>Sensor kaller to heaper «Den beste løsningen (vi har funnet)», og gir opptil 6 poeng for den. Svaret beskriver alle tre prosedyrene så nøye at de kan implementeres, og tabellene viser at de gir riktig median.</p>",
+          teknisk: "<p>insert bevarer ordningen fordi x havner i Q.small bare når x &lt; maks(Q.small), og ellers i Q.large. Balance flytter et toppelement, så ordningen holder fortsatt, og etter én flytting er størrelsesforskjellen igjen 0 eller 1. removeMedian endrer forskjellen med 1, så én flytting er alltid nok.</p>"
+        }
       },
       {
         del: "(d)",
-        tekst: "<p>Begge er <b>O(log n)</b>. insert gjør én heap-innsetting, og Balance gjør høyst én flytting (ett uttak og én innsetting). removeMedian gjør ett RemoveMax og én Balance. Hver heap-operasjon er O(log n), og det er et konstant antall av dem.</p>",
-        kjoretid: "insert O(log n), removeMedian O(log n)",
-        poeng: ["insert O(log n) (1p)", "removeMedian O(log n) (1p)"]
+        tekst: hoved("Hver operasjon gjør et fast antall heap-operasjoner, og hver heap-operasjon er O(log n).") +
+          "<ul><li><b>insert:</b> én Peek, O(1), og én heap-innsetting, O(log n). Balance gjør høyst én flytting: ett uttak og én innsetting, O(log n) hver.</li>" +
+          "<li><b>removeMedian:</b> én RemoveMax, O(log n), og én Balance, O(log n).</li></ul>" +
+          "<p>Hver heap har høyst n elementer, så høyden er O(log n).</p>",
+        etter: kt("insert O(log n), removeMedian O(log n), fordi begge gjør et konstant antall heap-operasjoner à O(log n)") + felle([
+          "Å si O(1) for removeMedian fordi medianen ligger på toppen. Å se på toppen er O(1), men å fjerne den krever RemoveMax, som er O(log n).",
+          "Å oppgi kjøretiden til en annen løsning enn den du beskrev i (c). Oppgaven spør «Basert på forklaringen din i (c)»."
+        ]),
+        poeng: ["insert O(log n) (1p)", "removeMedian O(log n) (1p)"],
+        hvorfor: {
+          eli5: "<p>Hver gang gjør du bare noen få ting med bunkene, og hver av dem går fort, fordi en heap er et lavt tre.</p>",
+          normal: "<p>Sensor gir 1 poeng per prosedyre. Svaret oppgir O(log n) for begge og teller hvilke heap-operasjoner som skjer.</p>",
+          teknisk: "<p>En binær heap med m elementer har høyde ⌊log m⌋, og Insert og RemoveMax/RemoveMin bobler langs én sti. Med m ≤ n og høyst tre slike operasjoner per kall blir begge O(log n).</p>"
+        }
       },
       {
         del: "(e)",
-        tekst: "<p>Den første medianen blir roten. Hver ny median er enten mindre enn alle som er satt inn før, eller større enn alle. " +
-          "Derfor havner den alltid lengst ute til venstre eller lengst ute til høyre. I venstre subtre av roten har alle nodene bare venstre barn, og i høyre subtre har alle nodene bare høyre barn. Treet får form som en «Λ».</p>",
+        tekst: hoved("Hver ny median er enten mindre enn alle som er tatt ut før, eller større enn alle. Da havner den alltid ytterst til venstre eller ytterst til høyre i søketreet.") +
+          "<p><b>Hvorfor:</b> vi tar alltid ut det midterste. Derfor er elementene som er tatt ut, alltid et sammenhengende stykke i midten av den sorterte rekkefølgen. Neste median ligger rett ved siden av det stykket, enten rett under eller rett over.</p>" +
+          "<p>Den første medianen blir roten. I venstre subtre av roten har alle nodene bare venstre barn, og i høyre subtre har alle nodene bare høyre barn. Treet får form som en «Λ».</p>" +
+          "<p><b>Eksempel:</b> 4, 1, 8, 3, 2 gir medianene 3, 2, 4, 1, 8. 3 blir roten. 2 er mindre enn 3 og blir venstre barn. 4 er større og blir høyre barn. 1 er mindre enn alle og havner under 2 til venstre. 8 er større enn alle og havner under 4 til høyre.</p>",
         fig: { cap: "Eksempel: 4, 1, 8, 3, 2 gir medianene 3, 2, 4, 1, 8. Her er de satt inn i et søketre i den rekkefølgen.",
-          draw: function (h) { if (IN.vizTree) IN.vizTree(h, { tree: bstTree([3, 2, 4, 1, 8], "e") }, { ariaLabel: "Søketre med 3 i roten, 2 og 1 som en kjede til venstre, 4 og 8 som en kjede til høyre" }); } },
-        poeng: ["at venstre subtre bare har venstre barn og høyre subtre bare høyre barn (2p)"]
+          draw: function (h) {
+            var fig = h.parentNode;
+            if (!IN.vizTree) { if (fig) fig.hidden = true; return; }
+            IN.vizTree(h, { tree: bstTree([3, 2, 4, 1, 8], "e") }, { ariaLabel: "Søketre med 3 i roten, 2 og 1 som en kjede til venstre, 4 og 8 som en kjede til høyre" });
+          } },
+        etter: "<p>Høyden blir omtrent n/2, så treet er langt fra balansert. Et søk i det er O(n) i verste tilfelle.</p>" + felle([
+          "Å si at treet blir balansert fordi roten er medianen. Bare roten ligger i midten. Resten blir to lange kjeder.",
+          "Å bare tegne et eksempel. Oppgaven ber om «Forklar kort», så si med ord at venstre subtre bare har venstre barn og høyre subtre bare høyre barn."
+        ]),
+        poeng: ["at venstre subtre bare har venstre barn og høyre subtre bare høyre barn (2p)"],
+        hvorfor: {
+          eli5: "<p>Hvert nytt tall er enten det minste eller det største hittil. Det minste går helt ned til venstre, det største helt ned til høyre. Da blir treet to lange armer fra toppen.</p>",
+          normal: "<p>Sensor gir 2 poeng for akkurat formen: bare venstre barn i venstre subtre og bare høyre barn i høyre subtre. Svaret sier det med ord, og forklarer hvorfor det blir slik.</p>",
+          teknisk: "<p>Etter k uttak er de uttatte elementene et sammenhengende intervall i sortert rekkefølge, med medianen av de gjenværende rett utenfor. Et nytt minimum blant nodene i et søketre blir venstre barn av forrige minimum, og et nytt maksimum blir høyre barn av forrige maksimum. Det gir to kjeder.</p>"
+        }
       }
     ],
-    hvorfor: {
-      eli5: "<p>Sensor vil se den raske løsningen med to bunker: én for den minste halvdelen og én for den største. Da ligger midten alltid på toppen av den første bunken, og alt går fort. Til slutt vil sensor se at du skjønner hvorfor treet i (e) blir så skjevt.</p>",
-      normal: "<p>Svaret bruker løsningen sensorveiledningen kaller den beste, med en max-heap og en min-heap. Den gir O(log n) på begge operasjonene. En sortert liste eller sortering ved behov kunne bare gitt 4 eller 2 av 6 poeng i (c).</p>",
-      teknisk: "<p>Invariantene max(Q.small) ≤ min(Q.large) og |Q.small| − |Q.large| ∈ {0, 1} gir medianen i roten av Q.small. Hver operasjon gjør O(1) heap-operasjoner à O(log n). I (e) gir removeMedian en rekkefølge der hvert nytt element er et nytt minimum eller maksimum blant dem som allerede er satt inn, og da blir søketreet to kjeder.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2024 7",
       deler: [
