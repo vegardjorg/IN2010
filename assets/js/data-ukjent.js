@@ -381,7 +381,7 @@
                      normal: "Medianen er det midterste elementet i sortert rekkefølge. Ved partall antall skal vi ta det minste av de to midterste. Det avgjør senere hvilken halvdel som får det ekstra elementet.",
                      teknisk: "Medianen er elementet med rang ⌈n/2⌉ (det minste av de to midterste ved partall). Strukturen må altså gi rask tilgang til nettopp denne rangen, også etter innsetting og uttak." } },
           { tag: "Byggeklosser og kjøretid", merk: ["pensum", "tid"],
-            tekst: "Du får bruke alt fra pensum, for eksempel heaper og AVL-trær. Teksten setter ikke noe tall på kjøretiden, men (d) spør etter den. I sensorveiledningen ga en løsning med O(log n) på begge operasjonene full uttelling, mens tregere løsninger ga færre poeng. Så O(log n) er målet." }
+            tekst: "Du får bruke alt fra pensum, for eksempel heaper og AVL-trær. Teksten setter ikke noe tall på kjøretiden, men (d) spør etter den. Sensorveiledningen kaller to heaper med logaritmisk tid på begge operasjonene den beste løsningen. En sortert lenket liste med midtpeker ga høyst 4 av 6 poeng på (c), og en usortert samling som sorteres ved behov høyst 2. Så O(log n) er målet." }
         ],
         struktur: "To heaper: <code>Q.small</code> er en max-heap med den nedre halvdelen, og <code>Q.large</code> er en min-heap med den øvre halvdelen.",
         valg: [
@@ -395,7 +395,7 @@
             punkt: "Vi holder <code>|Q.large| ≤ |Q.small| ≤ |Q.large| + 1</code>, og alt i <code>Q.small</code> er ≤ alt i <code>Q.large</code>. Da er toppen av <code>Q.small</code> alltid medianen.",
             tekst: "Den nedre halvdelen får ha ett element ekstra. Ved oddetall er det ekstra elementet medianen. Ved partall er toppen av <code>Q.small</code> det minste av de to midterste, akkurat som teksten krever." },
           { tag: "Hva med andre valg?", merk: ["tid"],
-            punkt: "Sortert lenket liste med midtpeker: insert O(n). Usortert samling som sorteres ved behov: O(n log n). Begge ga færre poeng.",
+            punkt: "Sortert lenket liste med midtpeker: insert O(n). Usortert samling som sorteres ved behov: O(n log n). Begge ga færre poeng (høyst 4 og høyst 2 av 6 på (c)).",
             tekst: "Det er lurt å nevne kort hvorfor du ikke valgte noe enklere. Da ser sensor at valget er bevisst." }
         ],
         plan: "Teksten nevner to operasjoner, og invarianten må rettes opp etter begge. Svaret får derfor tre prosedyrer: <code>MedianInsert</code>, en hjelpeprosedyre <code>Balance</code> og <code>RemoveMedian</code>.",
@@ -540,7 +540,7 @@
           { id: "kn", ref: "1 ≤ k ≤ n", type: "grense", kort: "1 ≤ k ≤ n" },
           { id: "ut", ref: "En liste med de k minste elementene fra A", type: "op", kort: "output" },
           { id: "krav2", ref: "O(n + k · log(n))", type: "krav", kort: "O(n + k log n)" },
-          { id: "krav1", ref: "O(n · log(k))", type: "krav", kort: "O(n log k)" }
+          { id: "krav1", ref: "O(n · log(k))", type: "krav", kort: "O(n log k)", alternativ: true }
         ],
         les: [
           { tag: "Les hele teksten først", merk: [],
@@ -596,7 +596,7 @@
             punkt: "O(n) + O(k log n) = <b>O(n + k log n)</b>, som er kravet i (c). Siden 1 ≤ k ≤ n, er dette også innenfor O(k · n) og O(n log n), så svaret oppfyller (a) og (b) også.",
             tekst: "Legg sammen leddene og sammenlign med kravet ord for ord." }
         ],
-        ferdig: "Ferdig svar: en min-heap av hele A, k uttak, og kjøretiden O(n + k log n). Alle merkene i teksten er dekket."
+        ferdig: "Ferdig svar: en min-heap av hele A, k uttak, og kjøretiden O(n + k log n). Alle merkene er dekket, bortsett fra alternativet O(n log k), som vi bare har nevnt."
       }
     ]
   };

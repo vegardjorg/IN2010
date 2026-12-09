@@ -10,14 +10,15 @@
      4. Skriv:    pseudokoden vokser linje for linje. Hver linje viser hvilke
                   merker i teksten den oppfyller, og merkene lyser opp.
      5. Kjøretid: begrunnelsen, med kodelinjene den bygger på markert.
-     6. Ferdig:   hele svaret, og alle merker er haket av.
+     6. Ferdig:   hele svaret, og merkene svaret dekker er haket av (ikke de som er merket alternativ).
    Stegene spilles med IN.stepPlayer (bare offentlig API).
 
    Bruk:  IN.tekstTilSvar(host, oppgaver, { start? }) → { player, velg(i) }
      oppgaver: liste med data (se IN.UKJENT.DESIGN i data-ukjent.js):
      { id, label, tittel, poeng?, kilde, tekst (html, ordrett),
        merker: [{ id, ref (eksakt delstreng av én tekstnode i teksten), nr? (forekomst, 0 = første),
-                  type: "krav" | "op" | "grense" | "hint", kort (kort navn på merket) }],
+                  type: "krav" | "op" | "grense" | "hint", kort (kort navn på merket),
+                  alternativ? (true: bare nevnt, ikke implementert, så det hakes ikke av i siste steg) }],
        les:   [{ tag, tekst, merk: [id] }],
        struktur: html (valget i én setning),
        valg:  [{ tag, tekst, punkt (html i valgboksen), merk: [id] }],
@@ -103,7 +104,7 @@
       etter.splitText(m.ref.length);
       var on = !!st.innf[m.id];
       var cls = "tts-m k-" + m.type + (on ? " is-on" : "") + (st.aktiv[m.id] ? " is-hit" : "") +
-                ((st.oppfylt[m.id] || st.ferdig) && on ? " is-done" : "");
+                ((st.oppfylt[m.id] || (st.ferdig && !m.alternativ)) && on ? " is-done" : "");
       var mk = el("mark", { class: cls, "data-m": m.id });
       if (on) mk.appendChild(el("sup", { class: "tts-n", "aria-hidden": "true", text: String(mi[m.id].nr) }));
       mk.appendChild(document.createTextNode(m.ref));

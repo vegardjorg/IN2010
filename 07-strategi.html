@@ -979,6 +979,7 @@
       if (IN.tekstTilSvar && UK.DESIGN) {
         var tm = /(?:#|&)tts=([a-z0-9_-]+)/i.exec(location.hash || "");
         tts = IN.tekstTilSvar("#tekst-til-svar", UK.DESIGN, { start: tm ? Math.max(0, designIdx(tm[1])) : 0 });
+        if (tm) setTimeout(function () { var sec = qs("#ukjent-design"); if (sec) sec.scrollIntoView({ block: "start" }); }, 300);
       }
 
       var btnHost = qs("#ukjent-btns");
