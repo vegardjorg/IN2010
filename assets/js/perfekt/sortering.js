@@ -65,29 +65,96 @@
   };
 
   /* ---------- H2024 3 · Etymologisk ordliste (10 poeng) ---------- */
+  // Byggeklosser for forklaringene: hovedidé først, så steg, så kjøretid og feller (samme mønster som H2025-svarene)
+  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
+  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
+  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
+  // Tabell med overskriftsrad og rader, i en rulleboks så den ikke sprenger smale skjermer
+  function tabell(aria, hode, rader) {
+    return '<div class="gr-pf-tab"><table class="et-tab" aria-label="' + aria + '"><tr>' + hode.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>" +
+      rader.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>";
+  }
+  // Eksempelet: sju ord i alfabetisk rekkefølge, tre kategorier (samme som steg-demoen i kortet)
+  var ETY = [["arm", 0], ["banan", 1], ["fiolin", 2], ["hals", 0], ["kanel", 1], ["sonate", 2], ["tå", 0]];
+  var ETY_KAT = ["Kropp", "Mat", "Musikk"];
+  // To tilstander med viz-buckets.js: etter fordelingen og etter samlingen. Uten viz-buckets.js skjules figuren.
+  var etyFig = {
+    cap: "Sju ord i tre kategorier. Øverst: alle ordene er lagt bakerst i bøtta si, og hver bøtte er fortsatt alfabetisk. Nederst: bøttene er tømt tilbake i A, Kropp først, så Mat og Musikk",
+    draw: function (h) {
+      var fig = h.parentNode;
+      if (!IN.vizBuckets) { if (fig) fig.hidden = true; return; }
+      h.setAttribute("role", "group");
+      h.setAttribute("aria-label", "EtymologySort på arm, banan, fiolin, hals, kanel, sonate, tå. Bøttene blir Kropp: arm, hals, tå. Mat: banan, kanel. Musikk: fiolin, sonate. Resultatet er arm, hals, tå, banan, kanel, fiolin, sonate.");
+      var A = ETY.map(function (p) { return { v: p[0], key: p[1] }; });
+      var B = ETY_KAT.map(function (_, k) { return A.filter(function (it) { return it.key === k; }); });
+      var ut = [].concat.apply([], B), alle = A.map(function (_, i) { return i; });
+      [["Etter fordelingen", { A: A, B: B, labels: ETY_KAT, done: alle }],
+       ["Etter samlingen", { A: ut, B: [], labels: ETY_KAT, written: alle }, true]].forEach(function (x) {
+        h.appendChild(IN.el("p", { class: "small muted", style: "margin:.4rem 0 .2rem", text: x[0] }));
+        var d = IN.el("div"); h.appendChild(d);
+        IN.vizBuckets(d, x[1], { compact: true });
+        // Etter samlingen er bøttene tomme: vis bare arrayet
+        var soner = d.querySelectorAll(".bk-zone");
+        if (x[2] && soner.length > 1) soner[1].parentNode.removeChild(soner[1]);
+      });
+    }
+  };
   IN.PERFEKT["H2024-3"] = {
     type: "eksamen",
+    intro: "<p><b>Eksempel i begge deloppgavene:</b> A = arm, banan, fiolin, hals, kanel, sonate, tå (alfabetisk). Kategoriene er Kropp (arm, hals, tå), Mat (banan, kanel) og Musikk (fiolin, sonate).</p>",
     svar: [
       {
         del: "(a)",
-        tekst: "<p>Dette er bøttesortering med én bøtte per kategori. Vi går gjennom A i alfabetisk rekkefølge og legger hvert ordobjekt <b>bakerst</b> i bøtta til kategorien sin. Så går vi gjennom kategoriene i fast rekkefølge og skriver ordene tilbake i A, forfra i hver bøtte.</p>" +
-          "<p><b>Stabil:</b> innenfor en bøtte ligger ordene i den rekkefølgen de ble lagt inn, altså alfabetisk. <b>Kjøretid O(n):</b> fordelingen er O(n), og samlingen er O(N + n). Siden N &lt; 100 er en konstant, blir det O(n). Ingen sorteringsalgoritme kalles.</p>",
+        tekst: hoved("Få kategorier betyr bøttesortering: én bøtte per kategori. Ordene legges <b>bakerst</b> i bøtta og tas ut <b>forfra</b>, så de holder seg alfabetiske innen hver kategori.") +
+          "<p><b>Steg for steg</b> (samme rekkefølge som koden under):</p><ol>" +
+          "<li>Lag én tom bøtte per kategori, med kategoriene i sortert rekkefølge.</li>" +
+          "<li>Gå gjennom A fra venstre, altså i alfabetisk rekkefølge, og legg hvert ordobjekt bakerst i bøtta til kategorien sin.</li>" +
+          "<li>Gå gjennom bøttene i kategoriens rekkefølge og skriv ordene tilbake i A, forfra i hver bøtte.</li></ol>" +
+          "<p><b>Hvorfor den er stabil:</b> innenfor en bøtte ligger ordene i den rekkefølgen de ble lagt inn. Siden A var alfabetisk, er hver bøtte alfabetisk. Ingen sorteringsalgoritme kalles.</p>" +
+          "<p><b>Eksempel:</b> bøttene blir Kropp: arm, hals, tå. Mat: banan, kanel. Musikk: fiolin, sonate. Tømt tilbake gir det A = arm, hals, tå, banan, kanel, fiolin, sonate.</p>",
         kode: "etymologySort",
-        kjoretid: "O(N + n) = O(n)",
-        poeng: ["bøttesortering tilpasset oppgaven (6p)", "en annen stabil O(n log n)-sortering gir opptil 4p, og 1p trekkes hvis den ikke er stabil", "en O(n²)-sortering gir opptil 2p"]
+        fig: etyFig,
+        etter: kt("O(N + n) = O(n). Fordelingen går gjennom de n ordene én gang, og samlingen går gjennom de N bøttene og skriver hvert ord tilbake én gang. Siden N &lt; 100 er en konstant, er det O(n)") + felle([
+          "Å kalle en sorteringsalgoritme. Oppgaven sier rett ut: «Prosedyren skal ikke inneholde kall på sorteringsalgoritmer.» (Eksamen IN2010 H2024, oppgave 3 (a))",
+          "Å miste stabiliteten, for eksempel ved å ta ordene ut bakfra. Da kommer Kropp ut som tå, hals, arm. Sensor trekker 1 poeng dersom algoritmen ikke er stabil, og (b) virker ikke lenger.",
+          "Å skrive en sammenligningsbasert sortering på category. Selv en stabil sortering i O(n log n) gir høyst 4 poeng, og en i O(n²) høyst 2. Bøttesortering gir 6.",
+          "Å gå gjennom bøttene i den rekkefølgen kategoriene dukket opp første gang i A. Da er ikke kategoriene nødvendigvis sortert. Bøttene må leses ut i kategoriens rekkefølge."
+        ]),
+        poeng: ["bøttesortering tilpasset oppgaven (6p)", "en annen stabil O(n log n)-sortering gir opptil 4p, og 1p trekkes hvis den ikke er stabil", "en O(n²)-sortering gir opptil 2p"],
+        hvorfor: {
+          eli5: "<p>Ordene ligger i alfabetisk rekkefølge. Du legger dem i én kasse per tema, alltid bakerst i kassa. Da ligger ordene i hver kasse fortsatt alfabetisk, og du tømmer kassene tilbake én etter én.</p>",
+          normal: "<p>Sensor sier oppgaven «løses best med bucket sort», og gir 6 poeng for en rimelig tilpasning. Svaret er nettopp det, og sier både hvorfor det er lineært (N &lt; 100 bøtter) og hvorfor det er stabilt (bakerst inn, forfra ut).</p>",
+          teknisk: "<p>Bøttesortering er O(N + n), og her er N en konstant. Stabiliteten gjør at den gamle ordningen, alfabetisk, overlever som sekundær nøkkel innen hver kategori. Det er akkurat den egenskapen (b) bygger på.</p>"
+        }
       },
       {
         del: "(b)",
-        tekst: "<p><b>Binærsøk, O(log n).</b> Fordi sorteringen i (a) er stabil, er ordene fortsatt alfabetiske innenfor hver kategori. Slå opp <span class=\"mono\">[low, high] = K[v.category]</span> og binærsøk etter <span class=\"mono\">v.string</span> i A[low..high], i stedet for å starte med low = 0 og high = n − 1. Finner vi ordet, finnes v i A.</p>",
-        kjoretid: "O(log n)",
-        poeng: ["binærsøk i intervallet fra K med O(log n) (4p)", "en lineær løsning gir 2p"]
+        tekst: hoved("Etter (a) er hver kategori et sammenhengende, alfabetisk stykke av A. Da kan vi binærsøke etter ordet, men bare inne i stykket K[v.category].") +
+          "<p><b>Steg for steg:</b></p><ol>" +
+          "<li>Slå opp <span class=\"mono\">[low, high] = K[v.category]</span>.</li>" +
+          "<li>Kjør binærsøk etter <span class=\"mono\">v.string</span> i A[low..high], i stedet for å starte med low = 0 og high = n − 1.</li>" +
+          "<li>Finner binærsøket ordet, finnes v i A. Blir low større enn high, finnes det ikke.</li></ol>" +
+          "<p><b>Eksempel:</b> A = arm, hals, tå, banan, kanel, fiolin, sonate (plass 0 til 6), og K[Kropp] = [0, 2].</p>" +
+          tabell("Binærsøk i kategorien Kropp", ["Søk etter", "low, high", "Midten", "Hva skjer"], [
+            ["tå", "0, 2", "1: hals", "tå kommer etter hals: low ← 2"],
+            ["tå", "2, 2", "2: tå", "funnet"],
+            ["fot", "0, 2", "1: hals", "fot kommer før hals: high ← 0"],
+            ["fot", "0, 0", "0: arm", "fot kommer etter arm: low ← 1"],
+            ["fot", "1, 0", "", "low &gt; high: finnes ikke"]
+          ]),
+        etter: kt("O(log n). Oppslaget i K tar konstant tid, siden det er færre enn 100 kategorier. Stykket har høyst n ord, og binærsøket halverer det i hver runde") + felle([
+          "Å søke lineært gjennom stykket eller hele A. Det gir 2 av 4 poeng.",
+          "Å binærsøke etter v.string i hele A. A er ikke alfabetisk som helhet (tå står foran banan), så søket kan gå feil vei. Søk bare i stykket fra K.",
+          "Å glemme å si hvorfor binærsøk er lov. Det er stabiliteten fra (a) som gjør stykket alfabetisk. Si det."
+        ]),
+        poeng: ["binærsøk i intervallet fra K med O(log n) (4p)", "en lineær løsning gir 2p"],
+        hvorfor: {
+          eli5: "<p>Du går rett til riktig tema, og slår opp ordet ved å bla på midten, slik som i en ordbok.</p>",
+          normal: "<p>Sensor vil ha binærsøk i O(log n) med low og high fra K[v.category]. Svaret har alle tre delene, og knytter det til stabiliteten fra (a). Lineært søk ville bare gitt 2 poeng.</p>",
+          teknisk: "<p>Binærsøk krever at området er sortert på nøkkelen vi søker etter. A[low..high] er sortert på string fordi (a) er stabil og A var sortert på string før. Området har høyst n elementer, så O(log n).</p>"
+        }
       }
     ],
-    hvorfor: {
-      eli5: "<p>Ordene ligger i alfabetisk rekkefølge. Vi legger dem i én kasse per tema, alltid bakerst i kassa. Da ligger ordene i hver kasse fortsatt i alfabetisk rekkefølge, og vi tømmer kassene tilbake én etter én. Etterpå kan vi slå opp et ord ved å gå rett til temaet og bla på midten, slik som i en ordbok.</p>",
-      normal: "<p>(a) er bøttesortering, som er det sensor ber om for 6 poeng: lineær tid fordi antall bøtter er en konstant, og stabil fordi vi legger bakerst og tar ut forfra. (b) bygger på (a): stabiliteten gjør hvert kategoriintervall alfabetisk, og da kan vi binærsøke i intervallet fra K. Lineært søk gir bare 2 av 4 poeng.</p>",
-      teknisk: "<p>Bøttesortering er O(N + n), og her er N &lt; 100 en konstant. Det er kjernen i (a). Stabiliteten er ikke pynt: den gjør at alfabetisk orden overlever som sekundær nøkkel, og det er akkurat den egenskapen (b) trenger. Binærsøket starter med low og high fra K[v.category] og halverer et intervall som høyst har n elementer, altså O(log n).</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2024 3",
       deler: [
