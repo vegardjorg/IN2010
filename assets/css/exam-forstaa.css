@@ -1,0 +1,19 @@
+/* ============================================================
+   IN2010 guide · exam-forstaa.css
+   «Hva oppgaven tester» øverst i Løsning-fanen (assets/js/exam-forstaa.js).
+   ============================================================ */
+.et-forstaa {
+  margin: 0 0 1rem; padding: .6rem .8rem;
+  border-radius: var(--radius-md, 6px);
+  background: var(--color-surface-container-low);
+  border-left: 3px solid var(--color-primary);
+  overflow-wrap: anywhere;
+}
+.et-pane > .et-forstaa > .et-h.et-forstaa-h { margin: 0 0 .3rem; }
+.et-forstaa-liste { margin: 0; padding-left: 1.15rem; }
+.et-forstaa-liste > li { margin: .25rem 0; line-height: 1.5; }
+.et-forstaa-liste > li > b:first-child { font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .et-forstaa { padding: .5rem .6rem; }
+  .et-forstaa-liste { padding-left: 1rem; }
+}
