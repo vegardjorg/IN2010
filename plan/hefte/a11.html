@@ -1,0 +1,57 @@
+<h2 id="k-sortering"><span class="nr">11</span>Sortering: velg algoritme, stabil og in-place</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Når du skal velge sorteringsalgoritme til en del av en løsning, avgjøre om en sortering var stabil, eller plassere en ukjent algoritme.</p>
+<p><span class="ord">«stabilt sorterer»</span><span class="ord">«Var sorteringen stabil?»</span><span class="ord">«Prosedyren skal ikke inneholde kall på sorteringsalgoritmer»</span><span class="ord">«ingen er eldre enn 100 år»</span></p>
+<p class="har">Har vært gitt: Stabilitet H2021 (3 p), Litt sortering H2021 (10 p, sant/usant), Gnome sort H2023, Etymologisk ordliste H2024 (10 p), Finn k minste H2025.</p>
+</div>
+<i class="sk" data-k="stabil"></i><i class="sk" data-k="in-place"></i><i class="sk" data-k="Bucket sort"></i><i class="sk" data-k="Merge sort"></i><i class="sk" data-k="Quicksort"></i><i class="sk" data-k="Radix sort"></i><i class="sk" data-k="Insertion sort"></i>
+<h4>Grunnformat: tabellen du må kunne</h4>
+<table class="mini" style="width:100%">
+<tr><th style="width:17%">Algoritme</th><th style="width:12%">Beste</th><th style="width:16%">Verste</th><th style="width:8%">Stabil</th><th style="width:9%">In-place</th><th>Kjennetegn</th></tr>
+<tr><td>Bubble sort</td><td>O(n²)</td><td>O(n²)</td><td>ja</td><td>ja</td><td>bytter naboer; største bobler bakerst</td></tr>
+<tr><td>Selection sort</td><td>O(n²)</td><td>O(n²)</td><td>nei</td><td>ja</td><td>finn minste, bytt den fram (langt bytte)</td></tr>
+<tr><td>Insertion sort</td><td>O(n)</td><td>O(n²)</td><td>ja</td><td>ja</td><td>flytt hvert element bakover til det står riktig</td></tr>
+<tr><td>Merge sort</td><td>O(n log n)</td><td>O(n log n)</td><td>ja</td><td>nei</td><td>del i to, flett; trenger hjelpearray</td></tr>
+<tr><td>Heapsort</td><td>O(n log n)</td><td>O(n log n)</td><td>nei</td><td>ja</td><td>max-heap, største bakerst</td></tr>
+<tr><td>Quicksort</td><td>O(n log n)</td><td>O(n²)</td><td>nei</td><td>ja</td><td>pivot; rask i praksis, dårlig pivot gir O(n²)</td></tr>
+<tr><td>Bucket sort</td><td>O(n + N)</td><td>O(n + N)</td><td>ja</td><td>nei</td><td>N mulige nøkler; sammenligner aldri</td></tr>
+<tr><td>Radix sort</td><td>O(d(n + N))</td><td>O(d(n + N))</td><td>ja</td><td>nei</td><td>Bucket sort per siffer, minst viktige først</td></tr>
+</table>
+<p class="liten"><b>Stabil:</b> like nøkler beholder rekkefølgen de hadde før sorteringen. <b>In-place:</b> bare O(1) ekstra plass utover input-arrayet (bøtter og hjelpearray teller). Ingen sammenligningsbasert sortering slår O(n log n) i verste fall.</p>
+<h4>Fremgangsmåte: velg sortering</h4>
+<ol class="oppskrift">
+<li>Er nøklene fra et lite, kjent sett (kategorier, alder under 100, siffer)? Bruk Bucket sort, eventuelt Radix sort. Lineært.</li>
+<li>Må den være stabil (det står «stabilt», eller dataene er sortert på noe annet fra før)? Merge sort.</li>
+<li>Må den være in-place og garantert O(n log n)? Heapsort.</li>
+<li>Quicksort godtas, men si at den er O(n²) i verste fall.</li>
+</ol>
+<h4>Gjennomregnet eksempel 1: Stabilitet, H2021 (3 p)</h4>
+<div class="oppg"><p><q data-k="in2010-h2021-eksamen">Anta videre at personobjektene som ligger på A[3] og A[42] begge er 22 år gamle.</q> Etter sortering etter alder ligger A[3] på A[9] og A[42] på A[7]. (a) Var sorteringen stabil? (b) Alderen til A[8]? (c) Ingen er eldre enn 100: hvilken algoritme? <span class="kilde">Eksamen IN2010 H2021, Stabilitet.</span></p></div>
+<p class="liten">(a) <b>Nei:</b> A[3] lå før A[42], men havnet etter (9 &gt; 7). (b) <b>22:</b> A[8] ligger mellom to 22-åringer i et sortert array. (c) <b>Bucket sort</b>, med én bøtte per alder 0 til 100: O(n + 101) = O(n).</p>
+<h4>Gjennomregnet eksempel 2: Etymologisk ordliste, H2024 (a)</h4>
+<div class="grunn">
+<div><pre class="pk">Procedure EtymologySort(A)
+  B ← ordered dictionary, empty list as default
+  for i ← 0 to n − 1 do
+    append A[i] to B[A[i].category]
+  j ← 0
+  for k in keys of B do
+    for x in B[k] do
+      A[j] ← x
+      j ← j + 1
+  return A</pre>
+<p class="kilde">Etter sensorveiledningen IN2010 H2024.</p></div>
+<div><p class="liten">A er alfabetisk fra før, og skal sorteres etter kategori (N &lt; 100) uten å kalle en sorteringsalgoritme. Bucket sort: én bøtte per kategori. Ordene legges i bøttene i rekkefølge, så de forblir alfabetiske innen hver kategori. Det er stabiliteten som gir dette. O(n + N).</p></div>
+</div>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2024): <q data-k="in2010-h2024-sensorveiledning">En annen stabil sorteringsalgoritme i O(n · log(n)) gir opptil 4 poeng. Det trekkes 1 poeng dersom algoritmen ikke er stabil.</q> Og H2023: <q data-k="in2010-h2023-sensorveiledning">Bucket- og Radix sort kan ikke brukes her, siden alt vi vet om elementene er at de er sammenlignbare.</q> <span class="kilde">Sensorveiledning IN2010 H2024, Etymologisk ordliste (a), og H2023, Finn duplikat.</span></div>
+<ul class="liten">
+<li>Velge Bucket sort når nøklene bare kan sammenlignes (vilkårlige tall eller strenger).</li>
+<li>Kalle Heapsort, Quicksort eller Selection sort stabil.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Nøklene er fra et kjent sett med <span class="blank"></span> verdier, så jeg bruker Bucket sort med én bøtte per verdi: O(n + N). Den er stabil fordi elementene legges i bøttene i den rekkefølgen de står.»</p>
+<p class="s">«Sorteringen var ikke stabil: <span class="blank"></span> og <span class="blank"></span> har lik nøkkel, men har byttet rekkefølge.»</p>
+</div>
+<p class="se">oppslag 3 (Gnome sort), 6 (Heapsort), 4 (designoppgaver).</p>

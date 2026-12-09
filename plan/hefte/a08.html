@@ -1,0 +1,66 @@
+<h2 id="k-chaining"><span class="nr">8</span>Hashing: Separate chaining</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Oppgaven gir nøkkel-verdi-par som skal inn i et array av bøtter (lister). Du skriver hva som ligger i hver bøtte, skisserer innsetting med pseudokode og redegjør for kjøretiden.</p>
+<p><span class="ord">«Bruk separate chaining til å sette inn …»</span><span class="ord">«hver linje på formen i : (k1, v1), (k2, v2), …»</span><span class="ord">«Du trenger ikke ta høyde for rehashing»</span></p>
+<p class="har">Har vært gitt: Separate chaining H2025 (10 p). Load factor og rehash i H2024 5b.</p>
+</div>
+<i class="sk" data-k="Separate chaining"></i><i class="sk" data-k="hashing"></i><i class="sk" data-k="bøtte"></i><i class="sk" data-k="forventet O(1)"></i>
+<h4>Grunnformat</h4>
+<div class="grunn">
+<div><pre class="pk">Procedure SeparateChainingInsert(A, k, v)
+  i ← h(k, N)
+  B ← A[i]
+  if B = null then
+    A[i] ← a list containing (k, v)
+    return A
+  for j ← 0 to |B| − 1 do
+    if key of B[j] is k then
+      B[j] ← (k, v)   <span class="c">// overskriv</span>
+      return A
+  append (k, v) to B
+  return A</pre>
+<p class="kilde">Etter sensorveiledningen IN2010 H2025, Separate chaining (b).</p></div>
+<div><p class="liten">Hver plass i arrayet er en <b>bøtte</b>: en liste med alle par som hasher dit. Kollisjoner er ufarlige, paret legges bare bakerst i lista. Men nøkkelen kan finnes fra før, så lista må sjekkes først.</p>
+<p class="liten"><b>Load factor</b> n/N kan bli større enn 1, fordi en bøtte kan ha mange par. Rehash holder den under en konstant.</p>
+<table class="mini" style="width:100%">
+<tr><th></th><th>Separate chaining</th><th>Linear probing</th></tr>
+<tr><td>par ligger</td><td>i lister</td><td>i arrayet</td></tr>
+<tr><td>Load factor</td><td>kan bli &gt; 1</td><td>høyst 1</td></tr>
+<tr><td>sletting</td><td>fjern fra lista</td><td>tett hullet eller merk</td></tr>
+</table></div>
+</div>
+<div class="grense"><code>for j ← 0 to |B| − 1</code>: lista har |B| elementer på indeks 0 til |B| − 1. Er nøkkelen ikke funnet etter siste indeks, finnes den ikke, og først da legges paret til bakerst.</div>
+<h4>Gjennomregnet eksempel: H2025 (a), N = 10</h4>
+<p class="liten">Sett inn (21, a), (54, b), (82, c), (10, d), (20, e), (44, f), (10, g) med h(k, 10) = k mod 10.</p>
+<div class="grunn">
+<div><table class="spor" style="width:100%">
+<tr><th>Par</th><th>Bøtte</th><th>Hva skjer</th></tr>
+<tr><td>(21, a)</td><td>1</td><td>ny liste</td></tr>
+<tr><td>(54, b)</td><td>4</td><td>ny liste</td></tr>
+<tr><td>(82, c)</td><td>2</td><td>ny liste</td></tr>
+<tr><td>(10, d)</td><td>0</td><td>ny liste</td></tr>
+<tr><td>(20, e)</td><td>0</td><td>20 ≠ 10, legg bakerst</td></tr>
+<tr><td>(44, f)</td><td>4</td><td>44 ≠ 54, legg bakerst</td></tr>
+<tr><td>(10, g)</td><td>0</td><td>10 finnes: overskriv d med g</td></tr>
+</table></div>
+<div><pre class="tre">0 : (10, g), (20, e)
+1 : (21, a)
+2 : (82, c)
+3 :
+4 : (54, b), (44, f)
+5 til 9 : tomme</pre>
+<p class="liten">(10, g) havner <em>først</em> i bøtte 0, fordi den erstatter (10, d) der den sto.</p></div>
+</div>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor trekker</b> (ordrett, H2025): <q data-k="in2010-h2025-sensorveiledning">Det trekkes 1.5 poeng for å ikke overskrive en lik nøkkel med ny verdi.</q> (a) og <q data-k="in2010-h2025-sensorveiledning">Det trekkes 1 poeng dersom det ikke kommer klart frem hvordan bøttene initialiseres.</q> (b). For kjøretiden (c), 2 poeng: <q data-k="in2010-h2025-sensorveiledning">1 poeng for kun verste tilfelle.</q> <q data-k="in2010-h2025-sensorveiledning">1 poeng for kun forventet kjøretidskompleksitet.</q> <span class="kilde">Sensorveiledning IN2010 H2025, Separate chaining.</span></div>
+<ul class="liten">
+<li>Legge (10, g) til bakerst i stedet for å overskrive. Da har bøtta to verdier for samme nøkkel.</li>
+<li>Glemme tilfellet der bøtta er null (ikke opprettet ennå).</li>
+<li>Oppgi bare O(1) eller bare O(n). Begge hører med: forventet og verste.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Vi regner ut i = h(k, N). Finnes ingen bøtte på A[i], lager vi en ny liste med (k, v). Ellers går vi gjennom bøtta: finnes k, overskrives verdien, og ellers legges (k, v) bakerst.»</p>
+<p class="s">«I verste fall hasher alle n nøklene til samme bøtte, og innsetting er O(n). Med en god hashfunksjon og tilstrekkelig lav Load factor er bøttene begrenset av en konstant, så innsetting er forventet O(1).»</p>
+</div>
+<p class="se">oppslag 7 (Linear probing), 4 (hashmap i designoppgaver).</p>

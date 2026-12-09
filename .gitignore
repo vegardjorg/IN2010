@@ -5,6 +5,9 @@
 # ---------------------------------------------------------------
 kilder/
 *.pdf
+# Unntak: egne PDF-er bygget av plan/hefte/bygg.py («Står du fast?»-heftet)
+!assets/staar-du-fast.pdf
+!assets/staar-du-fast-tosidig.pdf
 
 # Claude Code-verktøy og lokale sesjonsnotater
 .claude/
@@ -12,7 +15,9 @@ kilder/
 # Internt arbeidsmateriale – IKKE publisert (kildegjennomganger, eksamensbank
 # under arbeid/ikke korrekturlest, komponent- og planskisser, symboldatabank).
 # Løftes selektivt inn i selve nettstedet (assets/) når innholdet er korrekturlest.
-plan/
+plan/*
+# Unntak: byggekilden til «Står du fast?»-heftet (assets/staar-du-fast*.pdf)
+!plan/hefte/
 
 # Dokumentasjon/planer i rota trengs ikke for at siden skal kjøre (README, BYGGEGUIDE, PLAN …)
 /*.md

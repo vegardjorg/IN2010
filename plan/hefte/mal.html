@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>IN2010: Står du fast? Øvingshefte med mønstrene du bør kunne før eksamen</title>
+<style>
+@page { size: A4; margin: 11mm 14mm 12mm 16mm;
+  @bottom-right { content: counter(page); font: 8.5pt Calibri, sans-serif; color: #555; }
+}
+@page forside { @bottom-left { content: "IN2010 Står du fast? · Oversikt"; font: 8.5pt Calibri, sans-serif; color: #555; }
+                @left-middle { content: ""; background: #888; width: 1.6mm; margin-right: 6mm; } }
+@page register { @bottom-left { content: "IN2010 Står du fast? · Stikkordregister"; font: 8.5pt Calibri, sans-serif; color: #555; }
+                @left-middle { content: ""; background: #888; width: 1.6mm; margin-right: 6mm; } }
+/*@PAGES@*/
+.forside { page: forside; } .register { page: register; break-before: page; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: Cambria, "Noto Serif", Georgia, serif; font-size: 10.5pt; line-height: 1.28; color: #111; background: #fff; margin: 0; }
+h1, h2, h3, h4 { font-family: Calibri, "Segoe UI", sans-serif; color: #2b5797; margin: 0; break-after: avoid; }
+h1 { font-size: 17pt; text-align: center; margin-bottom: 1mm; }
+.undertittel { text-align: center; font-family: Calibri, sans-serif; font-size: 11pt; color: #2b5797; margin: 0 0 2mm; }
+h2 { font-size: 14pt; margin: 3mm 0 1.5mm; }
+h3 { font-size: 12pt; margin: 3mm 0 1.2mm; }
+h4 { font-size: 10.5pt; margin: 2.2mm 0 0.8mm; }
+p { margin: 0 0 1.4mm; orphans: 2; widows: 2; }
+li { orphans: 2; widows: 2; }
+ul, ol { margin: 0 0 1.4mm; padding-left: 6mm; }
+li { margin: 0 0 0.4mm; }
+table { border-collapse: collapse; width: 100%; margin: 0.5mm 0 2mm; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+.oversikt { font-size: 8.8pt; line-height: 1.22; }
+.oversikt td, .oversikt th { padding: 0.4mm 1.3mm; }
+th, td { border: 0.6pt solid #999; padding: 0.7mm 1.5mm; vertical-align: top; text-align: left; }
+th { background: #e6ebf3; font-weight: bold; }
+td.n { text-align: center; white-space: nowrap; }
+pre, code { font-family: Consolas, "Courier New", monospace; }
+code { font-size: 9.2pt; }
+pre { font-size: 9pt; line-height: 1.25; background: #f2f2f2; padding: 1.5mm 2mm; margin: 0.5mm 0 2mm; white-space: pre-wrap; break-inside: avoid; }
+.keep { break-inside: avoid; }
+.ny { }
+.boks { border: 0.8pt solid #2b5797; background: #f5f8fc; padding: 1.5mm 2.5mm; margin: 1mm 0 2mm; break-inside: avoid; }
+.boks p:last-child { margin-bottom: 0; }
+.enkelt { font-size: 9pt; line-height: 1.2; border-left: 1.6mm solid #e3b341; background: #fdf8ea; padding: 0.5mm 2mm; margin: 0.3mm 0 1.2mm; break-inside: avoid; }
+.liten { font-size: 9pt; }
+.toc { columns: 2; column-gap: 8mm; font-size: 9.3pt; margin: 0 0 2mm; }
+.toc div { display: flex; break-inside: avoid; }
+.toc div span.t { flex: 1; border-bottom: 0.5pt dotted #aaa; margin-right: 1.5mm; }
+.toc div.d { font-weight: bold; margin-top: 0.8mm; }
+.toc div.s { margin-left: 4mm; }
+figure { margin: 1mm 0 2mm; break-inside: avoid; }
+figure img { display: block; }
+figcaption { font-style: italic; font-size: 9pt; }
+.mk { position: absolute; font-size: 1px; color: #fff; }
+.brk { break-before: page; }
+/* Tillegg for dette heftet, i samme formspråk som «Enkelt sagt»-boksen */
+.trekk { font-size: 9.3pt; line-height: 1.24; border-left: 1.6mm solid #c0392b; background: #fbefee; padding: 0.8mm 2mm; margin: 0.5mm 0 1.6mm; break-inside: avoid; }
+.lf { font-size: 9.3pt; line-height: 1.24; border-left: 1.6mm solid #8a8a8a; background: #f3f3f3; padding: 0.8mm 2mm; margin: 0.5mm 0 1.6mm; break-inside: avoid; }
+.trekk p:last-child, .lf p:last-child, .enkelt p:last-child { margin-bottom: 0; }
+.trekk ul, .lf ul { margin-bottom: 0.4mm; }
+.oppg { font-size: 9.5pt; border: 0.6pt solid #bbb; background: #fafafa; padding: 1mm 2.5mm; margin: 0.5mm 0 1.6mm; }
+.oppg p:last-child { margin-bottom: 0; }
+.kilde { font-size: 8.5pt; color: #555; font-style: italic; }
+.rax { font-family: Cambria, "Cambria Math", "Noto Serif", serif; font-size: 10.5pt; background: #f2f2f2; padding: 1.2mm 2.5mm; margin: 0.5mm 0 2mm; break-inside: avoid; line-height: 1.5; }
+.rax sub { font-size: 75%; }
+.tre { font-size: 8.8pt; line-height: 1.18; }
+.mini td, .mini th { font-size: 8.8pt; padding: 0.3mm 1.2mm; }
+.mini { width: auto; }
+.rad { display: flex; gap: 4mm; align-items: flex-start; flex-wrap: wrap; }
+.rad > * { margin-top: 0; }
+
+/* ---------- Tillegg for oppslagsheftet ---------- */
+.opp { break-before: page; }
+.delmerke { font-family: Calibri, sans-serif; font-size: 8.5pt; letter-spacing: 0.4pt; text-transform: uppercase; margin: 0 0 0.3mm; }
+.d1 .delmerke { color: #1f6b3a; } .d2 .delmerke { color: #1f4e8a; } .d3 .delmerke { color: #8a3a1f; }
+.opp h2 { font-size: 15pt; margin: 0 0 1.2mm; }
+.opp h4 { font-size: 10.8pt; margin: 1.9mm 0 0.7mm; }
+.nr { display: inline-block; min-width: 4.2mm; height: 4.2mm; line-height: 4.2mm; border-radius: 2.1mm; background: #2b5797; color: #fff;
+      text-align: center; font-size: 8.5pt; margin-right: 1.2mm; vertical-align: 0.3mm; }
+.d1 .nr { background: #2e8b57; } .d2 .nr { background: #2f6fbf; } .d3 .nr { background: #c0602f; }
+.kjenn { border: 0.8pt solid #2b5797; background: #f5f8fc; padding: 1.2mm 2.5mm; margin: 0.5mm 0 1.5mm; break-inside: avoid; font-size: 9.6pt; }
+.kjenn p { margin-bottom: 0.8mm; } .kjenn p:last-child { margin-bottom: 0; }
+.ord { display: inline-block; border: 0.6pt solid #8aa3c8; background: #fff; border-radius: 1.2mm; padding: 0 1.3mm; margin: 0.3mm 0.6mm 0.3mm 0; font-size: 9.2pt; white-space: nowrap; }
+.har { font-size: 8.8pt; color: #333; }
+/* Beslutningstre som trapp: spørsmål til venstre, «ja →» til svar, «nei ↓» videre */
+.trapp { margin: 0.8mm 0 1.8mm; break-inside: avoid; font-size: 9.3pt; line-height: 1.22; }
+.trapp .steg { display: grid; grid-template-columns: 50% 9% 41%; align-items: center; margin-bottom: 0.6mm; }
+.trapp .q { border: 0.8pt solid #2b5797; background: #f5f8fc; border-radius: 1.8mm; padding: 0.7mm 2mm; }
+.trapp .pil { text-align: center; font-family: Calibri, sans-serif; font-size: 8.5pt; color: #1f6b3a; font-weight: bold; }
+.trapp .r { border: 0.8pt solid #2e8b57; background: #eef7f1; padding: 0.7mm 2mm; }
+.trapp .r.stopp { border-color: #c0392b; background: #fbefee; }
+.trapp .ned { width: 50%; text-align: center; font-family: Calibri, sans-serif; font-size: 7.5pt; color: #a33; font-weight: bold; line-height: 1.0; margin: 0; padding: 0.15mm 0; }
+.trapp .slutt { width: 50%; border: 0.8pt solid #2e8b57; background: #eef7f1; padding: 0.7mm 2mm; }
+.trapp code, .tabell code { font-size: 8.8pt; }
+/* To greiner side om side */
+.greiner { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; break-inside: avoid; margin: 0.8mm 0 1.8mm; font-size: 9.3pt; }
+.greiner > div { border: 0.8pt solid #2b5797; background: #f5f8fc; padding: 0.8mm 2mm; border-radius: 1.8mm; }
+.greiner > div > b:first-child { font-family: Calibri, sans-serif; color: #2b5797; }
+ol.oppskrift { margin-bottom: 1.2mm; } ol.oppskrift > li { margin-bottom: 0.7mm; }
+.skriv { font-size: 9pt; color: #1f4e8a; }
+.skriv::before { content: "Skriv: "; font-family: Calibri, sans-serif; font-weight: bold; }
+table.fast { font-size: 9.2pt; line-height: 1.22; }
+table.fast th { width: 42%; } table.fast td:first-child { background: #fdf8ea; }
+.mal { border: 1pt dashed #2b5797; background: #fff; padding: 1.2mm 2.5mm; margin: 0.5mm 0 1.6mm; break-inside: avoid; font-size: 9.5pt; }
+.mal p { margin-bottom: 0.8mm; } .mal p:last-child { margin-bottom: 0; }
+.mal pre { margin: 0.5mm 0 1mm; }
+.blank { display: inline-block; min-width: 14mm; border-bottom: 0.6pt solid #777; }
+.se { font-size: 9pt; color: #444; border-top: 0.5pt solid #bbb; padding-top: 0.8mm; margin-top: 1.5mm; }
+.se::before { content: "Se også: "; font-family: Calibri, sans-serif; font-weight: bold; color: #2b5797; }
+.sk { display: none; }
+/* Forside og register */
+.finn { font-size: 9pt; line-height: 1.2; }
+.finn td, .finn th { padding: 0.45mm 1.4mm; }
+.finn tr.del td { background: #eef1f6; font-family: Calibri, sans-serif; font-weight: bold; color: #2b5797; }
+.finn tr.del.d1 td { color: #1f6b3a; background: #eef7f1; } .finn tr.del.d2 td { color: #1f4e8a; background: #edf3fb; } .finn tr.del.d3 td { color: #8a3a1f; background: #fbf1ec; }
+.reg { columns: 3; column-gap: 6mm; font-size: 9pt; line-height: 1.28; }
+.reg div { break-inside: avoid; display: flex; }
+.reg div span.t { flex: 1; }
+.reg div span.p { white-space: nowrap; padding-left: 1.5mm; }
+.reg .bokstav { font-family: Calibri, sans-serif; font-weight: bold; color: #2b5797; margin-top: 1.2mm; break-after: avoid; }
+
+/* ---------- Tillegg for IN2010-heftet ---------- */
+.opp, .forside { font-size: 9.7pt; line-height: 1.22; }
+.grunn { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; align-items: start; break-inside: avoid; margin: 0.5mm 0 1.6mm; }
+.grunn > div { min-width: 0; }
+.grunn pre { margin: 0.3mm 0 0.8mm; }
+.grunn .tit { font-family: Calibri, sans-serif; font-weight: bold; color: #2b5797; font-size: 9pt; margin-bottom: 0.4mm; }
+pre.pk { font-size: 8.6pt; line-height: 1.2; background: #f4f6f9; border-left: 1.2mm solid #8aa3c8; padding: 1mm 2mm; }
+pre.pk .c { color: #666; font-style: italic; }
+pre.tre { font-size: 8.6pt; line-height: 1.12; background: #fff; border: 0.6pt solid #ccc; padding: 0.8mm 2mm; display: inline-block; margin: 0.3mm 2mm 1mm 0; vertical-align: top; }
+.grense { font-size: 9pt; line-height: 1.22; border-left: 1.6mm solid #7a5cc0; background: #f3effb; padding: 0.6mm 2mm; margin: 0.3mm 0 1.4mm; break-inside: avoid; }
+.grense::before { content: "Hvorfor denne grensen? "; font-family: Calibri, sans-serif; font-weight: bold; color: #5b3fa0; }
+table.spor { font-size: 8.8pt; line-height: 1.18; }
+table.spor td, table.spor th { padding: 0.3mm 1.2mm; }
+table.spor td.f { background: #eef7f1; font-weight: bold; }
+.mal .s { font-style: italic; }
+q { quotes: "«" "»"; }
+.obs { font-size: 9pt; color: #333; }
+.obs::before { content: "Merk: "; font-family: Calibri, sans-serif; font-weight: bold; color: #8a3a1f; }
+</style>
+</head>
+<body>
+<!--FORSIDE-->
+<!--OPPSLAG-->
+<!--REGISTER-->
+</body>
+</html>

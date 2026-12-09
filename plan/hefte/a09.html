@@ -1,0 +1,70 @@
+<h2 id="k-bst"><span class="nr">9</span>Binært søketre: innsetting, sletting og sjekk</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Når du skal sette inn eller fjerne i et binært søketre (BST) for hånd, eller skrive en rekursiv prosedyre som bruker søketre-egenskapen: sjekke om et tre er et søketre, finne alle verdier i et intervall, finne laveste felles forfeder.</p>
+<p><span class="ord">«Rotnoden v av et binærtre B»</span><span class="ord">«v.element, v.left, v.right»</span><span class="ord">«Skriv ned egenskapen …»</span><span class="ord">«Lavere kjøretidskompleksitet er mer poenggivende»</span></p>
+<p class="har">Har vært gitt: Intervall i BST H2021 8, Er binærtreet et søketre? H2022 (10 p), Laveste felles forfeder H2024 (12 p), Level-order H2025 (b).</p>
+</div>
+<i class="sk" data-k="binært søketre"></i><i class="sk" data-k="BST-egenskapen"></i><i class="sk" data-k="etterfølger"></i><i class="sk" data-k="sletting (BST)"></i><i class="sk" data-k="CheckBST"></i><i class="sk" data-k="in-order"></i>
+<h4>Grunnformat</h4>
+<div class="grunn">
+<div><p class="tit">Egenskapen</p>
+<p class="liten">Elementet i hver node er større enn <b>alle</b> elementer i venstre subtre og mindre enn <b>alle</b> i høyre subtre. In-order (venstre, node, høyre) gir derfor elementene sortert.</p>
+<p class="tit">Innsetting</p>
+<p class="liten">Start i roten. Mindre: gå til venstre. Større: gå til høyre. Sett inn der du treffer null. Ny node er alltid en løvnode.</p></div>
+<div><p class="tit">Sletting av node v</p>
+<table class="mini" style="width:100%">
+<tr><td>0 barn</td><td>fjern v</td></tr>
+<tr><td>1 barn</td><td>la barnet ta plassen til v</td></tr>
+<tr><td>2 barn</td><td>kopier inn <b>etterfølgeren</b> (minste i høyre subtre), og fjern den fra der den sto. Den har høyst ett barn (aldri et venstre barn).</td></tr>
+</table>
+<p class="liten">Alle tre er O(h), der h er høyden: O(log n) hvis treet er balansert, O(n) hvis det er en kjede.</p></div>
+</div>
+<h4>Gjennomregnet eksempel 1: sett inn og slett (eget eksempel)</h4>
+<div class="grunn">
+<div><p class="liten">Sett inn 50, 30, 70, 20, 40, 60, 80, 65:</p>
+<pre class="tre">          50
+        /    \
+      30      70
+     /  \    /  \
+    20  40  60   80
+              \
+              65</pre></div>
+<div><p class="liten">Slett 50 (to barn). Etterfølgeren er 60: gå én til høyre, så så langt til venstre som mulig. Kopier 60 til roten, og fjern den gamle 60 (ett barn, 65 tar plassen):</p>
+<pre class="tre">          60
+        /    \
+      30      70
+     /  \    /  \
+    20  40  65   80</pre></div>
+</div>
+<h4>Gjennomregnet eksempel 2: Er binærtreet et søketre? H2022</h4>
+<div class="grunn">
+<div><pre class="pk">Procedure CheckBST(v)
+  return Helper(v, −∞, ∞)
+
+Procedure Helper(v, low, high)
+  if v = null then return true
+  if v.element &lt; low or v.element &gt; high then
+    return false
+  return Helper(v.left, low, v.element)
+     and Helper(v.right, v.element, high)</pre>
+<p class="liten">Variant av sensorveiledningens lineære løsning (der står FindMin og FindMax i stedet for −∞ og ∞). Hver node besøkes én gang: O(n).</p></div>
+<div><pre class="tre">        5
+      /   \
+     2     7
+    / \
+   1   9</pre>
+<p class="liten">Ikke et søketre: 9 ligger i venstre subtre til 5. En sjekk som bare ser på barna (2 &lt; 5 &lt; 7, 1 &lt; 2 &lt; 9) svarer feil. Helper sender grensen high = 5 ned til venstre, og 9 &gt; 5 blir fanget.</p></div>
+</div>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2022 (b)): <q data-k="in2010-h2022-sensorveiledning">Det gis opp til 4 poeng for en kvadratisk løsning, og opp til 6 poeng for en lineær løsning.</q> Og (c): <q data-k="in2010-h2022-sensorveiledning">Det gis 2 poeng for riktig kjøretidskompleksitet.</q> <span class="kilde">Sensorveiledning IN2010 H2022, Er binærtreet et søketre?</span></div>
+<ul class="liten">
+<li>Sjekke bare barna mot forelderen. Egenskapen gjelder <em>hele</em> subtreet.</li>
+<li>Ved sletting med to barn: bruke største i høyre subtre, eller glemme å fjerne den gamle kopien.</li>
+<li>Si at oppslag i BST er O(log n) uten å nevne at det krever et balansert tre.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Noden har to barn, så jeg erstatter verdien med etterfølgeren <span class="blank"></span>, den minste i høyre subtre. Den er større enn alt til venstre og mindre enn resten til høyre, så egenskapen holder. Etterfølgeren har høyst ett barn og fjernes som i det enkle tilfellet.»</p>
+<p class="s">«Prosedyren går ned én sti fra roten, så den er O(h). For et balansert tre er det O(log n), i verste fall O(n).»</p>
+</div>
+<p class="se">oppslag 2 (rekursjon), 10 (AVL), 3 (Anti-AVL).</p>

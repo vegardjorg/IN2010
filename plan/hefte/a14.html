@@ -1,0 +1,64 @@
+<h2 id="k-dijkstra"><span class="nr">14</span>Dijkstra: korteste vei i vektet graf</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Kantene har vekt (tid, lengde, pris) som ikke er negativ, og du skal finne korteste avstand fra én node til alle andre. Typisk må du enten kjøre Dijkstra for hånd, eller bruke den som et steg i en større algoritme.</p>
+<p><span class="ord">«korteste vei / sti»</span><span class="ord">«vektet graf»</span><span class="ord">«tidsbruk som et positivt heltall»</span><span class="ord">«så lav avstand som mulig»</span></p>
+<p class="har">Har vært gitt: håndkjøring H2020 8h, DNT H2024 (b) (7 p), Kollektivtilbudet H2025 (e, Bellman-Ford). Flervalg om Dijkstra med negative vekter i del 1.</p>
+</div>
+<i class="sk" data-k="Dijkstra"></i><i class="sk" data-k="korteste vei"></i><i class="sk" data-k="prioritetskø"></i><i class="sk" data-k="reversert graf"></i><i class="sk" data-k="negative vekter"></i>
+<h4>Grunnformat</h4>
+<div class="grunn">
+<div><pre class="pk">Procedure Dijkstra(G, s)
+  dist ← empty map with ∞ as default
+  visited ← empty set
+  queue ← priority queue containing s
+          with priority 0
+  dist[s] ← 0
+  while queue is not empty do
+    u ← RemoveMin(queue)
+    if u ∈ visited then continue
+    add u to visited
+    for (u, v) ∈ E do
+      c ← dist[u] + w(u, v)
+      if c &lt; dist[v] then
+        dist[v] ← c
+        Insert(queue, v) with priority c
+  return dist</pre></div>
+<div><p class="liten"><b>Ideen:</b> ta alltid ut den nærmeste noden som ikke er ferdig. Med vekter ≥ 0 kan ingen senere vei bli kortere, så avstanden er endelig når noden tas ut.</p>
+<p class="liten"><b>Lapper:</b> kurset oppdaterer ikke prioriteten i køen. Finner vi en kortere vei, legges en ny lapp inn. Gamle lapper hoppes over (<code>if u ∈ visited</code>).</p>
+<p class="liten"><b>Kjøretid:</b> O((|V| + |E|) · log(|V|)) med binær heap.</p>
+<p class="liten"><b>Negative vekter:</b> da kan Dijkstra gi feil svar. Bruk Bellman-Ford, O(|V| · |E|).</p></div>
+</div>
+<h4>Gjennomregnet eksempel: Dijkstra fra A (eget eksempel)</h4>
+<div class="grunn">
+<div><graf n="A:20,50;B:85,15;C:85,85;D:155,15;E:155,85" e="A-B:4;!A-C:2;!C-B:1;!B-D:5;C-D:8;C-E:10;!D-E:2" b="64"></graf>
+<p class="liten">Tykke kanter: korteste-vei-treet.</p></div>
+<div><table class="spor" style="width:100%">
+<tr><th>Tar ut</th><th>Oppdaterer</th><th>Køen etterpå</th></tr>
+<tr><td>(A, 0)</td><td>B 4, C 2</td><td>(C,2) (B,4)</td></tr>
+<tr><td>(C, 2)</td><td>B 3, D 10, E 12</td><td>(B,3) (B,4) (D,10) (E,12)</td></tr>
+<tr><td>(B, 3)</td><td>D 8</td><td>(B,4) (D,8) (D,10) (E,12)</td></tr>
+<tr><td>(B, 4)</td><td>gammel lapp, hopp over</td><td>(D,8) (D,10) (E,12)</td></tr>
+<tr><td>(D, 8)</td><td>E 10</td><td>(D,10) (E,10) (E,12)</td></tr>
+<tr><td>(D,10), (E,10), (E,12)</td><td>E ferdig; to gamle lapper</td><td class="f">tom</td></tr>
+</table>
+<p class="liten">Svar: <b>A 0, C 2, B 3, D 8, E 10</b>. B nås billigere via C (2 + 1) enn direkte (4).</p></div>
+</div>
+<h4>Står du fast?</h4>
+<table class="fast">
+<tr><th>Hvis …</th><th>… så gjør du dette</th></tr>
+<tr><td>du skal finne nærmeste av mange startnoder til ett mål t (H2024 DNT)</td><td>Snu alle kantene og kjør Dijkstra <em>én gang</em> fra t. Da er dist[s] avstanden fra s til t for alle s.</td></tr>
+<tr><td>grafen er uvektet</td><td>BFS er nok, og raskere: O(|V| + |E|).</td></tr>
+<tr><td>du skal oppgi selve veien, ikke bare lengden</td><td>Lagre forrige node når dist[v] oppdateres, og følg pekerne baklengs fra målet.</td></tr>
+</table>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2024 DNT (b)): <q data-k="in2010-h2024-sensorveiledning">En beskrivelse av en slik løsning kan få opp til 4 poeng.</q> (Dijkstra fra hver startnode) mot <q data-k="in2010-h2024-sensorveiledning">En bedre løsning er å heller finne korteste avstander (med Dijkstra) fra t i den reverserte grafen Gr, altså grafen der alle kanter er snudd.</q> som kan gi 7. Og H2025: <q data-k="in2010-h2025-sensorveiledning">Trekk 1 poeng dersom det ikke er spesifisert hvilken node algoritmen skal starte fra.</q> <span class="kilde">Sensorveiledning IN2010 H2024 og H2025.</span></div>
+<ul class="liten">
+<li>Markere en node som ferdig når den legges i køen. Den er først ferdig når den <em>tas ut</em>.</li>
+<li>Bruke Dijkstra med negative vekter, eller bruke Dijkstra der BFS holder.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Jeg kjører Dijkstra fra <span class="blank"></span>. Alle vekter er positive, så når en node tas ut av prioritetskøen, er avstanden til den endelig.»</p>
+<p class="s">«Hver kant kan legge inn høyst én lapp, så køen har O(|E|) elementer, og hver operasjon er O(log(|V|)). Totalt O((|V| + |E|) · log(|V|)).»</p>
+</div>
+<p class="se">oppslag 12 (BFS for uvektede grafer), 15 (Prim ligner, men prioriteten er kantvekten).</p>

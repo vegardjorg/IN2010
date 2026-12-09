@@ -1,0 +1,70 @@
+<h2 id="k-heap"><span class="nr">5</span>Heap: insert og removeMin</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Når oppgaven gir tall som skal settes inn i (eller tas ut av) en min-heap, og ber om arrayet etterpå. Ofte følger «skisser algoritmen med pseudokode» og «redegjør for kjøretiden».</p>
+<p><span class="ord">«min-heap innsetting»</span><span class="ord">«Fyll ut tabellen …»</span><span class="ord">«Skriv svaret som en kommaseparert liste»</span><span class="ord">«representert ved et array»</span></p>
+<p class="har">Har vært gitt: Innsetting i heap H2023 (10 p), heap som array i Level-order H2025, flervalg i del 1 hvert år.</p>
+</div>
+<i class="sk" data-k="heap"></i><i class="sk" data-k="min-heap"></i><i class="sk" data-k="insert (heap)"></i><i class="sk" data-k="removeMin"></i><i class="sk" data-k="ParentOf"></i>
+<h4>Grunnformat: arrayet og treet er det samme</h4>
+<div class="grunn">
+<div><p class="tit">Indeksregler (0-indeksert)</p>
+<table class="mini" style="width:100%">
+<tr><td>roten</td><td>A[0]</td></tr>
+<tr><td>forelder til i</td><td>ParentOf(i) = ⌊(i − 1)/2⌋</td></tr>
+<tr><td>venstre barn</td><td>2i + 1</td></tr>
+<tr><td>høyre barn</td><td>2i + 2</td></tr>
+<tr><td>neste ledige plass</td><td>A[n]</td></tr>
+</table>
+<p class="liten">Min-heap: hver node er større enn eller lik forelderen sin, så minste element ligger i roten. Treet er komplett: fylles nivå for nivå, fra venstre.</p></div>
+<div><p class="tit">removeMin (bobler ned)</p>
+<pre class="pk">Procedure RemoveMin(A)
+  x ← A[0]
+  A[0] ← A[n − 1]
+  i ← 0
+  while 2i + 1 &lt; n − 1 do
+    j ← 2i + 1      <span class="c">// minste barn</span>
+    if j + 1 &lt; n − 1 and A[j + 1] &lt; A[j] then
+      j ← j + 1
+    if A[i] ≤ A[j] then
+      return x
+    swap A[i] and A[j]
+    i ← j
+  return x</pre></div>
+</div>
+<div class="grense">Hvorfor <code>n − 1</code> og ikke n? Etter at A[n − 1] er flyttet til roten, er den gamle siste plassen ikke lenger en del av heapen. Heapen har nå n − 1 elementer på indeks 0 til n − 2. Venstre barn 2i + 1 finnes bare hvis 2i + 1 &lt; n − 1. Høyre barn sjekkes for seg, fordi siste forelder kan ha bare ett barn.</div>
+<h4>Fremgangsmåte</h4>
+<ol class="oppskrift">
+<li><b>insert:</b> legg x på A[n]. Så lenge x er mindre enn forelderen, bytt med den (boble opp). Stopp i roten.</li>
+<li><b>removeMin:</b> ta ut A[0], flytt siste element til roten. Bytt med det <em>minste</em> barnet så lenge det er mindre (boble ned).</li>
+<li>Skriv arrayet etter hver innsetting. Tegn gjerne treet ved siden av: det er lettere å se forelderen der.</li>
+<li>Kjøretid: høyden er O(log n) fordi treet er komplett, og hvert steg går ett nivå opp eller ned.</li>
+</ol>
+<h4>Gjennomregnet eksempel: H2023 (a), sett inn 3, 5, 10, 8, 4, 2, 7</h4>
+<div class="grunn">
+<div><table class="spor" style="width:100%">
+<tr><th>Inn</th><th>Bobler</th><th>Array etterpå</th></tr>
+<tr><td>3, 5, 10, 8</td><td>ingen bytter</td><td>3 5 10 8</td></tr>
+<tr><td>4</td><td>4 &lt; 5 (indeks 1)</td><td>3 4 10 8 5</td></tr>
+<tr><td>2</td><td>2 &lt; 10, så 2 &lt; 3</td><td>2 4 3 8 5 10</td></tr>
+<tr><td>7</td><td>7 &gt; 3, blir</td><td class="f">2 4 3 8 5 10 7</td></tr>
+</table></div>
+<div><pre class="tre">        2
+      /   \
+     4     3
+    / \   / \
+   8   5 10  7</pre></div>
+</div>
+<p class="liten"><b>removeMin på resultatet:</b> ta ut 2, flytt 7 til roten: 7 4 3 8 5 10. Minste barn er 3, bytt: 3 4 7 8 5 10. Barnet til 7 (indeks 2) er 10 på indeks 5, og 7 &lt; 10, så stopp. Svar: <b>3, 4, 7, 8, 5, 10</b>.</p>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2023): <q data-k="in2010-h2023-sensorveiledning">Hovedidéen er å alltid legge til på neste ledige plass, det vil si indeks n.</q> <q data-k="in2010-h2023-sensorveiledning">Opptil 1 poeng for å gi hvor elementet skal plasseres.</q> Om kjøretiden: <q data-k="in2010-h2023-sensorveiledning">Det gis 1 poeng for riktig kjøretidskompleksitet og 1 poeng for redegjørelsen.</q> <span class="kilde">Sensorveiledning IN2010 H2023, Innsetting i heap.</span></div>
+<ul class="liten">
+<li>Bytte med det <em>største</em> barnet ved removeMin. Da kan det minste havne under et større element.</li>
+<li>Bruke 1-indekserte regler (forelder ⌊i/2⌋, barn 2i og 2i + 1) på et 0-indeksert array.</li>
+<li>Glemme at like elementer ikke byttes: bobling stopper når A[i] ≤ A[j].</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Det nye elementet legges på indeks n, den neste ledige plassen, slik at treet fortsatt er komplett. Så byttes det med forelderen ParentOf(i) = ⌊(i − 1)/2⌋ så lenge det er mindre.»</p>
+<p class="s">«En heap er et komplett binærtre, så høyden er O(log n). Hver runde i løkka flytter elementet ett nivå, så insert og removeMin er O(log n).»</p>
+</div>
+<p class="se">oppslag 6 (BuildHeap og Heapsort), 4 (heap i designoppgaver), 14 (prioritetskø i Dijkstra).</p>

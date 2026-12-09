@@ -1,0 +1,66 @@
+<h2 id="k-avl"><span class="nr">10</span>AVL-trær og rotasjoner</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Når tall skal settes inn i et AVL-tre og du skal finne treet etterpå, telle rotasjoner eller si hva som ligger i roten. Også sant/usant om balanserte søketrær.</p>
+<p><span class="ord">«Sett inn … ved bruk av AVL-innsetting»</span><span class="ord">«Hvor mange enkle rotasjoner …»</span><span class="ord">«Merk at en dobbelrotasjon telles som to enkle rotasjoner»</span></p>
+<p class="har">Har vært gitt: AVL H2020 (9 p), Balanserte søketrær H2022 (6 p), Anti-AVL H2025 (12 p), sant/usant i del 1.</p>
+</div>
+<i class="sk" data-k="AVL-tre"></i><i class="sk" data-k="balansefaktor"></i><i class="sk" data-k="rotasjon"></i><i class="sk" data-k="dobbel rotasjon"></i><i class="sk" data-k="LeftRotate"></i><i class="sk" data-k="RightRotate"></i>
+<h4>Grunnformat</h4>
+<div class="grunn">
+<div><pre class="pk">Procedure Balance(v)
+  if BalanceFactor(v) &lt; −1 then
+    if BalanceFactor(v.right) &gt; 0 then
+      v.right ← RightRotate(v.right)
+    return LeftRotate(v)
+  if BalanceFactor(v) &gt; 1 then
+    if BalanceFactor(v.left) &lt; 0 then
+      v.left ← LeftRotate(v.left)
+    return RightRotate(v)
+  return v</pre></div>
+<div><p class="liten"><b>Balansefaktor</b> = høyde(venstre) − høyde(høyre). En løvnode har høyde 0 og et tomt subtre høyde −1. AVL-kravet: balansefaktoren er −1, 0 eller 1 i hver node.</p>
+<table class="mini" style="width:100%">
+<tr><th>Form under v</th><th>Rotasjon</th></tr>
+<tr><td>rett linje (høyre-høyre)</td><td>enkel: LeftRotate(v)</td></tr>
+<tr><td>rett linje (venstre-venstre)</td><td>enkel: RightRotate(v)</td></tr>
+<tr><td>knekk (høyre, så venstre)</td><td>dobbel: RightRotate(v.right), så LeftRotate(v)</td></tr>
+<tr><td>knekk (venstre, så høyre)</td><td>dobbel: LeftRotate(v.left), så RightRotate(v)</td></tr>
+</table></div>
+</div>
+<div class="grense">Hvorfor grensene −1 og 1, ikke 0? Et tre med et partall antall noder kan aldri ha balansefaktor 0 overalt. AVL tillater ett nivås forskjell, og det er nok til å holde høyden O(log n). Først ved −2 eller 2 roteres det.</div>
+<h4>Fremgangsmåte</h4>
+<ol class="oppskrift">
+<li>Sett inn som i et vanlig søketre (oppslag 9).</li>
+<li>Gå oppover fra den nye noden. Regn ut balansefaktoren i hver node på veien.</li>
+<li>Den første (laveste) noden med −2 eller 2 er der det roteres. Se på de to stegene ned mot den nye noden: rett linje gir enkel rotasjon, knekk gir dobbel.</li>
+<li>Tegn treet etter hver innsetting. Det er lettere å rette en feil underveis enn å finne den til slutt.</li>
+</ol>
+<h4>Gjennomregnet eksempel: H2022 (a), sett inn 2, 4, 3, 1, 5</h4>
+<div class="grunn">
+<div><pre class="tre">2, 4, 3:   R(4):     L(2):
+ 2 (−2)     2          3
+  \          \        / \
+   4 (1)      3      2   4
+  /            \
+ 3              4</pre>
+<p class="liten">Fra 2 går stien høyre, så venstre: en knekk, altså dobbel rotasjon. Først RightRotate(4), så LeftRotate(2).</p></div>
+<div><pre class="tre">Sett inn 1 og 5:
+      3
+     / \
+    2   4
+   /     \
+  1       5</pre>
+<p class="liten">Ingen node får −2 eller 2, så ingen flere rotasjoner. Roten er 3, og det ble 2 enkle rotasjoner totalt. Sensor oppga tre nr. 5, som er dette treet.</p></div>
+</div>
+<h4>Fellene</h4>
+<div class="trekk"><b>Oppgaveteksten</b> (ordrett, H2020): <q data-k="in2010-h2020-eksamen">Merk at en dobbelrotasjon telles som to enkle rotasjoner.</q> Sensor i samme oppgave: <q data-k="in2010-h2020-sensorveiledning">Det blir gjort 4 rotasjoner.</q> (to doble rotasjoner). <span class="kilde">Eksamen og sensorveiledning IN2010 H2020, AVL (b).</span></div>
+<ul class="liten">
+<li>Rotere i roten i stedet for i den <em>laveste</em> ubalanserte noden.</li>
+<li>Bruke en enkel rotasjon på en knekk. Da flytter knekken seg bare til den andre siden.</li>
+<li>Glemme å oppdatere høyden i nodene etter rotasjonen (SetHeight på z, så på y).</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Etter innsettingen av <span class="blank"></span> får node <span class="blank"></span> balansefaktor <span class="blank"></span>. Stien ned mot den nye noden går <span class="blank"></span> og så <span class="blank"></span>, så det er en <span class="blank"></span> rotasjon.»</p>
+<p class="s">«Et AVL-tre har høyde O(log n), så innsetting, oppslag og sletting er O(log n). Hver rotasjon er O(1), fordi bare noen få pekere endres.»</p>
+</div>
+<p class="se">oppslag 9 (binært søketre), 3 (Anti-AVL).</p>

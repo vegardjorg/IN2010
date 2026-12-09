@@ -1,0 +1,56 @@
+<h2 id="k-scc"><span class="nr">16</span>Sterkt sammenhengende komponenter (Kosaraju)</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Rettet graf, og spørsmålet er hvilke noder som kan nå <em>hverandre</em> (begge veier): rundturer, grupper som er gjensidig avhengige, eller sykler. To noder er i samme sterkt sammenhengende komponent (SCC) hvis det går en sti fra u til v og en sti fra v til u.</p>
+<p><span class="ord">«kan nå hverandre»</span><span class="ord">«rundtur»</span><span class="ord">«sterkt sammenhengende»</span><span class="ord">«Hver node inngår i maksimalt én sykel»</span></p>
+<p class="har">Har vært gitt: DNT H2024 (a) (5 p), alternativ løsning i Dependency hell H2023, flervalg om antall komponenter i del 1.</p>
+</div>
+<i class="sk" data-k="sterkt sammenhengende komponenter"></i><i class="sk" data-k="SCC"></i><i class="sk" data-k="Kosaraju"></i><i class="sk" data-k="reversert graf"></i><i class="sk" data-k="postorden"></i>
+<h4>Grunnformat</h4>
+<div class="grunn">
+<div><pre class="pk">Procedure StronglyConnectedComponents(G)
+  stack ← DFSTopSort(G)
+  Gr ← ReverseGraph(G)
+  visited ← empty set
+  components ← empty set
+  while stack is not empty do
+    u ← stack.pop()
+    if u ∉ visited then
+      component ← empty set
+      DFSVisit(Gr, u, visited, component)
+      add component to components
+  return components</pre></div>
+<div><ol class="oppskrift">
+<li><b>DFS på G.</b> Legg hver node på en stakk når den er <em>ferdig</em> (alle naboer er utforsket). Noden som ble ferdig sist, ligger øverst.</li>
+<li><b>Snu alle kantene</b> og få Gr.</li>
+<li><b>DFS på Gr i stakkrekkefølge.</b> Hver ny DFS fra en ubesøkt node finner nøyaktig én komponent.</li>
+</ol>
+<p class="liten"><b>Kjøretid:</b> to DFS-er og en reversering, hver O(|V| + |E|). Totalt O(|V| + |E|).</p></div>
+</div>
+<h4>Gjennomregnet eksempel (eget eksempel)</h4>
+<div class="grunn">
+<div><graf n="A:20,20;B:20,90;C:85,55;D:150,55;E:215,55;F:280,55" e="A>B@-14;B>C;C>A;C>D;D>E@-12;E>D@-12;E>F" b="72"></graf>
+<p class="liten">Kanter: A → B → C → A, C → D, D → E, E → D, E → F.</p></div>
+<div><table class="spor" style="width:100%">
+<tr><th>Steg</th><th>Resultat</th></tr>
+<tr><td>1. DFS fra A på G</td><td>A, B, C, D, E, F. Ferdig i rekkefølgen F, E, D, C, B, A. Stakken har A øverst.</td></tr>
+<tr><td>2. Gr</td><td>B → A, C → B, A → C, D → C, E → D, D → E, F → E</td></tr>
+<tr><td>3. pop A, DFS i Gr</td><td>A, C, B: komponent <b>{A, B, C}</b></td></tr>
+<tr><td>pop B, C</td><td>besøkt, hopp over</td></tr>
+<tr><td>pop D, DFS i Gr</td><td>D, E (C er besøkt): <b>{D, E}</b></td></tr>
+<tr><td>pop E, så F</td><td>E er besøkt; F når bare E: <b>{F}</b></td></tr>
+</table></div>
+</div>
+<div class="grense">Hvorfor reversere? I Gr kan en DFS fra A ikke «lekke» ut til D, fordi kanten C → D nå peker fra D til C. Og fordi vi starter med noden som ble ferdig sist, er komponentene «nedstrøms» allerede besøkt når DFS-en fra dem ville ha lekket inn.</div>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2024 DNT (a)): <q data-k="in2010-h2024-sensorveiledning">Her er det tilstrekkelig å svare at vi finner de sterkt sammenhengende komponentene av G og returnerer alle komponenter som har størrelse større enn én.</q> <q data-k="in2010-h2024-sensorveiledning">Det trekkes 1 poeng for å ikke utelukke komponenter som kun inneholder én node.</q> <span class="kilde">Sensorveiledning IN2010 H2024, Rundtur med DNT (a).</span></div>
+<ul class="liten">
+<li>Bruke preorden (rekkefølgen nodene oppdages) i steg 1. Det må være rekkefølgen de blir <em>ferdige</em>.</li>
+<li>Kjøre andre DFS på G i stedet for Gr.</li>
+<li>Kalle en enkelt node en rundtur. En komponent med én node har ingen sykel, så lenge ingen node har en kant til seg selv (det er gitt i DNT-oppgaven).</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Jeg finner de sterkt sammenhengende komponentene med Kosaraju: én DFS som legger nodene på en stakk når de er ferdige, så en DFS på den reverserte grafen i stakkrekkefølge. Hver DFS i steg to gir én komponent.»</p>
+<p class="s">«En komponent med mer enn én node inneholder en sykel. Begge DFS-ene og reverseringen er O(|V| + |E|), så hele algoritmen er O(|V| + |E|).»</p>
+</div>
+<p class="se">oppslag 12 (DFS), 13 (topologisk sortering).</p>

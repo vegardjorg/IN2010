@@ -1,0 +1,53 @@
+<h2 id="k-ukjent"><span class="nr">3</span>«Ukjent algoritme»: les, kjør for hånd, plasser</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Oppgaven gir pseudokode for noe som <em>ikke</em> er pensum, og spør hva den gjør, hvor rask den er, og hvordan den ligner på noe du kjenner. Du trenger ikke kunne algoritmen fra før. Du må kjøre den på et lite eksempel og koble den til pensum.</p>
+<p><span class="ord">«ikke kjent fra pensum»</span><span class="ord">«Her er innsetting for en variant av …»</span><span class="ord">«drøfte fordeler og ulemper»</span><span class="ord">«Beskriv kort hvordan … skiller seg fra …»</span></p>
+<p class="har">Har vært gitt: Gnome sort H2023 (10 p), Anti-AVL H2025 (12 p). Samme ferdighet trengs når du skal finne kjøretiden til utdelt kode (H2020 7a).</p>
+</div>
+<i class="sk" data-k="ukjent algoritme"></i><i class="sk" data-k="Gnome sort"></i><i class="sk" data-k="Anti-AVL"></i><i class="sk" data-k="håndkjøring"></i>
+<h4>Fremgangsmåte: fire spørsmål du alltid svarer på</h4>
+<ol class="oppskrift">
+<li><b>Kjør den.</b> Velg et lite input (3 til 5 elementer) og skriv en tabell med variablene etter hver runde. Da ser du mønsteret.</li>
+<li><b>Si hva den gjør</b> med vanlige ord, i to til tre setninger. Ikke les koden høyt linje for linje.</li>
+<li><b>Kjøretid.</b> Hva er verste input? Tell som i oppslag 1 og 2, og gi én setning begrunnelse.</li>
+<li><b>Plasser den.</b> Hvilken pensumalgoritme ligner den mest på? Nevn likheten og den viktigste forskjellen. Si om den er stabil og in-place (sortering), eller om BST-egenskapen holder (trær).<div class="skriv">«Den gjør det samme som Insertion sort, men …»</div></li>
+</ol>
+<h4>Gjennomregnet eksempel: Gnome sort, H2023 (10 p)</h4>
+<div class="grunn">
+<div><pre class="pk">1 Procedure GnomeSort(A)
+2   i ← 0
+3   while i &lt; n do
+4     if i &gt; 0 and A[i-1] &gt; A[i] then
+5       A[i-1], A[i] ← A[i], A[i-1]
+6       i ← i − 1
+7     else
+8       i ← i + 1</pre>
+<p class="kilde">Pseudokoden er gjengitt fra eksamen IN2010 H2023, oppgaven Gnome sort.</p></div>
+<div><table class="spor" style="width:100%">
+<tr><th>i</th><th>Sammenligner</th><th>A etterpå</th></tr>
+<tr><td>0</td><td>i = 0, gå fram</td><td>3 1 2</td></tr>
+<tr><td>1</td><td>3 &gt; 1, bytt, gå tilbake</td><td>1 3 2</td></tr>
+<tr><td>0</td><td>gå fram</td><td>1 3 2</td></tr>
+<tr><td>1</td><td>1 &gt; 3? nei, fram</td><td>1 3 2</td></tr>
+<tr><td>2</td><td>3 &gt; 2, bytt, tilbake</td><td>1 2 3</td></tr>
+<tr><td>1</td><td>1 &gt; 2? nei, fram</td><td>1 2 3</td></tr>
+<tr><td>2</td><td>2 &gt; 3? nei, fram</td><td class="f">1 2 3, i = 3 = n, ferdig</td></tr>
+</table></div>
+</div>
+<p class="liten"><b>Svaret i korte trekk:</b> Hvert element flyttes bakover ved å bytte med naboen til det står riktig, og så går i fram igjen. Det er Insertion sort med bare én indeks. Verste fall er et baklengs sortert array: element nr. i må byttes i plasser bakover, og hver bakovertur må gås fram igjen, så O(n²). Beste fall (sortert) er O(n). Den bytter bare naboer og bare når A[i−1] &gt; A[i] (strengt større), så like elementer bytter aldri plass: <b>stabil</b>. Den bruker bare A: <b>in-place</b>.</p>
+<div class="grense">Testen <code>i &gt; 0</code> står først fordi A[i−1] ikke finnes når i = 0. Løkka stopper ved i = n, altså når i har passert siste indeks n − 1 uten å finne noe å bytte.</div>
+<h4>Andre eksempel: Anti-AVL, H2025 (12 p)</h4>
+<p class="liten">InsertAntiAVL setter inn som i et vanlig binært søketre, men gjør en RightRotate på hver node som har et venstre barn. Kjør 3, 1, 4, 2, 5: hvert venstre barn roteres bort, og treet blir en høyrekjede 1 → 2 → 3 → 4 → 5. En rotasjon bevarer BST-egenskapen, så det er fortsatt et søketre, men oppslag blir O(n). Plasser den: det motsatte av AVL, som roterer for å holde høyden O(log n).</p>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2023): <q data-k="in2010-h2023-sensorveiledning">Opptil 2 poeng for å «plassere» Gnome sort riktig i forhold til andre sorteringsalgoritmer.</q> <q data-k="in2010-h2023-sensorveiledning">For full uttelling må studenten identifisere det svært nære beslektskapet med Insertion sort.</q> Og fra H2025 (d): <q data-k="in2010-h2025-sensorveiledning">1 poeng for riktig svar og 1 poeng for begrunnelsen.</q> <span class="kilde">Sensorveiledning IN2010 H2023 (Gnome sort) og H2025 (Anti-AVL).</span></div>
+<ul class="liten">
+<li>Bare beskrive koden linje for linje. Sensor vil ha <em>hva</em> den gjør og <em>hvilken</em> pensumalgoritme den ligner.</li>
+<li>Glemme stabil og in-place. Det er raske poeng som krever én setning hver.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Algoritmen <span class="blank"></span> (hva den gjør, med vanlige ord). Den ligner mest på <span class="blank"></span>, fordi <span class="blank"></span>. Forskjellen er at <span class="blank"></span>.»</p>
+<p class="s">«Verste tilfelle er <span class="blank"></span> (input). Da <span class="blank"></span>, så kjøretiden er O(<span class="blank"></span>).»</p>
+<p class="s">«Den er stabil fordi den bare bytter naboer, og bare når de er strengt i feil rekkefølge. Den er in-place fordi den bare bruker input-arrayet.»</p>
+</div>
+<p class="se">oppslag 1 (tell løkker), 10 (rotasjoner), 11 (stabil og in-place).</p>

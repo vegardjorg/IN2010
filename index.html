@@ -9,6 +9,20 @@
   <script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('in-theme');if(t!=='dark'&&t!=='system')t='light';if(t!=='system')d.setAttribute('data-theme',t);var l=localStorage.getItem('in-level');if(l!=='eli5'&&l!=='teknisk')l='normal';d.setAttribute('data-level',l);}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-level','normal');}})();</script>
   <link rel="stylesheet" href="assets/css/styles.css?v=20261206a">
   <link rel="stylesheet" href="assets/css/begrep-tips.css?v=20261206a">
+  <style>
+    .a4-dl-meta { font-weight: 400; color: var(--a4-soft); font-size: 12px; margin-left: .35rem; }
+    .a4-husk { padding-top: .6rem; padding-bottom: .6rem; }
+    .a4-husk-h { font-size: 14px; margin: 0 0 .3rem; }
+    .a4-husk-h span { font-weight: 400; font-size: 12px; color: var(--a4-soft); margin-left: .4rem; }
+    .a4-husk-rad { border-top: 1px solid var(--color-outline-variant); font-size: 13px; }
+    .a4-husk-rad summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; padding: .35rem 2px .35rem 0; cursor: pointer; }
+    .a4-husk-t { font-weight: 700; }
+    .a4-husk-rad .a4-dl-meta { margin-left: 0; }
+    .a4-husk-dl { margin-left: auto; font-weight: 700; font-size: 12px; text-decoration: none; padding: .1rem .5rem; border: 1px solid var(--color-outline-variant); border-radius: 999px; }
+    .a4-husk-dl + .a4-husk-dl { margin-left: 0; }
+    .a4-husk-dl:hover { background: var(--color-surface-container-high); }
+    .a4-husk-rad p { margin: 0 0 .5rem; font-size: 12.5px; color: var(--color-on-surface-variant); }
+  </style>
 </head>
 <body data-page="index">
   <a class="skip-link" href="#main">Hopp til innhold</a>
@@ -83,6 +97,17 @@
             Fra 2023 er del 1 én samlet sant/usant-blokk. Før det var del 1 flere små nummererte oppgaver, og noen av dem var sant/usant.</p>
         </div>
         <div id="task-map" class="a4-map"></div>
+      </section>
+
+      <section class="a4-notat a4-husk" aria-labelledby="a4-husk-h">
+        <h2 id="a4-husk-h" class="a4-husk-h">Øvingshefte før eksamen <span>til øving og repetisjon, ikke tillatt hjelpemiddel på eksamen</span></h2>
+        <details class="a4-husk-rad">
+          <summary><span class="a4-husk-t">Står du fast?</span> <span class="a4-dl-meta">PDF, 18 sider</span>
+            <a class="a4-husk-dl" href="assets/staar-du-fast.pdf?v=20261206a" download="in2010-staar-du-fast.pdf">Enkeltsidig</a>
+            <a class="a4-husk-dl" href="assets/staar-du-fast-tosidig.pdf?v=20261206a" download="in2010-staar-du-fast-tosidig.pdf">Tosidig</a></summary>
+          <p>Mønstrene du bør kunne utenat før eksamen, for oppgavetypene det er lett å kjøre seg fast på: 16 oppslag, fra kjøretid for løkker og rekursjon, ukjente algoritmer og designoppgaver, via heap, hashing, søketrær, AVL og sortering, til BFS, DFS, topologisk sortering, Dijkstra, Prim, Kruskal og sterkt sammenhengende komponenter.
+            Hvert oppslag har når du bruker det, fremgangsmåte, et gjennomregnet eksempel fra en tidligere eksamen, hva sensor trekker for og setninger du kan øve inn for å begrunne svaret. Bakerst er et stikkordregister. På IN2010-eksamen er ingen hjelpemidler tillatt, så bruk heftet mens du øver på gamle oppgaver.</p>
+        </details>
       </section>
 
       <footer class="a4-foot">

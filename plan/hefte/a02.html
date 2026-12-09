@@ -1,0 +1,61 @@
+<h2 id="k-rekursjon"><span class="nr">2</span>Kjøretid: rekursjon og «del opp og løs bitene»</h2>
+<div class="kjenn">
+<p><b>Når bruker du dette?</b> Når algoritmen kaller seg selv: rekursive treoppgaver (svaret for v bygges av svarene fra barna), Merge sort, Quicksort og binærsøk. Spørsmålet er nesten alltid «oppgi kjøretiden» eller «lavere kjøretid er mer poenggivende».</p>
+<p class="har">Har vært gitt: Intervall i BST H2021 8 (10 p), Er treet et søketre? H2022 11 (10 p), Diameter H2023 5 (12 p), Laveste felles forfeder H2024 6 (12 p), Level-order H2025 5 (12 p).</p>
+</div>
+<i class="sk" data-k="rekursjon"></i><i class="sk" data-k="kalltre"></i><i class="sk" data-k="del opp og løs bitene"></i><i class="sk" data-k="O(h)"></i>
+<h4>Grunnformat: tell kall × arbeid, eller nivåer × arbeid per nivå</h4>
+<table class="mini" style="width:100%">
+<tr><th style="width:36%">Mønster</th><th style="width:22%">Nivåer og arbeid</th><th style="width:14%">Kjøretid</th><th>Eksempel</th></tr>
+<tr><td>Ett kall på halvparten, O(1) ellers</td><td>log n nivåer à O(1)</td><td>O(log n)</td><td>binærsøk</td></tr>
+<tr><td>To kall på halvparten, O(n) for å sette sammen</td><td>log n nivåer à O(n)</td><td>O(n log n)</td><td>Merge sort</td></tr>
+<tr><td>Ett kall på n − 1, O(n) ellers</td><td>n nivåer à O(n)</td><td>O(n²)</td><td>Quicksort med dårlig pivot</td></tr>
+<tr><td>Hver node besøkes én gang, O(1) per node</td><td>n kall à O(1)</td><td>O(n)</td><td>høyde, diameter, CheckBST</td></tr>
+<tr><td>Går bare ned én sti i treet</td><td>h kall à O(1)</td><td>O(h)</td><td>søk og LCA i BST</td></tr>
+<tr><td>Kaller en O(n)-hjelper i hver node</td><td>n kall à O(n)</td><td>O(n²)</td><td>Height i hver node (diameter-fella)</td></tr>
+</table>
+<p class="liten">Et søketre med n noder har høyde h mellom log n (balansert) og n − 1 (en kjede). Oppgi derfor O(h), og si hva det blir i begge tilfellene. Kurset løser ikke rekurrensligninger: argumentet er nivåer × arbeid per nivå. Andre bøker kaller mønsteret splitt og hersk; beskriv heller hva algoritmen gjør.</p>
+<h4>Fremgangsmåte</h4>
+<ol class="oppskrift">
+<li>Skriv basistilfellet først (<code>if v = null then return …</code>). Det er der de fleste feilene ligger.</li>
+<li>Tegn kalltreet for deg: hvor mange kall, og hvor stor er input i hvert?</li>
+<li>Tell arbeidet i ett kall <b>utenom</b> de rekursive kallene. Se etter skjulte kall som Height eller FindMin.</li>
+<li>Gang sammen: kall × arbeid, eller nivåer × arbeid per nivå.</li>
+</ol>
+<h4>Gjennomregnet eksempel: Diameter, H2023 5 (12 p)</h4>
+<div class="oppg"><p><q data-k="in2010-h2023-eksamen">Vi definerer diameteren til et tre som lengden til den lengste stien mellom to noder.</q> (c) <q data-k="in2010-h2023-eksamen">Skriv en prosedyre som finner diameteren til et gitt binærtre.</q> <span class="kilde">Eksamen IN2010 H2023, oppgave 5.</span></p></div>
+<div class="grunn">
+<div><p class="tit">Kvadratisk: Height i hver node</p>
+<pre class="pk">Procedure DiameterSlow(v)
+  if v = null then return 0
+  d ← Height(v.left) + Height(v.right) + 2
+  return max(d, DiameterSlow(v.left),
+                DiameterSlow(v.right))</pre>
+<p class="liten">Height(u) går gjennom hele subtreet til u. Er treet en kjede, koster kallene n + (n − 1) + … + 1, altså O(n²).</p></div>
+<div><p class="tit">Lineær: høyden og diameteren i samme runde</p>
+<pre class="pk">Procedure Diameter(v)
+  best ← 0
+  Height(v)
+  return best
+
+Procedure Height(u)
+  if u = null then return −1
+  hL ← Height(u.left)
+  hR ← Height(u.right)
+  best ← max(best, hL + hR + 2)
+  return 1 + max(hL, hR)</pre></div>
+</div>
+<div class="grense">Høyden måles i kanter: en løvnode har høyde 0, så et tomt subtre må gi −1. Da blir 1 + max(−1, −1) = 0 for løvnoden, og hL + hR + 2 teller de to kantene ned til barna. (DiameterSlow har samme høydedefinisjon; der gir et tomt tre diameter 0.)</div>
+<p class="liten"><b>Kjøretid:</b> Height kalles nøyaktig én gang per node (pluss én gang per null-barn), og hvert kall gjør O(1) arbeid utenom de rekursive kallene. Totalt O(n).</p>
+<h4>Fellene</h4>
+<div class="trekk"><b>Sensor</b> (ordrett, H2023 5c): <q data-k="in2010-h2023-sensorveiledning">Det kan være fort gjort å ende opp med en kvadratisk løsning.</q> <q data-k="in2010-h2023-sensorveiledning">Opptil 8 poeng for en løsning i lineær tid.</q> <q data-k="in2010-h2023-sensorveiledning">Opptil 5 poeng for en løsning i kvadratisk tid.</q> <span class="kilde">Sensorveiledning IN2010 H2023, Diameteren til et tre.</span></div>
+<ul class="liten">
+<li>Svare O(log n) for et søketre uten å si at det forutsetter et balansert tre. I verste fall er h = n − 1.</li>
+<li>Glemme null-sjekken, eller bruke 0 for et tomt tre når høyden måles i kanter.</li>
+</ul>
+<h4>Slik begrunner du</h4>
+<div class="mal">
+<p class="s">«Hvert kall gjør O(1) arbeid utenom de rekursive kallene, og hver node besøkes nøyaktig én gang. Totalt O(n).»</p>
+<p class="s">«Algoritmen går bare ned én sti fra roten, så den gjør høyst h + 1 kall. Det gir O(h): O(log n) hvis treet er balansert, O(n) i verste fall.»</p>
+</div>
+<p class="se">oppslag 1 (løkker), 9 (binært søketre). Nettstedet: Strategi → Kjøretidsanalyse, Trær → Diameter.</p>
