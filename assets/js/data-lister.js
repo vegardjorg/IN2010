@@ -45,6 +45,12 @@
     title: "PushBack: legg til bakerst", name: "PushBack", params: "D, e",
     input: "Et dynamisk array D (arrayet D.A og antallet D.n) og et element e",
     output: "D, med e lagt til bakerst",
+    enkel: [
+      "Sørg for at det er minst én ledig plass. Er arrayet fullt, lager EnsureCapacity et dobbelt så stort array først.",
+      "Legg e på den første ledige plassen, rett etter det bakerste elementet.",
+      "Tell opp antallet med én.",
+      "Nå ligger e bakerst."
+    ],
     vardoc: {
       "D": "det dynamiske arrayet: arrayet D.A og antallet D.n",
       "D.A": "arrayet der elementene ligger, på plass 0 til D.n − 1",
@@ -75,6 +81,15 @@
   reg(IN.algos, "lsEnsureCapacity", {
     title: "EnsureCapacity: doble når det er fullt", name: "EnsureCapacity", params: "D",
     input: "Et dynamisk array D", output: "D, med minst én ledig plass i D.A",
+    enkel: [
+      "Er det fortsatt minst én ledig plass i arrayet? Da er du ferdig med en gang.",
+      "Ellers er arrayet fullt. Lag et nytt array med dobbelt så mange plasser.",
+      { s: "Gå gjennom alle elementene, fra plass 0 og bakover. For hvert element:", under: [
+        "Kopier det til samme plass i det nye arrayet."
+      ] },
+      "La D bruke det nye arrayet. Det gamle kastes.",
+      "Nå er det minst én ledig plass."
+    ],
     vardoc: {
       "D": "det dynamiske arrayet: arrayet D.A og antallet D.n",
       "D.A": "arrayet der elementene ligger, på plass 0 til D.n − 1",
@@ -120,6 +135,12 @@
   reg(IN.algos, "lsPopBack", {
     title: "PopBack: fjern bakerst", name: "PopBack", params: "D",
     input: "Et dynamisk array D som ikke er tomt", output: "Det siste elementet, som fjernes fra D",
+    enkel: [
+      "Ta vare på det bakerste elementet.",
+      "Tøm den bakerste plassen.",
+      "Tell ned antallet med én.",
+      "Gi tilbake elementet du tok vare på."
+    ],
     vardoc: {
       "D": "det dynamiske arrayet: arrayet D.A og antallet D.n",
       "D.A": "arrayet der elementene ligger, på plass 0 til D.n − 1",
@@ -147,6 +168,15 @@
     title: "Add: sett inn på plass i", name: "Add", params: "D, i, e",
     input: "Et dynamisk array D, en indeks i med 0 ≤ i ≤ D.n og et element e",
     output: "D, med e på plass i og alle elementer fra i og utover flyttet én plass til høyre",
+    enkel: [
+      "Sørg for at det er minst én ledig plass. Er arrayet fullt, dobles det først.",
+      { s: "Gå baklengs, fra det bakerste elementet ned til plass i. For hvert element:", under: [
+        "Flytt det én plass til høyre."
+      ] },
+      "Nå er tingen som stod på plass i, allerede flyttet. Legg e på plass i.",
+      "Tell opp antallet med én.",
+      "Nå står e på plass i, og alt som stod fra plass i og bakover, har flyttet seg ett hakk til høyre."
+    ],
     vardoc: {
       "D": "det dynamiske arrayet: arrayet D.A og antallet D.n",
       "D.A": "arrayet der elementene ligger, på plass 0 til D.n − 1",
@@ -185,6 +215,14 @@
     title: "Remove: fjern plass i", name: "Remove", params: "D, i",
     input: "Et dynamisk array D og en indeks i med 0 ≤ i < D.n",
     output: "D, uten elementet på plass i, og med alt etter i flyttet én plass til venstre",
+    enkel: [
+      { s: "Gå forlengs fra plass i og fram til den nest bakerste plassen. For hver plass:", under: [
+        "Flytt naboen til høyre inn på plassen."
+      ] },
+      "Nå står det bakerste elementet på to plasser. Tøm den bakerste.",
+      "Tell ned antallet med én.",
+      "Nå er elementet på plass i borte, og hullet er tettet."
+    ],
     vardoc: {
       "D": "det dynamiske arrayet: arrayet D.A og antallet D.n",
       "D.A": "arrayet der elementene ligger, på plass 0 til D.n − 1",
@@ -219,6 +257,13 @@
   reg(IN.algos, "lsNodeAt", {
     title: "NodeAt: finn noden på plass i", name: "NodeAt", params: "L, i",
     input: "En lenket liste L og en indeks i med 0 ≤ i < n", output: "Noden på plass i",
+    enkel: [
+      "Start på den første noden i lista.",
+      { s: "Gjenta i ganger:", under: [
+        "Gå videre til neste node."
+      ] },
+      "Gi tilbake noden du står på. Det er noden på plass i."
+    ],
     vardoc: {
       "L": "den lenkede lista vi går gjennom",
       "i": "plassnummeret til noden vi leter etter",
@@ -253,6 +298,12 @@
   reg(IN.algos, "lsInsertAfter", {
     title: "InsertAfter: sett inn etter v (enkeltlenket)", name: "InsertAfter", params: "v, e",
     input: "En node v i en enkeltlenket liste og et element e", output: "Lista, med en ny node med e rett etter v",
+    enkel: [
+      "Lag en ny node med e i.",
+      "La den nye noden peke på noden som står etter v nå.",
+      "La v peke på den nye noden.",
+      "Nå står den nye noden rett etter v. Gjør du steg 3 før steg 2, mister du resten av lista."
+    ],
     vardoc: {
       "v": "noden vi setter inn etter",
       "e": "elementet som skal ligge i den nye noden",
@@ -278,6 +329,11 @@
   reg(IN.algos, "lsRemoveAfter", {
     title: "RemoveAfter: fjern noden etter v", name: "RemoveAfter", params: "v",
     input: "En node v der v.next ≠ null", output: "Elementet i noden etter v, som fjernes",
+    enkel: [
+      "Ta vare på elementet i noden etter v.",
+      "La v peke forbi den noden, rett på noden etter den. Da er den ikke lenger med i lista.",
+      "Gi tilbake elementet du tok vare på."
+    ],
     vardoc: {
       "v": "noden rett foran den vi fjerner",
       "e": "elementet i noden vi fjerner",
@@ -303,6 +359,14 @@
     title: "InsertAfter: sett inn etter v (dobbeltlenket)", name: "InsertAfter", params: "v, e",
     input: "En node v i en dobbeltlenket liste der v.next ≠ null, og et element e",
     output: "Lista, med en ny node med e rett etter v",
+    enkel: [
+      "Lag en ny node u med e i.",
+      "La u peke bakover på v.",
+      "La u peke fram på noden som står etter v nå.",
+      "La den noden peke bakover på u.",
+      "La v peke fram på u.",
+      "Nå står u mellom v og den gamle naboen, og alle pekerne stemmer begge veier."
+    ],
     vardoc: {
       "v": "noden vi setter inn etter",
       "e": "elementet som skal ligge i den nye noden",
@@ -331,6 +395,11 @@
     title: "RemoveNode: fjern v (dobbeltlenket)", name: "RemoveNode", params: "v",
     input: "En node v i en dobbeltlenket liste med hode og hale (v er ikke hode eller hale)",
     output: "Elementet i v, som fjernes fra lista",
+    enkel: [
+      "La noden foran v peke fram forbi v, rett på noden etter v.",
+      "La noden etter v peke bakover forbi v, rett på noden foran v.",
+      "Nå er v koblet ut av lista. Gi tilbake elementet i v."
+    ],
     vardoc: {
       "v": "noden vi fjerner fra lista",
       "v.prev": "noden rett foran v",
@@ -354,6 +423,14 @@
     title: "GoodDivs (H2020 9a)", name: "GoodDivs", params: "A",
     input: "Et array A med n strenger, der hver er \"<div>\" eller \"</div>\"",
     output: "true hvis taggene er velformaterte, ellers false",
+    enkel: [
+      "Start en teller på 0. Den teller hvor mange div-er som står åpne.",
+      { s: "Gå gjennom taggene fra venstre mot høyre. For hver tagg:", under: [
+        "Er det en åpnetagg, tell opp med én.",
+        "Ellers er det en lukketagg. Tell ned med én, og blir telleren mindre enn 0, svar <b>false</b> med en gang."
+      ] },
+      "Til slutt: svar <b>true</b> hvis telleren er 0, ellers <b>false</b>."
+    ],
     vardoc: {
       "A": "arrayet med taggene, hver er \"&lt;div&gt;\" eller \"&lt;/div&gt;\"",
       "i": "antall div-er som er åpnet, men ikke lukket ennå",
@@ -390,6 +467,15 @@
     title: "GoodTags (H2020 9b)", name: "GoodTags", params: "A",
     input: "Et array A med n tagger. isOpen(tag) sier om taggen åpner, og TagType(tag) gir typen, for eksempel \"div\" eller \"p\"",
     output: "true hvis taggene er velformaterte, ellers false",
+    enkel: [
+      "Lag en tom stakk. Her legger du taggene som åpnes.",
+      { s: "Gå gjennom taggene fra venstre mot høyre. For hver tagg:", under: [
+        "Åpner den, legg den øverst på stakken.",
+        "Lukker den, må den passe med den øverste. Er stakken tom, svar <b>false</b>.",
+        "Ellers ta av den øverste. Er den av en annen type enn lukketaggen, svar <b>false</b>."
+      ] },
+      "Til slutt: svar <b>true</b> hvis stakken er tom, ellers <b>false</b>. Da står noe fortsatt åpent."
+    ],
     vardoc: {
       "A": "arrayet med taggene",
       "s": "stakken med åpne tagger, den sist åpnede øverst",
@@ -426,6 +512,19 @@
     title: "Update: nylige søk med kapasitet N", name: "Update", params: "key",
     input: "En nøkkel key. M er et hashmap fra nøkkel til node i L, L er en dobbeltlenket liste med hode og hale (nyeste først), og N er kapasiteten",
     output: "L og M, der key ligger fremst, og der det ligger høyst N nøkler",
+    enkel: [
+      { s: "Slå opp key i hashmapet. Finnes den der:", under: [
+        "Ta noden dens ut av lista, der den står."
+      ] },
+      { s: "Finnes den ikke, og det allerede ligger N nøkler:", under: [
+        "Finn den bakerste noden, rett foran halen. Den har den eldste nøkkelen.",
+        "Ta den ut av lista.",
+        "Stryk nøkkelen dens fra hashmapet også."
+      ] },
+      "Sett inn en ny node med key helt fremst, rett etter hodet.",
+      "Skriv i hashmapet at key hører til den nye noden.",
+      "Nå ligger key fremst, og det ligger aldri mer enn N nøkler."
+    ],
     vardoc: {
       "key": "nøkkelen (søket) som skal ligge fremst",
       "M": "hashmapet fra nøkkel til noden dens i L",
