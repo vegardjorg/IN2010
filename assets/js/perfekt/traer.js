@@ -615,10 +615,12 @@
   IN.PERFEKT["H2024-2"] = {
     type: "eksamen",
     svar: [
-      { del: "(a)", tekst: "<p><b>A = 3, B = 2, C = 1, D = 3</b> (antall bit).</p><ol class=\"small\">" +
+      { del: "(a)", tekst: hoved("Slå alltid sammen de to nodene med minst frekvens, og legg den nye noden tilbake. Kodelengden til et symbol er dybden til løvnoden, altså hvor mange sammenslåinger den er med i.") +
+          "<p><b>Svar: A = 3, B = 2, C = 1, D = 3</b> (antall bit).</p><p><b>Steg for steg:</b></p><ol>" +
           "<li>De to minste er A (1) og D (2). De slås sammen til en node med frekvens 3.</li>" +
           "<li>Nå er de to minste B (3) og den nye noden (3). De slås sammen til 6.</li>" +
-          "<li>Til slutt slås 6 og C (7) sammen til roten, 13.</li></ol>" +
+          "<li>Til slutt slås 6 og C (7) sammen til roten, 13.</li>" +
+          "<li>Les av dybdene i treet: C ligger rett under roten (1 bit), B på dybde 2, og A og D på dybde 3.</li></ol>" +
           "<p class=\"small muted\">I steg 2 har B og den nye noden samme frekvens. Velger vi i en annen rekkefølge, kan treet speiles annerledes og bitene i kodene bli andre, men kodelengdene blir de samme.</p>",
         fig: FT({ cap: "Huffman-treet (venstre kant = 0, høyre = 1). Tallet under en løvnode er frekvensen", draw: function (h) {
           var H = TR.huffman ? TR.huffman([["A", 1], ["B", 3], ["C", 7], ["D", 2]]) : null;
@@ -631,17 +633,56 @@
           "D": { fra: "symbolene A, B, C og D", grunn: "A og D har de to laveste frekvensene (1 og 2). De slås sammen først og havner dypest, med 3 bit." },
           "C": { fra: "symbolene A, B, C og D", grunn: "C har den høyeste frekvensen (7), så den slås sammen sist og får den korteste koden, 1 bit." }
         }),
-        fasitVerdi: "A = 3, B = 2, C = 1, D = 3", poeng: ["riktige kodelengder (2p)"] },
-      { del: "(b)", tekst: "<p>Løvnodene inneholder <b>symbolene og frekvensene</b> deres. De indre nodene har bare en frekvens (summen av barna), og symbolet er null.</p>", poeng: ["symbol og frekvens (1p)"] },
-      { del: "(c)", tekst: "<p>Lag en prioritetskø Q ordnet etter frekvens, og legg inn én node uten barn for hvert par (s, f). Så lenge Q har mer enn én node: ta ut de to nodene med minst frekvens, v1 og v2. Lag en ny node uten symbol, med v1 og v2 som barn og frekvens v1.freq + v2.freq, og legg den inn i Q. Når det bare er én node igjen, er den roten i Huffman-treet, og vi returnerer den.</p>",
+        etter: felle([
+          "Å glemme at den nye noden går tilbake i køen. Etter første sammenslåing er de to minste B (3) og den nye noden (3), ikke B og C.",
+          "Å slå sammen de to største først. Da får de vanligste symbolene de lengste kodene, stikk motsatt av det Huffman-koding skal oppnå.",
+          "Å svare med frekvensene eller selve kodene. Spørsmålet er kodelengdene, altså antall bit for hvert symbol."
+        ]),
+        fasitVerdi: "A = 3, B = 2, C = 1, D = 3", poeng: ["riktige kodelengder (2p)"],
+        hvorfor: {
+          eli5: "<p>Vi slår alltid sammen de to minste. Bokstaver som brukes lite, havner langt nede og får lange koder. C brukes mest og får den korteste.</p>",
+          normal: "<p>Sensor gir 2 poeng for riktig svar. Svaret gir alle fire kodelengdene, og steglista viser hvordan de kommer fram.</p>",
+          teknisk: "<p>Kodelengden til et symbol er dybden til løvnoden. Ved lik frekvens kan valget gi et annet tre, men den totale lengden Σ f · lengde blir den samme. Her blir også hver kodelengde den samme.</p>"
+        } },
+      { del: "(b)", tekst: hoved("Løvnodene er symbolene. De lagrer <b>symbolet og frekvensen</b> til symbolet.") +
+          "<p>De interne nodene har bare en frekvens, summen av frekvensene til barna, og symbolet er null. I figuren i (a) er A, B, C og D løvnoder, mens 3, 6 og 13 er interne noder.</p>",
+        etter: felle([
+          "Å svare bare symbolene. Sensorveiledningens svar har med begge: «De vil inneholde symbolene og de relative frekvensene.»",
+          "Å tro at de interne nodene også har et symbol. Bare løvnodene har symbol, og det er derfor ingen kode er starten på en annen."
+        ]),
+        poeng: ["symbol og frekvens (1p)"],
+        hvorfor: {
+          eli5: "<p>Nederst i treet henger bokstavene, hver med tallet for hvor ofte den brukes. Oppe i treet står bare summer.</p>",
+          normal: "<p>Sensor gir 1 poeng for riktig svar, og svaret nevner begge delene sensorveiledningen har med: symbolene og frekvensene.</p>",
+          teknisk: "<p>Med feltene fra oppgaven har en løvnode v.symbol ≠ null og v.left = v.right = null, mens en intern node har v.symbol = null og to barn. Fordi symbolene bare står i løvnodene, er koden prefiksfri.</p>"
+        } },
+      { del: "(c)", tekst: hoved("Bruk en prioritetskø ordnet etter frekvens. Ta ut de to minste, slå dem sammen til en ny node med summen som frekvens, og legg den nye noden tilbake. Når én node er igjen, er den roten.") +
+          "<p><b>Steg for steg</b> (ett steg for hvert moment sensor gir poeng for):</p>" + steg([
+            "<b>Prioritetskøen:</b> lag en prioritetskø Q ordnet etter frekvens, med minst frekvens først. Legg inn én node uten barn for hvert par (s, f).",
+            "<b>Sammenslåingen:</b> ta ut de to nodene med minst frekvens, v1 og v2. Lag en ny node uten symbol, med v1 og v2 som barn og frekvens v1.freq + v2.freq, og legg den inn i Q.",
+            "<b>Termineringen:</b> gjenta sammenslåingen så lenge Q har mer enn én node.",
+            "<b>Returverdien:</b> den ene noden som er igjen, er roten i Huffman-treet. Ta den ut og returner den."
+          ]) +
+          "<p><b>Eksempel</b> med frekvensene fra (a):</p>" +
+          "<div class=\"gr-pf-tab\"><table class=\"et-tab\"><tr><th>Runde</th><th>Tar ut</th><th>Ny node</th><th>Køen etterpå</th></tr>" +
+          "<tr><td>Start</td><td></td><td></td><td>A 1, D 2, B 3, C 7</td></tr>" +
+          "<tr><td>1</td><td>A 1, D 2</td><td>3</td><td>B 3, (3), C 7</td></tr>" +
+          "<tr><td>2</td><td>B 3, (3)</td><td>6</td><td>(6), C 7</td></tr>" +
+          "<tr><td>3</td><td>(6), C 7</td><td>13</td><td>(13)</td></tr></table></div>" +
+          "<p>Nå er det bare én node igjen, så vi stopper og returnerer roten med frekvens 13. Tall i parentes er interne noder.</p>",
         kode: "huffman",
-        poeng: ["prioritetskø ordnet etter frekvens (2,5p)", "sammenslåingen av de to minste (2,5p)", "stopp når det er én node igjen (1p)", "returner roten (1p)"] }
+        etter: kt("O(n log n) for n symboler. Køen har høyst n noder. Det blir n innsettinger først, og så n − 1 runder med to uttak og én innsetting, hver O(log n) med en heap") + felle([
+          "Å sortere frekvensene én gang og så slå sammen fra starten av lista. Den nye noden må tilbake på riktig plass blant de andre, og det er det prioritetskøen sørger for.",
+          "Å fortsette til køen er tom. Da er det ingen node å returnere, eller du prøver å ta ut to noder når bare én er igjen. Betingelsen er Size(Q) &gt; 1.",
+          "Å glemme å si hva som returneres. Sensor gir 1 poeng for at roten returneres."
+        ]),
+        poeng: ["prioritetskø ordnet etter frekvens (2,5p)", "sammenslåingen av de to minste (2,5p)", "stopp når det er én node igjen (1p)", "returner roten (1p)"],
+        hvorfor: {
+          eli5: "<p>Legg alle bokstavene i en kø der den sjeldneste står først. Hent de to første, lim dem sammen, og sett dem tilbake. Til slutt er alt limt sammen til ett tre.</p>",
+          normal: "<p>Sensor gir inntil 7 poeng: 2,5 for en prioritetskø ordnet etter frekvens, 2,5 for hvordan to noder slås sammen, 1 for termineringen og 1 for returverdien. Steglista har ett steg for hvert av de fire momentene.</p>",
+          teknisk: "<p>Hver runde gjør antall noder i køen én mindre, så med n symboler blir det nøyaktig n − 1 sammenslåinger og et tre med 2n − 1 noder. Grådigheten er trygg: de to sjeldneste symbolene kan alltid ligge dypest, som søsken.</p>"
+        } }
     ],
-    hvorfor: {
-      eli5: "<p>Vi slår alltid sammen de to minste. Bokstaver som brukes lite, havner langt nede og får lange koder.</p>",
-      normal: "<p>(c) gir poeng for fire ting: prioritetskøen, sammenslåingen, stoppbetingelsen og returverdien. Beskrivelsen nevner alle fire.</p>",
-      teknisk: "<p>Kodelengden til et symbol er dybden til løvnoden. Ved lik frekvens kan valget gi et annet tre, men den totale lengden Σ f · lengde blir den samme. Her blir også hver kodelengde den samme.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2024 2",
       deler: [
