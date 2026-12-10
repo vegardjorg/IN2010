@@ -1296,6 +1296,7 @@
     reg(IN.algos, key, {
       title: extra.title, name: name, params: a.params,
       input: extra.input || a.input, output: extra.output || a.output,
+      enkel: a.enkel,
       vardoc: a.vardoc,
       lines: a.lines.map(function (l) { var c = {}; for (var k in l) c[k] = l[k]; c.code = l.code.replace(re, name + "("); return c; }),
       bigO: a.bigO
