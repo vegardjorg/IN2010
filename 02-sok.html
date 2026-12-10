@@ -393,7 +393,7 @@
       </div>
       <div id="intro-kminste"></div>
       <div class="callout eli5"><span class="lbl">5-åring: de tre korteste</span>
-        Du vil finne de tre korteste i klassen. Du trenger ikke stille opp hele klassen etter høyde. Du går bare
+        Du vil finne de tre korteste i klassen. Du trenger ikke stille opp hele klassen etter <span data-bt-off>høyde</span>. Du går bare
         langs rekka og holder styr på de tre korteste du har sett så langt. Møter du noen som er kortere enn den
         høyeste av de tre, bytter du ut den høyeste.</div>
 
@@ -789,7 +789,7 @@
 
     /* ===================== FINN k MINSTE (H2025) ===================== */
     IN.explain("#intro-kminste", {
-      eli5: "<p>Du skal velge ut de tre korteste i en klasse. Du kan lete etter den korteste, så den nest korteste, så den tredje (det er greit når du bare trenger noen få). Du kan stille opp hele klassen etter høyde og ta de tre første (grundig, men du ordner flere enn du trenger). Eller du kan bruke en smart «hvem er minst?»-pyramide som alltid har den minste på toppen.</p>",
+      eli5: "<p>Du skal velge ut de tre korteste i en klasse. Du kan lete etter den korteste, så den nest korteste, så den tredje (det er greit når du bare trenger noen få). Du kan stille opp hele klassen etter <span data-bt-off>høyde</span> og ta de tre første (grundig, men du ordner flere enn du trenger). Eller du kan bruke en smart «hvem er minst?»-pyramide som alltid har den minste på toppen.</p>",
       normal: "<p>Oppgaven ber om tre løsninger med ulik kjøretid. <b>(a)</b> Finn minste k ganger, som k runder av Selection sort: O(k·n). <b>(b)</b> Sorter alt med Merge sort og ta de k første: O(n log n). <b>(c)</b> Bruk en heap: bygg den på O(n) og ta ut minste k ganger, O(n + k log n). Telleren under viser hvordan valget avhenger av k.</p>",
       teknisk: "<p>Alle tre er naturlige forbedringer av hverandre. (a) gjør bare arbeidet som trengs for k elementer, men hvert uttak koster O(n). (b) gjør for mye arbeid – den ordner også de n − k elementene vi ikke trenger – men har en fast O(n log n). (c) kombinerer det beste: BuildMinHeap organiserer alt på lineær tid, og hvert uttak koster bare O(log n). For liten k er (c) nesten lineær. For k = n blir den Heapsort, O(n log n).</p>"
     }, { label: "Nivå:" });
