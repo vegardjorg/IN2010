@@ -105,6 +105,14 @@
     name: "BFSVisit", params: "G, s, visited",
     input: "En graf G = (V, E), en startnode s og en mengde visited",
     output: "Ingenting – alle noder som kan nås fra s, havner i visited, lag for lag",
+    enkel: [
+      "Sett kryss ved startnoden, og still den alene i en kø.",
+      { s: "Så lenge køen ikke er tom:", under: [
+        "Ta ut noden som har stått lengst i køen.",
+        "Se på naboene til noden, én om gangen. Har en nabo ikke kryss, setter du kryss ved den og stiller den bakerst i køen."
+      ] },
+      "Når køen er tom, har alle nodene du kan nå fra startnoden, fått kryss. De nærmeste først, så de neste, lag for lag."
+    ],
     vardoc: {
       G: "grafen vi søker i, med nodene V og kantene E",
       s: "startnoden, der søket begynner",
@@ -163,6 +171,13 @@
     name: "BFSFull", params: "G",
     input: "En graf G = (V, E)",
     output: "Ingenting – alle noder blir besøkt, også i andre komponenter",
+    enkel: [
+      "Lag én liste med kryss som alle søkene deler. Den er tom i starten.",
+      { s: "Gå gjennom alle nodene i grafen. For hver node:", under: [
+        "Har noden ikke kryss ennå, starter du et bredde-først søk fra den. Søket setter kryss ved alt det når."
+      ] },
+      "Til slutt har alle nodene fått kryss, også dem i deler av grafen som ikke henger sammen med resten."
+    ],
     vardoc: {
       G: "grafen vi søker i",
       V: "alle nodene i grafen",
@@ -235,6 +250,14 @@
     name: "DFSVisit", params: "G, u, visited",
     input: "En graf G = (V, E), en node u og en mengde visited",
     output: "Ingenting – alle noder som kan nås fra u, havner i visited",
+    enkel: [
+      "Sett kryss ved noden du står i.",
+      { s: "Se på naboene til noden, én om gangen. For hver nabo:", under: [
+        "Har naboen ikke kryss, går du dit og gjør hele oppskriften på nytt derfra.",
+        "Først når du er ferdig der, ser du på neste nabo."
+      ] },
+      "Når alle naboene er sjekket, går du tilbake dit du kom fra. Da har alt du kan nå fra noden, fått kryss."
+    ],
     vardoc: {
       G: "grafen vi søker i",
       u: "noden vi står i nå",
@@ -271,6 +294,13 @@
     name: "DFSFull", params: "G",
     input: "En graf G = (V, E)",
     output: "Ingenting – alle noder blir besøkt",
+    enkel: [
+      "Lag én liste med kryss som alle søkene deler. Den er tom i starten.",
+      { s: "Gå gjennom alle nodene i grafen. For hver node:", under: [
+        "Har noden ikke kryss ennå, starter du et dybde-først søk fra den. Søket setter kryss ved alt det når."
+      ] },
+      "Til slutt har alle nodene fått kryss, også dem i deler av grafen som ikke henger sammen med resten."
+    ],
     vardoc: {
       G: "grafen vi søker i",
       V: "alle nodene i grafen",
@@ -409,6 +439,19 @@
     name: "TopSort", params: "G",
     input: "En rettet graf G = (V, E)",
     output: "En liste med alle nodene der u står før v for hver kant (u, v), eller feil hvis G har en sykel",
+    enkel: [
+      "Lag en tom stakk og en tom resultatliste.",
+      { s: "Gå gjennom alle nodene. For hver node:", under: [
+        "Tell hvor mange kanter som går inn til noden. Det er inngraden.",
+        "Er inngraden 0, venter noden ikke på noen. Legg den på stakken."
+      ] },
+      { s: "Så lenge stakken ikke er tom:", under: [
+        "Ta den øverste noden av stakken, og skriv den bakerst i resultatlista.",
+        "Se på kantene ut fra noden. Trekk 1 fra inngraden til noden hver kant går til. Blir den 0, legger du den på stakken."
+      ] },
+      "Kom ikke alle nodene med i lista, har grafen en sykel. Da melder du feil.",
+      "Ellers gir du tilbake lista. Den er en topologisk sortering av grafen."
+    ],
     vardoc: {
       G: "den rettede grafen vi sorterer",
       stack: "noder uten innkanter igjen, klare for output",
@@ -433,6 +476,18 @@
     name: "HasCycleDirected", params: "G",
     input: "En rettet graf G = (V, E)",
     output: "true hvis G har en sykel, ellers false",
+    enkel: [
+      "Lag en tom stakk og en teller som starter på 0.",
+      { s: "Gå gjennom alle nodene. For hver node:", under: [
+        "Tell hvor mange kanter som går inn til noden. Det er inngraden.",
+        "Er inngraden 0, legger du noden på stakken."
+      ] },
+      { s: "Så lenge stakken ikke er tom:", under: [
+        "Ta den øverste noden av stakken, og tell 1 opp på telleren.",
+        "Se på kantene ut fra noden. Trekk 1 fra inngraden til noden hver kant går til. Blir den 0, legger du den på stakken."
+      ] },
+      "Er telleren mindre enn antall noder, kom noen noder aldri ut fordi de står fast i en sykel. Da svarer du true, ellers false."
+    ],
     vardoc: {
       G: "den rettede grafen vi sjekker",
       stack: "noder uten innkanter igjen",
@@ -543,6 +598,14 @@
     name: "DFSTopSort", params: "G",
     input: "En rettet asyklisk graf G = (V, E)",
     output: "En stakk der nodene, tatt av fra toppen, kommer i topologisk rekkefølge",
+    enkel: [
+      "Lag en tom stakk og en tom liste med kryss.",
+      { s: "Gå gjennom alle nodene. For hver node:", under: [
+        "Har noden ikke kryss, starter du et dybde-først søk fra den.",
+        "Søket legger hver node på stakken i det den blir ferdig, altså når alt den peker videre til, allerede ligger der."
+      ] },
+      "Gi tilbake stakken. Tar du nodene av fra toppen, kommer de i topologisk rekkefølge."
+    ],
     vardoc: {
       G: "den rettede asykliske grafen",
       stack: "stakken nodene pushes på når de er ferdige",
@@ -564,6 +627,13 @@
   reg(IN.algos, "dfsVisitStack", {
     title: "DFSVisit som pusher ferdige noder",
     name: "DFSVisit", params: "G, u, visited, stack",
+    enkel: [
+      "Sett kryss ved noden.",
+      { s: "Se på kantene ut fra noden, én om gangen. For hver kant:", under: [
+        "Har noden i andre enden ikke kryss, går du dit og gjør hele oppskriften derfra."
+      ] },
+      "Når alle kantene er sjekket, er noden ferdig. Legg den på stakken."
+    ],
     vardoc: {
       G: "grafen vi søker i",
       u: "noden vi står i nå",
@@ -587,6 +657,17 @@
     name: "Dijkstra", params: "G, s",
     input: "En vektet graf G = (V, E) med w(u, v) ≥ 0, og en startnode s",
     output: "dist: korteste avstand fra s til hver node",
+    enkel: [
+      "Skriv opp at avstanden til alle nodene er uendelig, og lag en tom liste med ferdige noder.",
+      "Legg startnoden i en prioritetskø med prioritet 0, og skriv opp at avstanden til den er 0.",
+      { s: "Så lenge køen ikke er tom:", under: [
+        "Ta ut noden med lavest prioritet.",
+        "Er noden allerede ferdig, hopper du over den. Samme node kan ligge i køen flere ganger.",
+        "Ellers merker du noden som ferdig. Avstanden til den endrer seg aldri mer.",
+        "Se på kantene ut fra noden. Regn ut hvor langt det blir til naboen hvis du går via denne noden. Er det kortere enn det du har skrevet opp, skriver du opp den nye avstanden og legger naboen inn i køen på nytt, med den nye avstanden som prioritet."
+      ] },
+      "Gi tilbake avstandene. Noder du ikke kan nå fra startnoden, har fortsatt uendelig."
+    ],
     vardoc: {
       G: "den vektede grafen",
       s: "startnoden",
@@ -724,6 +805,14 @@
     name: "BellmanFord", params: "G, s",
     input: "En vektet rettet graf G = (V, E) og en startnode s",
     output: "dist: korteste avstand fra s til hver node, eller feil ved negativ sykel",
+    enkel: [
+      "Skriv opp at avstanden til alle nodene er uendelig, bortsett fra startnoden, som får 0.",
+      { s: "Gjenta én runde færre enn det er noder i grafen. I hver runde:", under: [
+        "Gå gjennom alle kantene i hele grafen. Blir veien til noden kanten går til, kortere hvis du går via noden kanten starter i, skriver du opp den nye avstanden."
+      ] },
+      "Gå gjennom alle kantene én gang til. Kan en avstand fortsatt bli kortere, finnes det en negativ sykel. Da melder du feil.",
+      "Ellers gir du tilbake avstandene. De er de korteste veiene fra startnoden."
+    ],
     vardoc: {
       G: "den vektede, rettede grafen",
       s: "startnoden",
@@ -766,6 +855,16 @@
     name: "Prim", params: "G",
     input: "En sammenhengende, vektet, urettet graf G = (V, E)",
     output: "parents: for hver node, forelderen i et minimalt spenntre",
+    enkel: [
+      "Lag en tom prioritetskø og en tom liste over hvem som er forelder til hvem.",
+      "Velg en hvilken som helst startnode. Legg den i køen uten forelder, med prioritet 0.",
+      { s: "Så lenge køen ikke er tom:", under: [
+        "Ta ut den billigste kanten i køen. Den går fra en forelder til en node.",
+        "Er noden allerede med i treet, hopper du over kanten.",
+        "Ellers blir noden med i treet. Skriv opp forelderen dens, og legg alle kantene ut fra noden inn i køen, med vekten som prioritet."
+      ] },
+      "Gi tilbake forelderlista. Den beskriver et minimalt spenntre."
+    ],
     vardoc: {
       G: "den vektede, urettede grafen",
       queue: "prioritetskø med par (forelder, node), lettest kant først",
@@ -854,6 +953,15 @@
     name: "Kruskal", params: "G",
     input: "En vektet, urettet graf G = (V, E)",
     output: "T: kantene i en minimal spennskog (ett spenntre hvis G er sammenhengende)",
+    enkel: [
+      "Start uten noen kanter. Da er hver node sitt eget lille tre.",
+      "Sorter alle kantene etter vekt, letteste først.",
+      { s: "Gå gjennom kantene i den rekkefølgen. For hver kant:", under: [
+        "Ligger de to endene i hvert sitt tre, tar du med kanten. Da blir de to trærne til ett.",
+        "Ligger de i samme tre, hopper du over kanten. Den ville laget en sykel."
+      ] },
+      "Gi tilbake kantene du tok med. De er et minimalt spenntre hvis grafen henger sammen, ellers en minimal spennskog."
+    ],
     vardoc: {
       G: "den vektede, urettede grafen",
       T: "kantene vi har valgt til spennskogen",
@@ -936,6 +1044,18 @@
     name: "StronglyConnectedComponents", params: "G",
     input: "En rettet graf G = (V, E)",
     output: "Mengden av sterkt sammenhengende komponenter",
+    enkel: [
+      "Kjør topologisk sortering med dybde-først søk på grafen. Da får du en stakk der noden som ble ferdig sist, ligger øverst.",
+      "Lag en ny graf der alle kantene er snudd.",
+      "Lag en ny, tom liste med kryss og en tom samling av komponenter.",
+      { s: "Så lenge stakken ikke er tom:", under: [
+        "Ta den øverste noden av stakken.",
+        "Har den kryss fra før, hører den alt til en komponent. Gå videre.",
+        "Ellers starter du en ny komponent og gjør et dybde-først søk fra noden i den snudde grafen. Alle nodene søket når, og som ikke hadde kryss fra før, hører til komponenten.",
+        "Legg komponenten i samlingen."
+      ] },
+      "Gi tilbake samlingen. Hver node ligger i nøyaktig én sterkt sammenhengende komponent."
+    ],
     vardoc: {
       G: "den rettede grafen",
       stack: "nodene fra DFSTopSort, sist ferdig øverst",
@@ -1054,6 +1174,14 @@
     name: "HasCycle", params: "G",
     input: "En urettet graf G = (V, E)",
     output: "true hvis G har en sykel, ellers false",
+    enkel: [
+      "Lag én liste med kryss som alle søkene deler.",
+      { s: "Gå gjennom alle nodene. For hver node uten kryss:", under: [
+        "Let etter en sykel med et dybde-først søk fra noden. Noden har ingen forelder.",
+        "Finner søket en sykel, svarer du true med en gang."
+      ] },
+      "Fant ingen av søkene en sykel, svarer du false. Da er grafen ett eller flere trær."
+    ],
     vardoc: {
       G: "den urettede grafen vi sjekker",
       visited: "mengden av noder vi har funnet så langt",
@@ -1075,6 +1203,15 @@
     name: "HasCycleFrom", params: "G, p, u, visited",
     input: "Urettet graf G, forelderen p (eller null), noden u og visited",
     output: "true hvis DFS fra u finner en sykel",
+    enkel: [
+      "Sett kryss ved noden.",
+      { s: "Se på naboene til noden, én om gangen. For hver nabo:", under: [
+        "Er naboen forelderen, altså den du nettopp kom fra, hopper du over den.",
+        "Har naboen kryss fra før, har du gått i ring. Svar true.",
+        "Ellers går du til naboen og gjør hele oppskriften derfra, med denne noden som forelder. Finner du en sykel der, svarer du true."
+      ] },
+      "Kom du gjennom alle naboene uten å finne noe, svarer du false."
+    ],
     vardoc: {
       G: "den urettede grafen vi sjekker",
       p: "noden vi kom fra (forelderen til u), eller null",
@@ -1180,6 +1317,13 @@
     name: "SeparationVertices", params: "G",
     input: "En sammenhengende urettet graf G = (V, E)",
     output: "seps: alle separasjonsnodene i G",
+    enkel: [
+      "Lag tomme notater for dybden til hver node og for hvor høyt opp hver node kan nå (low), og en tom liste med separasjonsnoder.",
+      "Velg en hvilken som helst node som rot, og gi den dybde 0.",
+      "Gjør et dybde-først søk fra roten med Visit. Det fyller ut notatene og finner alle separasjonsnodene utenom roten.",
+      "Har roten mer enn ett barn i søketreet, er roten også en separasjonsnode.",
+      "Gi tilbake separasjonsnodene. Fjerner du en av dem, faller grafen i flere deler."
+    ],
     vardoc: {
       G: "den sammenhengende, urettede grafen",
       depth: "dybden til hver besøkt node i DFS-treet",
@@ -1209,6 +1353,15 @@
   reg(IN.algos, "sepVisit", {
     title: "Visit (separasjonsnoder)",
     name: "Visit", params: "G, u",
+    enkel: [
+      "Skriv opp at det høyeste noden kan nå (low), foreløpig er dens egen dybde.",
+      { s: "Se på naboene til noden, én om gangen. For hver nabo:", under: [
+        "Har naboen alt fått en dybde, har du vært der før. Er dybden til naboen lavere enn low til noden, blir den ny low.",
+        "Ellers blir naboen et barn i søketreet. Gi den dybden til noden pluss 1, og gjør hele oppskriften fra barnet.",
+        "Når barnet er ferdig: er low til barnet lavere enn low til noden, tar noden den over.",
+        "Er noden ikke roten, og er low til barnet ikke lavere enn dybden til noden, kommer ingen under barnet forbi noden. Da er noden en separasjonsnode."
+      ] }
+    ],
     vardoc: {
       G: "den urettede grafen",
       u: "noden vi står i nå",
@@ -1254,6 +1407,14 @@
     name: "Type2Verifier", params: "G, C",
     input: "En graf G og et array av noder C",
     output: "Returner JA hvis C viser at G er av type 2, NEI ellers",
+    enkel: [
+      "Tell hvor mange noder som står i forslaget C.",
+      { s: "Gå gjennom C, én node om gangen:", under: [
+        "Sjekk at det finnes en kant fra noden til den neste i C. Etter den siste kommer den første igjen.",
+        "Mangler kanten, svarer du NEI med en gang."
+      ] },
+      "Fantes alle kantene, går C i ring innom alle nodene. Da svarer du JA."
+    ],
     vardoc: {
       G: "grafen vi sjekker",
       C: "sertifikatet: nodene i den påståtte hamiltonske sykelen, i rekkefølge",
@@ -1326,6 +1487,18 @@
     name: "TwoPaths", params: "G, C, s, t",
     input: "En graf G, to noder s og t og et sertifikat C",
     output: "Skriver ut to distinkte stier fra s til t",
+    enkel: [
+      "Tell nodene i rundturen C, og let fram til plassen der s står.",
+      { s: "Første sti: start i s og gå framover i C.", under: [
+        "Skriv ut noden du står på, og gå ett steg fram. Etter den siste kommer den første.",
+        "Stopp når du kommer til t, og skriv ut t også."
+      ] },
+      { s: "Andre sti: start i s igjen og gå bakover i C.", under: [
+        "Skriv ut noden du står på, og gå ett steg tilbake. Før den første kommer den siste.",
+        "Stopp når du kommer til t, og skriv ut t også."
+      ] },
+      "Nå har du skrevet ut to ulike stier fra s til t, én hver vei rundt."
+    ],
     vardoc: {
       G: "grafen",
       C: "sertifikatet: en hamiltonsk sykel, nodene i rekkefølge",
@@ -1433,6 +1606,16 @@
     name: "GarbageCollect", params: "G, R",
     input: "En objektgraf G = (V, E) og en mengde R med objekter",
     output: "Frigjør alle objekter det ikke finnes en referanse til",
+    enkel: [
+      "Lag en tom liste med kryss.",
+      { s: "Gå gjennom røttene i R. For hver rot:", under: [
+        "Har roten ikke kryss, gjør du et dybde-først søk fra den og setter kryss ved alt du når."
+      ] },
+      { s: "Gå så gjennom alle objektene. For hvert objekt:", under: [
+        "Har det ikke fått kryss, kan ingen nå det. Frigjør det."
+      ] },
+      "Nå er bare objektene som programmet fortsatt kan nå, igjen."
+    ],
     vardoc: {
       G: "objektgrafen: objektene og referansene mellom dem",
       R: "røttene: objektene programmet bruker direkte",
@@ -1505,6 +1688,15 @@
     name: "TwoColor", params: "G",
     input: "En sammenhengende graf G = (V, E)",
     output: "En graf der nodene er fargelagt hvis det er mulig",
+    enkel: [
+      "Velg en hvilken som helst startnode, gi den fargen rød, og legg den på en stakk.",
+      { s: "Så lenge stakken ikke er tom:", under: [
+        "Ta den øverste noden av stakken, og se på naboene dens.",
+        "Har en nabo ingen farge, gir du den den andre fargen enn noden og legger den på stakken.",
+        "Har en nabo samme farge som noden, skriver du ut «ikke mulig» og stopper."
+      ] },
+      "Ble stakken tom uten problemer, har alle nodene fått farge, og ingen naboer har lik farge. Gi tilbake grafen."
+    ],
     vardoc: {
       G: "den sammenhengende grafen vi fargelegger",
       s: "en vilkårlig startnode",
@@ -1585,6 +1777,18 @@
     name: "PrintLog", params: "G",
     input: "En rettet graf G = (V, E)",
     output: "Skriver ut nodene i V slik at kantene respekteres og tidsstemplene kommer så tidlig som mulig",
+    enkel: [
+      "Lag en prioritetskø der noden med lavest tidsstempel kommer først.",
+      { s: "Gå gjennom alle nodene. For hver node:", under: [
+        "Tell hvor mange kanter som går inn til noden. Det er inngraden.",
+        "Er inngraden 0, legger du noden i køen."
+      ] },
+      { s: "Så lenge køen ikke er tom:", under: [
+        "Ta ut noden med lavest tidsstempel, og skriv den ut.",
+        "Se på kantene ut fra noden. Trekk 1 fra inngraden til noden hver kant går til. Blir den 0, legger du den i køen."
+      ] },
+      "Nå er alle nodene skrevet ut. Ingen kommer før noe den venter på, og blant dem som er klare, kommer den med lavest tidsstempel først."
+    ],
     vardoc: {
       G: "den rettede grafen",
       H: "prioritetskø med noder som er klare, lavest tidsstempel først",
@@ -1660,6 +1864,15 @@
     name: "Settleable", params: "G, T",
     input: "En graf G = (V, E) og en tabell av heltall T",
     output: "true hvis oppgjøret går opp, false ellers",
+    enkel: [
+      "Lag en tom liste med kryss.",
+      { s: "Gå gjennom alle nodene. For hver node uten kryss:", under: [
+        "Finn alle som henger sammen med noden, med et dybde-først søk. De er en gruppe.",
+        "Sett kryss ved alle i gruppa.",
+        "Legg sammen tallene i T for alle i gruppa. Blir summen ikke 0, svarer du false med en gang."
+      ] },
+      "Gikk alle gruppene opp i 0, svarer du true."
+    ],
     vardoc: {
       G: "grafen: personene og kantene mellom dem",
       T: "tabellen med ett heltall (beløp) per node",
@@ -1734,6 +1947,15 @@
     name: "IsDiamond", params: "G",
     input: "En rettet asyklisk graf G = (V, E)",
     output: "true hvis G har en diamantavhengighet, false ellers",
+    enkel: [
+      { s: "Gå gjennom alle nodene. For hver node med inngrad 0:", under: [
+        "Lag en ny, tom liste med kryss, og legg noden alene på en stakk.",
+        "Ta den øverste noden av stakken. Har den kryss fra før i dette søket, har du nådd den på to ulike veier. Svar true.",
+        "Ellers setter du kryss ved den og legger alle nodene den har kanter til, på stakken, også dem du har sett før.",
+        "Gjenta de to punktene over til stakken er tom."
+      ] },
+      "Kom ingen av søkene til samme node to ganger, svarer du false."
+    ],
     vardoc: {
       G: "den rettede asykliske grafen",
       s: "noden vi starter søket fra",
@@ -1815,6 +2037,15 @@
     name: "JazzOrClassical", params: "G, M, s, k",
     input: "En graf G = (V, E), en ordbok M, en startnode s ∈ V og et heltall k",
     output: "En streng \"jazz\" eller \"klassisk\"",
+    enkel: [
+      "Skriv opp at s er 0 ledd unna, og still s alene i en kø. Start to tellere, jazz og klassisk, på 0.",
+      { s: "Så lenge køen ikke er tom:", under: [
+        "Ta ut den som har stått lengst i køen.",
+        "Er det ikke s, teller du 1 på jazz hvis personen liker jazz, og 1 på klassisk hvis personen liker klassisk.",
+        "Er personen færre enn k ledd unna, ser du på vennene. Hver venn du ikke har sett før, er ett ledd lenger unna og stiller seg bakerst i køen."
+      ] },
+      "Svar «jazz» hvis jazz-telleren er størst, ellers «klassisk»."
+    ],
     vardoc: {
       G: "vennegrafen",
       M: "ordboka: for hver person, sjangrene personen liker",
