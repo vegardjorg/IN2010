@@ -34,6 +34,10 @@
   reg(IN.algos, "stConstant", {
     title: "Konstant tid", name: "Constant", params: "n",
     input: "Et heltall n", output: "3 · n",
+    enkel: [
+      "Gang n med 3 og gi tilbake svaret.",
+      "Det er ett regnestykke, like raskt uansett hvor stor n er."
+    ],
     vardoc: {
       n: "tallet vi får inn, altså størrelsen på input"
     },
@@ -50,6 +54,13 @@
   reg(IN.algos, "stLog", {
     title: "Logaritmisk tid", name: "Logarithmic", params: "n",
     input: "Et heltall n ≥ 1", output: "Ingenting (vi teller bare runder)",
+    enkel: [
+      "Start med i lik n.",
+      { s: "Så lenge i er større enn 0:", under: [
+        "Del i på 2 og rund ned."
+      ] },
+      "Når i har blitt 0, er du ferdig. Fordi i halveres hver gang, tar det bare omtrent log n runder."
+    ],
     vardoc: {
       n: "tallet vi får inn, altså størrelsen på input",
       i: "det som er igjen å halvere, starter på n"
@@ -78,6 +89,12 @@
   reg(IN.algos, "stLinear", {
     title: "Lineær tid", name: "Linear", params: "n",
     input: "Et heltall n", output: "Ingenting",
+    enkel: [
+      { s: "For hvert tall i fra 0 til n − 1:", under: [
+        "Kall Constant(i). Det er én liten jobb."
+      ] },
+      "Ferdig etter n runder."
+    ],
     vardoc: {
       n: "tallet vi får inn, og antall runder",
       i: "rundetelleren, går fra 0 til n − 1"
@@ -99,6 +116,12 @@
   reg(IN.algos, "stLinLog", {
     title: "Lineæritmisk tid", name: "Linearithmic", params: "n",
     input: "Et heltall n ≥ 1", output: "Ingenting",
+    enkel: [
+      { s: "For hvert tall i fra 0 til n − 1:", under: [
+        "Kall Logarithmic(n). Den halverer n helt ned til 0."
+      ] },
+      "Ferdig etter n runder, med omtrent log n steg i hver."
+    ],
     vardoc: {
       n: "tallet vi får inn, og antall runder i løkka",
       i: "rundetelleren, går fra 0 til n − 1"
@@ -120,6 +143,12 @@
   reg(IN.algos, "stQuadratic", {
     title: "Kvadratisk tid", name: "Quadratic", params: "n",
     input: "Et heltall n", output: "Ingenting",
+    enkel: [
+      { s: "For hvert tall i fra 0 til n − 1:", under: [
+        "Gå gjennom hvert tall j fra 0 til n − 1, og kall Constant(i + j) for hvert av dem."
+      ] },
+      "Til sammen blir det n ganger n små jobber."
+    ],
     vardoc: {
       n: "tallet vi får inn, og antall runder i hver løkke",
       i: "telleren i den ytre løkka",
@@ -146,6 +175,12 @@
   reg(IN.algos, "stExp", {
     title: "Eksponentiell tid", name: "Exponential", params: "n",
     input: "Et heltall n ≥ 0", output: "2ⁿ",
+    enkel: [
+      "Er n lik 0, svar 1.",
+      "Ellers: kall Exponential(n − 1) to ganger, og legg sammen de to svarene.",
+      "Hvert av de to kallene gjør det samme igjen, så antall kall dobles for hvert nivå.",
+      "Svaret blir 2ⁿ."
+    ],
     vardoc: {
       n: "tallet vi får inn, blir én mindre for hvert kall"
     },
@@ -176,6 +211,13 @@
   reg(IN.algos, "stSumTo1", {
     title: "SumTo med dobbel løkke", name: "SumTo1", params: "n",
     input: "Et heltall n ≥ 0", output: "1 + 2 + … + n",
+    enkel: [
+      "Start med summen 0.",
+      { s: "For hvert tall i fra 1 til n:", under: [
+        "Legg 1 til summen, i ganger på rad."
+      ] },
+      "Gi tilbake summen. Den er 1 + 2 + … + n."
+    ],
     vardoc: {
       n: "det største tallet vi summerer opp til",
       s: "summen så langt",
@@ -214,6 +256,13 @@
   reg(IN.algos, "stSumTo2", {
     title: "SumTo med én løkke", name: "SumTo2", params: "n",
     input: "Et heltall n ≥ 0", output: "1 + 2 + … + n",
+    enkel: [
+      "Start med summen 0.",
+      { s: "For hvert tall i fra 1 til n:", under: [
+        "Legg hele i til summen på én gang."
+      ] },
+      "Gi tilbake summen. Den er 1 + 2 + … + n."
+    ],
     vardoc: {
       n: "det største tallet vi summerer opp til",
       s: "summen så langt",
@@ -245,6 +294,10 @@
   reg(IN.algos, "stSumTo3", {
     title: "SumTo med formel", name: "SumTo3", params: "n",
     input: "Et heltall n ≥ 0", output: "1 + 2 + … + n",
+    enkel: [
+      "Regn ut n ganger (n + 1), del på 2, og gi tilbake svaret.",
+      "Ingen løkker, så det går like raskt uansett hvor stor n er."
+    ],
     vardoc: {
       n: "det største tallet vi summerer opp til"
     },
@@ -265,6 +318,14 @@
     title: "Verifikator for hamiltonsk sykel", name: "Type2Verifier", params: "G, C",
     input: "En urettet graf G = (V, E) og et sertifikat C: et array der hver node i V står nøyaktig én gang",
     output: "JA hvis C er en hamiltonsk sykel i G, ellers NEI",
+    enkel: [
+      "La N være antall noder i C.",
+      { s: "Gå gjennom C, plass for plass. For hver node:", under: [
+        "Se på noden som står etter den i C. Etter den siste kommer den første igjen.",
+        "Er det ingen kant mellom de to nodene i G, svar <b>NEI</b> med en gang."
+      ] },
+      "Fant du alle kantene, er C en rundtur innom hver node og hjem igjen. Svar <b>JA</b>."
+    ],
     vardoc: {
       G: "grafen, med nodene V og kantene E",
       C: "sertifikatet: et array med nodene i foreslått rekkefølge",
@@ -316,6 +377,11 @@
   reg(IN.algos, "stEvenViaOdd", {
     title: "Løs EVEN med en løser for ODD", name: "Even", params: "n",
     input: "Et heltall n (en instans av EVEN)", output: "JA hvis n er et partall, ellers NEI",
+    enkel: [
+      "Legg 1 til n, og kall tallet m.",
+      "Spør løseren for ODD om m er et oddetall.",
+      "Gi tilbake det samme svaret. n er et partall nøyaktig når m er et oddetall."
+    ],
     vardoc: {
       n: "tallet vi spør om er et partall (instansen av EVEN)",
       m: "tallet n + 1, instansen vi gir til ODD"
@@ -343,6 +409,14 @@
     title: "Subanagram, første forsøk", name: "IsSubanagramOf1", params: "W, S",
     input: "To strenger W og S, med w = |W| og s = |S|",
     output: "true hvis W kan skrives med bokstavene i S (uten å bruke noen to ganger)",
+    enkel: [
+      "Lag en kopi av W, og kall den r.",
+      { s: "Gå gjennom bokstavene i S, én om gangen. For hver bokstav:", under: [
+        "Let etter bokstaven i r.",
+        "Finner du den, stryk én av dem fra r."
+      ] },
+      "Til slutt: er r tom, svar <b>true</b>. Ellers <b>false</b>."
+    ],
     vardoc: {
       W: "ordet vi vil lage, med w bokstaver",
       S: "bokstavene vi har tilgjengelig, s stykker",

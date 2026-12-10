@@ -615,6 +615,12 @@
     var factAlgo = {
       name: "Fakultet", params: "n",
       input: "Et heltall n ≥ 0", output: "n!",
+      enkel: [
+        "Er n 1 eller mindre, svar 1.",
+        "Ellers: regn ut Fakultet(n − 1), gang svaret med n, og gi tilbake det.",
+        "Hvert kall venter på et kall med et tall som er én mindre, helt ned til 1. Så ganges svarene sammen på vei tilbake.",
+        "Svaret blir n!, altså alle tallene fra 1 til n ganget sammen. For n = 0 er svaret 1."
+      ],
       vardoc: {
         n: "tallet vi regner ut fakultet av, ett mindre for hvert kall"
       },
