@@ -134,69 +134,6 @@
     return out;
   }
 
-  var ALLOW = "p, li, td, dd, dt, figcaption, blockquote, .callout, .explain-body, .qz-exp, " +
-    ".et-content, .et-pf-body, .pc-exp-body, .bigo-why, .lead, .sp-explain";
-  var SKIP = "code, kbd, pre, samp, var, a, button, input, textarea, select, option, label, svg, script, style, " +
-    "h1, h2, h3, h4, h5, h6, summary, header, footer, nav, [contenteditable], [title], [data-tip], " +
-    ".sym, .bt, .has-tip, .pc-tip, .mono, .kbd, .pseudo, .pcode, .parsons, .tagline, " +
-    ".tabs, [role=tab], [role=tablist], .badge, .pill, .chip, .lbl, .qz-prompt, .qz-choices, .qz-choice, " +
-    ".et-head, .et-tabs, .bt-ordliste, [data-bt-off]";
-  /* Stegspilleren: bare forklaringsteksten (.sp-explain) får tips, aldri knapper, tellere og scenen. */
-  var SP_TEXT = ".sp-explain";
-  /* Live-regioner: små statuslinjer (teller, «Riktig!», «3 av 5») står over. En stor region som bare
-     holder et helt innhold (et kort, en forklaring) har vanlige avsnitt inni og markeres som annen prosa. */
-  var LIVE = "[aria-live]:not([aria-live=off])";
-  var LIVE_BLOCK = "p, li, td, dd, .callout, details, .explain-body";
-  /* Lesestykke: hvert begrep markeres én gang per lesestykke, ikke én gang per hele fane.
-     Et lesestykke er nærmeste kort, boks eller fane, og inni det delen under hver overskrift. */
-  var SCOPE = "details, .card, .callout, .explain-body, .qz-exp, .sp-explain, .et-pf-body, .pc-exp-body, " +
-    "[data-panel], section, main";
-  var HEAD = "h2, h3, h4, h5, h6";
-
-  function scopeOf(n) { return (n.closest && n.closest(SCOPE)) || document.body; }
-  function skipped(p) {
-    if (p.closest(SKIP)) return true;
-    if (p.closest(".stepplayer") && !p.closest(SP_TEXT)) return true;
-    var live = p.closest(LIVE);
-    return !!(live && !live.querySelector(LIVE_BLOCK));
-  }
-  /* Nøkkel for lesestykket: kortet/fanen pluss hvor mange av dets egne overskrifter som står foran. */
-  function segKey(n, scope, heads) {
-    var hs = heads.get(scope);
-    if (!hs) {
-      hs = Array.prototype.filter.call(scope.querySelectorAll(HEAD), function (h) { return scopeOf(h) === scope; });
-      heads.set(scope, hs);
-    }
-    var k = 0;
-    for (var i = 0; i < hs.length; i++) {
-      if (hs[i].compareDocumentPosition(n) & 4) k = i + 1; else break;   // 4 = n kommer etter overskriften
-    }
-    return k;
-  }
-
-  /* Treff i én tekst: [{ i, n, id }] i rekkefølge, uten overlapp (lengste treff vinner). */
-  function hitsIn(text, page) {
-    var hits = [];
-    Object.keys(LIST).forEach(function (id) {
-      var e = LIST[id];
-      if (e.ikke && e.ikke.indexOf(page) >= 0) return;
-      e._re.forEach(function (re) {
-        re.lastIndex = 0;
-        var m;
-        while ((m = re.exec(text)) !== null) {
-          if (!m[0]) { re.lastIndex++; continue; }
-          var a = text.charAt(m.index - 1);
-          if (a && WORD.test(a)) { re.lastIndex = m.index + 1; continue; }
-          hits.push({ i: m.index, n: m[0].length, id: id });
-        }
-      });
-    });
-    hits.sort(function (x, y) { return x.i - y.i || y.n - x.n; });
-    var out = [], end = -1;
-    hits.forEach(function (h) { if (h.i >= end) { out.push(h); end = h.i + h.n; } });
-    return out;
-  }
-
   function scan(root) {
     if (!root) return;
     if (root.nodeType === 9) root = root.body;
