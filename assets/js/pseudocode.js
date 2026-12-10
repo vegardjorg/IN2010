@@ -229,6 +229,7 @@
     var harVardoc = algo && (algo.vardoc || (algo.lines || []).some(function (l) { return l.vardoc; }));
     if (!opts.interactive && (opts.tooltips !== false || harVardoc)) attachNotes({ box: box, handle: handleObj }, algo);
     // Linjetips i eksamensløsningene (pc-linjetips.js): motoren trenger algoritmen og linjene med forklaringer.
+    if (!opts.interactive && !opts.pk && opts.enkel !== false) enkelBox(host, algo);
     if (!opts.interactive) {
       box._pcAlgo = algo; box._pcLines = lines;
       // Bryteren «Uten/Med pensumalgoritme» (pensum-kall.js) kjøres før linjetipsene, så de havner på variantene.
@@ -239,6 +240,40 @@
     return handleObj;
   };
   var REG = [];
+
+  /* ---------- «Enkelt forklart» (algo.enkel) ----------
+     Nedfellbar boks under koden: hele algoritmen som nummererte, helt enkle setninger,
+     så man ser helheten før man leser linje for linje. Ett punkt er en streng (enkel HTML),
+     eller { s: "Gjenta for hvert tall:", under: [ … ] } for det som skjer inni en løkke.
+     Vises én gang per algoritme per fane, og aldri i eksamensoppgaver og løsninger (der står
+     løsningen selv). data-enkel-off på et element slår boksen av for alt inni. */
+  var ENKEL_OFF = ".examtask, .et-pf-ours, [data-enkel-off]";
+  function enkelItems(list) {
+    return "<ol>" + list.map(function (it) {
+      if (typeof it === "string") return "<li>" + it + "</li>";
+      return "<li>" + it.s + (it.under && it.under.length ? enkelItems(it.under) : "") + "</li>";
+    }).join("") + "</ol>";
+  }
+  function enkelBox(host, algo, opts) {
+    opts = opts || {};
+    if (!algo || !algo.enkel || !algo.enkel.length || !host || !host.closest) return null;
+    if (!opts.alltid) {
+      if (host.closest(ENKEL_OFF)) return null;
+      // Står samme algoritme alt forklart i denne fanen (en demo og en «linje for linje» av samme kode)?
+      var area = host.closest("[data-sub]") || host.closest("[data-panel]") || host.closest("section, main") || document.body;
+      var dup = IN.qsa(".pc-enkel", area).some(function (d) { return d._algo === algo && !host.contains(d); });
+      if (dup) return null;
+    }
+    var det = el("details", { class: "pc-enkel" });
+    if (opts.open) det.open = true;
+    det._algo = algo;
+    det.appendChild(el("summary", { html: "<b>Enkelt forklart</b> <span class=\"pc-enkel-sub\">hva " +
+      esc(algo.name || "algoritmen") + " gjør, steg for steg</span>" }));
+    det.appendChild(el("div", { class: "pc-enkel-body", html: enkelItems(algo.enkel) }));
+    host.appendChild(det);
+    return det;
+  }
+  IN.pseudo.enkel = enkelBox;
 
   /* Linjetipsene lastes først når en løsning med pseudokode faktisk vises (fanen «Løsning», .et-pf-ours).
      Løsningen bygges ferdig før den settes inn i siden, så vi sjekker etter at kallet er ferdig. */
@@ -453,6 +488,7 @@
     host.appendChild(wrap);
 
     var handle = IN.pseudo.render(left, algo, { interactive: true, tooltips: false });
+    if (opts.enkel !== false) enkelBox(host, algo);
     var head = el("div", { class: "pc-exp-head" });
     var scope = IN.levelScope({ initial: opts.initial || null });
     var body = el("div", { class: "pc-exp-body" });

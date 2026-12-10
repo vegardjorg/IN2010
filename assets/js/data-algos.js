@@ -27,6 +27,14 @@
     name: "SelectionSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    enkel: [
+      { s: "Gå gjennom plassene i arrayet fra venstre mot høyre. For hver plass:", under: [
+        "Se på alle tallene fra denne plassen og ut til høyre, og finn det minste.",
+        "Bytt det minste tallet inn på plassen du står på. Står det der allerede, gjør du ingenting.",
+        "Nå er plassen ferdig. Alt til venstre for den er sortert og blir aldri rørt igjen."
+      ] },
+      "Når du har vært på alle plassene, er hele arrayet sortert."
+    ],
     vardoc: {
       A: "arrayet vi sorterer",
       n: "antall elementer i A",

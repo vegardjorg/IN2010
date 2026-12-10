@@ -2612,6 +2612,19 @@ body[data-page="crash"] .cr-step { scroll-margin-top: 0; }
 .pseudo.pc-clickable .pc-line.sel:not(.is-active) { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
 .pseudo.pc-clickable .pc-line:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
 .pc-notes-hint { margin: .3rem 0 0; font-size: var(--text-xs); color: var(--color-on-surface-variant); }
+/* «Enkelt forklart» (pseudocode.js, algo.enkel): hele algoritmen med vanlige ord, nedfellbar */
+details.pc-enkel { margin: .6rem 0 0; border: 1px solid color-mix(in srgb, var(--color-tertiary) 35%, transparent);
+  border-left: 4px solid var(--color-tertiary); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-tertiary) 6%, transparent); padding: 0 .8rem; }
+details.pc-enkel > summary { cursor: pointer; padding: .45rem 0; color: var(--color-on-surface); }
+details.pc-enkel > summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+details.pc-enkel .pc-enkel-sub { font-size: var(--text-sm); color: var(--color-on-surface-variant); }
+details.pc-enkel[open] > summary { border-bottom: 1px solid color-mix(in srgb, var(--color-tertiary) 25%, transparent); margin-bottom: .4rem; }
+.pc-enkel-body { font-size: var(--text-sm); padding-bottom: .5rem; }
+.pc-enkel-body ol { margin: .2rem 0; padding-left: 1.5rem; }
+.pc-enkel-body ol ol { list-style: lower-alpha; margin: .15rem 0 .25rem; }
+.pc-enkel-body li { margin: .2rem 0; line-height: 1.45; }
+.pc-enkel-body li::marker { color: var(--color-tertiary); font-weight: 700; }
 .pc-notes { border-left: 3px solid var(--color-outline); padding: .2rem 0 .2rem .7rem; margin: .5rem 0 0; font-size: var(--text-sm); }
 .pc-notes p { margin: .3rem 0; }
 .pc-notes-head { display: flex; align-items: center; gap: .5rem; }
