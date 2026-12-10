@@ -473,7 +473,7 @@
       avvik: ["«makismalt» står slik på arket.", "Poengene står ikke på arket. De er hentet fra sensorveiledningen.", "Arket har ingen graf. Steg-demoen for (a) kjører på vårt eget turområde."],
       demo: { engine: "graph", gen: "grSCC", input: [DNT], inputNavn: "Eget turområde", presets: false,
         pseudo: "scc", legend: LEG_SCC, label: "Kjør Kosaraju og finn rundturene", del: "(a)", svar: SV.runder, fasit: "{A, B, C}, {D, E, F}" },
-      losning: sol(["Finn de <b>sterkt sammenhengende komponentene</b> og returner dem med mer enn én node. Siden hver node ligger på høyst én sykel, kan ingen SCC inneholde overlappende sykler — hver SCC med &gt; 1 node er derfor nøyaktig én rundtur. O(|V| + |E|).",
+      losning: sol(["Finn de <b>sterkt sammenhengende komponentene</b> og returner dem med mer enn én node. Siden hver node ligger på høyst én sykel, kan ingen sterkt sammenhengende komponent (SCC) inneholde overlappende sykler. Hver SCC med &gt; 1 node er derfor nøyaktig én rundtur. O(|V| + |E|).",
         "Snu alle kantene (omvendt graf G<sup>R</sup>) og kjør <b>Dijkstra én gang fra t</b>. Hver sti <span class=\"mono\">s → … → t</span> i G tilsvarer en sti <span class=\"mono\">t → … → s</span> i G<sup>R</sup> med eksakt samme vekt, så dist[s] blir korteste avstand fra s til t i G. Velg s ∈ U med minst dist[s]. O((|V| + |E|) · log(|V|))."], pfKoder([["H2024-8", 0], ["H2024-8", 1]])),
       kjerne: "<p>(a) Sykler i en rettet graf ↔ sterkt sammenhengende komponenter. (b) Mange startsteder, ett mål: snu grafen.</p>",
       tips: ["(a): sensorveiledningen trekker 1 poeng for å ta med komponenter med bare én node. De er ikke rundturer.",
