@@ -149,6 +149,14 @@
     name: "BubbleSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    enkel: [
+      { s: "Gjør like mange runder som det er tall, minus én. I hver runde:", under: [
+        "Start helt til venstre, og sammenlign hvert tall med naboen til høyre.",
+        "Er tallet til venstre større enn naboen, bytter de to plass.",
+        "Stopp før den bakerste delen som allerede er ferdig. Etter runden har det største av de usorterte tallene boblet helt bakerst."
+      ] },
+      "Etter siste runde er hele arrayet sortert."
+    ],
     vardoc: {
       A: "arrayet vi sorterer",
       n: "antall elementer i A",
@@ -233,6 +241,14 @@
     name: "InsertionSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    enkel: [
+      { s: "Gå gjennom tallene fra det andre og ut til høyre. For hvert tall:", under: [
+        "Ta med deg tallet du står på.",
+        "Så lenge tallet rett til venstre for det er større, bytter de to plass, og du følger tallet ett steg mot venstre.",
+        "Stopp når tallet er helt i starten, eller tallet til venstre ikke er større. Nå er alt fra starten og hit sortert."
+      ] },
+      "Når du har tatt det siste tallet, er hele arrayet sortert."
+    ],
     vardoc: {
       A: "arrayet vi sorterer",
       n: "antall elementer i A",
@@ -339,6 +355,14 @@
     name: "GnomeSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    enkel: [
+      "Stå helt til venstre i arrayet.",
+      { s: "Så lenge du ikke har gått forbi det siste tallet:", under: [
+        "Er du ikke helt i starten, og tallet til venstre er større enn tallet du står på? Bytt dem, og gå ett steg til venstre.",
+        "Ellers går du ett steg til høyre."
+      ] },
+      "Når du har gått forbi det siste tallet, er hele arrayet sortert."
+    ],
     vardoc: {
       A: "arrayet vi sorterer",
       i: "indeksen vi står på",
@@ -445,6 +469,16 @@
     name: "BinarySearch", params: "A, x",
     input: "Et sortert array A med n elementer, og et element x",
     output: "Indeksen til x i A, eller −1 hvis x ikke finnes",
+    enkel: [
+      "Du leter i hele arrayet til å begynne med.",
+      { s: "Så lenge det er noe igjen å lete i:", under: [
+        "Se på tallet i midten av delen du leter i. Er det to midtre, tar du det venstre.",
+        "Er det tallet du leter etter? Da er du ferdig. Svar med plassen.",
+        "Er det mindre enn det du leter etter? Da kan tallet bare være til høyre. Let videre bare i delen etter midten.",
+        "Er det større? Da kan tallet bare være til venstre. Let videre bare i delen før midten."
+      ] },
+      "Er det ikke noe igjen å lete i, finnes ikke tallet. Svar −1."
+    ],
     vardoc: {
       A: "det sorterte arrayet vi søker i",
       x: "verdien vi leter etter",
@@ -521,6 +555,14 @@
     name: "HeapInsert", params: "A, x",
     input: "Et array A som representerer en heap med n elementer, og et element x",
     output: "Et array som representerer en heap, som inneholder x",
+    enkel: [
+      "Legg det nye tallet på første ledige plass, bakerst i arrayet.",
+      { s: "Så lenge det nye tallet ikke er i roten, og forelderen er større enn det:", under: [
+        "Bytt det nye tallet og forelderen.",
+        "Fortsett fra den nye plassen, ett nivå lenger opp."
+      ] },
+      "Nå er heapen i orden igjen. Hver forelder er mindre enn eller lik barna sine."
+    ],
     vardoc: {
       A: "arrayet som holder heapen",
       x: "verdien vi setter inn",
@@ -565,6 +607,13 @@
     name: "MergeSort", params: "A",
     input: "Et array A med n elementer",
     output: "Et sortert array med de samme n elementene",
+    enkel: [
+      "Har arrayet ett tall eller ingen, er det allerede sortert. Gi det tilbake som det er.",
+      "Ellers deler du arrayet på midten i en venstre og en høyre halvdel. Er antallet oddetall, får høyre halvdel ett tall mer.",
+      "Sorter venstre halvdel med Merge sort. Gjør altså det samme med den.",
+      "Sorter høyre halvdel på samme måte.",
+      "Flett de to sorterte halvdelene sammen med Merge, og gi tilbake resultatet. Nå er alt sortert."
+    ],
     vardoc: {
       A: "arrayet vi sorterer",
       n: "antall elementer i A",
@@ -615,6 +664,16 @@
     name: "Merge", params: "A1, A2, A",
     input: "To sorterte arrayer A1 og A2 og et array A, der |A1| + |A2| = |A| = n",
     output: "Et sortert array A med elementene fra A1 og A2",
+    enkel: [
+      "Sett en finger på første tall i hver av de to sorterte listene.",
+      { s: "Så lenge begge listene har tall igjen:", under: [
+        "Sammenlign de to tallene fingrene peker på.",
+        "Legg det minste på neste ledige plass i resultatet, og flytt den fingeren ett steg. Er de like, tar du fra den første lista."
+      ] },
+      "Har den første lista tall igjen, legger du dem etter hverandre bakerst i resultatet.",
+      "Har den andre lista tall igjen, gjør du det samme med dem.",
+      "Nå inneholder resultatet alle tallene fra begge listene, sortert."
+    ],
     vardoc: {
       A1: "den sorterte venstre halvdelen",
       A2: "den sorterte høyre halvdelen",
@@ -839,6 +898,13 @@
     name: "Quicksort", params: "A, low, high",
     input: "Et array A og indeksene low og high (hele arrayet: low = 0, high = n − 1)",
     output: "A[low..high] er sortert",
+    enkel: [
+      "Har delen du skal sortere ett tall eller ingen, er den ferdig.",
+      "Ellers deler du den opp med Partition. Da havner pivoten på sin endelige plass, med de små tallene til venstre og de store til høyre.",
+      "Sorter delen til venstre for pivoten med Quicksort. Gjør altså det samme med den.",
+      "Sorter delen til høyre for pivoten på samme måte.",
+      "Nå er hele delen sortert."
+    ],
     vardoc: {
       A: "arrayet vi sorterer",
       low: "første indeks i delen vi sorterer",
@@ -885,6 +951,17 @@
     name: "Partition", params: "A, low, high",
     input: "Et array A og indeksene low og high",
     output: "Mindre elementer til venstre og større til høyre for en indeks; indeksen returneres",
+    enkel: [
+      "Velg en pivot, og bytt den bort til siste plass i delen.",
+      "Sett en venstre peker på første plass og en høyre peker på nest siste plass.",
+      { s: "Så lenge pekerne ikke har krysset hverandre:", under: [
+        "Flytt venstre peker mot høyre så lenge tallet den står på er mindre enn eller likt pivoten.",
+        "Flytt høyre peker mot venstre så lenge tallet den står på er større enn eller likt pivoten.",
+        "Har de ennå ikke møttes, står venstre på et for stort tall og høyre på et for lite. Bytt de to."
+      ] },
+      "Bytt pivoten fra siste plass inn der venstre peker står.",
+      "Svar med den plassen. Alt til venstre for pivoten er nå mindre enn eller likt den, og alt til høyre er større enn eller likt."
+    ],
     vardoc: {
       A: "arrayet vi deler opp",
       low: "første indeks i delen",
@@ -1092,6 +1169,16 @@
     name: "BucketSort", params: "A",
     input: "Et array A med n elementer, der hver nøkkel er et heltall fra 0 til N − 1",
     output: "A er sortert (stabilt)",
+    enkel: [
+      "Lag én tom bøtte for hver mulig nøkkel, fra 0 og oppover.",
+      { s: "Gå gjennom elementene fra venstre mot høyre. For hvert element:", under: [
+        "Se på nøkkelen, og legg elementet bakerst i bøtta med det nummeret."
+      ] },
+      { s: "Gå gjennom bøttene fra minste til største nøkkel. For hver bøtte:", under: [
+        "Ta elementene ut i den rekkefølgen de ble lagt inn, og skriv dem tilbake i arrayet fra venstre."
+      ] },
+      "Nå er arrayet sortert, og elementer med lik nøkkel står i samme rekkefølge som før (stabilt)."
+    ],
     vardoc: {
       A: "arrayet vi sorterer",
       B: "bøttene: én liste per mulig nøkkel",
@@ -1158,6 +1245,13 @@
     name: "RadixSort", params: "A",
     input: "Et array A med n ikke-negative heltall",
     output: "A er sortert",
+    enkel: [
+      "Tell hvor mange sifre det største tallet har. Så mange runder skal du ha.",
+      { s: "Ta ett siffer om gangen, fra det bakerste (enerplassen) og fremover. For hvert siffer:", under: [
+        "Sorter alle tallene med Bucket sort, med bare dette sifferet som nøkkel. Tall med likt siffer beholder rekkefølgen fra forrige runde."
+      ] },
+      "Etter runden med det fremste sifferet er hele arrayet sortert."
+    ],
     vardoc: {
       A: "arrayet med tall vi sorterer",
       d: "antall sifre i det største tallet",
@@ -1313,6 +1407,16 @@
     name: "EtymologySort", params: "A",
     input: "Et array A med n ordobjekter, sortert alfabetisk; færre enn 100 kategorier i en fast rekkefølge",
     output: "A sortert etter kategori, alfabetisk innen hver kategori",
+    enkel: [
+      "Lag et ordnet map der hver kategori får sin egen liste. En kategori starter med tom liste første gang du bruker den.",
+      { s: "Gå gjennom ordene fra venstre mot høyre. For hvert ord:", under: [
+        "Legg ordet bakerst i lista til kategorien sin. Ordene kommer alfabetisk, så hver liste blir alfabetisk av seg selv."
+      ] },
+      { s: "Gå gjennom kategoriene i den faste rekkefølgen. For hver kategori:", under: [
+        "Skriv ordene i lista tilbake i arrayet, fra venstre, i samme rekkefølge som i lista."
+      ] },
+      "Nå er arrayet sortert etter kategori, og alfabetisk innen hver kategori."
+    ],
     vardoc: {
       A: "arrayet vi sorterer",
       B: "ordnet map: én liste per kategori",
@@ -1362,6 +1466,18 @@
     name: "SortSubanagrams", params: "A",
     input: "Et array A med n ord, sortert alfabetisk",
     output: "A sortert etter lengde, lengst først, alfabetisk innen lik lengde",
+    enkel: [
+      "Lag et tomt hashmap. Det skal ha én liste per ordlengde.",
+      { s: "Gå gjennom ordene fra venstre mot høyre. For hvert ord:", under: [
+        "Tell hvor mange bokstaver ordet har.",
+        "Finnes det ingen liste for den lengden ennå, lager du en tom liste.",
+        "Legg ordet bakerst i lista for den lengden."
+      ] },
+      { s: "Gå gjennom lengdene fra den lengste til den korteste. For hver lengde:", under: [
+        "Skriv ordene i lista tilbake i arrayet, fra venstre, i samme rekkefølge som i lista."
+      ] },
+      "Nå står de lengste ordene først, og ord med lik lengde står alfabetisk, fordi de ble lagt inn alfabetisk."
+    ],
     vardoc: {
       A: "arrayet med ord vi sorterer",
       B: "hashmap: ordlengde → liste med ord",
