@@ -403,6 +403,17 @@
     name: "RemoveMin", params: "A",
     input: "Et array A som representerer en heap med n ≥ 1 elementer",
     output: "Det minste elementet. Etterpå er A[0..n − 2] en heap med n − 1 elementer",
+    enkel: [
+      "Husk tallet på toppen (plass 0). Det er det minste, og det er det du skal gi tilbake.",
+      "Flytt det siste tallet i heapen (plass n − 1) opp på toppen. Den siste plassen regnes ikke med lenger.",
+      "Start med tallet på toppen. Barna til plass i ligger på 2i + 1 og 2i + 2.",
+      { s: "Så lenge tallet har minst ett barn foran den siste plassen:", under: [
+        "Finn det minste av barna. Høyre barn telles bare med hvis det også ligger foran den siste plassen.",
+        "Er tallet ditt mindre enn eller likt det barnet, er heap-egenskapen i orden. Gi tilbake tallet du husket, og stopp.",
+        "Ellers bytter tallet og barnet plass, og du fortsetter fra plassen der tallet havnet."
+      ] },
+      "Har tallet ingen barn igjen, gir du tilbake tallet du husket. Heapen er nå ett element kortere."
+    ],
     vardoc: {
       A: "arrayet med heapen, roten ligger i A[0]",
       x: "det minste elementet, som vi returnerer",
@@ -500,6 +511,17 @@
     name: "BubbleDownMin", params: "A, i, n",
     input: "Et array A, en indeks i og heapstørrelsen n, der begge subtrærne til i allerede er heaper",
     output: "Subtreet med rot i er en heap",
+    enkel: [
+      "Anta at tallet på plass i er det minste.",
+      "Venstre barn ligger på plass 2i + 1, høyre barn på plass 2i + 2.",
+      "Finnes venstre barn (plassen er mindre enn n), og er det mindre enn det minste så langt, er det nå det minste.",
+      "Gjør det samme med høyre barn.",
+      { s: "Er det minste ikke tallet på plass i selv:", under: [
+        "Bytt tallet på plass i med det minste barnet.",
+        "Gjør alt på nytt fra plassen der tallet havnet."
+      ] },
+      "Er tallet på plass i minst, stopper du. Nå er subtreet under plass i en heap."
+    ],
     vardoc: {
       A: "arrayet med heapen",
       i: "plassen til noden som bobler ned",
@@ -572,6 +594,13 @@
     name: "BuildMinHeap", params: "A, n",
     input: "Et array A med n elementer i vilkårlig rekkefølge",
     output: "A er omorganisert til en heap",
+    enkel: [
+      "Tallene bakerst i arrayet er løvnoder. Hver av dem er allerede en liten heap.",
+      { s: "Gå bakover fra plass n/2 (rundet ned) til og med plass 0. For hver plass:", under: [
+        "Kjør BubbleDownMin fra plassen, så tallet synker ned til det ikke er større enn barna sine."
+      ] },
+      "Når du er ferdig med plass 0, er hele arrayet en heap."
+    ],
     vardoc: {
       A: "arrayet som skal bli en heap",
       n: "antall elementer i A",
@@ -604,6 +633,17 @@
     name: "BubbleDown", params: "A, i, n",
     input: "Et array A, en indeks i og heapstørrelsen n, der begge subtrærne til i allerede er max-heaper",
     output: "Subtreet med rot i er en max-heap",
+    enkel: [
+      "Anta at tallet på plass i er det største.",
+      "Venstre barn ligger på plass 2i + 1, høyre barn på plass 2i + 2.",
+      "Finnes venstre barn (plassen er mindre enn n), og er det større enn det største så langt, er det nå det største.",
+      "Gjør det samme med høyre barn.",
+      { s: "Er det største ikke tallet på plass i selv:", under: [
+        "Bytt tallet på plass i med det største barnet.",
+        "Gjør alt på nytt fra plassen der tallet havnet."
+      ] },
+      "Er tallet på plass i størst, stopper du. Nå er subtreet under plass i en max-heap."
+    ],
     vardoc: {
       A: "arrayet med max-heapen",
       i: "plassen til noden som bobler ned",
@@ -660,6 +700,13 @@
     name: "BuildMaxHeap", params: "A, n",
     input: "Et array A med n elementer",
     output: "A er en max-heap (største element i A[0])",
+    enkel: [
+      "Tallene bakerst i arrayet er løvnoder. Hver av dem er allerede en liten max-heap.",
+      { s: "Gå bakover fra plass n/2 (rundet ned) til og med plass 0. For hver plass:", under: [
+        "Kjør BubbleDown fra plassen, så tallet synker ned til det ikke er mindre enn barna sine."
+      ] },
+      "Når du er ferdig med plass 0, er hele arrayet en max-heap, med det største tallet først."
+    ],
     vardoc: {
       A: "arrayet som skal bli en max-heap",
       n: "antall elementer i A",
@@ -684,6 +731,14 @@
     name: "HeapSort", params: "A",
     input: "Et array A med n elementer",
     output: "A sortert stigende",
+    enkel: [
+      "Gjør arrayet om til en max-heap med BuildMaxHeap. Nå ligger det største tallet først.",
+      { s: "Gå bakover fra siste plass til og med plass 0. For hver plass i:", under: [
+        "Bytt det første tallet (det største i heapen) med tallet på plass i. Nå står det på riktig plass, og plass i er ferdig.",
+        "Heapen er nå bare plassene foran i. La det nye tallet på toppen boble ned med BubbleDown, så den blir en max-heap igjen."
+      ] },
+      "Gi tilbake arrayet. Det er sortert fra minst til størst."
+    ],
     vardoc: {
       A: "arrayet vi sorterer",
       n: "antall elementer i A",
@@ -735,6 +790,11 @@
     name: "LevelOrderHeap", params: "A",
     input: "Et array A med n elementer som representerer en binær heap",
     output: "En liste med elementene i level-order",
+    enkel: [
+      "Lag en tom liste.",
+      "Gå gjennom arrayet fra første til siste plass, og legg hvert tall bakerst i lista.",
+      "Gi tilbake lista. Heapen ligger lagret nivå for nivå i arrayet, så rekkefølgen er allerede level-order."
+    ],
     vardoc: {
       A: "arrayet med heapen",
       L: "lista med elementene i level-order",
@@ -777,6 +837,13 @@
     name: "MedianInsert", params: "Q, x",
     input: "En mediankø Q med en max-heap Q.small (nedre halvdel), en heap Q.large (øvre halvdel) og et element x",
     output: "x er satt inn, og Q er balansert",
+    enkel: [
+      "Mediankøen har to heaper. Q.small har den nedre halvdelen med det største øverst. Q.large har den øvre halvdelen med det minste øverst.",
+      "Er Q.small tom, eller er x mindre enn det største i Q.small, legger du x i Q.small.",
+      "Ellers (også når x er lik det største i Q.small) legger du x i Q.large.",
+      "Kjør Balance, så de to halvdelene blir like store igjen, eller Q.small har ett mer.",
+      "Nå er x satt inn, og medianen ligger øverst i Q.small."
+    ],
     vardoc: {
       Q: "mediankøen med de to heapene",
       x: "elementet vi setter inn",
@@ -815,6 +882,11 @@
     name: "Balance", params: "Q",
     input: "En mediankø Q der størrelsene kan være skjeve med ett element",
     output: "|Q.small| = |Q.large| eller |Q.small| = |Q.large| + 1",
+    enkel: [
+      "Har Q.small mer enn ett element flere enn Q.large, tar du ut det største fra Q.small og legger det i Q.large.",
+      "Har Q.small færre elementer enn Q.large, tar du ut det minste fra Q.large og legger det i Q.small.",
+      "Nå er de like store, eller Q.small har akkurat ett element mer."
+    ],
     vardoc: {
       Q: "mediankøen med de to heapene",
       "Q.small": "max-heap med den nedre halvdelen",
@@ -852,6 +924,11 @@
     name: "RemoveMedian", params: "Q",
     input: "En ikke-tom, balansert mediankø Q",
     output: "Medianen (ved partall antall: den minste av de to midterste)",
+    enkel: [
+      "Ta ut det største elementet i Q.small. Det er medianen (ved partall antall den minste av de to midterste).",
+      "Kjør Balance, siden Q.small nå kan ha blitt mindre enn Q.large.",
+      "Gi tilbake elementet du tok ut."
+    ],
     vardoc: {
       x: "medianen, som vi tar ut og returnerer",
       Q: "mediankøen med de to heapene",
@@ -1394,6 +1471,10 @@
     name: "Insert", params: "Q, x, p",
     input: BQ_IN + ", og et element x med prioritet p",
     output: "Q med x satt inn med prioritet p",
+    enkel: [
+      "Finn bøtta for prioritet p. Den ligger på plass p i Q.",
+      "Legg x i den bøtta. Ferdig."
+    ],
     vardoc: {
       Q: "array med én bøtte per prioritet",
       x: "elementet vi setter inn",
@@ -1418,6 +1499,13 @@
     name: "RemoveMin", params: "Q",
     input: BQ_IN,
     output: "En x med lavest mulig prioritet, som er fjernet fra Q",
+    enkel: [
+      { s: "Gå gjennom bøttene fra prioritet 0 og oppover til N − 1. For hver bøtte:", under: [
+        "Er bøtta tom, går du videre til neste.",
+        "Er den ikke tom, tar du ut ett element fra den, gir det tilbake og stopper."
+      ] },
+      "Siden du begynner med lavest prioritet, får du alltid et element med lavest mulig prioritet."
+    ],
     vardoc: {
       Q: "array med én bøtte per prioritet",
       i: "prioriteten vi sjekker nå, fra lavest",
@@ -1595,6 +1683,17 @@
     name: "LevelOrderBST", params: "v",
     input: "Roten v av et binært søketre med n noder",
     output: "En liste med elementene i søketreet i level-order",
+    enkel: [
+      "Lag en tom liste og en tom kø.",
+      "Er treet ikke tomt, stiller du roten i køen.",
+      { s: "Så lenge køen ikke er tom:", under: [
+        "Ta ut noden som står først i køen.",
+        "Legg elementet i noden bakerst i lista.",
+        "Har noden et venstre barn, stiller du det bakerst i køen.",
+        "Har noden et høyre barn, stiller du det bakerst i køen etterpå."
+      ] },
+      "Gi tilbake lista. Den har elementene nivå for nivå, fra venstre mot høyre."
+    ],
     vardoc: {
       v: "roten i søketreet",
       L: "lista med elementene i level-order",
@@ -1694,6 +1793,12 @@
     name: "ConstructBST", params: "v",
     input: "Roten v av et binært søketre",
     output: "Et nytt binært søketre",
+    enkel: [
+      "Start med et tomt binært søketre B.",
+      "Hent elementene i det gamle treet i level-order med LevelOrderBST.",
+      "Sett dem inn i B ett etter ett, i den rekkefølgen.",
+      "Gi tilbake B. Siden en forelder alltid settes inn før barna sine, får det nye treet nøyaktig samme form som det gamle."
+    ],
     vardoc: {
       v: "roten i input-søketreet",
       B: "det nye søketreet vi bygger",
