@@ -2899,3 +2899,10 @@ details.al-algo > summary .al-eks { margin-left: auto; align-self: center; }
 .al-forklaring { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: .2rem 0 .6rem; }
 .al-forklaring > span { display: inline-flex; align-items: center; gap: .35rem; }
 @media (forced-colors: active) { .al-eks i.pa { background: CanvasText; } .al-eks i { background: GrayText; } }
+
+/* Søket i «Alle algoritmer» står fast under fanelinja mens man scroller i den lange lista (bare søkefeltet, så det tar lite plass på mobil) */
+.al-sokrad { position: sticky; top: calc(var(--stick-h, 100px) - 8px); z-index: 40;
+  background: var(--color-surface-container-low); padding: .5rem 0 .55rem; margin-top: .6rem;
+  box-shadow: 0 8px 10px -10px rgba(0, 0, 0, .3); }
+.al-sokrad .al-sokfelt { max-width: 32rem; }
+.al-verktoy { margin-top: .3rem; }

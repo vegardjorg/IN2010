@@ -210,6 +210,8 @@
     GRUPPER.forEach(function (g) {
       var keys = perGruppe[g.id];
       if (!keys.length) return;
+      // Mest eksamensaktuelle først; lik vekt beholder rekkefølgen fra datafila (sort er stabil)
+      keys.sort(function (x, y) { return eksNiva(y) - eksNiva(x); });
       var sec = el("section", { class: "al-gruppe", "aria-labelledby": "al-h-" + g.id });
       g.sec = sec;
       g.antallEl = el("span", { class: "al-antall" });
@@ -264,7 +266,14 @@
       : alle.length + " algoritmer.";
   }
 
-  if (sokFelt) sokFelt.addEventListener("input", filtrer);
+  if (sokFelt) sokFelt.addEventListener("input", function () {
+    filtrer();
+    // Søket står fast øverst: har man scrollet forbi starten av lista, hoppes det tilbake dit treffene begynner
+    var verk = qs(".al-sokrad");
+    if (verk && listeEl.getBoundingClientRect().top < verk.getBoundingClientRect().bottom) {
+      window.scrollTo(0, window.pageYOffset + listeEl.getBoundingClientRect().top - verk.getBoundingClientRect().bottom - 8);
+    }
+  });
   var apne = qs("#al-apne"), lukk = qs("#al-lukk");
   if (apne) apne.addEventListener("click", function () { synlige().forEach(function (a) { a.det.open = true; tegn(a); }); });
   if (lukk) lukk.addEventListener("click", function () { alle.forEach(function (a) { a.det.open = false; }); });
