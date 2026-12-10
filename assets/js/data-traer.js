@@ -132,6 +132,11 @@
     name: "Depth", params: "v",
     input: "En node v i et tre (kan være null)",
     output: "Antall kanter fra roten ned til v",
+    enkel: [
+      "Er det ingen node her, har du klatret forbi roten. Da svarer du minus 1.",
+      "Ellers finner du dybden til forelderen på samme måte, og legger til 1.",
+      "Svaret er antall kanter fra roten ned til noden. Roten selv får 0."
+    ],
     vardoc: {
       "v": "noden vi vil finne dybden til (null når vi er over roten)",
       "v.parent": "forelderen til v, ett hakk nærmere roten"
@@ -161,6 +166,16 @@
     name: "Height", params: "v",
     input: "En node v i et tre (kan være null)",
     output: "Antall kanter på den lengste stien fra v ned til en løvnode",
+    enkel: [
+      "Start med minus 1 som den største høyden du har sett.",
+      "Er det ingen node her, svarer du minus 1 med en gang.",
+      { s: "Gå gjennom barna til noden, ett om gangen. For hvert barn:", under: [
+        "Finn høyden til barnet på samme måte.",
+        "Er den større enn den største du har sett, husker du den i stedet."
+      ] },
+      "Svar med den største høyden du fant, pluss 1. En løvnode har ingen barn og får derfor 0.",
+      "Svaret er antall kanter på den lengste veien ned til en løvnode."
+    ],
     vardoc: {
       "v": "noden vi vil finne høyden til (kan være null)",
       "h": "den største barnehøyden vi har funnet så langt",
@@ -219,6 +234,13 @@
     name: "Preorder", params: "v",
     input: "Roten v til et binærtre (kan være null)",
     output: "Ingenting – hver node besøkes én gang, forelderen før barna",
+    enkel: [
+      "Er det ingen node her, er du ferdig med en gang.",
+      "Besøk noden du står på.",
+      "Gjør det samme med venstre subtre.",
+      "Gjør det samme med høyre subtre.",
+      "Da er alle nodene besøkt, og hver forelder kom før barna sine."
+    ],
     vardoc: {
       "v": "roten i subtreet vi går gjennom nå (kan være null)",
       "v.left": "venstre barn av v, roten i venstre subtre",
@@ -250,6 +272,13 @@
     name: "Inorder", params: "v",
     input: "Roten v til et binærtre (kan være null)",
     output: "Ingenting – hver node besøkes én gang, mellom venstre og høyre subtre",
+    enkel: [
+      "Er det ingen node her, er du ferdig med en gang.",
+      "Gjør det samme med venstre subtre.",
+      "Besøk noden du står på.",
+      "Gjør det samme med høyre subtre.",
+      "Da er alle nodene besøkt, og hver node kom mellom venstre og høyre subtre. I et binært søketre gir det tallene i stigende rekkefølge."
+    ],
     vardoc: {
       "v": "roten i subtreet vi går gjennom nå (kan være null)",
       "v.left": "venstre barn av v, roten i venstre subtre",
@@ -281,6 +310,13 @@
     name: "Postorder", params: "v",
     input: "Roten v til et binærtre (kan være null)",
     output: "Ingenting – hver node besøkes én gang, barna før forelderen",
+    enkel: [
+      "Er det ingen node her, er du ferdig med en gang.",
+      "Gjør det samme med venstre subtre.",
+      "Gjør det samme med høyre subtre.",
+      "Besøk noden du står på.",
+      "Da er alle nodene besøkt, og barna kom alltid før forelderen."
+    ],
     vardoc: {
       "v": "roten i subtreet vi går gjennom nå (kan være null)",
       "v.left": "venstre barn av v, roten i venstre subtre",
@@ -312,6 +348,17 @@
     name: "LevelOrder", params: "v",
     input: "Roten v til et binærtre (kan være null)",
     output: "Ingenting – nodene besøkes nivå for nivå, fra venstre mot høyre",
+    enkel: [
+      "Lag en tom kø.",
+      "Finnes roten, stiller du den i køen.",
+      { s: "Så lenge køen ikke er tom:", under: [
+        "Ta ut noden som står først i køen.",
+        "Besøk den.",
+        "Har den et venstre barn, stiller du det bakerst i køen.",
+        "Har den et høyre barn, stiller du det også bakerst i køen."
+      ] },
+      "Når køen er tom, er alle nodene besøkt, nivå for nivå og fra venstre mot høyre."
+    ],
     vardoc: {
       "v": "roten i treet (kan være null)",
       "Q": "køen: noder vi har funnet, men ikke besøkt ennå",
@@ -372,6 +419,17 @@
       name: "LevelOrderBST", params: "v",
       input: "Roten v av et binært søketre med n noder",
       output: "En liste med elementene i søketreet i level-order",
+      enkel: [
+        "Lag en tom liste til svaret.",
+        "Lag en tom kø. Finnes roten, stiller du den i køen.",
+        { s: "Så lenge køen ikke er tom:", under: [
+          "Ta ut noden som står først i køen.",
+          "Skriv tallet i noden bakerst på lista.",
+          "Har den et venstre barn, stiller du det bakerst i køen.",
+          "Har den et høyre barn, stiller du det også bakerst i køen."
+        ] },
+        "Svar med lista. Den har alle tallene nivå for nivå, fra venstre mot høyre."
+      ],
       vardoc: {
         "v": "roten i søketreet (kan være null)",
         "L": "resultatlista med elementene i level-order",
@@ -412,6 +470,17 @@
     name: "IterativePreorder", params: "v",
     input: "Roten v til et binærtre (kan være null)",
     output: "Ingenting – nodene besøkes i preorder, samme rekkefølge som den rekursive Preorder",
+    enkel: [
+      "Lag en tom stakk.",
+      "Finnes roten, legger du den på stakken.",
+      { s: "Så lenge stakken ikke er tom:", under: [
+        "Ta den øverste noden av stakken.",
+        "Besøk den.",
+        "Har den et høyre barn, legger du det på stakken.",
+        "Har den et venstre barn, legger du det på stakken etterpå. Da ligger det øverst og tas ut først."
+      ] },
+      "Når stakken er tom, er alle nodene besøkt i preorder."
+    ],
     vardoc: {
       "v": "roten i treet (kan være null)",
       "S": "stakken: noder vi har funnet, men ikke besøkt ennå",
@@ -464,6 +533,14 @@
     name: "IterativeInorder", params: "v",
     input: "Roten v til et binærtre (kan være null)",
     output: "Ingenting – nodene besøkes i inorder, samme rekkefølge som den rekursive Inorder",
+    enkel: [
+      "Lag en tom stakk, og start på roten.",
+      { s: "Så lenge du står på en node, eller stakken ikke er tom:", under: [
+        "Står du på en node, legger du den på stakken og går til venstre barn.",
+        "Står du på null, tar du den øverste noden av stakken, besøker den og går til høyre barn."
+      ] },
+      "Når du står på null og stakken er tom, er alle nodene besøkt i inorder."
+    ],
     vardoc: {
       "v": "markøren: noden vi står på nå, starter i roten (kan være null)",
       "S": "stakken: noder som venter på at venstre subtre blir ferdig",
@@ -523,6 +600,20 @@
     name: "IterativePostorder", params: "v",
     input: "Roten v til et binærtre (kan være null)",
     output: "Ingenting – nodene besøkes i postorder, samme rekkefølge som den rekursive Postorder",
+    enkel: [
+      "Lag to tomme stakker, S og R.",
+      "Finnes roten, legger du den på S.",
+      { s: "Så lenge S ikke er tom:", under: [
+        "Ta den øverste noden av S.",
+        "Legg den på R.",
+        "Har den et venstre barn, legger du det på S.",
+        "Har den et høyre barn, legger du det også på S."
+      ] },
+      { s: "Så lenge R ikke er tom:", under: [
+        "Ta den øverste noden av R og besøk den."
+      ] },
+      "R snur rekkefølgen, så nodene blir besøkt i postorder: barna før forelderen."
+    ],
     vardoc: {
       "v": "roten i treet (kan være null)",
       "S": "arbeidsstakken: noder vi ikke har sett på ennå",
@@ -601,6 +692,13 @@
     name: "Search", params: "v, x",
     input: "Roten v til et binært søketre og en verdi x",
     output: "Noden som inneholder x, eller null hvis x ikke finnes",
+    enkel: [
+      "Er det ingen node her, finnes ikke x. Svar null.",
+      "Har noden du står på tallet x, svarer du med den.",
+      "Er x mindre enn tallet i noden, leter du videre i venstre subtre på samme måte.",
+      "Ellers leter du videre i høyre subtre på samme måte.",
+      "Du går bare én vei nedover, så du ser aldri på mer enn én node per nivå."
+    ],
     vardoc: {
       "v": "roten i subtreet vi leter i (kan være null)",
       "x": "verdien vi leter etter",
@@ -638,6 +736,14 @@
     name: "Insert", params: "v, x",
     input: "Roten v til et binært søketre (kan være null) og en verdi x",
     output: "Roten til treet etter at x er satt inn",
+    enkel: [
+      "Er det ingen node her, lager du en ny node med x. Her skal x stå.",
+      "Er x mindre enn tallet i noden, setter du x inn i venstre subtre på samme måte. Det du får tilbake, blir nytt venstre barn.",
+      "Er x større, gjør du det samme med høyre subtre.",
+      "Er x lik tallet i noden, finnes x fra før, og ingenting skjer.",
+      "Svar med noden du står på, så forelderen kan feste den.",
+      "Til slutt står x i en ny løvnode på riktig plass, og BST-egenskapen holder."
+    ],
     vardoc: {
       "v": "roten i subtreet vi setter inn i (kan være null)",
       "x": "verdien vi setter inn",
@@ -691,6 +797,11 @@
     name: "FindMin", params: "v",
     input: "Roten v til et ikke-tomt binært søketre",
     output: "Noden med minst element",
+    enkel: [
+      "Har noden du står på ikke noe venstre barn, er den minst. Svar med den.",
+      "Ellers går du til venstre barn og gjør det samme der.",
+      "Du ender i noden lengst ned til venstre."
+    ],
     vardoc: {
       "v": "roten i et subtre som ikke er tomt",
       "v.left": "venstre barn av v (null når v er minst)"
@@ -717,6 +828,20 @@
     name: "Remove", params: "v, x",
     input: "Roten v til et binært søketre og en verdi x",
     output: "Roten til treet etter at x er fjernet",
+    enkel: [
+      "Er det ingen node her, fantes ikke x. Svar null.",
+      "Er x mindre enn tallet i noden, fjerner du x fra venstre subtre på samme måte. Fest det du får tilbake som venstre barn, og svar med noden du står på.",
+      "Er x større, gjør du det samme med høyre subtre.",
+      "Nå står du på noden med x. Har den ikke noe venstre barn, svarer du med høyre barn. Det tar plassen til noden (er det null, forsvinner noden bare).",
+      "Har den ikke noe høyre barn, svarer du med venstre barn.",
+      { s: "Har den to barn:", under: [
+        "Finn den minste noden i høyre subtre.",
+        "Kopier tallet derfra inn i noden du står på.",
+        "Fjern det tallet fra høyre subtre på samme måte, og fest det du får tilbake som høyre barn.",
+        "Svar med noden du står på."
+      ] },
+      "Til slutt er x borte, og BST-egenskapen holder fortsatt."
+    ],
     vardoc: {
       "v": "roten i subtreet vi fjerner fra (kan være null)",
       "x": "verdien vi skal fjerne",
@@ -796,6 +921,14 @@
     name: "CheckBST", params: "v, low, high",
     input: "Roten v til et binærtre med unike heltall, og grensene low og high (kall med −∞ og ∞)",
     output: "true hvis treet er et binært søketre, ellers false",
+    enkel: [
+      "Er det ingen node her, er alt i orden. Svar true.",
+      "Ligger ikke tallet i noden strengt mellom low og high, svarer du false.",
+      "Sjekk venstre subtre på samme måte. Der blir tallet i noden ny øvre grense.",
+      "Sjekk høyre subtre på samme måte. Der blir tallet i noden ny nedre grense.",
+      "Svar true bare hvis begge subtrærne svarte true.",
+      "Det første kallet får grensene minus uendelig og uendelig, så roten kan være hva som helst."
+    ],
     vardoc: {
       "v": "roten i subtreet vi sjekker (kan være null)",
       "low": "nedre grense: alle verdiene i subtreet må være større",
@@ -844,6 +977,16 @@
       name: "CheckBST", params: "v",
       input: "Roten v til et binærtre med unike heltall",
       output: "true hvis treet er et binært søketre, ellers false",
+      enkel: [
+        "Start hjelperen på roten uten grenser: minus uendelig og uendelig.",
+        { s: "Hjelperen får en node og to grenser, low og high:", under: [
+          "Er det ingen node her, er alt i orden. Svar true.",
+          "Ligger ikke tallet i noden strengt mellom low og high, svarer du false.",
+          "Sjekk venstre subtre på samme måte, med tallet i noden som ny øvre grense. Svarer det false, svarer du false med en gang.",
+          "Sjekk høyre subtre på samme måte, med tallet i noden som ny nedre grense. Svaret derfra er svaret ditt."
+        ] },
+        "Svaret fra hjelperen er svaret for hele treet."
+      ],
       vardoc: {
         "v": "roten i (sub)treet vi sjekker (kan være null)",
         "low": "nedre grense: alle verdiene i subtreet må være større",
@@ -883,6 +1026,13 @@
     name: "InRange", params: "v, a, b",
     input: "Roten v til et binært søketre og to tall a ≤ b",
     output: "Ingenting – skriver ut alle elementer x med a ≤ x ≤ b, i stigende rekkefølge",
+    enkel: [
+      "Er det ingen node her, er du ferdig.",
+      "Er a mindre enn tallet i noden, kan det finnes treff til venstre. Gjør det samme med venstre subtre.",
+      "Ligger tallet i noden mellom a og b (begge grensene teller med), skriver du det ut.",
+      "Er tallet i noden mindre enn b, kan det finnes treff til høyre. Gjør det samme med høyre subtre.",
+      "Venstre, så noden, så høyre gir treffene i stigende rekkefølge. Subtrær som ikke kan ha treff, hopper du over."
+    ],
     vardoc: {
       "v": "roten i subtreet vi leter i (kan være null)",
       "a": "nedre ende av intervallet [a, b]",
@@ -927,6 +1077,15 @@
     name: "Diameter", params: "v",
     input: "Roten v til et binærtre (kan være null)",
     output: "Et par (h, d): høyden h og diameteren d til treet med rot v",
+    enkel: [
+      "Er det ingen node her, svarer du med høyde minus 1 og diameter 0.",
+      "Finn høyde og diameter for venstre subtre på samme måte.",
+      "Finn høyde og diameter for høyre subtre på samme måte.",
+      "Høyden her er 1 pluss den største av de to høydene.",
+      "Den lengste stien gjennom noden du står på går ned i begge subtrærne. Den har venstre høyde pluss høyre høyde pluss 2 kanter.",
+      "Diameteren er den største av tre tall: stien gjennom noden, diameteren til venstre og diameteren til høyre.",
+      "Svar med begge tallene, høyden og diameteren."
+    ],
     vardoc: {
       "v": "roten i subtreet vi regner på (kan være null)",
       "v.left": "venstre barn av v, roten i venstre subtre",
@@ -993,6 +1152,17 @@
       name: "Diameter", params: "v",
       input: "Rotnoden v til et binærtre",
       output: "Diameteren til treet",
+      enkel: [
+        "Spør hjelperen om høyden og diameteren til hele treet.",
+        "Svar bare med diameteren. Høyden var et hjelpetall.",
+        { s: "Hjelperen gjør dette for en node:", under: [
+          "Er det ingen node her, svarer den med høyde minus 1 og diameter 0.",
+          "Den finner høyde og diameter for venstre og høyre subtre på samme måte.",
+          "Høyden her er 1 pluss den største av de to høydene.",
+          "Diameteren er den største av tre tall: venstre høyde pluss høyre høyde pluss 2, diameteren til venstre og diameteren til høyre.",
+          "Den svarer med begge tallene, høyden og diameteren."
+        ] }
+      ],
       vardoc: {
         "v": "roten i (sub)treet vi regner på (kan være null)",
         "v.left": "venstre barn av v, roten i venstre subtre",
@@ -1031,6 +1201,13 @@
     name: "LCA", params: "u, v",
     input: "To noder u og v i samme tre. Hver node kjenner v.parent og v.depth",
     output: "Den laveste noden som har både u og v som etterkommere",
+    enkel: [
+      "Er u og v samme node, er det svaret.",
+      "Ligger u høyere opp enn v (mindre dybde), flytter du v ett hakk opp til forelderen og prøver igjen.",
+      "Ellers flytter du u ett hakk opp til forelderen og prøver igjen.",
+      "Den dypeste klatrer først opp til samme dybde. Deretter går de opp annenhver gang til de møtes.",
+      "Noden der de møtes, er laveste felles forfeder."
+    ],
     vardoc: {
       "u": "den ene noden, flyttes oppover mot roten underveis",
       "v": "den andre noden, flyttes også oppover underveis",
@@ -1072,6 +1249,12 @@
     name: "LCABST", params: "v, x, y",
     input: "Roten v til et binært søketre med unike heltall, og x < y som begge finnes i treet",
     output: "Noden som er laveste felles forfeder til nodene med x og y",
+    enkel: [
+      "Ligger tallet i noden du står på mellom x og y (begge grensene teller med), er dette svaret.",
+      "Er y mindre enn tallet i noden, ligger begge i venstre subtre. Gjør det samme der.",
+      "Ellers ligger begge i høyre subtre. Gjør det samme der.",
+      "Den første noden der x og y ikke lenger ligger på samme side, er laveste felles forfeder."
+    ],
     vardoc: {
       "v": "roten i subtreet vi leter i",
       "x": "den minste av de to verdiene",
@@ -1113,6 +1296,7 @@
     reg(IN.algos, key, {
       title: extra.title, name: name, params: a.params,
       input: extra.input || a.input, output: extra.output || a.output,
+      enkel: a.enkel,
       vardoc: a.vardoc,
       lines: a.lines.map(function (l) { var c = {}; for (var k in l) c[k] = l[k]; c.code = l.code.replace(re, name + "("); return c; }),
       bigO: a.bigO
@@ -1131,6 +1315,10 @@
     name: "SafeHeight", params: "v",
     input: "En node v i et AVL-tre (kan være null)",
     output: "Høyden lagret i v, eller −1 for et tomt tre",
+    enkel: [
+      "Er det ingen node, er treet tomt. Svar minus 1.",
+      "Ellers svarer du med høyden som står lagret i noden."
+    ],
     vardoc: {
       "v": "en node i AVL-treet (kan være null)",
       "v.height": "høyden som er lagret i v"
@@ -1158,6 +1346,11 @@
     name: "SetHeight", params: "v",
     input: "En node v der barnas høyder er riktige",
     output: "Ingenting – v.height er oppdatert",
+    enkel: [
+      "Er det ingen node, gjør du ingenting.",
+      "Ellers ser du på høyden til venstre og høyre barn. Et barn som mangler, teller som minus 1.",
+      "Ta den største av dem, legg til 1, og lagre det som høyden i noden."
+    ],
     vardoc: {
       "v": "noden som skal få oppdatert høyden (kan være null)",
       "v.height": "høyden som er lagret i v",
@@ -1183,6 +1376,11 @@
     name: "BalanceFactor", params: "v",
     input: "En node v i et AVL-tre (kan være null)",
     output: "Høyden til venstre subtre minus høyden til høyre subtre",
+    enkel: [
+      "Er det ingen node, svarer du 0.",
+      "Ellers tar du høyden til venstre subtre minus høyden til høyre subtre. Et tomt subtre har høyde minus 1.",
+      "Er svaret positivt, er noden tyngst til venstre. Er det negativt, er den tyngst til høyre."
+    ],
     vardoc: {
       "v": "noden vi regner ut balansefaktoren til (kan være null)",
       "v.left": "venstre barn av v, roten i venstre subtre",
@@ -1259,6 +1457,14 @@
     name: "LeftRotate", params: "z",
     input: "En node z med høyre barn y",
     output: "y, som er ny rot i subtreet",
+    enkel: [
+      "Høyre barn av z, kall det y, skal bli den nye toppen.",
+      "Ta vare på venstre subtre av y, kall det T1.",
+      "La z bli venstre barn av y.",
+      "Heng T1 på den ledige høyre plassen hos z.",
+      "Oppdater høyden til z først, siden den nå står lavest, og så høyden til y.",
+      "Svar med y. Den er ny rot i subtreet, og BST-egenskapen holder fortsatt."
+    ],
     vardoc: {
       "z": "noden vi roterer rundt, den gamle roten i subtreet",
       "y": "høyre barn av z, som blir ny rot i subtreet",
@@ -1271,6 +1477,14 @@
     name: "RightRotate", params: "z",
     input: "En node z med venstre barn y",
     output: "y, som er ny rot i subtreet",
+    enkel: [
+      "Venstre barn av z, kall det y, skal bli den nye toppen.",
+      "Ta vare på høyre subtre av y, kall det T2.",
+      "La z bli høyre barn av y.",
+      "Heng T2 på den ledige venstre plassen hos z.",
+      "Oppdater høyden til z først, siden den nå står lavest, og så høyden til y.",
+      "Svar med y. Den er ny rot i subtreet, og BST-egenskapen holder fortsatt."
+    ],
     vardoc: {
       "z": "noden vi roterer rundt, den gamle roten i subtreet",
       "y": "venstre barn av z, som blir ny rot i subtreet",
@@ -1284,6 +1498,17 @@
     name: "Balance", params: "v",
     input: "En node v der begge subtrærne er AVL-trær (etter én innsetting i et AVL-tre er |balansefaktor| ≤ 2)",
     output: "Roten i subtreet etter eventuelle rotasjoner",
+    enkel: [
+      { s: "Er noden for tung til høyre (balansefaktor under minus 1):", under: [
+        "Er høyre barn tyngst til venstre (balansefaktor over 0), roterer du høyre barn til høyre først.",
+        "Roter noden til venstre, og svar med den nye toppen."
+      ] },
+      { s: "Er noden for tung til venstre (balansefaktor over 1):", under: [
+        "Er venstre barn tyngst til høyre (balansefaktor under 0), roterer du venstre barn til venstre først.",
+        "Roter noden til høyre, og svar med den nye toppen."
+      ] },
+      "Ellers er noden i balanse. Svar med den som den er."
+    ],
     vardoc: {
       "v": "noden vi sjekker og eventuelt roterer rundt",
       "v.left": "venstre barn av v",
@@ -1346,6 +1571,14 @@
     name: "Insert", params: "v, x",
     input: "Roten v til et AVL-tre (kan være null) og en verdi x",
     output: "Roten til AVL-treet etter at x er satt inn",
+    enkel: [
+      "Er det ingen node her, lager du en ny node med x.",
+      "Er x mindre enn tallet i noden, setter du x inn i venstre subtre på samme måte og fester det du får tilbake som venstre barn.",
+      "Er x større, gjør du det samme med høyre subtre. Er x lik, settes ingenting inn.",
+      "Oppdater høyden til noden du står på.",
+      "Balanser noden med rotasjoner om nødvendig, og svar med det som blir toppen.",
+      "Slik blir hver node på veien opp sjekket, og treet er et AVL-tre igjen når du er ferdig."
+    ],
     vardoc: {
       "v": "roten i subtreet vi setter inn i (kan være null)",
       "x": "verdien vi setter inn",
@@ -1398,6 +1631,19 @@
     name: "Remove", params: "v, x",
     input: "Roten v til et AVL-tre og en verdi x",
     output: "Roten til AVL-treet etter at x er fjernet",
+    enkel: [
+      "Er det ingen node her, fantes ikke x. Svar null.",
+      "Er x mindre enn tallet i noden, fjerner du x fra venstre subtre på samme måte og fester det du får tilbake som venstre barn.",
+      "Er x større, gjør du det samme med høyre subtre.",
+      { s: "Ellers står du på noden med x:", under: [
+        "Har den ikke noe venstre barn, tar høyre barn plassen dens.",
+        "Har den ikke noe høyre barn, tar venstre barn plassen dens.",
+        "Har den to barn, finner du den minste noden i høyre subtre, kopierer tallet derfra inn i noden, og fjerner det tallet fra høyre subtre på samme måte."
+      ] },
+      "Oppdater høyden til noden som nå står her (er den null, skjer ingenting).",
+      "Balanser den med rotasjoner om nødvendig, og svar med det som blir toppen.",
+      "Slik blir hver node på veien opp sjekket, og treet er et AVL-tre igjen når du er ferdig."
+    ],
     vardoc: {
       "v": "roten i subtreet vi fjerner fra (kan være null)",
       "x": "verdien vi skal fjerne",
@@ -1455,6 +1701,14 @@
     name: "InsertAntiAVL", params: "v, x",
     input: "Rotnoden v av et Anti-AVL-tre B og et element x",
     output: "Et Anti-AVL-tre med x satt inn",
+    enkel: [
+      "Er det ingen node her, lager du en ny node med x.",
+      "Er x mindre enn tallet i noden, setter du x inn i venstre subtre på samme måte og fester det du får tilbake som venstre barn.",
+      "Er x større, gjør du det samme med høyre subtre. Er x lik, settes ingenting inn.",
+      "Har noden du står på nå et venstre barn, roterer du den til høyre og svarer med den nye toppen.",
+      "Ellers svarer du med noden som den er.",
+      "Treet blir aldri stående med et venstre barn, så det er alltid en lang kjede mot høyre."
+    ],
     vardoc: {
       "v": "roten i subtreet vi setter inn i (kan være null)",
       "x": "verdien vi setter inn",
@@ -1503,6 +1757,13 @@
     name: "RightRotate", params: "z",
     input: "En node z",
     output: "Roten til det høyreroterte treet",
+    enkel: [
+      "Venstre barn av z, kall det y, skal bli den nye toppen.",
+      "Ta vare på høyre subtre av y, kall det T2.",
+      "La z bli høyre barn av y.",
+      "Heng T2 på den ledige venstre plassen hos z.",
+      "Svar med y. Den er ny rot i subtreet. Høyder blir ikke oppdatert i denne versjonen."
+    ],
     vardoc: {
       "z": "noden vi roterer rundt, den gamle roten i subtreet",
       "y": "venstre barn av z, som blir ny rot i subtreet",
@@ -1528,6 +1789,18 @@
     name: "Huffman", params: "C",
     input: "En mengde C med par (s, f): symbol og frekvens",
     output: "Roten til Huffman-treet",
+    enkel: [
+      "Lag en prioritetskø der noden med minst frekvens alltid står først.",
+      "Lag en løvnode for hvert symbol, med frekvensen sin, og legg den i køen.",
+      { s: "Så lenge det er mer enn én node i køen:", under: [
+        "Ta ut noden med minst frekvens.",
+        "Ta ut noden med nest minst frekvens.",
+        "Lag en ny node uten symbol. Frekvensen er summen av de to.",
+        "Den første blir venstre barn (bit 0), den andre høyre barn (bit 1).",
+        "Legg den nye noden tilbake i køen."
+      ] },
+      "Ta ut den siste noden og svar med den. Det er roten i Huffman-treet."
+    ],
     vardoc: {
       "C": "mengden av par (s, f): symbol og frekvens",
       "Q": "prioritetskøen med trær, minst frekvens først",
