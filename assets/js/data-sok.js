@@ -42,6 +42,12 @@
     name: "Search", params: "A, x",
     input: "Et array A med n elementer (trenger ikke være sortert), og et element x",
     output: "Indeksen til x i A, eller −1 hvis x ikke finnes",
+    enkel: [
+      { s: "Gå gjennom tallene fra venstre mot høyre. For hvert tall:", under: [
+        "Er det tallet du leter etter? Da er du ferdig. Svar med plassen."
+      ] },
+      "Har du sett på alle uten å finne det, finnes det ikke. Svar −1."
+    ],
     vardoc: {
       "A": "arrayet vi leter i",
       "x": "elementet vi leter etter",
@@ -178,6 +184,16 @@
     name: "BinarySearchFirst", params: "A, x",
     input: "Et sortert array A med n elementer (kan ha like verdier), og et element x",
     output: "Den minste indeksen i der A[i] = x, eller −1 hvis x ikke finnes",
+    enkel: [
+      "Du leter i hele arrayet. Du har ikke funnet noe ennå, så svaret er foreløpig −1.",
+      { s: "Så lenge det er noe igjen å lete i:", under: [
+        "Se på tallet i midten av delen du leter i. Er det to midtre, tar du det venstre.",
+        "Er det tallet du leter etter? Skriv opp plassen som beste svar så langt. Let videre bare i delen før midten, for det kan finnes et treff lenger til venstre.",
+        "Er det mindre enn det du leter etter? Let videre bare i delen etter midten.",
+        "Er det større? Let videre bare i delen før midten."
+      ] },
+      "Svar med plassen du skrev opp sist. Det er det første treffet, eller −1 hvis du aldri fant tallet."
+    ],
     vardoc: {
       "A": "det sorterte arrayet vi leter i",
       "x": "elementet vi leter etter",
@@ -264,6 +280,13 @@
     name: "BinarySearchRec", params: "A, x, low, high",
     input: "Et array A der delen A[low..high] er sortert, et element x, og grensene low og high",
     output: "En indeks i med low ≤ i ≤ high og A[i] = x, eller −1",
+    enkel: [
+      "Er delen du leter i tom, finnes ikke tallet her. Svar −1.",
+      "Se på tallet i midten av delen. Er det to midtre, tar du det venstre.",
+      "Er det tallet du leter etter? Svar med plassen.",
+      "Er det mindre enn det du leter etter? Gjør det samme med delen etter midten, og svar med det du får derfra.",
+      "Er det større? Gjør det samme med delen før midten, og svar med det du får derfra."
+    ],
     vardoc: {
       "A": "arrayet vi leter i, sortert i A[low..high]",
       "x": "elementet vi leter etter",
@@ -354,6 +377,11 @@
     name: "FindSortedIndicesOfDuplicate", params: "A, x",
     input: "Et sortert array A med n elementer der nøyaktig ett element, x, forekommer to ganger",
     output: "Skriver ut de to indeksene der x står",
+    enkel: [
+      "Bruk binærsøk til å finne en plass der det doble tallet står. Du vet ikke om du traff det første eller det andre av de to.",
+      "Er du ikke helt i starten, og det samme tallet står rett til venstre? Skriv ut plassen til venstre og plassen du fant.",
+      "Ellers må det andre eksemplaret stå rett til høyre. Skriv ut plassen du fant og plassen etter."
+    ],
     vardoc: {
       "A": "det sorterte arrayet, der x står to ganger",
       "x": "elementet som forekommer to ganger",
@@ -433,6 +461,12 @@
     name: "FindSortedDuplicateIndices", params: "A",
     input: "Et sortert array A med n elementer der nøyaktig ett element forekommer to ganger",
     output: "Skriver ut de to indeksene der duplikatet står",
+    enkel: [
+      { s: "Gå gjennom plassene fra venstre, fram til nest siste plass. For hver plass:", under: [
+        "Er tallet likt naboen til høyre? Skriv ut de to plassene, og stopp."
+      ] },
+      "Det virker fordi arrayet er sortert: de to like tallene står alltid rett ved siden av hverandre."
+    ],
     vardoc: {
       "A": "det sorterte arrayet med ett duplikat",
       "i": "venstre indeks i naboparet vi sjekker",
@@ -488,6 +522,13 @@
     name: "FindDuplicateIndices", params: "A",
     input: "Et array A med n elementer (ikke sortert) der nøyaktig ett element forekommer to ganger",
     output: "Skriver ut de to indeksene der duplikatet står",
+    enkel: [
+      "Lag et tomt hashmap som skal huske hvor du har sett hvert tall.",
+      { s: "Gå gjennom tallene fra venstre mot høyre. For hvert tall:", under: [
+        "Har du sett det før, altså finnes det i hashmapet? Skriv ut plassen du husket og plassen du står på nå, og stopp.",
+        "Ellers skriver du opp i hashmapet at dette tallet står på denne plassen."
+      ] }
+    ],
     vardoc: {
       "A": "arrayet vi leter etter duplikatet i",
       "H": "hashmap fra verdi til indeksen der vi først så den",
@@ -559,6 +600,13 @@
     name: "FindMin", params: "A, k",
     input: "Et array A med n sammenlignbare elementer og et heltall k med 1 ≤ k ≤ n",
     output: "De k minste elementene, som A[0..k − 1]",
+    enkel: [
+      { s: "Gjør k runder, én for hver av de k første plassene. For hver plass:", under: [
+        "Let gjennom alle tallene fra denne plassen og ut til høyre, og finn det minste.",
+        "Bytt det minste tallet inn på plassen du står på."
+      ] },
+      "Nå står de k minste tallene først i arrayet, i stigende rekkefølge. Svar med dem."
+    ],
     vardoc: {
       "A": "arrayet vi plukker de minste fra",
       "k": "hvor mange av de minste vi skal finne",
@@ -646,6 +694,10 @@
     name: "FindMin", params: "A, k",
     input: "Et array A med n sammenlignbare elementer og et heltall k med 1 ≤ k ≤ n",
     output: "En liste med de k minste elementene",
+    enkel: [
+      "Sorter alle tallene med Merge sort.",
+      "Svar med de k første tallene i den sorterte lista. Det er de k minste."
+    ],
     vardoc: {
       "A": "arrayet vi skal finne de minste i",
       "k": "hvor mange av de minste vi skal finne",
@@ -677,6 +729,14 @@
     name: "FindMin", params: "A, k",
     input: "Et array A med n sammenlignbare elementer og et heltall k med 1 ≤ k ≤ n",
     output: "Et array R med de k minste elementene, i stigende rekkefølge",
+    enkel: [
+      "Bygg en min-heap av alle tallene. Da ligger det minste alltid i roten.",
+      "Lag en tom liste med plass til k tall.",
+      { s: "Gjør dette k ganger:", under: [
+        "Ta ut det minste tallet fra heapen, og legg det på neste ledige plass i lista."
+      ] },
+      "Svar med lista. Den har de k minste tallene, i stigende rekkefølge."
+    ],
     vardoc: {
       "A": "arrayet vi skal finne de minste i",
       "k": "hvor mange av de minste vi skal finne",
@@ -822,6 +882,16 @@
     name: "FindSummands", params: "A, x",
     input: "Et sortert array A med n unike heltall, og et heltall x",
     output: "Skriver ut alle par (A[i], A[j]) med A[i] + A[j] = x",
+    enkel: [
+      "Sett én finger på det minste tallet, helt til venstre, og én på det største, helt til høyre.",
+      { s: "Så lenge venstre finger er til venstre for høyre finger:", under: [
+        "Legg sammen de to tallene fingrene peker på.",
+        "Er summen for liten? Flytt venstre finger ett steg til høyre, til et større tall.",
+        "Er summen for stor? Flytt høyre finger ett steg til venstre, til et mindre tall.",
+        "Er summen akkurat riktig? Skriv ut paret, og flytt venstre finger ett steg til høyre."
+      ] },
+      "Når fingrene møtes, har du skrevet ut alle parene."
+    ],
     vardoc: {
       "A": "det sorterte arrayet med unike tall",
       "x": "summen paret skal ha",
@@ -891,6 +961,15 @@
     name: "FindSummands", params: "A, x",
     input: "Et array A med n unike heltall (ikke sortert), og et heltall x",
     output: "Skriver ut alle par (y, x − y) fra A",
+    enkel: [
+      "Lag et tomt hashset for tall du har sett, men ennå ikke funnet en partner til.",
+      { s: "Gå gjennom tallene ett og ett. For hvert tall:", under: [
+        "Regn ut hvilken partner tallet trenger for at summen skal bli x.",
+        "Ligger partneren i settet? Skriv ut paret, og ta partneren ut av settet.",
+        "Ellers legger du tallet inn i settet, så en senere partner kan finne det."
+      ] },
+      "Når alle tallene er gått gjennom, har du skrevet ut hvert par én gang."
+    ],
     vardoc: {
       "A": "arrayet med unike tall",
       "x": "summen paret skal ha",
@@ -921,6 +1000,15 @@
     name: "MostFrequent", params: "A",
     input: "Et ikke-tomt array A med n elementer",
     output: "Et element som forekommer flest ganger",
+    enkel: [
+      "Lag et tomt hashmap som teller hvor mange ganger du har sett hvert element.",
+      "Begynn med å si at det første elementet er vinneren.",
+      { s: "Gå gjennom elementene ett og ett. For hvert element:", under: [
+        "Øk telleren for elementet med én.",
+        "Har det nå blitt sett flere ganger enn vinneren? Da er det den nye vinneren."
+      ] },
+      "Svar med vinneren. Ved uavgjort beholder du den som nådde antallet først."
+    ],
     vardoc: {
       "A": "arrayet vi teller i",
       "C": "hashmap fra verdi til antall ganger vi har sett den",
@@ -953,6 +1041,13 @@
     name: "Common", params: "A, B",
     input: "To arrayer A og B",
     output: "Skriver ut hvert element som finnes i begge (én gang per element)",
+    enkel: [
+      "Lag et tomt hashset, og legg alle elementene fra A inn i det.",
+      { s: "Gå gjennom elementene i B ett og ett. For hvert element:", under: [
+        "Ligger det i settet? Skriv det ut, og ta det ut av settet, så det ikke blir skrevet ut to ganger."
+      ] },
+      "Da har du skrevet ut hvert felles element nøyaktig én gang."
+    ],
     vardoc: {
       "A": "det første arrayet",
       "B": "det andre arrayet",
@@ -984,6 +1079,18 @@
     name: "IsPermutation", params: "A, B",
     input: "To arrayer A og B",
     output: "true hvis B inneholder nøyaktig de samme elementene som A (like mange av hvert), ellers false",
+    enkel: [
+      "Er A og B ulike lange, kan de ikke ha de samme elementene. Svar false.",
+      "Lag et tomt hashmap som teller elementer.",
+      { s: "Gå gjennom A. For hvert element:", under: [
+        "Tell det opp med én."
+      ] },
+      { s: "Gå gjennom B. For hvert element:", under: [
+        "Tell det ned med én.",
+        "Blir telleren mindre enn null, har B flere av dette elementet enn A. Svar false."
+      ] },
+      "Kom du gjennom hele B uten å svare false, har de nøyaktig de samme elementene. Svar true."
+    ],
     vardoc: {
       "A": "det første arrayet",
       "B": "arrayet vi sjekker om er en permutasjon av A",
