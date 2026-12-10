@@ -45,6 +45,57 @@
     strategi: { kjoretid: "Kjøretidsanalyse", pnp: "P og NP" }
   };
 
+  /* Hvor ofte algoritmen har kommet på eksamen: årene (H2020–H2025) der den, eller en direkte variant av den,
+     var del av en oppgave eller var verktøyet sensorveiledningen ventet. Kilde: oppgavesettene og
+     sensorveiledningene (plan/eksamensmonster.md, plan/eksamensbank). Sant/usant-påstandene for H2023–H2025
+     er ikke kjent, så de er ikke talt med. Ikke oppført = ikke spurt om i noen av de seks settene. */
+  var EKS = {
+    selectionSort: "21 25", bubbleSort: "21 23", insertionSort: "21 23", gnomeSort: "23",
+    mergeSort: "22 23 25", merge: "22 23 25", quickSort: "23 25", partition: "23 25",
+    bucketSort: "20 21 22 24", radixSort: "21 23", etymologySort: "24", sortSubanagrams: "20",
+    heapSort: "23",
+    linearSearch: "20", binarySearch: "20 22 23 24", binarySearchRec: "20 22 23 24", binarySearchFirst: "23 24",
+    findDupSorted: "23", findDupScan: "23", findDupHash: "23",
+    findMinKSelect: "25", findMinKSort: "25", findMinKHeap: "25",
+    findSummandsSorted: "21", findSummandsHash: "21", mostFrequent: "21", hsMostFrequent: "21", commonElements: "20",
+    heapInsert: "21 22 23 24", removeMin: "21 22 24", bubbleDownMin: "21 22 24",
+    levelOrderHeap: "25", medianInsert: "24", medianBalance: "24", removeMedian: "24",
+    bucketQueueInsert: "22", bucketQueueRemoveMin: "22",
+    treHeight: "20 22 23 25", treDepth: "21 22 24",
+    preorder: "21 22", inorder: "21 22", postorder: "21 22", levelOrder: "25", levelOrderBST: "25", levelOrderBSTExam: "25", constructBSTExam: "25",
+    bstSearch: "20 21 22 24 25", bstInsert: "20 21 22 24 25", checkBST: "22", checkBSTArk: "22", inRange: "21",
+    treDiameter: "23", diameterArk: "23",
+    lca: "24", lcaBST: "24", lowestCommonAncestor: "24", lowestCommonAncestorBST: "24",
+    safeHeight: "20 22 25", setHeight: "20 22 25", balanceFactor: "20 22 25", leftRotate: "20 22 25",
+    rightRotate: "20 22 25", avlBalance: "20 22 25", avlInsert: "20 22 25",
+    insertAntiAVL: "25", rightRotateAntiAVL: "25", huffman: "21 22 24",
+    hsChainInsert: "25", hsChainGet: "25", hsProbeInsert: "20 22 24", hsProbeGet: "20 22 24",
+    hsInsertRehash: "24", hsRehash: "24", hsPyGet: "24", hsPyInsert: "24", hsSubanagram: "20", stSubanagram1: "20",
+    bfsVisit: "21 22 23 24 25", bfsFull: "21 22 23 24 25", dfsVisit: "21 22 23 24 25", dfsFull: "21 22 23 24 25",
+    topSort: "21 22 23 25", dfsTopSort: "21 22 23 25", dfsVisitStack: "21 22 23 25",
+    hasCycle: "21 22 23 25", hasCycleFrom: "21 22 23 25", hasCycleDirected: "21 22 23 25",
+    dijkstra: "20 21 22 24", bellmanFord: "21 22 25", prim: "20 22 23 25", kruskal: "20 22 23 25",
+    scc: "20 22 23 24", sepVertices: "20 22 25", sepVisit: "20 22 25",
+    type2Verifier: "20", stType2Verifier: "20", twoPaths: "20", garbageCollect: "22", twoColor: "21",
+    logSort: "21", canSettle: "21", isDiamond: "23", jazzOrClassical: "24",
+    lsGoodDivs: "20", lsGoodTags: "20", stEvenViaOdd: "21"
+  };
+  var EKS_NIVA = ["", "ikke spurt om ennå", "kom én gang", "har kommet et par ganger", "kommer jevnlig", "kommer ofte"];
+  function eksAar(key) { return EKS[key] ? EKS[key].split(" ").map(function (y) { return "H20" + y; }) : []; }
+  function eksNiva(key) { var n = eksAar(key).length; return n >= 4 ? 5 : n + 1; }
+  function eksTekst(key) {
+    var aar = eksAar(key);
+    return "Eksamen H2020–H2025: " + EKS_NIVA[eksNiva(key)] + (aar.length
+      ? " (" + aar.length + " av 6 sett: " + aar.join(", ") + ")"
+      : " (sant/usant-påstandene for H2023–H2025 er ikke kjent)");
+  }
+  function eksBarer(niva, label) {
+    var s = el("span", label ? { class: "al-eks al-eks-" + niva, role: "img", "aria-label": label, title: label }
+                             : { class: "al-eks al-eks-" + niva, "aria-hidden": "true" });
+    for (var i = 1; i <= 5; i++) s.appendChild(el("i", i <= niva ? { class: "pa" } : null));
+    return s;
+  }
+
   // Procedure-linja (linje 1) har ingen forklaring i dataene
   var PROC = {
     eli5: "Her starter oppskriften. Den får et navn, og i parentesen står det den trenger for å virke.",
@@ -90,6 +141,7 @@
     body.appendChild(el("p", { class: "al-lenke small" }, [
       "Forklart grundig, med demo: ", el("a", { href: lenke, text: lenkeTekst })
     ]));
+    body.appendChild(el("p", { class: "al-eks-linje small" }, [eksBarer(eksNiva(a.key), ""), " " + eksTekst(a.key) + "."]));
 
     // «Enkelt forklart» øverst når feltet finnes (legges til algoritmene etter hvert)
     if (algo.enkel && algo.enkel.length && IN.pseudo && IN.pseudo.enkel) {
@@ -168,7 +220,8 @@
         var det = el("details", { class: "al-algo", id: "al-" + k });
         var sum = el("summary", null, [
           el("span", { class: "al-navn", text: algo.name }),
-          el("span", { class: "al-sub", text: algo.title || algo.input || "" })
+          el("span", { class: "al-sub", text: algo.title || algo.input || "" }),
+          eksBarer(eksNiva(k), eksTekst(k))
         ]);
         det.appendChild(sum);
         var body = el("div", { class: "al-body" });

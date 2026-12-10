@@ -2883,3 +2883,19 @@ table.al-tab td.al-ex { font-size: var(--text-sm); line-height: 1.45; color: var
   .al-body { padding: .4rem 8px .7rem; }
 }
 @media print { details.al-algo > .al-body { display: block; } }
+
+/* Eksamensfrekvens i «Alle algoritmer»: fem stigende stolper, fylt og farget etter hvor ofte algoritmen kom H2020–H2025 */
+:root { --eks1: #8e1b1b; --eks2: #d32f2f; --eks3: #e8710a; --eks4: #d4a400; --eks5: #2e8b3e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --eks1: #c0504d; --eks2: #f2726a; --eks3: #f4a64a; --eks4: #e8c64a; --eks5: #6fcf7f; } }
+:root[data-theme="dark"] { --eks1: #c0504d; --eks2: #f2726a; --eks3: #f4a64a; --eks4: #e8c64a; --eks5: #6fcf7f; }
+.al-eks { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; flex: none; vertical-align: -2px; }
+details.al-algo > summary .al-eks { margin-left: auto; align-self: center; }
+.al-eks i { display: block; width: 4px; border-radius: 1px; background: var(--color-outline-variant); }
+.al-eks i:nth-child(1) { height: 20%; } .al-eks i:nth-child(2) { height: 40%; } .al-eks i:nth-child(3) { height: 60%; }
+.al-eks i:nth-child(4) { height: 80%; } .al-eks i:nth-child(5) { height: 100%; }
+.al-eks-1 i.pa { background: var(--eks1); } .al-eks-2 i.pa { background: var(--eks2); } .al-eks-3 i.pa { background: var(--eks3); }
+.al-eks-4 i.pa { background: var(--eks4); } .al-eks-5 i.pa { background: var(--eks5); }
+.al-eks-linje { margin: .2rem 0 .6rem; color: var(--color-on-surface-variant); }
+.al-forklaring { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: .2rem 0 .6rem; }
+.al-forklaring > span { display: inline-flex; align-items: center; gap: .35rem; }
+@media (forced-colors: active) { .al-eks i.pa { background: CanvasText; } .al-eks i { background: GrayText; } }
