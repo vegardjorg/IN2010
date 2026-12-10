@@ -336,78 +336,7 @@
     }
   };
 
-  /* ---------- H2024 4 · Jazz eller klassisk? (10 poeng) ---------- */
-  P["H2024-4"] = {
-    type: "eksamen",
-    svar: [
-      { del: "(a)", tekst: "<p>En <b>urettet graf</b> G = (V, E): <b>nodene</b> er personene i nettverket (du selv er s), og det går en <b>kant</b> {u, v} mellom to personer som er venner. Musikksmaken ligger ikke i grafen, men i ordboka M.</p>", poeng: ["noder = personer, kanter = vennskap"] },
-      { del: "(b)", tekst: "<p>Vi gjør et <b>bredde-først søk</b> fra s og stopper ved dybde k. BFS tar nodene lag for lag, så avstanden dist[v] er antall venneledd. Fra noder på avstand k går vi ikke videre. Underveis teller vi hvor mange som liker jazz og hvor mange som liker klassisk.</p>",
-        kode: "jazzOrClassical", fasitVerdi: "jazz",
-        etter: "<p class=\"small muted\">Tips: bruk BFS her. Et dybde-først søk med en felles visited kan i noen grafer merke en venn som besøkt via en lang vei, og så ikke gå videre fra den når den senere kunne vært nådd med færre ledd.</p>",
-        kjoretid: "O(|V| + |E|) i verste fall, men bare delen av grafen innen k ledd blir sett på",
-        poeng: ["traversering fra s som stopper ved dybde k", "tell jazz og klassisk", "ikke en full traversering"] },
-      { del: "(c)", tekst: "<p><b>Bredde-først søk (BFS).</b> Det besøker nodene lag for lag: først alle på avstand 1 (dine venner), så alle på avstand 2, og så videre.</p>", poeng: ["BFS"] }
-    ],
-    hvorfor: {
-      eli5: "<p>Spør først vennene dine, så vennene deres, og stopp når du har gått k ledd. Tell hvem som liker hva.</p>",
-      normal: "<p>Sensorveiledningen trekker 3 poeng hvis k ikke tas høyde for i det hele tatt, og 1–2 poeng hvis k ikke håndteres riktig. BFS med dist gjør grensen enkel å få riktig.</p>",
-      teknisk: "<p>BFS gir korteste avstand (i antall kanter) første gang en node oppdages. Derfor er det trygt å merke noden med en gang, og testen dist[u] &lt; k stopper søket nøyaktig ved dybde k.</p>"
-    },
-    sensor: {
-      kilde: "Kilde: sensorveiledning IN2010 H2024 4",
-      deler: [
-        { del: "(a)", fasit: "<p>Maksimalt 1 poeng.</p><p>Dette er en urettet graf G = (V, E), der nodene er personer i nettkverket og kantene er vennskap. Det er også mulig å tenke at vennskap er asymmetrisk, som gjør grafen rettet; det gjør ingen forskjell for algoritmen under, og gir like mye uttelling.</p><p>Oppgaveteksten er litt uklar (selv om den blir klarere sett i sammenheng med resten av oppgaveteksten). Derfor er vi svært snille i poenggivningen på denne.</p>" },
-        { del: "(b)", fasit: "<p>Maksimalt 7 poeng.</p><p>Dette kan løses med en traversering fra s som stopper ved dybde k, der vi teller opp antall jazz og klassisk. Det bør ikke gjøres en full traversering.</p>",
-          kode: PC("JazzOrClassicalVisit", "G, u, k, visited", null, null, [[1, "add u to visited"], [1, "if k = 0 then"], [2, "return"], [1, "for (u, v) ∈ E do"], [2, "if v ∉ visited then"], [3, "JazzOrClassicalVisit(G, v, k − 1, visited)"]]) },
-        { del: "(b)", kode: PC("JazzOrClassical", "G, M, s, k", null, null, [[1, "visited ← empty set"], [1, "JazzOrClassicalVisit(G, s, k, visited)"], [1, "jazz ← 0"], [1, "classiscal ← 0"], [1, "for v ∈ visited do"], [2, "if \"jazz\" ∈ M[v] then"], [3, "jazz ← jazz + 1"],
-            [2, "if \"klassisk\" ∈ M[v] then"], [3, "classical ← classical + 1"], [1, "if jazz > classical then"], [2, "return \"jazz\""], [1, "return \"klassisk\""]]),
-          kriterier: "<p>Det trekkes 3 poeng dersom k ikke tas høyde for i det hele tatt. Det trekkes 1–2 poeng dersom k ikke håndteres riktig avhengig av hvor godt forsøket er.</p>" },
-        { del: "(c)", fasit: "<p>Maksimalt 2 poeng.</p><p>Her ønsker vi å gå lagvis gjennom grafen, som oppnås enkelt ved hjelp av et bredde-først søk.</p>" }
-      ],
-      merknad: "«classiscal» står slik i sensors kode. Sensors kode teller også s selv; vår teller bare vennene."
-    }
-  };
-
-  /* ---------- H2024 8 · Rundtur med DNT (12 poeng) ---------- */
-  P["H2024-8"] = {
-    type: "eksamen",
-    svar: [
-      { del: "(a)", tekst: "<p>Finn de <b>sterkt sammenhengende komponentene</b> (Kosaraju). Hver node er med i høyst én sykel, så en komponent med mer enn én node er nøyaktig én rundtur. En komponent med bare én node er ingen rundtur (ingen node har kant til seg selv), så den tas ikke med.</p>",
-        kode: PC("RoundTrips", "G", "En graf G = (V, E)", "En mengde av mengder av noder (rundturene)",
-          [[1, "roundtrips ← empty set"], [1, "for C ∈ StronglyConnectedComponents(G) do"], [2, "if |C| > 1 then"], [3, "add C to roundtrips"], [1, "return roundtrips"]]),
-        fasitVerdi: "{A, B, C}, {D, E, F}",
-        kjoretid: "O(|V| + |E|), samme som å finne de sterkt sammenhengende komponentene",
-        poeng: ["sterkt sammenhengende komponenter", "utelate komponenter med én node", "riktig kjøretid"] },
-      { del: "(b)", tekst: "<p>Vi vil ha avstanden fra hver s ∈ U <b>til</b> t. Snur vi alle kantene, blir det avstanden <b>fra</b> t til hver s, og den gir Dijkstra fra t i én kjøring. Vektene er positive, så Dijkstra virker. Til slutt velger vi s ∈ U med minst dist[s].</p>",
-        kode: PC("BestStart", "G, U, t", "En rettet graf G = (V, E) med vektfunksjon w, en mengde utfartssteder U og en node t", "Utfartsstedet s ∈ U med lavest avstand til t",
-          [[1, "Gr ← ReverseGraph(G)   // w(v, u) i Gr = w(u, v) i G"], [1, "dist ← Dijkstra(Gr, t)"], [1, "best ← null"], [1, "for s ∈ U do"], [2, "if best = null or dist[s] < dist[best] then"], [3, "best ← s"], [1, "return best"]]),
-        kjoretid: "O((|V| + |E|) · log(|V|)) for Dijkstra, pluss O(|V| + |E|) for å snu grafen og O(|U|) for løkka",
-        poeng: ["snu grafen og kjør Dijkstra én gang fra t", "velg s ∈ U med minst avstand", "riktig kjøretid"] }
-    ],
-    hvorfor: {
-      eli5: "<p>(a): En rundtur er en gruppe steder der du kan gå fra alle til alle og komme tilbake. (b): I stedet for å gå fra hvert startsted til målet, går vi baklengs fra målet én gang.</p>",
-      normal: "<p>(a): sensorveiledningen trekker 1 poeng for å ta med komponenter med bare én node. (b): Dijkstra fra hver s ∈ U gir opp til 4 poeng; å snu grafen og kjøre Dijkstra én gang fra t gir opp til 7.</p>",
-      teknisk: "<p>(a): med «høyst én sykel per node» er hver ikke-triviell sterkt sammenhengende komponent nøyaktig én sykel. (b): en sti s → … → t i G er en sti t → … → s i Gr med samme vekt. Én Dijkstra gir alle avstandene vi trenger, i stedet for |U| kjøringer.</p>"
-    },
-    sensor: {
-      kilde: "Kilde: sensorveiledning IN2010 H2024 8",
-      deler: [
-        { del: "(a)", fasit: "<p>Maksimalt 5 poeng.</p><p>Her er det tilstrekkelig å svare at vi finner de sterkt sammenhengende komponentene av G og returnerer alle komponenter som har størrelse større enn én. Dette er i O(|V| + |E|).</p>",
-          kode: PC("RoundTrip", "G", "En graf G = (V, E)", "En mengde av mengder av noder",
-            [[1, "roundtrips ← empty set"], [1, "components ← StronglyConnectedComponents(G)"], [1, "for component ∈ components do"], [2, "if 1 < |component| then"], [3, "add component to roundtrips"], [1, "return roundtrips"]]),
-          kriterier: "<p>Det trekkes 1 poeng for å ikke utelukke komponenter som kun inneholder én node.</p>" },
-        { del: "(b)", fasit: "<p>Maksimalt 7 poeng.</p><p>En mulig løsning er å bruke Dijkstra sin algoritme for korteste stier fra hver node s ∈ U, og velge noden som har kortest avstand til t. Dette er i O(|U| · (|V| + |E|) · log(|V|)). En beskrivelse av en slik løsning kan få opp til 4 poeng.</p>" +
-            "<p>En bedre løsning er å heller finne korteste avstander (med Dijkstra) fra t i den reverserte grafen Gr, altså grafen der alle kanter er snudd. I en slik løsning kan man først beregne avstander fra t til alle noder, og deretter gå gjennom alle noder i U og finne ut hvilken som er nærmest t. Dette er i O((|V| + |E|) · log(|V|)), altså samme kjøretidskompleksitet som Dijkstra. En slik løsning kan få opp til 7 poeng.</p>",
-          kode: PC("BestStartLocation", "G, U, t", "En graf G = (V, E) med vektfunksjon w, en mengde med noder U og en node t", "En node s ∈ U som minimerer avstanden til t",
-            [[1, "Gr ← ReverseGraph(G) // Anta at vektfunksjonen også reverseres"], [1, "dist ← Dijkstra(Gr, t)"], [1, "s ← arbitrary node in U"], [1, "for u ∈ U do"], [2, "if dist[u] < dist[s] then"], [3, "s←u"], [1, "return s"]]),
-          etter: "<p>En alternativ løsning er å legge til en ny node a i grafen, og legge til en kant (a, s) med w(a, s) = 0 for alle noder s ∈ U. Hvis vi gjør Dijkstra med a som startnode, så kan man finne det beste utfartsstedet ved å finne den andre noden i den korteste stien fra a til t, som er garantert å være et utfartssted. Den vil være like effektiv som løsningen over og kan også få opp til 7 poeng.</p>" }
-      ],
-      merknad: "Steg-demoen for (a) bruker guidens egen eksempelgraf, siden arket ikke har noen graf."
-    }
-  };
-
-  /* ---------- H2025 3 · Sykler i grafer (11 poeng) ---------- */
-  // Byggeklosser for H2025-forklaringene: hovedidé først, så steg, så feller
+  // Byggeklosser for H2024- og H2025-forklaringene: hovedidé først, så steg, så kjøretid og feller
   function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
   function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
   function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
@@ -435,6 +364,187 @@
       grafRad(h, panels, aria);
     } };
   }
+  /* ---------- H2024 4 · Jazz eller klassisk? (10 poeng) ---------- */
+  // Eksempelgrafer til figurene (egne, arket har ingen graf). JZ er det samme vennenettverket som steg-demoen bruker.
+  var JZ = { directed: false, nodes: [N("S", 30, 100), N("A", 130, 40), { id: "B", x: 130, y: 160, lp: "b" }, N("C", 230, 40), { id: "D", x: 230, y: 160, lp: "b" }, N("E", 330, 40), { id: "F", x: 330, y: 160, lp: "b" }],
+    edges: [["S", "A"], ["S", "B"], ["A", "B"], ["B", "D"], ["A", "C"], ["C", "E"], ["D", "F"]] };
+  // Lite nettverk der et dybde-først søk med nedtelling av k og felles besøkt-mengde bommer på c (k = 2)
+  var JZ_FELLE = { directed: false, nodes: [N("s", 0, 50), N("a", 95, 0), { id: "b", x: 95, y: 100, lp: "b" }, { id: "c", x: 190, y: 100, lp: "b" }], edges: [["s", "a"], ["a", "b"], ["s", "b"], ["b", "c"]] };
+  P["H2024-4"] = {
+    type: "eksamen",
+    svar: [
+      { del: "(a)",
+        tekst: hoved("Personene er nodene, og vennskapene er kantene. Musikksmaken hører ikke til selve grafen. Den slår vi opp i ordboka M.") +
+          "<p>En <b>urettet graf</b> G = (V, E): <b>nodene</b> er personene i nettverket (du selv er s), og det går en <b>kant</b> {u, v} mellom to personer som er venner. Vennskap går begge veier, så urettet er det naturlige valget. Sensorveiledningen godtar også en rettet graf.</p>",
+        etter: felle([
+          "Å gjøre sjangrene til noder eller kanter. Grafen viser hvem som kjenner hvem. Hva hver person liker, står i M[v].",
+          "Å bare skrive «en graf». Spørsmålet ber deg si hva nodene og kantene representerer, så si begge deler."
+        ]),
+        poeng: ["noder = personer, kanter = vennskap"],
+        hvorfor: {
+          eli5: "<p>Tegn en prikk for hver person og en strek mellom to som er venner. Det er hele grafen.</p>",
+          normal: "<p>Sensor gir inntil 1 poeng og skriver selv at de er «svært snille i poenggivningen på denne». Svaret sier tydelig hva nodene og kantene er, og hvorfor grafen er urettet.</p>",
+          teknisk: "<p>Vennskap er symmetrisk, så hvert vennskap er en urettet kant {u, v}. Ordboka M gir en mengde sjangre for hver node. Det er data om nodene, ikke en del av kantene.</p>"
+        } },
+      { del: "(b)",
+        tekst: hoved("«Innen k ledd» betyr at den korteste veien fra s har høyst k kanter. Det er nøyaktig det et <b>bredde-først søk</b> regner ut. Søk lag for lag fra s, ikke gå videre fra noder på avstand k, og tell sjangrene underveis.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Lag en ordbok dist og sett dist[s] = 0. dist er avstanden i antall ledd, og den fungerer også som besøkt-mengde. Legg s i en kø.",
+            "Ta ut den første noden u i køen. Er u en av vennene (u ≠ s), teller vi den: liker u jazz, øker jazz med 1, og liker u klassisk, øker klassisk med 1.",
+            "Er dist[u] &lt; k, ser vi på naboene til u. En nabo v som ikke har fått avstand ennå, får dist[v] = dist[u] + 1 og legges bakerst i køen. Er dist[u] = k, går vi ikke videre fra u, fordi vennene til u er k + 1 ledd unna.",
+            "Når køen er tom, returnerer vi \"jazz\" hvis jazz &gt; klassisk, og ellers \"klassisk\". Oppgaven lover at det ikke blir likt."
+          ]) +
+          "<p><b>Eksempel</b> (første del av figuren under koden): med k = 2 når søket A og B på 1 ledd og C og D på 2 ledd. A og C liker jazz, B liker klassisk, og D liker ingen av dem. Det blir 2 mot 1, så svaret er \"jazz\". E og F er 3 ledd unna og telles ikke, selv om begge liker klassisk.</p>" +
+          "<p>Sensorveiledningens kode teller også deg selv, fordi s ligger i besøkt-mengden. Begge tolkningene er rimelige, så skriv hvilken du velger.</p>",
+        kode: "jazzOrClassical",
+        fig: grafFig("Først: eksempelnettverket med k = 2. Ved hver node står antall ledd fra s og hva personen liker. E og F (grå) er 3 ledd unna og telles ikke. " +
+            "Så: et lite nettverk, også med k = 2. Bredde-først søk finner c på 2 ledd. Et dybde-først søk som teller ned k og går s, a, b først, kommer til b med k = 0 og stopper der. Senere er b allerede besøkt, så c (rød) blir aldri talt med",
+          "Bredde-først søk til dybde k, og en felle med dybde-først søk", [
+            { lbl: "k = 2: 2 jazz mot 1 klassisk", aria: "A og B er 1 ledd unna, C og D er 2 ledd unna, E og F er 3 ledd unna og er grå", g: JZ, scale: 0.8,
+              st: { nodes: { S: "src", A: "seen", B: "seen", C: "seen", D: "seen", E: "dim", F: "dim" }, edges: { "S>A": "tree", "S>B": "tree", "A>C": "tree", "B>D": "tree", "C>E": "dim", "D>F": "dim" },
+                lab: { S: "s", A: "1 · jazz", B: "1 · klassisk", C: "2 · jazz", D: "2 · pop", E: "3", F: "3" } } },
+            { lbl: "Bredde-først: c er 2 ledd unna", aria: "a og b er 1 ledd unna, c er 2 ledd unna via b", g: JZ_FELLE,
+              st: { nodes: { s: "src", a: "seen", b: "seen", c: "seen" }, edges: { "s>a": "tree", "s>b": "tree", "b>c": "tree" }, lab: { s: "0", a: "1", b: "1", c: "2" } } },
+            { lbl: "Dybde-først via a: c blir borte", aria: "søket går s, a, b og når b med k lik 0, c er rød og blir ikke nådd", g: JZ_FELLE,
+              st: { nodes: { s: "src", a: "seen", b: "seen", c: "warn" }, edges: { "s>a": "tree", "a>b": "tree", "s>b": "dim", "b>c": "dim" }, lab: { s: "k = 2", a: "k = 1", b: "k = 0" } } }
+          ]),
+        fasitVerdi: "jazz",
+        etter: kt("O(|V| + |E|) i verste fall, som et vanlig bredde-først søk. Hver node legges i køen høyst én gang, og hver kant sjekkes høyst én gang fra hver ende. Er k liten, ser søket bare på delen av grafen innen k ledd, og den er ofte mye mindre") + felle([
+            "Å glemme k. Da teller du hele nettverket. Sensorveiledningen sier: «Det trekkes 3 poeng dersom k ikke tas høyde for i det hele tatt.»",
+            "Å bomme med én på grensen. Noder på avstand k skal telles, men vi går ikke videre fra dem, så testen før naboene er dist[u] &lt; k. Sensor trekker 1–2 poeng hvis k ikke håndteres riktig.",
+            "Å gå gjennom hele grafen og telle etterpå. Sensorveiledningen sier: «Det bør ikke gjøres en full traversering.»",
+            "Å bruke dybde-først søk med én felles besøkt-mengde og en nedtelling av k. Sensorveiledningens eget forslag er bygd slik. Et slikt søk kan nå en venn via en lang vei først, merke den som besøkt og stoppe der, og senere hoppe over den samme vennen når den nås via en kortere vei (den siste delen av figuren). Bredde-først søk når hver node via en korteste vei første gang, så der oppstår ikke problemet."
+          ]),
+        poeng: ["traversering fra s som stopper ved dybde k", "tell jazz og klassisk", "ikke en full traversering"],
+        hvorfor: {
+          eli5: "<p>Spør først vennene dine, så vennene deres, og stopp når du har gått k ledd. Tell hvem som liker hva.</p>",
+          normal: "<p>Sensor gir inntil 7 poeng for en traversering fra s som stopper ved dybde k og teller jazz og klassisk. Svaret stopper på riktig sted (dist[u] &lt; k), teller underveis og går ikke gjennom hele grafen.</p>",
+          teknisk: "<p>Bredde-først søk tar ut nodene i stigende avstand fra s, og første gang en node oppdages, har den fått sin korteste avstand. Derfor er det trygt å merke den med en gang, og testen dist[u] &lt; k gjør at nøyaktig nodene med avstand opptil k blir telt.</p>"
+        } },
+      { del: "(c)",
+        tekst: hoved("Først dine egne venner, så venners venner, og så videre: det er å gå gjennom grafen lag for lag. Det er nøyaktig rekkefølgen <b>bredde-først søk</b> (BFS) besøker nodene i.") +
+          "<p>Bredde-først søk bruker en kø: først inn, først ut. Alle nodene på avstand 1 kommer inn i køen før noen node på avstand 2, og så videre. Sender vi invitasjonene i den rekkefølgen nodene tas ut av køen, går de ut lag for lag.</p>" +
+          "<p><b>Eksempel</b> (figuren): A og B får invitasjon først, så C og D, og til slutt E og F.</p>",
+        fig: grafFig("Lagene i eksempelnettverket. Hver farge er ett lag, og tallet er antall ledd fra s",
+          "Bredde-først søk lag for lag", [
+            { lbl: "Lag 1, lag 2, lag 3", aria: "A og B er lag 1, C og D er lag 2, E og F er lag 3", g: JZ, scale: 0.8,
+              st: { comp: { A: 1, B: 1, C: 2, D: 2, E: 3, F: 3 }, nodes: { S: "src" }, lab: { S: "s", A: "1", B: "1", C: "2", D: "2", E: "3", F: "3" } } }
+          ]),
+        etter: kt("O(|V| + |E|), som i (b)") + felle([
+          "Å svare dybde-først søk. Det følger én vei så langt den går før det snur, så venners venner kan få invitasjon før noen av dine egne venner.",
+          "Å svare Dijkstra. Grafen har ingen vekter, og bredde-først søk er algoritmen sensorveiledningen ser etter."
+        ]),
+        poeng: ["BFS"],
+        hvorfor: {
+          eli5: "<p>Du ringer alle vennene dine først. Når du er ferdig med dem, ringer du vennene deres. Det er bredde-først søk.</p>",
+          normal: "<p>Sensor gir inntil 2 poeng: «Her ønsker vi å gå lagvis gjennom grafen, som oppnås enkelt ved hjelp av et bredde-først søk.» Svaret navngir algoritmen og forklarer hvorfor den gir lag for lag.</p>",
+          teknisk: "<p>Køen i bredde-først søk inneholder til enhver tid noder fra høyst to lag, d og d + 1, og alle fra lag d står foran. Derfor kommer nodene ut i stigende avstand fra s.</p>"
+        } }
+    ],
+    sensor: {
+      kilde: "Kilde: sensorveiledning IN2010 H2024 4",
+      deler: [
+        { del: "(a)", fasit: "<p>Maksimalt 1 poeng.</p><p>Dette er en urettet graf G = (V, E), der nodene er personer i nettkverket og kantene er vennskap. Det er også mulig å tenke at vennskap er asymmetrisk, som gjør grafen rettet; det gjør ingen forskjell for algoritmen under, og gir like mye uttelling.</p><p>Oppgaveteksten er litt uklar (selv om den blir klarere sett i sammenheng med resten av oppgaveteksten). Derfor er vi svært snille i poenggivningen på denne.</p>" },
+        { del: "(b)", fasit: "<p>Maksimalt 7 poeng.</p><p>Dette kan løses med en traversering fra s som stopper ved dybde k, der vi teller opp antall jazz og klassisk. Det bør ikke gjøres en full traversering.</p>",
+          kode: PC("JazzOrClassicalVisit", "G, u, k, visited", null, null, [[1, "add u to visited"], [1, "if k = 0 then"], [2, "return"], [1, "for (u, v) ∈ E do"], [2, "if v ∉ visited then"], [3, "JazzOrClassicalVisit(G, v, k − 1, visited)"]]) },
+        { del: "(b)", kode: PC("JazzOrClassical", "G, M, s, k", null, null, [[1, "visited ← empty set"], [1, "JazzOrClassicalVisit(G, s, k, visited)"], [1, "jazz ← 0"], [1, "classiscal ← 0"], [1, "for v ∈ visited do"], [2, "if \"jazz\" ∈ M[v] then"], [3, "jazz ← jazz + 1"],
+            [2, "if \"klassisk\" ∈ M[v] then"], [3, "classical ← classical + 1"], [1, "if jazz > classical then"], [2, "return \"jazz\""], [1, "return \"klassisk\""]]),
+          kriterier: "<p>Det trekkes 3 poeng dersom k ikke tas høyde for i det hele tatt. Det trekkes 1–2 poeng dersom k ikke håndteres riktig avhengig av hvor godt forsøket er.</p>" },
+        { del: "(c)", fasit: "<p>Maksimalt 2 poeng.</p><p>Her ønsker vi å gå lagvis gjennom grafen, som oppnås enkelt ved hjelp av et bredde-først søk.</p>" }
+      ],
+      merknad: "«classiscal» står slik i sensors kode. Sensors kode teller også s selv; vår teller bare vennene."
+    }
+  };
+
+  /* ---------- H2024 8 · Rundtur med DNT (12 poeng) ---------- */
+  // Eksempelgrafer til figurene (egne, arket har ingen graf). DNT er det samme turområdet som steg-demoen for (a) bruker.
+  var DNT = { directed: true, nodes: [N("G", 20, 90), N("A", 100, 30), N("B", 200, 30), N("C", 150, 130), N("D", 250, 130), N("E", 350, 130), N("F", 300, 220), N("H", 400, 220)],
+    edges: [["G", "A"], ["A", "B"], ["B", "C"], ["C", "A"], ["C", "D"], ["D", "E"], ["E", "F"], ["F", "D"], ["F", "H"]] };
+  // To utfartssteder s1 og s2 (inngrad 0) og målet t. I Gr er alle kantene snudd, med samme vekt.
+  var UT_N = [N("s1", 0, 0), N("t", 220, 0), { id: "x", x: 110, y: 90, lp: "b" }, N("s2", 0, 150)];
+  var UT_G = { directed: true, nodes: UT_N, edges: [["s1", "x", 4], ["s2", "x", 1], ["x", "t", 3], ["s1", "t", 9]] };
+  var UT_GR = { directed: true, nodes: UT_N, edges: [["x", "s1", 4], ["x", "s2", 1], ["t", "x", 3], ["t", "s1", 9]] };
+  P["H2024-8"] = {
+    type: "eksamen",
+    svar: [
+      { del: "(a)",
+        tekst: hoved("En rundtur er en sykel. I en rettet graf ligger alle nodene på en sykel i samme <b>sterkt sammenhengende komponent</b>. Finn komponentene, og ta med dem som har mer enn én node.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Finn de sterkt sammenhengende komponentene med Kosaraju: ett dybde-først søk som gir nodene en rekkefølge etter når de blir ferdige, og så nye søk i grafen med alle kanter snudd, i omvendt ferdig-rekkefølge. Hvert nytt søk i andre runde gir én komponent.",
+            "Gå gjennom komponentene. En komponent med bare én node er ingen rundtur, fordi ingen node har en kant til seg selv. Den hopper vi over.",
+            "Hver komponent C med |C| &gt; 1 er nøyaktig én rundtur, og vi legger den i svaret."
+          ]) +
+          "<p><b>Hvorfor én komponent er én rundtur:</b> to noder i samme komponent når hverandre begge veier, så veien fram og veien tilbake blir til sammen en tur i ring. Hadde komponenten hatt to ulike sykler, ville minst én node ligge på begge. Det utelukker oppgaven, fordi hver node inngår i høyst én sykel.</p>" +
+          "<p><b>Eksempel</b> (figuren): komponentene er {A, B, C}, {D, E, F}, {G} og {H}. Bare de to første har mer enn én node, så rundturene er {A, B, C} og {D, E, F}.</p>",
+        kode: PC("RoundTrips", "G", "En graf G = (V, E)", "En mengde av mengder av noder (rundturene)",
+          [[1, "roundtrips ← empty set"], [1, "for C ∈ StronglyConnectedComponents(G) do"], [2, "if |C| > 1 then"], [3, "add C to roundtrips"], [1, "return roundtrips"]]),
+        fig: grafFig("Eksempelgrafen (vår egen, arket har ingen graf). Fargene viser de to sterkt sammenhengende komponentene med mer enn én node, rundturene {A, B, C} og {D, E, F}. G og H (grå) er komponenter med bare én node og er ingen rundtur",
+          "Sterkt sammenhengende komponenter i en rettet graf", [
+            { lbl: "To rundturer", aria: "A, B og C er én farge, D, E og F en annen, G og H er grå", g: DNT, scale: 0.8,
+              st: { comp: { A: 0, B: 0, C: 0, D: 1, E: 1, F: 1 }, nodes: { G: "dim", H: "dim" }, edges: { "G>A": "dim", "C>D": "dim", "F>H": "dim" } } }
+          ]),
+        fasitVerdi: "{A, B, C}, {D, E, F}",
+        etter: kt("O(|V| + |E|). Kosaraju er to runder med dybde-først søk, hver O(|V| + |E|), og å snu kantene er også O(|V| + |E|). Løkka over komponentene ser på hver node én gang") + felle([
+            "Å ta med komponenter med bare én node. Sensorveiledningen sier: «Det trekkes 1 poeng for å ikke utelukke komponenter som kun inneholder én node.»",
+            "Å lete etter sykler med et nytt dybde-først søk fra hver node. Det kan bli O(|V| · (|V| + |E|)), og oppgaven sier at du kan kalle på algoritmer fra pensum. Sterkt sammenhengende komponenter gjør hele jobben i lineær tid.",
+            "Å glemme kjøretiden. Oppgaven ber om den, så skriv O(|V| + |E|) med en kort begrunnelse."
+          ]),
+        poeng: ["sterkt sammenhengende komponenter", "utelate komponenter med én node", "riktig kjøretid"],
+        hvorfor: {
+          eli5: "<p>En rundtur er en gruppe steder der du kan gå fra hvert av dem til alle de andre og komme tilbake. Det er akkurat en sterkt sammenhengende komponent.</p>",
+          normal: "<p>Sensor gir inntil 5 poeng og skriver at det er «tilstrekkelig å svare at vi finner de sterkt sammenhengende komponentene av G og returnerer alle komponenter som har størrelse større enn én». Svaret gjør begge deler og oppgir O(|V| + |E|).</p>",
+          teknisk: "<p>Anta at en komponent har mer enn én node, og se på en sykel i den. Inneholder komponenten noe mer, finnes det en vei ut fra sykelen og tilbake til den. Den veien og en del av sykelen danner en ny sykel, og noden der veien starter, ligger på begge. Når ingen node ligger på to sykler, er komponenten derfor nøyaktig én sykel.</p>"
+        } },
+      { del: "(b)",
+        tekst: hoved("Mange startsteder og ett mål: snu alle kantene og kjør Dijkstra <b>én gang fra t</b>. Avstanden fra t til s i den snudde grafen er avstanden fra s til t i G.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Lag den reverserte grafen Gr: hver kant (u, v) med vekt w(u, v) blir kanten (v, u) med samme vekt.",
+            "Kjør Dijkstra fra t i Gr. Vektene er positive heltall, så Dijkstra virker. Nå er dist[s] lengden av en korteste vei fra s til t i G, for hver node s.",
+            "Gå gjennom U og returner den s ∈ U som har minst dist[s]."
+          ]) +
+          "<p><b>Hvorfor det virker:</b> en vei s → x → t i G er veien t → x → s i Gr, med de samme kantene snudd og den samme summen av vekter. En korteste vei fra t i Gr er derfor en korteste vei til t i G.</p>" +
+          "<p><b>Eksempel</b> (figuren): U = {s1, s2}. Dijkstra fra t i Gr gir dist[x] = 3, dist[s2] = 1 + 3 = 4 og dist[s1] = 4 + 3 = 7. Veien om x er kortere for s1 enn kanten rett til t, som har vekt 9. Svaret er s2.</p>" +
+          "<p>Sensorveiledningen nevner et like godt alternativ: legg til en ny node a med en kant av vekt 0 til hver s ∈ U, og kjør Dijkstra fra a i G. Noden rett etter a på en korteste vei til t er svaret.</p>",
+        kode: PC("BestStart", "G, U, t", "En rettet graf G = (V, E) med vektfunksjon w, en mengde utfartssteder U og en node t", "Utfartsstedet s ∈ U med lavest avstand til t",
+          [[1, "Gr ← ReverseGraph(G)   // w(v, u) i Gr = w(u, v) i G"], [1, "dist ← Dijkstra(Gr, t)"], [1, "best ← null"], [1, "for s ∈ U do"], [2, "if best = null or dist[s] < dist[best] then"], [3, "best ← s"], [1, "return best"]]),
+        fig: grafFig("Først grafen G med utfartsstedene s1 og s2 og målet t. Så den reverserte grafen Gr, der Dijkstra går fra t. Tallet ved noden er avstanden, og de blå kantene er de korteste veiene. s2 (grønn) er nærmest",
+          "Dijkstra fra t i den reverserte grafen", [
+            { lbl: "G: U = {s1, s2}", aria: "kantene s1 til x med vekt 4, s2 til x med vekt 1, x til t med vekt 3 og s1 til t med vekt 9", g: UT_G,
+              st: { nodes: { s1: "queued", s2: "queued", t: "src" }, lab: { s1: "∈ U", s2: "∈ U", t: "mål" } } },
+            { lbl: "Gr: Dijkstra fra t", aria: "alle kantene er snudd, avstandene fra t er x 3, s2 4 og s1 7, og s2 er nærmest", g: UT_GR,
+              st: { nodes: { t: "src", x: "seen", s1: "seen", s2: "done" }, edges: { "t>x": "tree", "x>s2": "tree", "x>s1": "tree", "t>s1": "dim" }, lab: { t: "0", x: "3", s2: "4", s1: "7" } } }
+          ]),
+        etter: kt("O((|V| + |E|) · log(|V|)). Det er Dijkstra med prioritetskø. Å snu grafen er O(|V| + |E|), og løkka over U er O(|U|), så Dijkstra bestemmer kjøretiden") + felle([
+            "Å kjøre Dijkstra fra hver s ∈ U. Det gir riktig svar, men tar O(|U| · (|V| + |E|) · log(|V|)), og sensorveiledningen sier at en slik løsning «kan få opp til 4 poeng».",
+            "Å kjøre Dijkstra fra t uten å snu kantene. Da får du avstanden <i>fra</i> t, men turen går <i>til</i> t, og grafen er rettet.",
+            "Å snu kantene, men glemme vektene. Kanten (v, u) i Gr skal ha vekten w(u, v) fra G.",
+            "Å bruke bredde-først søk. Det teller antall kanter, ikke tiden langs turveiene."
+          ]),
+        poeng: ["snu grafen og kjør Dijkstra én gang fra t", "velg s ∈ U med minst avstand", "riktig kjøretid"],
+        hvorfor: {
+          eli5: "<p>I stedet for å gå fra hvert startsted til målet, går du baklengs fra målet én gang og ser hvilket startsted som er nærmest.</p>",
+          normal: "<p>Sensor gir inntil 7 poeng for å finne korteste avstander fra t i den reverserte grafen, og inntil 4 for Dijkstra fra hver s ∈ U. Svaret snur grafen, kjører Dijkstra én gang, velger s ∈ U med minst avstand og oppgir kjøretiden.</p>",
+          teknisk: "<p>Å snu kantene gir en en-til-en-sammenheng mellom veier s → … → t i G og veier t → … → s i Gr, med samme vekt. Dijkstra er korrekt fordi alle vektene er positive. Én kjøring gir avstanden fra alle nodene til t på en gang, i stedet for |U| kjøringer.</p>"
+        } }
+    ],
+    sensor: {
+      kilde: "Kilde: sensorveiledning IN2010 H2024 8",
+      deler: [
+        { del: "(a)", fasit: "<p>Maksimalt 5 poeng.</p><p>Her er det tilstrekkelig å svare at vi finner de sterkt sammenhengende komponentene av G og returnerer alle komponenter som har størrelse større enn én. Dette er i O(|V| + |E|).</p>",
+          kode: PC("RoundTrip", "G", "En graf G = (V, E)", "En mengde av mengder av noder",
+            [[1, "roundtrips ← empty set"], [1, "components ← StronglyConnectedComponents(G)"], [1, "for component ∈ components do"], [2, "if 1 < |component| then"], [3, "add component to roundtrips"], [1, "return roundtrips"]]),
+          kriterier: "<p>Det trekkes 1 poeng for å ikke utelukke komponenter som kun inneholder én node.</p>" },
+        { del: "(b)", fasit: "<p>Maksimalt 7 poeng.</p><p>En mulig løsning er å bruke Dijkstra sin algoritme for korteste stier fra hver node s ∈ U, og velge noden som har kortest avstand til t. Dette er i O(|U| · (|V| + |E|) · log(|V|)). En beskrivelse av en slik løsning kan få opp til 4 poeng.</p>" +
+            "<p>En bedre løsning er å heller finne korteste avstander (med Dijkstra) fra t i den reverserte grafen Gr, altså grafen der alle kanter er snudd. I en slik løsning kan man først beregne avstander fra t til alle noder, og deretter gå gjennom alle noder i U og finne ut hvilken som er nærmest t. Dette er i O((|V| + |E|) · log(|V|)), altså samme kjøretidskompleksitet som Dijkstra. En slik løsning kan få opp til 7 poeng.</p>",
+          kode: PC("BestStartLocation", "G, U, t", "En graf G = (V, E) med vektfunksjon w, en mengde med noder U og en node t", "En node s ∈ U som minimerer avstanden til t",
+            [[1, "Gr ← ReverseGraph(G) // Anta at vektfunksjonen også reverseres"], [1, "dist ← Dijkstra(Gr, t)"], [1, "s ← arbitrary node in U"], [1, "for u ∈ U do"], [2, "if dist[u] < dist[s] then"], [3, "s←u"], [1, "return s"]]),
+          etter: "<p>En alternativ løsning er å legge til en ny node a i grafen, og legge til en kant (a, s) med w(a, s) = 0 for alle noder s ∈ U. Hvis vi gjør Dijkstra med a som startnode, så kan man finne det beste utfartsstedet ved å finne den andre noden i den korteste stien fra a til t, som er garantert å være et utfartssted. Den vil være like effektiv som løsningen over og kan også få opp til 7 poeng.</p>" }
+      ],
+      merknad: "Steg-demoen for (a) bruker guidens egen eksempelgraf, siden arket ikke har noen graf."
+    }
+  };
+
+  /* ---------- H2025 3 · Sykler i grafer (11 poeng) ---------- */
   var CYC_U = PC("isCyclicUndirected", "G", "En urettet graf G = (V, E)", "Returnerer true hvis grafen inneholder en sykel, og false ellers",
     [[1, "visited ← empty set"], [1, "for u ∈ V do"], [2, "if u ∉ visited then"], [3, "if HasCycleFrom(G, null, u, visited) then return true"], [1, "return false"]]);
   var CYC_F = PC("HasCycleFrom", "G, p, u, visited", null, null,

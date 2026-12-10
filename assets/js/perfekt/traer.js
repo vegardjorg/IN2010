@@ -45,7 +45,8 @@
     IN.vizTree(h, step, { ariaLabel: aria });
     scale(h, f || 0.9);
   }
-  // En rekke små trær med en tekst over hvert (f.eks. rotasjonssekvenser)
+  // En rekke små trær med en tekst over hvert (f.eks. rotasjonssekvenser).
+  // it: { lbl, t, aria, marks?, lab?/sup? ({ k: tekst } under / ved noden), gen? (generelt tre [k, barn …]), scale? }
   function rekke(h, items, aria) {
     var row = document.createElement("div");
     row.className = "tr-rekke";
@@ -60,7 +61,12 @@
       var th = document.createElement("div");
       cell.appendChild(lbl); cell.appendChild(th);
       row.appendChild(cell);
-      if (IN.vizTree) { IN.vizTree(th, { tree: nest(it.t, "s" + i + "-"), marks: it.marks || {} }, { ariaLabel: it.lbl + ": " + it.aria }); scale(th, 0.7); }
+      if (IN.vizTree) {
+        var pre = "s" + i + "-";
+        var pf = function (o) { if (!o) return null; var r = {}; for (var k in o) r[pre + k] = o[k]; return r; };
+        IN.vizTree(th, { tree: it.gen ? gen(it.t, pre) : nest(it.t, pre), marks: it.marks || {}, lab: pf(it.lab), sup: pf(it.sup) }, { ariaLabel: it.lbl + ": " + it.aria });
+        scale(th, it.scale || 0.7);
+      }
     });
     h.appendChild(row);
   }
@@ -277,30 +283,107 @@
     }
   };
 
+  // Byggeklosser for H2024- og H2025-forklaringene: hovedidé først, så steg, så kjøretid og feller
+  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
+  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
+  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
+  function steg(items) { return "<ol>" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
+  // Figur med en rekke små trær. Uten viz-tree.js skjules figuren.
+  function rekkeFig(cap, aria, items) {
+    return { cap: cap, draw: function (h) {
+      if (!IN.vizTree) { if (h.parentNode) h.parentNode.hidden = true; return; }
+      rekke(h, items, aria);
+    } };
+  }
   /* ---------- H2024 6 · Laveste felles forfeder (12 poeng) ---------- */
+  // Treet fra eksamensarket (som TR.LCATRE i data-traer.js) og dybdene til nodene
+  var LCA_TRE = ["a", ["b", ["f"]], ["c"], ["d"], ["e", ["g"], ["h", ["j"]]]];
+  var LCA_DYBDE = { a: "0", b: "1", c: "1", d: "1", e: "1", f: "2", g: "2", h: "2", j: "3" };
+  // Eget søketre til (c) og (d), det samme som steg-demoen bruker
+  var LCA_BST = [50, [30, [20], [40]], [70, [60], [80]]];
+  var LCA_KJEDE = [10, null, [20, null, [30, null, [40, null, [50]]]]];
   IN.PERFEKT["H2024-6"] = {
     type: "eksamen",
     svar: [
-      { del: "(a)", tekst: "<p>Roten er en forfeder av alle nodene i treet. Derfor har hvert par av noder minst én felles forfeder, nemlig roten.</p>", poeng: ["at roten er forfeder av alle noder (1p)"] },
+      { del: "(a)",
+        tekst: hoved("Roten er en forfeder av alle nodene i treet.") +
+          "<p>Fra hver node kan vi følge foreldrene oppover til vi kommer til roten. Derfor er roten en forfeder av alle nodene, og hvert par av noder har minst én felles forfeder, nemlig roten.</p>",
+        etter: felle(["Å bare vise et eksempel fra treet på arket. Spørsmålet gjelder hvert par av noder i alle trær, så svaret må bruke noe som alltid holder: alle noder har roten over seg."]),
+        poeng: ["at roten er forfeder av alle noder (1p)"],
+        hvorfor: {
+          eli5: "<p>Alle i treet har roten som tipp-tipp-oldeforelder. Da har to vilkårlige noder alltid i hvert fall roten felles.</p>",
+          normal: "<p>Sensor gir inntil 1 poeng for at rotnoden er en forfeder av alle noder i treet. Det er hele svaret.</p>",
+          teknisk: "<p>Et tre er sammenhengende og har én rot, så stien fra en node opp via foreldrene ender alltid i roten. Arket regner også en node som etterkommer av seg selv (a og a gir a), så roten er felles forfeder selv når en av nodene er roten.</p>"
+        } },
       { del: "(b)",
-        tekst: "<p>Er u = v, er svaret u (en node regnes som etterkommer av seg selv). Ellers kan ikke den dypeste av de to være svaret, så vi flytter den ett nivå opp til forelderen og prøver igjen. Er dybdene like, flytter vi u.</p>",
+        tekst: hoved("La de to nodene klatre oppover mot roten. Den dypeste av dem kan ikke være svaret, så den klatrer ett nivå om gangen. Der de møtes, er den laveste felles forfederen.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Er u = v, har de møttes, og svaret er u. En node regnes som etterkommer av seg selv, så dette dekker også at den ene noden er forfederen til den andre.",
+            "Er u.depth &lt; v.depth, er v dypest. v kan ikke være forfederen til u, så vi går videre med v.parent i stedet for v.",
+            "Ellers går vi videre med u.parent i stedet for u. Er dybdene like og u ≠ v, kan ingen av dem være svaret, og det holder å flytte den ene."
+          ]) +
+          "<p><b>Eksempel</b> (figuren under koden): u = g og v = j. j har dybde 3 og g dybde 2, så j klatrer til h. Nå har g og h begge dybde 2, så u klatrer fra g til e. Da er h dypest og klatrer til e. Nå er u = v = e, og svaret er e. Se også steg-demoen i dette kortet.</p>",
         kode: "lowestCommonAncestor",
-        etter: "<p>For g og j: j (dybde 3) går opp til h, så går g og h (begge dybde 2) opp, og begge ender i e. Svaret er e. Se steg-demoen i dette kortet.</p>",
-        kjoretid: "O(h), der h er høyden til treet. Hvert kall flytter en av nodene ett nivå opp",
-        poeng: ["en løsning i O(h) (opptil 5p). En løsning i lineær tid gir høyst 3p"] },
+        fig: rekkeFig("Treet fra arket. Det lille tallet ved hver node er dybden. j, h og g er nodene som klatrer opp, og de møtes i den fylte noden e", "Laveste felles forfeder av g og j", [
+          { lbl: "LCA(g, j) = e", t: LCA_TRE, gen: true, sup: LCA_DYBDE, scale: 0.8, aria: "treet med roten a. Stien fra j via h og fra g er markert, og e er funnet", marks: { path: ["s0-j", "s0-h", "s0-g"], found: "s0-e" } }
+        ]),
+        etter: kt("O(h), der h er høyden til treet. Hvert kall flytter én av nodene ett nivå opp. Det blir høyst dybde(u) + dybde(v) + 1 ≤ 2h + 1 kall") + felle([
+            "Å lete gjennom hele treet, for eksempel ved å gå nedover fra roten med children for å finne stiene. Det tar lineær tid, og sensorveiledningen sier: «Maksimalt 3 poeng for løsninger i lineær tid.»",
+            "Å flytte begge nodene opp samtidig fra starten. Har de ulik dybde, beholder de den samme forskjellen hele veien og står aldri i samme node. Flytt den dypeste først.",
+            "Å glemme tilfellet u = v. Det er det som stopper rekursjonen, og det gir riktig svar når den ene noden er forfederen til den andre, som e og j (svaret er e)."
+          ]),
+        poeng: ["en løsning i O(h) (opptil 5p). En løsning i lineær tid gir høyst 3p"],
+        hvorfor: {
+          eli5: "<p>To klatrere står på hver sin grein. Den som står lavest, klatrer opp ett trinn om gangen. Der de møtes, er svaret.</p>",
+          normal: "<p>Sensor gir inntil 5 poeng for en god løsning i O(h), og høyst 3 for lineær tid. Svaret bruker bare parent og depth, følger én sti oppover og er O(h).</p>",
+          teknisk: "<p>Den laveste felles forfederen w har dybde høyst min(dybde(u), dybde(v)). Er v strengt dypest, er v derfor ikke w, men w er fortsatt en forfeder av v.parent. Å erstatte v med v.parent bevarer altså svaret. Summen av dybdene synker med 1 per kall, så rekursjonen stopper.</p>"
+        } },
       { del: "(c)",
-        tekst: "<p>Start i roten. Ligger v.element mellom x og y (med ≤ i begge ender), skilles veiene til x og y her, eller v er en av dem. Da er v svaret. Er y &lt; v.element, ligger begge til venstre. Ellers ligger begge til høyre.</p>",
+        tekst: hoved("Bruk søketreegenskapen og gå nedover fra roten. Ligger begge verdiene på samme side av v, går vi dit. Den første noden der x og y skilles, eller som er en av dem, er svaret.") +
+          "<p><b>Steg for steg:</b></p>" + steg([
+            "Start i roten v.",
+            "Er x ≤ v.element ≤ y, er v svaret. Da ligger x og y på hver sin side av v, eller en av dem er v selv.",
+            "Er y &lt; v.element, er også x &lt; v.element, fordi x &lt; y. Begge ligger i venstre subtre, så vi går til v.left.",
+            "Ellers er begge større enn v.element, og vi går til v.right."
+          ]) +
+          "<p><b>Eksempel</b> (arket har ikke noe søketre her, så vi bruker 50, 30, 70, 20, 40, 60, 80 som i steg-demoen): for x = 20 og y = 40 er 40 &lt; 50, så vi går til venstre. I 30 gjelder 20 ≤ 30 ≤ 40, så svaret er 30. For x = 30 og y = 40 er svaret også 30, fordi 30 selv er forfederen til 40.</p>",
         kode: "lowestCommonAncestorBST",
-        etter: "<p>Arket gir ikke noe eksempeltre her. I steg-demoen bruker vi søketreet 50, 30, 70, 20, 40, 60, 80: for x = 20 og y = 40 er svaret 30.</p>",
-        poeng: ["en løsning i O(h) (opptil 5p). En løsning i lineær tid gir høyst 3p"] },
-      { del: "(d)", tekst: "<p><b>O(n)</b> i verste tilfelle, fordi treet kan være en kjede med høyde n − 1. <b>O(log n)</b> når treet er balansert. Algoritmen følger én sti fra roten, så den er O(h). (Løsningen på (b) har samme kjøretider.)</p>",
-        kjoretid: "O(h): O(n) i verste tilfelle, O(log n) når treet er balansert", poeng: ["riktig kjøretid (1p)"] }
+        fig: rekkeFig("Søkestien i tre eksempler. Den fylte noden er den første der x ≤ v.element ≤ y", "Laveste felles forfeder i et binært søketre", [
+          { lbl: "x = 20, y = 40: svar 30", t: LCA_BST, aria: "stien 50, 30, og 30 er funnet", marks: { path: ["s0-50", "s0-30"], found: "s0-30" } },
+          { lbl: "x = 30, y = 40: svar 30", t: LCA_BST, aria: "stien 50, 30, og 30 er funnet fordi x er lik 30", marks: { path: ["s1-50", "s1-30"], found: "s1-30" } },
+          { lbl: "x = 40, y = 60: svar 50", t: LCA_BST, aria: "roten 50 er funnet med en gang", marks: { path: ["s2-50"], found: "s2-50" } }
+        ]),
+        etter: kt("O(h). Hvert kall går ett nivå ned, så vi følger én sti fra roten") + felle([
+            "Å bruke streng ulikhet, x &lt; v.element &lt; y. Da går søket forbi svaret når en av nodene selv er forfederen, som x = 30 og y = 40 i figuren.",
+            "Å velge retning ut fra x alene, med «går til venstre hvis x &lt; v.element». Er x &lt; v.element &lt; y, er v svaret, så sjekk mellom-tilfellet først.",
+            "Å lete gjennom hele treet. Søketreegenskapen gjør at vi bare trenger én sti, og sensorveiledningen sier: «Maksimalt 3 poeng for løsninger i lineær tid.»"
+          ]),
+        poeng: ["en løsning i O(h) (opptil 5p). En løsning i lineær tid gir høyst 3p"],
+        hvorfor: {
+          eli5: "<p>Du går ned fra toppen akkurat som når du leter etter et tall. Så lenge begge tallene ligger samme vei, går du dit. Der veiene deres skilles, stopper du.</p>",
+          normal: "<p>Sensor gir inntil 5 poeng for en god løsning i O(h). Svaret bruker søketreegenskapen til å velge én retning i hver node, og tar med endepunktene med ≤, slik sensorveiledningens løsning gjør.</p>",
+          teknisk: "<p>Over splittpunktet ligger x og y i samme subtre, så den laveste felles forfederen ligger der også. I den første noden v med x ≤ v.element ≤ y ligger x i venstre subtre eller i v, og y i høyre subtre eller i v. Ingen node under v har begge som etterkommere, så v er svaret.</p>"
+        } },
+      { del: "(d)",
+        tekst: hoved("Algoritmen følger én sti fra roten, så den er O(h). Svaret avhenger av hvor høyt treet kan bli.") +
+          "<ul><li><b>Verste tilfelle: O(n).</b> Et binært søketre kan være en kjede, for eksempel når tallene settes inn i sortert rekkefølge. Da er høyden n − 1, og stien kan gå gjennom nesten alle nodene.</li>" +
+          "<li><b>Balansert tre: O(log n).</b> Da er høyden O(log n), så stien er kort.</li></ul>" +
+          "<p>Løsningen på (b) er også O(h), så den har de samme kjøretidene.</p>",
+        fig: rekkeFig("Samme søk i en kjede og i et balansert tre. Kjeden har høyde n − 1, det balanserte treet høyde 2", "Kjede og balansert søketre", [
+          { lbl: "Kjede: x = 40, y = 50", t: LCA_KJEDE, aria: "kjeden 10, 20, 30, 40, 50 der stien går ned til 40", marks: { path: ["s0-10", "s0-20", "s0-30", "s0-40"], found: "s0-40" } },
+          { lbl: "Balansert: x = 20, y = 40", t: LCA_BST, aria: "det balanserte treet der stien går fra 50 til 30", marks: { path: ["s1-50", "s1-30"], found: "s1-30" } }
+        ]),
+        etter: kt("O(h): O(n) i verste tilfelle, O(log n) når treet er balansert") + felle([
+            "Å bare svare O(h). Spørsmålet er stilt med n, så oversett høyden til n i begge tilfellene.",
+            "Å anta at et binært søketre alltid er balansert. Det er det bare hvis vi passer på det, som i et AVL-tre."
+          ]),
+        poeng: ["riktig kjøretid (1p)"],
+        hvorfor: {
+          eli5: "<p>Er treet en lang stige, kan du måtte gå hele veien ned. Er det bredt og lavt, er du nede etter noen få steg.</p>",
+          normal: "<p>Sensor gir inntil 1 poeng for riktig kjøretidskompleksitet. Svaret gir begge tilfellene, O(n) og O(log n), og sier hvorfor.</p>",
+          teknisk: "<p>Algoritmen gjør O(1) arbeid per nivå og går høyst h + 1 nivåer ned. Et binærtre med n noder har høyde mellom omtrent log n og n − 1.</p>"
+        } }
     ],
-    hvorfor: {
-      eli5: "<p>Vi bruker det vi får vite om treet. Kjenner vi foreldrene og dybden, klatrer vi oppover. Er det et søketre, går vi rett ned mot tallene.</p>",
-      normal: "<p>Både (b) og (c) gir full uttelling bare for O(h). Løsningene følger én sti, så de er O(h). En løsning som går gjennom hele treet, gir høyst 3 av 5 poeng.</p>",
-      teknisk: "<p>(b): summen av dybdene synker med 1 per kall, så det blir høyst dybde(u) + dybde(v) + 1 kall. (c): over splittpunktet ligger x og y i samme subtre. I splittpunktet skilles stiene, eller en av dem er noden selv. Derfor er det første v med x ≤ v.element ≤ y den laveste felles forfederen.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2024 6",
       deler: [
@@ -411,18 +494,6 @@
   };
 
   /* ---------- H2025 4 · Anti-AVL (12 poeng) ---------- */
-  // Byggeklosser for H2025-forklaringene: hovedidé først, så steg, så kjøretid og feller
-  function hoved(t) { return '<div class="callout"><span class="lbl">Hovedidé</span> ' + t + "</div>"; }
-  function kt(t) { return '<p class="et-pf-kt"><b>Kjøretid:</b> ' + t + "</p>"; }
-  function felle(items) { return '<div class="callout felle"><span class="lbl">Typiske feller</span><ul>' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; }
-  function steg(items) { return "<ol>" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
-  // Figur med en rekke små trær. Uten viz-tree.js skjules figuren.
-  function rekkeFig(cap, aria, items) {
-    return { cap: cap, draw: function (h) {
-      if (!IN.vizTree) { if (h.parentNode) h.parentNode.hidden = true; return; }
-      rekke(h, items, aria);
-    } };
-  }
   var ANTISEQ = [
     { lbl: "Sett inn 3", t: [3], aria: "bare 3" },
     { lbl: "Sett inn 1", t: [3, [1], null], aria: "3 med venstre barn 1" },
@@ -544,10 +615,12 @@
   IN.PERFEKT["H2024-2"] = {
     type: "eksamen",
     svar: [
-      { del: "(a)", tekst: "<p><b>A = 3, B = 2, C = 1, D = 3</b> (antall bit).</p><ol class=\"small\">" +
+      { del: "(a)", tekst: hoved("Slå alltid sammen de to nodene med minst frekvens, og legg den nye noden tilbake. Kodelengden til et symbol er dybden til løvnoden, altså hvor mange sammenslåinger den er med i.") +
+          "<p><b>Svar: A = 3, B = 2, C = 1, D = 3</b> (antall bit).</p><p><b>Steg for steg:</b></p><ol>" +
           "<li>De to minste er A (1) og D (2). De slås sammen til en node med frekvens 3.</li>" +
           "<li>Nå er de to minste B (3) og den nye noden (3). De slås sammen til 6.</li>" +
-          "<li>Til slutt slås 6 og C (7) sammen til roten, 13.</li></ol>" +
+          "<li>Til slutt slås 6 og C (7) sammen til roten, 13.</li>" +
+          "<li>Les av dybdene i treet: C ligger rett under roten (1 bit), B på dybde 2, og A og D på dybde 3.</li></ol>" +
           "<p class=\"small muted\">I steg 2 har B og den nye noden samme frekvens. Velger vi i en annen rekkefølge, kan treet speiles annerledes og bitene i kodene bli andre, men kodelengdene blir de samme.</p>",
         fig: FT({ cap: "Huffman-treet (venstre kant = 0, høyre = 1). Tallet under en løvnode er frekvensen", draw: function (h) {
           var H = TR.huffman ? TR.huffman([["A", 1], ["B", 3], ["C", 7], ["D", 2]]) : null;
@@ -560,17 +633,56 @@
           "D": { fra: "symbolene A, B, C og D", grunn: "A og D har de to laveste frekvensene (1 og 2). De slås sammen først og havner dypest, med 3 bit." },
           "C": { fra: "symbolene A, B, C og D", grunn: "C har den høyeste frekvensen (7), så den slås sammen sist og får den korteste koden, 1 bit." }
         }),
-        fasitVerdi: "A = 3, B = 2, C = 1, D = 3", poeng: ["riktige kodelengder (2p)"] },
-      { del: "(b)", tekst: "<p>Løvnodene inneholder <b>symbolene og frekvensene</b> deres. De indre nodene har bare en frekvens (summen av barna), og symbolet er null.</p>", poeng: ["symbol og frekvens (1p)"] },
-      { del: "(c)", tekst: "<p>Lag en prioritetskø Q ordnet etter frekvens, og legg inn én node uten barn for hvert par (s, f). Så lenge Q har mer enn én node: ta ut de to nodene med minst frekvens, v1 og v2. Lag en ny node uten symbol, med v1 og v2 som barn og frekvens v1.freq + v2.freq, og legg den inn i Q. Når det bare er én node igjen, er den roten i Huffman-treet, og vi returnerer den.</p>",
+        etter: felle([
+          "Å glemme at den nye noden går tilbake i køen. Etter første sammenslåing er de to minste B (3) og den nye noden (3), ikke B og C.",
+          "Å slå sammen de to største først. Da får de vanligste symbolene de lengste kodene, stikk motsatt av det Huffman-koding skal oppnå.",
+          "Å svare med frekvensene eller selve kodene. Spørsmålet er kodelengdene, altså antall bit for hvert symbol."
+        ]),
+        fasitVerdi: "A = 3, B = 2, C = 1, D = 3", poeng: ["riktige kodelengder (2p)"],
+        hvorfor: {
+          eli5: "<p>Vi slår alltid sammen de to minste. Bokstaver som brukes lite, havner langt nede og får lange koder. C brukes mest og får den korteste.</p>",
+          normal: "<p>Sensor gir 2 poeng for riktig svar. Svaret gir alle fire kodelengdene, og steglista viser hvordan de kommer fram.</p>",
+          teknisk: "<p>Kodelengden til et symbol er dybden til løvnoden. Ved lik frekvens kan valget gi et annet tre, men den totale lengden Σ f · lengde blir den samme. Her blir også hver kodelengde den samme.</p>"
+        } },
+      { del: "(b)", tekst: hoved("Løvnodene er symbolene. De lagrer <b>symbolet og frekvensen</b> til symbolet.") +
+          "<p>De interne nodene har bare en frekvens, summen av frekvensene til barna, og symbolet er null. I figuren i (a) er A, B, C og D løvnoder, mens 3, 6 og 13 er interne noder.</p>",
+        etter: felle([
+          "Å svare bare symbolene. Sensorveiledningens svar har med begge: «De vil inneholde symbolene og de relative frekvensene.»",
+          "Å tro at de interne nodene også har et symbol. Bare løvnodene har symbol, og det er derfor ingen kode er starten på en annen."
+        ]),
+        poeng: ["symbol og frekvens (1p)"],
+        hvorfor: {
+          eli5: "<p>Nederst i treet henger bokstavene, hver med tallet for hvor ofte den brukes. Oppe i treet står bare summer.</p>",
+          normal: "<p>Sensor gir 1 poeng for riktig svar, og svaret nevner begge delene sensorveiledningen har med: symbolene og frekvensene.</p>",
+          teknisk: "<p>Med feltene fra oppgaven har en løvnode v.symbol ≠ null og v.left = v.right = null, mens en intern node har v.symbol = null og to barn. Fordi symbolene bare står i løvnodene, er koden prefiksfri.</p>"
+        } },
+      { del: "(c)", tekst: hoved("Bruk en prioritetskø ordnet etter frekvens. Ta ut de to minste, slå dem sammen til en ny node med summen som frekvens, og legg den nye noden tilbake. Når én node er igjen, er den roten.") +
+          "<p><b>Steg for steg</b> (ett steg for hvert moment sensor gir poeng for):</p>" + steg([
+            "<b>Prioritetskøen:</b> lag en prioritetskø Q ordnet etter frekvens, med minst frekvens først. Legg inn én node uten barn for hvert par (s, f).",
+            "<b>Sammenslåingen:</b> ta ut de to nodene med minst frekvens, v1 og v2. Lag en ny node uten symbol, med v1 og v2 som barn og frekvens v1.freq + v2.freq, og legg den inn i Q.",
+            "<b>Termineringen:</b> gjenta sammenslåingen så lenge Q har mer enn én node.",
+            "<b>Returverdien:</b> den ene noden som er igjen, er roten i Huffman-treet. Ta den ut og returner den."
+          ]) +
+          "<p><b>Eksempel</b> med frekvensene fra (a):</p>" +
+          "<div class=\"gr-pf-tab\"><table class=\"et-tab\"><tr><th>Runde</th><th>Tar ut</th><th>Ny node</th><th>Køen etterpå</th></tr>" +
+          "<tr><td>Start</td><td></td><td></td><td>A 1, D 2, B 3, C 7</td></tr>" +
+          "<tr><td>1</td><td>A 1, D 2</td><td>3</td><td>B 3, (3), C 7</td></tr>" +
+          "<tr><td>2</td><td>B 3, (3)</td><td>6</td><td>(6), C 7</td></tr>" +
+          "<tr><td>3</td><td>(6), C 7</td><td>13</td><td>(13)</td></tr></table></div>" +
+          "<p>Nå er det bare én node igjen, så vi stopper og returnerer roten med frekvens 13. Tall i parentes er interne noder.</p>",
         kode: "huffman",
-        poeng: ["prioritetskø ordnet etter frekvens (2,5p)", "sammenslåingen av de to minste (2,5p)", "stopp når det er én node igjen (1p)", "returner roten (1p)"] }
+        etter: kt("O(n log n) for n symboler. Køen har høyst n noder. Det blir n innsettinger først, og så n − 1 runder med to uttak og én innsetting, hver O(log n) med en heap") + felle([
+          "Å sortere frekvensene én gang og så slå sammen fra starten av lista. Den nye noden må tilbake på riktig plass blant de andre, og det er det prioritetskøen sørger for.",
+          "Å fortsette til køen er tom. Da er det ingen node å returnere, eller du prøver å ta ut to noder når bare én er igjen. Betingelsen er Size(Q) &gt; 1.",
+          "Å glemme å si hva som returneres. Sensor gir 1 poeng for at roten returneres."
+        ]),
+        poeng: ["prioritetskø ordnet etter frekvens (2,5p)", "sammenslåingen av de to minste (2,5p)", "stopp når det er én node igjen (1p)", "returner roten (1p)"],
+        hvorfor: {
+          eli5: "<p>Legg alle bokstavene i en kø der den sjeldneste står først. Hent de to første, lim dem sammen, og sett dem tilbake. Til slutt er alt limt sammen til ett tre.</p>",
+          normal: "<p>Sensor gir inntil 7 poeng: 2,5 for en prioritetskø ordnet etter frekvens, 2,5 for hvordan to noder slås sammen, 1 for termineringen og 1 for returverdien. Steglista har ett steg for hvert av de fire momentene.</p>",
+          teknisk: "<p>Hver runde gjør antall noder i køen én mindre, så med n symboler blir det nøyaktig n − 1 sammenslåinger og et tre med 2n − 1 noder. Grådigheten er trygg: de to sjeldneste symbolene kan alltid ligge dypest, som søsken.</p>"
+        } }
     ],
-    hvorfor: {
-      eli5: "<p>Vi slår alltid sammen de to minste. Bokstaver som brukes lite, havner langt nede og får lange koder.</p>",
-      normal: "<p>(c) gir poeng for fire ting: prioritetskøen, sammenslåingen, stoppbetingelsen og returverdien. Beskrivelsen nevner alle fire.</p>",
-      teknisk: "<p>Kodelengden til et symbol er dybden til løvnoden. Ved lik frekvens kan valget gi et annet tre, men den totale lengden Σ f · lengde blir den samme. Her blir også hver kodelengde den samme.</p>"
-    },
     sensor: {
       kilde: "Kilde: sensorveiledning IN2010 H2024 2",
       deler: [
