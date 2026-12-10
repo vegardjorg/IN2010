@@ -257,13 +257,22 @@
   function enkelBox(host, algo, opts) {
     opts = opts || {};
     if (!algo || !algo.enkel || !algo.enkel.length || !host || !host.closest) return null;
-    if (!opts.alltid) {
-      if (host.closest(ENKEL_OFF)) return null;
-      // Står samme algoritme alt forklart i denne fanen (en demo og en «linje for linje» av samme kode)?
-      var area = host.closest("[data-sub]") || host.closest("[data-panel]") || host.closest("section, main") || document.body;
-      var dup = IN.qsa(".pc-enkel", area).some(function (d) { return d._algo === algo && !host.contains(d); });
-      if (dup) return null;
+    // Står boksen der den ikke skal (eksamensoppgave), eller har fanen alt samme algoritme forklart
+    // (en demo og en «linje for linje» av samme kode)? Da tas den bort. Eksamenskort bygges ferdig før de
+    // settes inn i siden, så sjekken gjentas til boksen står i siden.
+    function wrong(det) {
+      if (det.closest(ENKEL_OFF)) return true;
+      var area = det.closest("[data-sub]") || det.closest("[data-panel]") || det.closest("section, main") || document.body;
+      return IN.qsa(".pc-enkel", area).some(function (d) {
+        return d !== det && d._algo === algo && !d.closest(ENKEL_OFF) && (d.compareDocumentPosition(det) & 4);   // 4 = d står foran
+      });
     }
+    function check(det, tries) {
+      if (!det.parentNode) return;
+      if (!det.isConnected) { if (tries < 40) setTimeout(function () { check(det, tries + 1); }, tries < 5 ? 0 : 250); return; }
+      if (wrong(det)) det.parentNode.removeChild(det);
+    }
+    if (!opts.alltid && host.closest(ENKEL_OFF)) return null;
     var det = el("details", { class: "pc-enkel" });
     if (opts.open) det.open = true;
     det._algo = algo;
@@ -271,6 +280,7 @@
       esc(algo.name || "algoritmen") + " gjør, steg for steg</span>" }));
     det.appendChild(el("div", { class: "pc-enkel-body", html: enkelItems(algo.enkel) }));
     host.appendChild(det);
+    if (!opts.alltid) check(det, 0);
     return det;
   }
   IN.pseudo.enkel = enkelBox;

@@ -2625,6 +2625,8 @@ details.pc-enkel[open] > summary { border-bottom: 1px solid color-mix(in srgb, v
 .pc-enkel-body ol ol { list-style: lower-alpha; margin: .15rem 0 .25rem; }
 .pc-enkel-body li { margin: .2rem 0; line-height: 1.45; }
 .pc-enkel-body li::marker { color: var(--color-tertiary); font-weight: 700; }
+/* Aldri i eksamensoppgaver og løsninger (der står løsningen selv), selv om de tegnes etter at siden er lastet */
+.examtask .pc-enkel, .et-pf-ours .pc-enkel, [data-enkel-off] .pc-enkel { display: none; }
 .pc-notes { border-left: 3px solid var(--color-outline); padding: .2rem 0 .2rem .7rem; margin: .5rem 0 0; font-size: var(--text-sm); }
 .pc-notes p { margin: .3rem 0; }
 .pc-notes-head { display: flex; align-items: center; gap: .5rem; }
