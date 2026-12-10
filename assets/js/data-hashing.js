@@ -97,6 +97,16 @@
     title: "Separate chaining: innsetting", name: "SeparateChainingInsert", params: "A, k, v",
     input: "Et array A av størrelse N (hver plass er null eller en liste), en nøkkel k og en verdi v",
     output: "Arrayet A, der (k, v) er satt inn",
+    enkel: [
+      "Bruk hashfunksjonen på k. Den gir plassen i, et tall fra 0 til N − 1.",
+      "Se på bøtta på plass i.",
+      "Er det ingen bøtte der ennå, lager du en ny liste med paret (k, v), legger den på plass i, og er ferdig.",
+      { s: "Ellers går du gjennom parene i bøtta ett etter ett. For hvert par:", under: [
+        "Har paret nøkkelen k, bytter du det ut med (k, v) og er ferdig."
+      ] },
+      "Fant du ikke k, legger du (k, v) bakerst i bøtta.",
+      "Gi tilbake arrayet. Nå ligger (k, v) der, og k finnes bare én gang."
+    ],
     vardoc: {
       A: "arrayet med N bøtter, hver er null eller en liste",
       k: "nøkkelen vi setter inn",
@@ -151,6 +161,14 @@
   reg(IN.algos, "hsChainGet", {
     title: "Separate chaining: oppslag", name: "SeparateChainingGet", params: "A, k",
     input: "Et array A av størrelse N med bøtter, og en nøkkel k", output: "Verdien til k, eller null hvis k ikke finnes",
+    enkel: [
+      "Bruk hashfunksjonen på k. Den gir plassen i, et tall fra 0 til N − 1.",
+      "Er det ingen bøtte på plass i, finnes ikke k. Gi tilbake null.",
+      { s: "Ellers går du gjennom parene i bøtta ett etter ett. For hvert par:", under: [
+        "Har paret nøkkelen k, gir du tilbake verdien i paret."
+      ] },
+      "Kom du til slutten av bøtta uten å finne k, gir du tilbake null."
+    ],
     vardoc: {
       A: "arrayet med N bøtter, hver er null eller en liste",
       k: "nøkkelen vi leter etter",
@@ -185,6 +203,15 @@
     title: "Linear probing: innsetting", name: "LinearProbingInsert", params: "A, k, v",
     input: "Et array A av størrelse N som ikke er fullt (ledig plass er null), en nøkkel k og en verdi v",
     output: "Arrayet A, der (k, v) er satt inn",
+    enkel: [
+      "Bruk hashfunksjonen på k. Den gir plassen i der du begynner å lete.",
+      { s: "Så lenge plass i er opptatt:", under: [
+        "Ligger k der allerede, slutter du å lete.",
+        "Ellers går du ett steg til høyre. Kommer du forbi siste plass, begynner du på plass 0 igjen."
+      ] },
+      "Skriv (k, v) på plass i. Enten var plassen ledig, eller så bytter du ut det gamle paret med k.",
+      "Gi tilbake arrayet."
+    ],
     vardoc: {
       A: "arrayet med N plasser, hver er null eller et (nøkkel, verdi)-par",
       k: "nøkkelen vi setter inn",
@@ -216,6 +243,14 @@
   reg(IN.algos, "hsProbeGet", {
     title: "Linear probing: oppslag", name: "LinearProbingGet", params: "A, k",
     input: "Et array A av størrelse N og en nøkkel k", output: "Verdien til k, eller null",
+    enkel: [
+      "Bruk hashfunksjonen på k. Den gir plassen i der du begynner å lete.",
+      { s: "Så lenge plass i er opptatt:", under: [
+        "Ligger k der, gir du tilbake verdien.",
+        "Ellers går du ett steg til høyre. Kommer du forbi siste plass, begynner du på plass 0 igjen."
+      ] },
+      "Kommer du til en ledig plass, finnes ikke k. Gi tilbake null."
+    ],
     vardoc: {
       A: "arrayet med N plasser, hver er null eller et (nøkkel, verdi)-par",
       k: "nøkkelen vi leter etter",
@@ -241,6 +276,18 @@
   reg(IN.algos, "hsProbeRemove", {
     title: "Linear probing: sletting (tett hullet)", name: "LinearProbingRemove", params: "A, k",
     input: "Et array A av størrelse N som ikke er fullt, og en nøkkel k", output: "A uten k, der alle andre nøkler fortsatt kan finnes",
+    enkel: [
+      "Bruk hashfunksjonen på k. Den gir plassen i der du begynner å lete.",
+      "Gå ett steg til høyre om gangen, til du finner k eller en ledig plass. Kommer du forbi siste plass, begynner du på plass 0 igjen.",
+      "Er plassen ledig, finnes ikke k. Da er du ferdig uten å slette noe.",
+      "Ellers tømmer du plassen. Nå er det et hull der.",
+      { s: "Se på plassene etter hullet, én om gangen, så lenge de er opptatt. For hver slik plass j:", under: [
+        "Finn hjemmeplassen til nøkkelen som står på j, altså hashverdien dens.",
+        "Ligger hjemmeplassen ikke mellom hullet og j (hullet ikke medregnet, j medregnet, og regnet rundt), ville et oppslag stoppe i hullet før det kom fram. Flytt paret inn i hullet, og la plass j bli det nye hullet.",
+        "Gå videre til neste plass. Kommer du forbi siste plass, begynner du på plass 0 igjen."
+      ] },
+      "Når du treffer en ledig plass, er du ferdig. k er borte, og alle andre nøkler kan fortsatt finnes."
+    ],
     vardoc: {
       A: "arrayet med N plasser, hver er null eller et (nøkkel, verdi)-par",
       k: "nøkkelen vi skal slette",
@@ -283,6 +330,17 @@
   reg(IN.algos, "hsMarkInsert", {
     title: "Linear probing med slettet-merker: innsetting", name: "InsertWithMarks", params: "A, k, v",
     input: "Array A (ledig = null, slettet = DELETED), nøkkel k, verdi v", output: "A med (k, v)",
+    enkel: [
+      "Bruk hashfunksjonen på k. Den gir plassen i der du begynner å lete.",
+      "Du har ikke husket noen plass med slettet-merke ennå.",
+      { s: "Så lenge plass i ikke er ledig:", under: [
+        "Står det et slettet-merke der, husker du plassen, men bare hvis du ikke har husket en før.",
+        "Står det et par med nøkkelen k der, bytter du det ut med (k, v), og er ferdig.",
+        "Gå ett steg til høyre. Kommer du forbi siste plass, begynner du på plass 0 igjen."
+      ] },
+      "Nå står du på en ledig plass, så k finnes ikke. Husket du en plass med slettet-merke, bruker du den i stedet.",
+      "Skriv (k, v) på plassen, og gi tilbake arrayet."
+    ],
     vardoc: {
       A: "arrayet med N plasser: null, et par eller et slettet-merke",
       k: "nøkkelen vi setter inn",
@@ -316,6 +374,14 @@
   reg(IN.algos, "hsMarkGet", {
     title: "Linear probing med slettet-merker: oppslag", name: "GetWithMarks", params: "A, k",
     input: "Array A (ledig = null, slettet = DELETED), nøkkel k", output: "Verdien til k, eller null",
+    enkel: [
+      "Bruk hashfunksjonen på k. Den gir plassen i der du begynner å lete.",
+      { s: "Så lenge plass i ikke er ledig:", under: [
+        "Står det et ekte par med nøkkelen k der (ikke et slettet-merke), gir du tilbake verdien.",
+        "Ellers går du ett steg til høyre. Et slettet-merke hopper du bare over. Kommer du forbi siste plass, begynner du på plass 0 igjen."
+      ] },
+      "Kommer du til en ledig plass, finnes ikke k. Gi tilbake null."
+    ],
     vardoc: {
       A: "arrayet med N plasser: null, et par eller et slettet-merke",
       k: "nøkkelen vi leter etter",
@@ -339,6 +405,15 @@
   reg(IN.algos, "hsMarkRemove", {
     title: "Linear probing med slettet-merker: sletting", name: "RemoveWithMark", params: "A, k",
     input: "Array A (ledig = null, slettet = DELETED), nøkkel k", output: "A der k er erstattet med et merke",
+    enkel: [
+      "Bruk hashfunksjonen på k. Den gir plassen i der du begynner å lete.",
+      { s: "Så lenge plass i ikke er ledig:", under: [
+        "Står det et ekte par med nøkkelen k der, setter du et slettet-merke på plassen i stedet, og er ferdig.",
+        "Ellers går du ett steg til høyre. Kommer du forbi siste plass, begynner du på plass 0 igjen."
+      ] },
+      "Kommer du til en ledig plass, fantes ikke k, og du gjør ingenting.",
+      "Merket gjør at oppslag fortsetter forbi plassen, i stedet for å stoppe der som ved en ledig plass."
+    ],
     vardoc: {
       A: "arrayet med N plasser: null, et par eller et slettet-merke",
       k: "nøkkelen vi skal slette",
@@ -366,6 +441,15 @@
   reg(IN.algos, "hsInsertRehash", {
     title: "Innsetting med rehash (Linear probing)", name: "Insert", params: "k, v",
     input: "Nøkkel k og verdi v. Hashmapet har arrayet A, størrelsen N og antall par n", output: "(k, v) er satt inn",
+    enkel: [
+      "Regn ut Load factor: antall par n delt på størrelsen N. Er den 0,75 eller mer, kjører du Rehash først, så arrayet blir dobbelt så stort.",
+      "Bruk hashfunksjonen på k. Den gir plassen i der du begynner å lete.",
+      { s: "Så lenge plass i er opptatt:", under: [
+        "Ligger k der, bytter du ut paret med (k, v) og er ferdig. Antall par endres ikke.",
+        "Ellers går du ett steg til høyre. Kommer du forbi siste plass, begynner du på plass 0 igjen."
+      ] },
+      "På den ledige plassen skriver du (k, v), og øker antall par n med 1."
+    ],
     vardoc: {
       k: "nøkkelen vi setter inn",
       v: "verdien som hører til k",
@@ -401,6 +485,15 @@
   reg(IN.algos, "hsRehash", {
     title: "Rehash", name: "Rehash", params: "",
     input: "Hashmapet (A, N, n)", output: "A er dobbelt så stort, og alle par er satt inn på nytt",
+    enkel: [
+      "Ta vare på det gamle arrayet.",
+      "Doble størrelsen N, og lag et nytt, tomt array med den nye størrelsen.",
+      "Sett antall par n til 0.",
+      { s: "Gå gjennom alle plassene i det gamle arrayet. For hver plass:", under: [
+        "Er plassen opptatt, setter du paret inn på nytt med Insert. Hashverdien regnes ut med den nye størrelsen, så paret kan havne et annet sted."
+      ] },
+      "Nå er arrayet dobbelt så stort, og alle parene er med igjen."
+    ],
     vardoc: {
       B: "det gamle arrayet",
       A: "arrayet i hashmapet, byttes ut med et nytt og større",
@@ -432,6 +525,16 @@
   reg(IN.algos, "hsPyGet", {
     title: "Ordbok med indices og entries: oppslag", name: "DictGet", params: "k",
     input: "Nøkkel k. indices har N plasser (null eller en indeks i entries), entries er tettpakket", output: "Verdien til k, eller null",
+    enkel: [
+      "N er antall plasser i indices.",
+      "Bruk hashfunksjonen på k. Den gir plassen i i indices der du begynner å lete.",
+      { s: "Så lenge plass i i indices ikke er ledig:", under: [
+        "Tallet der sier hvor i entries paret ligger. Hent paret.",
+        "Har paret nøkkelen k, gir du tilbake verdien.",
+        "Ellers går du ett steg til høyre i indices. Kommer du forbi siste plass, begynner du på plass 0 igjen."
+      ] },
+      "Kommer du til en ledig plass, finnes ikke k. Gi tilbake null."
+    ],
     vardoc: {
       k: "nøkkelen vi leter etter",
       N: "antall plasser i indices",
@@ -458,6 +561,17 @@
   reg(IN.algos, "hsPyInsert", {
     title: "Ordbok med indices og entries: innsetting", name: "DictInsert", params: "k, v",
     input: "Nøkkel k og verdi v", output: "(k, v) ligger i entries, og indices peker på det",
+    enkel: [
+      "N er antall plasser i indices.",
+      "Bruk hashfunksjonen på k. Den gir plassen i i indices der du begynner å lete.",
+      { s: "Så lenge plass i i indices ikke er ledig:", under: [
+        "Tallet der sier hvor i entries paret ligger. Hent paret.",
+        "Har paret nøkkelen k, bytter du det ut med (k, v) i entries, og er ferdig.",
+        "Ellers går du ett steg til høyre i indices. Kommer du forbi siste plass, begynner du på plass 0 igjen."
+      ] },
+      "På den ledige plassen i indices skriver du hvor mange par entries har nå. Det er plassen det nye paret får.",
+      "Legg (k, v) bakerst i entries. Nå ligger paret der, og indices peker på det."
+    ],
     vardoc: {
       k: "nøkkelen vi setter inn",
       v: "verdien som hører til k",
@@ -494,6 +608,16 @@
   reg(IN.algos, "hsMostFrequent", {
     title: "Flest forekomster med hashmap", name: "MostFrequent", params: "A",
     input: "Et array A med n ≥ 1 elementer", output: "Et element som forekommer flest ganger",
+    enkel: [
+      "Lag et tomt hashmap F som teller hvor mange ganger du har sett hvert element.",
+      "Begynn med å tippe at det første elementet er det som forekommer flest ganger. Kall det favoritten.",
+      { s: "Gå gjennom elementene ett etter ett. For hvert element x:", under: [
+        "Har du ikke sett x før, setter du telleren til x til 0.",
+        "Øk telleren til x med 1.",
+        "Har x nå blitt sett flere ganger enn favoritten, blir x den nye favoritten."
+      ] },
+      "Gi tilbake favoritten. Ved likt antall beholder du den som nådde antallet først."
+    ],
     vardoc: {
       A: "arrayet vi teller i, med n ≥ 1 elementer",
       F: "hashmap: element ↦ antall ganger vi har sett det",
@@ -520,6 +644,14 @@
   reg(IN.algos, "hsSubanagram", {
     title: "Subanagram med frekvenstabeller", name: "IsSubanagramOf2", params: "W, S",
     input: "Strenger W og S", output: "true hvis W kan skrives med bokstavene i S (uten gjenbruk)",
+    enkel: [
+      "Tell hvor mange ganger hver bokstav står i W, og legg det i frekvenstabellen F.",
+      "Gjør det samme for S, i frekvenstabellen G.",
+      { s: "Gå gjennom bokstavene i W. For hver bokstav:", under: [
+        "Står den flere ganger i W enn i S, er det ikke nok av den i S. Gi tilbake false."
+      ] },
+      "Gikk det bra for alle bokstavene, gir du tilbake true. W kan skrives med bokstavene i S."
+    ],
     vardoc: {
       W: "ordet vi vil skrive",
       S: "bokstavene vi har å ta av",
