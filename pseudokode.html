@@ -26,6 +26,7 @@
     <div class="tabs" role="tablist" aria-label="Underemner">
       <button data-tab="notasjon">Notasjon</button>
       <button data-tab="linjeleser">Linjeleser</button>
+      <button data-tab="alle">Alle algoritmer</button>
       <button data-tab="tracer">Tracer</button>
       <button data-tab="ov">Øv</button>
       <button data-tab="skriveguide">Skriveguide</button>
@@ -62,6 +63,24 @@
       <h3 id="ll-title"></h3>
       <div id="ll-explainer"></div>
       <div id="ll-bigo"></div>
+    </section>
+
+    <!-- ===================== ALLE ALGORITMER ===================== -->
+    <!-- Samleside: all pseudokoden i guiden, bygges av assets/js/alle-algoritmer.js når fanen vises -->
+    <section data-panel="alle">
+      <p>All pseudokoden i guiden på ett sted, ordnet etter blokk. Åpne en algoritme for å se koden med en enkel
+        forklaring til hver linje. Lenken i boksen tar deg til siden der algoritmen forklares grundig, med demo.</p>
+      <div class="al-verktoy" role="search" aria-label="Finn algoritme">
+        <label class="al-sokfelt"><span>Søk etter navn</span>
+          <input type="search" id="al-sok" placeholder="f.eks. Dijkstra, heap, Insert" autocomplete="off" spellcheck="false"></label>
+        <div class="btn-row al-knapper">
+          <button class="btn sm" type="button" id="al-apne">Åpne alle</button>
+          <button class="btn sm" type="button" id="al-lukk">Lukk alle</button>
+        </div>
+        <div class="al-niva"><span class="small muted" id="al-niva-lbl">Forklaring:</span> <span id="al-niva"></span></div>
+      </div>
+      <p class="small muted" id="al-status" aria-live="polite">Laster algoritmene …</p>
+      <div id="al-liste"></div>
     </section>
 
     <!-- ===================== TRACER ===================== -->
@@ -142,6 +161,7 @@
   <script src="assets/js/varline.js?v=20261210a"></script>
   <script src="assets/js/viz-bars.js?v=20261210a"></script>
   <script src="assets/js/data-algos.js?v=20261210a"></script>
+  <script src="assets/js/alle-algoritmer.js?v=20261210a"></script>
   <script>
   (function () {
     var IN = window.IN, el = IN.el, qs = IN.qs;

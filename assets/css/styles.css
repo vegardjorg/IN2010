@@ -2819,3 +2819,65 @@ details.fordyp { margin: .9rem 0; border: 1px dashed var(--color-outline-variant
 details.fordyp > summary { cursor: pointer; padding: .45rem 0; font-weight: 600; }
 details.fordyp[open] > summary { margin-bottom: .3rem; }
 details.fordyp > summary .merke { margin-left: .4rem; font-weight: 600; }
+
+/* ===== Pseudokode → Alle algoritmer (alle-algoritmer.js) ===== */
+.al-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.al-verktoy { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1rem; margin: .8rem 0 .2rem; }
+.al-sokfelt { display: flex; flex-direction: column; gap: .2rem; font-size: var(--text-sm); font-weight: 600; color: var(--color-on-surface); flex: 1 1 16rem; max-width: 24rem; }
+.al-sokfelt input {
+  background: var(--color-surface-container-lowest); color: var(--color-on-surface);
+  border: 1px solid var(--color-outline); border-radius: var(--radius-md);
+  padding: 6px 9px; font-family: var(--font); font-size: var(--text-sm); font-weight: 400; min-height: 40px; box-sizing: border-box;
+}
+.al-sokfelt input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.al-knapper { margin: 0; }
+.al-niva { display: flex; align-items: center; gap: .4rem; }
+.al-gruppe { margin-top: 1.4rem; }
+.al-gruppe > h3 { margin-bottom: .1rem; }
+.al-antall { font-weight: 400; font-size: var(--text-sm); color: var(--color-on-surface-variant); }
+.al-gside { margin: 0 0 .5rem; }
+details.al-algo { scroll-margin-top: var(--stick-h, 7.5rem); margin: .4rem 0; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg); background: var(--color-surface-container-lowest); }
+details.al-algo > summary {
+  list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem; row-gap: .1rem;
+  min-height: 44px; box-sizing: border-box; padding: 9px 12px; border-radius: var(--radius-lg); color: var(--color-on-surface);
+}
+details.al-algo > summary::-webkit-details-marker { display: none; }
+details.al-algo > summary::before { content: "▸"; color: var(--color-primary); display: inline-block; transition: transform .15s; }
+details.al-algo[open] > summary::before { transform: rotate(90deg); }
+details.al-algo > summary:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
+details.al-algo > summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+details.al-algo[open] > summary { border-bottom: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.al-navn { font-family: var(--font-mono); font-weight: 700; font-size: .92rem; color: var(--color-primary); }
+.al-sub { font-size: var(--text-sm); color: var(--color-on-surface-variant); }
+.al-body { padding: .5rem 12px .8rem; }
+.al-lenke { margin: .1rem 0 .4rem; }
+.al-body details.pc-enkel { margin: .2rem 0 .6rem; }
+.al-io { font-size: var(--text-sm); color: var(--color-on-surface-variant); margin: .4rem 0; }
+.al-io b { color: var(--color-on-surface); }
+.al-tabwrap { border: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg); background: var(--color-surface); overflow: hidden; }
+table.al-tab { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.al-tab thead th { position: static; background: var(--color-surface-container-high); padding: 5px 10px; }
+table.al-tab th.al-ln { width: 2.4rem; text-align: right; }
+table.al-tab td { vertical-align: top; padding: 4px 10px; border-bottom: 1px solid color-mix(in srgb, var(--color-outline-variant) 60%, transparent); }
+table.al-tab tbody tr:last-child td { border-bottom: 0; }
+table.al-tab tbody tr:hover { background: color-mix(in srgb, var(--color-on-surface) 4%, transparent); }
+table.al-tab td.al-ln { color: var(--color-placeholder); text-align: right; font-family: var(--font-mono); font-size: 11px; padding-top: 6px; user-select: none; }
+table.al-tab td.al-code { width: 52%; font-family: var(--font-serif); font-size: .96rem; display: table-cell; }
+table.al-tab td.al-code .pc-ind { white-space: pre; }
+table.al-tab td.al-code .indent { color: var(--color-outline-variant); user-select: none; }
+table.al-tab td.al-code .pc-txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+table.al-tab td.al-ex { font-size: var(--text-sm); line-height: 1.45; color: var(--color-on-surface); }
+.al-body .bigo-compact { margin-top: .6rem; }
+/* Smal skjerm: kodelinja over, forklaringen under (innrykket under linjenummeret) */
+@media (max-width: 700px) {
+  table.al-tab thead { display: none; }
+  table.al-tab, table.al-tab tbody { display: block; }
+  table.al-tab tr { display: grid; grid-template-columns: 2rem minmax(0, 1fr); border-bottom: 1px solid color-mix(in srgb, var(--color-outline-variant) 60%, transparent); padding: 4px 0; }
+  table.al-tab tbody tr:last-child { border-bottom: 0; }
+  table.al-tab td { border-bottom: 0; padding: 1px 8px 1px 0; }
+  table.al-tab td.al-ln { padding-top: 3px; }
+  table.al-tab td.al-code { width: auto; display: flex; align-items: baseline; min-width: 0; }
+  table.al-tab td.al-ex { grid-column: 2; color: var(--color-on-surface-variant); padding-bottom: 3px; }
+  .al-body { padding: .4rem 8px .7rem; }
+}
+@media print { details.al-algo > .al-body { display: block; } }
