@@ -203,7 +203,17 @@
     if (!root || root.nodeType !== 1) return;
     bind();
     if (st.cur && !st.cur.isConnected) hide();
-    var page = pageId(), seenBy = new Map(), heads = new Map(), todo = [], n;
+    var page = pageId(), seenBy = new Map(), heads = new Map(), tabBy = new Map(), todo = [], n;
+    // Tastatur: bare første tips per begrep per fane er et tabulatorstopp (resten virker med mus og trykk)
+    function tabSet(tn) {
+      var panel = tn.parentNode.closest("[data-panel], section, main") || document.body, set = tabBy.get(panel);
+      if (!set) {
+        set = {};
+        Array.prototype.forEach.call(panel.querySelectorAll('.bt[tabindex="0"]'), function (b) { set[b.getAttribute("data-bt")] = 1; });
+        tabBy.set(panel, set);
+      }
+      return set;
+    }
     // Hvilke begreper som alt har tips i hvert lesestykke: { scope → { segment → { id: 1 } } }
     function seen(tn) {
       var scope = scopeOf(tn.parentNode), bySeg = seenBy.get(scope);
@@ -228,7 +238,7 @@
     }
     todo.forEach(function (tn) {
       if (!tn.parentNode) return;
-      var text = tn.nodeValue, s = seen(tn), keep = [];
+      var text = tn.nodeValue, s = seen(tn), tabs = tabSet(tn), keep = [];
       hitsIn(text, page).forEach(function (h) { if (!s[h.id]) { s[h.id] = 1; keep.push(h); } });
       if (!keep.length) return;
       var frag = document.createDocumentFragment(), pos = 0;
@@ -237,7 +247,8 @@
         var sp = document.createElement("span");
         sp.className = "bt";
         sp.setAttribute("data-bt", h.id);
-        sp.tabIndex = 0;
+        sp.tabIndex = tabs[h.id] ? -1 : 0;
+        tabs[h.id] = 1;
         sp.textContent = text.substr(h.i, h.n);
         frag.appendChild(sp);
         pos = h.i + h.n;
