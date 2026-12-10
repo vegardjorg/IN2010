@@ -6,14 +6,18 @@
 
    Slik virker det:
    - IN.begrepTips(root) går gjennom TEKSTNODER i root (aldri innerHTML) og pakker
-     FØRSTE forekomst av hvert begrep per seksjon/kort inn i <span class="bt" data-bt="id">.
-     Seksjon/kort = nærmeste details.examtask, .card, [data-panel], section eller main.
-   - Bare tekst i vanlig prosa (p, li, td, .callout …) inne i <main>. Aldri i kode,
-     pseudokode, demoer (.stepplayer), skjemafelt, lenker, knapper, overskrifter,
-     quizspørsmål/-svar, eller i noe som alt har et tips (.sym, [data-tip], [title]).
-     data-bt-off på et element slår det av for alt inni.
+     FØRSTE forekomst av hvert begrep per lesestykke inn i <span class="bt" data-bt="id">.
+     Lesestykke = nærmeste details, .card, .callout, forklaringsboks, [data-panel], section
+     eller main, og inni det delen under hver overskrift. Slik får begrepet tips der man leser,
+     ikke bare første gang det står i en lang fane.
+   - Bare tekst i vanlig prosa (p, li, td, .callout, stegforklaringen .sp-explain …) inne i <main>.
+     Aldri i kode, pseudokode, resten av stegspilleren, skjemafelt, lenker, knapper, overskrifter,
+     quizspørsmål/-svar, små statuslinjer (aria-live), eller i noe som alt har et tips
+     (.sym, [data-tip], [title]). data-bt-off på et element slår det av for alt inni.
    - Filen kobler seg på IN.symbolTips (core.js): hver gang symbolene skannes
      (oppstart, nivåbytte, nye faner i eksamenskort), skannes begrepene også.
+     Etter første fulle skann ser en MutationObserver etter innhold som tegnes senere
+     (faner, Løsning/Sensor, pensumbokser …) og skanner bare de nye nodene.
      Da trengs ingen endring i core.js. Uten core.js skanner den selv ved oppstart.
    - Ett felles tips (#bt-tip, role="tooltip") med delegerte lyttere på document:
      mus: hover viser, klikk fester · tastatur: fokus viser, Enter åpner ordlista,
@@ -57,20 +61,118 @@
     if (e.m && e.m.length) res.push(rx(e.m, "gi"));
     if (e.mc && e.mc.length) res.push(rx(e.mc, "g"));
     e._re = res;
+    e._ry = res.map(function (r) { return new RegExp(r.source, r.flags.replace("g", "") + "y"); });
     ALL = ALL.concat(e.m || [], e.mc || []);
   });
-  var PRE = new RegExp(ALL.join("|"), "i");          // grovsil: hopp over tekst uten noe kandidat
+  var PRE = new RegExp("(?<![" + WCH + "])(?:" + ALL.join("|") + ")", "i");          // grovsil: hopp over tekst uten noe kandidat
+  var CAND = new RegExp("(?<![" + WCH + "])(?:" + ALL.join("|") + ")(?![" + WCH + "])", "gi");   // mulige startsteder (store/små likt)
+  var IDS = Object.keys(LIST);
 
   var ALLOW = "p, li, td, dd, dt, figcaption, blockquote, .callout, .explain-body, .qz-exp, " +
-    ".et-content, .et-pf-body, .pc-exp-body, .bigo-why, .lead";
+    ".et-content, .et-pf-body, .pc-exp-body, .bigo-why, .lead, .sp-explain";
   var SKIP = "code, kbd, pre, samp, var, a, button, input, textarea, select, option, label, svg, script, style, " +
-    "h1, h2, h3, h4, h5, h6, summary, header, footer, nav, [contenteditable], [title], [data-tip], [aria-live], " +
-    ".sym, .bt, .has-tip, .pc-tip, .mono, .kbd, .pseudo, .pcode, .parsons, .tagline, .stepplayer, " +
+    "h1, h2, h3, h4, h5, h6, summary, header, footer, nav, [contenteditable], [title], [data-tip], " +
+    ".sym, .bt, .has-tip, .pc-tip, .mono, .kbd, .pseudo, .pcode, .parsons, .tagline, " +
     ".tabs, [role=tab], [role=tablist], .badge, .pill, .chip, .lbl, .qz-prompt, .qz-choices, .qz-choice, " +
     ".et-head, .et-tabs, .bt-ordliste, [data-bt-off]";
-  var SCOPE = "details.examtask, .card, [data-panel], section, main";
+  /* Stegspilleren: bare forklaringsteksten (.sp-explain) får tips, aldri knapper, tellere og scenen. */
+  var SP_TEXT = ".sp-explain";
+  /* Live-regioner: små statuslinjer (teller, «Riktig!», «3 av 5») står over. En stor region som bare
+     holder et helt innhold (et kort, en forklaring) har vanlige avsnitt inni og markeres som annen prosa. */
+  var LIVE = "[aria-live]:not([aria-live=off])";
+  var LIVE_BLOCK = "p, li, td, dd, .callout, details, .explain-body";
+  /* Lesestykke: hvert begrep markeres én gang per lesestykke, ikke én gang per hele fane.
+     Et lesestykke er nærmeste kort, boks eller fane, og inni det delen under hver overskrift. */
+  var SCOPE = "details, .card, .callout, .explain-body, .qz-exp, .sp-explain, .et-pf-body, .pc-exp-body, " +
+    "[data-panel], section, main";
+  var HEAD = "h2, h3, h4, h5, h6";
 
   function scopeOf(n) { return (n.closest && n.closest(SCOPE)) || document.body; }
+  function skipped(p) {
+    if (p.closest(SKIP)) return true;
+    if (p.closest(".stepplayer") && !p.closest(SP_TEXT)) return true;
+    var live = p.closest(LIVE);
+    return !!(live && !live.querySelector(LIVE_BLOCK));
+  }
+  /* Nøkkel for lesestykket: kortet/fanen pluss hvor mange av dets egne overskrifter som står foran. */
+  function segKey(n, scope, heads) {
+    var hs = heads.get(scope);
+    if (!hs) {
+      hs = Array.prototype.filter.call(scope.querySelectorAll(HEAD), function (h) { return scopeOf(h) === scope; });
+      heads.set(scope, hs);
+    }
+    var k = 0;
+    for (var i = 0; i < hs.length; i++) {
+      if (hs[i].compareDocumentPosition(n) & 4) k = i + 1; else break;   // 4 = n kommer etter overskriften
+    }
+    return k;
+  }
+
+  /* Treff i én tekst: [{ i, n, id }] i rekkefølge, uten overlapp (lengste treff vinner).
+     CAND finner hvert mulige startsted, og bare der prøves begrepenes egne mønstre (sticky).
+     Da gås teksten gjennom én gang, ikke én gang per begrep. */
+  function hitsIn(text, page) {
+    var out = [], m;
+    CAND.lastIndex = 0;
+    while ((m = CAND.exec(text)) !== null) {
+      var i = m.index, a = text.charAt(i - 1), best = null;
+      if (!(a && WORD.test(a))) {
+        for (var k = 0; k < IDS.length; k++) {
+          var e = LIST[IDS[k]];
+          if (e.ikke && e.ikke.indexOf(page) >= 0) continue;
+          for (var r = 0; r < e._ry.length; r++) {
+            var re = e._ry[r];
+            re.lastIndex = i;
+            var mm = re.exec(text);
+            if (mm && mm[0] && (!best || mm[0].length > best.n)) best = { i: i, n: mm[0].length, id: IDS[k] };
+          }
+        }
+      }
+      if (best) { out.push(best); CAND.lastIndex = i + best.n; }
+      else CAND.lastIndex = i + 1;
+    }
+    return out;
+  }
+
+  var ALLOW = "p, li, td, dd, dt, figcaption, blockquote, .callout, .explain-body, .qz-exp, " +
+    ".et-content, .et-pf-body, .pc-exp-body, .bigo-why, .lead, .sp-explain";
+  var SKIP = "code, kbd, pre, samp, var, a, button, input, textarea, select, option, label, svg, script, style, " +
+    "h1, h2, h3, h4, h5, h6, summary, header, footer, nav, [contenteditable], [title], [data-tip], " +
+    ".sym, .bt, .has-tip, .pc-tip, .mono, .kbd, .pseudo, .pcode, .parsons, .tagline, " +
+    ".tabs, [role=tab], [role=tablist], .badge, .pill, .chip, .lbl, .qz-prompt, .qz-choices, .qz-choice, " +
+    ".et-head, .et-tabs, .bt-ordliste, [data-bt-off]";
+  /* Stegspilleren: bare forklaringsteksten (.sp-explain) får tips, aldri knapper, tellere og scenen. */
+  var SP_TEXT = ".sp-explain";
+  /* Live-regioner: små statuslinjer (teller, «Riktig!», «3 av 5») står over. En stor region som bare
+     holder et helt innhold (et kort, en forklaring) har vanlige avsnitt inni og markeres som annen prosa. */
+  var LIVE = "[aria-live]:not([aria-live=off])";
+  var LIVE_BLOCK = "p, li, td, dd, .callout, details, .explain-body";
+  /* Lesestykke: hvert begrep markeres én gang per lesestykke, ikke én gang per hele fane.
+     Et lesestykke er nærmeste kort, boks eller fane, og inni det delen under hver overskrift. */
+  var SCOPE = "details, .card, .callout, .explain-body, .qz-exp, .sp-explain, .et-pf-body, .pc-exp-body, " +
+    "[data-panel], section, main";
+  var HEAD = "h2, h3, h4, h5, h6";
+
+  function scopeOf(n) { return (n.closest && n.closest(SCOPE)) || document.body; }
+  function skipped(p) {
+    if (p.closest(SKIP)) return true;
+    if (p.closest(".stepplayer") && !p.closest(SP_TEXT)) return true;
+    var live = p.closest(LIVE);
+    return !!(live && !live.querySelector(LIVE_BLOCK));
+  }
+  /* Nøkkel for lesestykket: kortet/fanen pluss hvor mange av dets egne overskrifter som står foran. */
+  function segKey(n, scope, heads) {
+    var hs = heads.get(scope);
+    if (!hs) {
+      hs = Array.prototype.filter.call(scope.querySelectorAll(HEAD), function (h) { return scopeOf(h) === scope; });
+      heads.set(scope, hs);
+    }
+    var k = 0;
+    for (var i = 0; i < hs.length; i++) {
+      if (hs[i].compareDocumentPosition(n) & 4) k = i + 1; else break;   // 4 = n kommer etter overskriften
+    }
+    return k;
+  }
 
   /* Treff i én tekst: [{ i, n, id }] i rekkefølge, uten overlapp (lengste treff vinner). */
   function hitsIn(text, page) {
@@ -101,25 +203,32 @@
     if (!root || root.nodeType !== 1) return;
     bind();
     if (st.cur && !st.cur.isConnected) hide();
-    var page = pageId(), seenBy = [], todo = [], n;
-    function seen(scope) {
-      for (var k = 0; k < seenBy.length; k++) if (seenBy[k][0] === scope) return seenBy[k][1];
-      var s = {};
-      Array.prototype.forEach.call(scope.querySelectorAll(".bt"), function (b) {
-        if (scopeOf(b.parentNode) === scope) s[b.getAttribute("data-bt")] = 1;
-      });
-      seenBy.push([scope, s]);
-      return s;
+    var page = pageId(), seenBy = new Map(), heads = new Map(), todo = [], n;
+    // Hvilke begreper som alt har tips i hvert lesestykke: { scope → { segment → { id: 1 } } }
+    function seen(tn) {
+      var scope = scopeOf(tn.parentNode), bySeg = seenBy.get(scope);
+      if (!bySeg) {
+        bySeg = {};
+        Array.prototype.forEach.call(scope.querySelectorAll(".bt"), function (b) {
+          if (scopeOf(b.parentNode) !== scope) return;
+          var k = segKey(b, scope, heads);
+          (bySeg[k] = bySeg[k] || {})[b.getAttribute("data-bt")] = 1;
+        });
+        seenBy.set(scope, bySeg);
+      }
+      var key = segKey(tn, scope, heads);
+      return (bySeg[key] = bySeg[key] || {});
     }
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     while ((n = w.nextNode())) {
       var p = n.parentNode;
       if (!n.nodeValue || !PRE.test(n.nodeValue) || !p || !p.closest) continue;
-      if (!p.closest("main, [data-bt-on]") || !p.closest(ALLOW) || p.closest(SKIP)) continue;
+      if (!p.closest("main, [data-bt-on]") || !p.closest(ALLOW) || skipped(p)) continue;
       todo.push(n);
     }
     todo.forEach(function (tn) {
-      var text = tn.nodeValue, s = seen(scopeOf(tn.parentNode)), keep = [];
+      if (!tn.parentNode) return;
+      var text = tn.nodeValue, s = seen(tn), keep = [];
       hitsIn(text, page).forEach(function (h) { if (!s[h.id]) { s[h.id] = 1; keep.push(h); } });
       if (!keep.length) return;
       var frag = document.createDocumentFragment(), pos = 0;
@@ -353,18 +462,63 @@
   IN.begrepTips.ordliste = ordliste;
   IN.begrepTips.hide = hide;
   IN.begrepTips.hitsIn = hitsIn;      // til test og gjennomgang
-  if (typeof IN.symbolTips === "function" && !IN.symbolTips._bt) {
-    var orig = IN.symbolTips;
+  IN.begrepTips._cfg = { ALLOW: ALLOW, SKIP: SKIP, SCOPE: SCOPE, skipped: skipped, scopeOf: scopeOf };
+  var orig = typeof IN.symbolTips === "function" && !IN.symbolTips._bt ? IN.symbolTips : null;
+  function safeScan(root) {
+    try { scan(root); } catch (err) { if (window.console) console.warn("begrep-tips:", err); }
+  }
+  if (orig) {
     IN.symbolTips = function (root) {
       var r = orig.apply(this, arguments);
-      try { scan(root); } catch (err) { if (window.console) console.warn("begrep-tips:", err); }
+      safeScan(root);
+      if (root && root.nodeType === 9) watch();
       return r;
     };
     IN.symbolTips._bt = true;
   } else if (typeof IN.symbolTips !== "function") {
-    var go = function () { scan(document); };
+    var go = function () { scan(document); watch(); };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
     window.addEventListener("load", go);
   }
   window.addEventListener("load", markHit);
+
+  /* ---------- Innhold som tegnes senere ----------
+     Faner, eksamenskort, Løsning/Sensor, stegforklaringer, pensumbokser, sant/usant-illustrasjoner o.l.
+     tegnes etter oppstart. Mange kaller IN.symbolTips (og får tips da), men ikke alle. En MutationObserver
+     ser bare på NYE eller ENDREDE noder og skanner dem, aldri hele siden. Våre egne endringer (span.bt, .sym)
+     kastes med takeRecords(), så observeren aldri går i ring. Den startes etter første fulle skann. */
+  var mo = null, SKIP_MO = "script, style, svg, #bt-tip, .pc-tip, .bt, .sym";
+  function watch() {
+    if (mo || typeof MutationObserver !== "function" || !document.body) return;
+    mo = new MutationObserver(function (recs) { flush(recs); });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  function flush(recs) {
+    var roots = [];
+    function add(nd) {
+      var e = nd.nodeType === 1 ? nd : nd.parentElement;
+      if (!e || !e.isConnected || !e.closest || e.closest(SKIP_MO)) return;
+      if (!e.closest("main, [data-bt-on]")) return;
+      if (nd.nodeType === 3 && !PRE.test(nd.nodeValue || "")) return;
+      if (nd.nodeType === 1 && !PRE.test(nd.textContent || "")) return;
+      roots.push(e);
+    }
+    recs.forEach(function (r) {
+      if (r.type === "characterData") add(r.target);
+      else for (var i = 0; i < r.addedNodes.length; i++) add(r.addedNodes[i]);
+    });
+    if (!roots.length) return;
+    // Bare ytterste røtter: det som ligger inni en annen rot, skannes med den
+    var set = new Set(roots);
+    roots = Array.from(set).filter(function (e) {
+      for (var x = e.parentElement; x; x = x.parentElement) if (set.has(x)) return false;
+      return true;
+    });
+    roots.forEach(function (e) {
+      // Symbolene først (som core.js gjør), så O(|V| + |E|) får symboltipsene sine inni
+      if (orig) { try { orig(e); } catch (err) {} }
+      safeScan(e);
+    });
+    mo.takeRecords();
+  }
 })();
